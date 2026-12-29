@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 @main
 enum NativeTests {
@@ -9,6 +10,7 @@ enum NativeTests {
         try testCatalog()
         try testClipboard()
         try testHotkeys()
+        testPreviewIdentity()
         try testCommands()
         print("Passed audio, actions, catalog, clipboard, hotkeys and launcher integration.")
     }
@@ -116,6 +118,32 @@ enum NativeTests {
         }
         launcher.enter("23*14+5")
         precondition(launcher.rows.first?.title == "327")
+    }
+
+    @MainActor private static func testPreviewIdentity() {
+        var current: NSTextView?
+        var pane = ReadingPane()
+        pane.entryID = 1
+        pane.bodyText = "first"
+        pane.mounted = { current = $0 }
+        let host = NSHostingView(rootView: pane)
+        host.frame = NSRect(x: 0, y: 0, width: 320, height: 220)
+        host.layoutSubtreeIfNeeded()
+        guard let original = current else { preconditionFailure("Missing preview") }
+        original.setSelectedRange(NSRange(location: 0, length: 3))
+        pane.bodyText = "first, with the full contents"
+        host.rootView = pane
+        host.layoutSubtreeIfNeeded()
+        precondition(current === original && original.selectedRange().length == 3)
+
+        // A different copy can start with the same text. It needs an independent
+        // scroll view and must not inherit the old selection or a running page scroll.
+        pane.entryID = 2
+        pane.bodyText = "first, with the full contents and a new line"
+        host.rootView = pane
+        host.layoutSubtreeIfNeeded()
+        guard let next = current else { preconditionFailure("Missing second preview") }
+        precondition(next !== original && next.selectedRange().length == 0)
     }
 
     @MainActor private static func testSelectedCopy(_ launcher: Launcher, board: NSPasteboard) {

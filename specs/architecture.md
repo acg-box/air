@@ -62,6 +62,8 @@ on the next item. Keep SQLite secure deletion and the rollback
 journal so that a second log does not retain old copies after cleanup.
 Show the matching passage in the list and the preview. Prefer a complete
 phrase when one exists. Highlight a match without selecting it so that
-Copy still acts on the whole item until the user selects text.
+Copy still acts on the whole item until the user selects text. Keep a
+selection when the same item expands. Start a new preview when the
+selected item changes so that scrolling cannot carry over.
 
 Use a private pasteboard for automated tests.

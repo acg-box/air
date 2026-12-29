@@ -52,6 +52,7 @@ extension Launcher {
             selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first)
         var reading = ReadingPane()
         if case .clip(let entry) = item.action {
+            reading.entryID = entry.id
             reading.title = entry.subtitle
             reading.bodyText = entry.text ?? entry.title
             if entry.kind == .text { reading.query = query.term }
@@ -61,7 +62,6 @@ extension Launcher {
                 reading.title += " · ⌥↑↓ Scroll"
             }
             if entry.isTruncated {
-                reading.longEntry = entry.id
                 reading.load = { [weak self] id in await self?.preferences.history?.loadFullText(id) }
             }
             if entry.kind == .image { reading.image = preferences.history?.thumbnail(entry.id) }

@@ -61,7 +61,7 @@ struct ReadingPane: View {
     var query = ""
     var image: NSImage?
     var mounted: (NSTextView) -> Void = { _ in }
-    var longEntry: Int64?
+    var entryID: Int64?
     var load: (@MainActor (Int64) async -> String?)?
     @State private var fullText: (id: Int64, text: String)?
 
@@ -85,18 +85,20 @@ struct ReadingPane: View {
             if let image {
                 Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 8))
             } else if let bodyText {
-                let text = fullText?.id == longEntry ? fullText?.text ?? bodyText : bodyText
-                PreviewText(text: text, query: query, mounted: mounted)
+                let text = fullText?.id == entryID ? fullText?.text ?? bodyText : bodyText
+                // A previous item can still be animating a page scroll. Keep that
+                // scroll and selection local to the item, including its full text.
+                PreviewText(text: text, query: query, mounted: mounted).id(entryID)
             }
             Spacer(minLength: 0)
         }
         .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .task(id: longEntry) {
+        .task(id: entryID) {
             fullText = nil
-            guard let longEntry else { return }
+            guard let entryID, let load else { return }
             do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
-            guard let text = await load?(longEntry), !Task.isCancelled else { return }
-            fullText = (longEntry, text)
+            guard let text = await load(entryID), !Task.isCancelled else { return }
+            fullText = (entryID, text)
         }
     }
 }
