@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:03:16.718Z
+    at: 2026-12-29T20:09:27.939Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -27,7 +27,7 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-29T20:03:16.718Z" }
+generated: { by: "codex", at: "2026-12-29T20:09:27.939Z" }
 ---
 
 # Manage local clipboard history
@@ -56,10 +56,12 @@ match. The list shows pinned items first, then recent copies. For large
 histories a separate read-only connection can abandon an old query.
 A write interrupts an active scan. Air retries a search that still
 applies and discards any results from an older revision.
-The list loads a short preview. When you stop on a long text entry, Air
-loads the full text for that item in the background. Use ⌥↑ or ⌥↓ to
-scroll the preview. Select part of a preview and press ⌘C to copy only
-that part.
+
+The list shows a short excerpt. When you stop on a long text entry, Air
+loads its full text in the background. The preview scrolls to the match
+and highlights the phrase when possible. The highlight does not select
+text. Use ⌥↑ or ⌥↓ to scroll the preview. Select part of a preview and
+press ⌘C to copy only that part.
 
 Use ⌘P to pin or unpin an entry. The default limits are 5,000 items and
 30 days. The store also accounts for the space used by content and search
