@@ -60,4 +60,8 @@ from an older revision. Retry interrupted queries that the user still
 needs. Remove a deleted row immediately so that a second deletion acts
 on the next item. Keep SQLite secure deletion and the rollback
 journal so that a second log does not retain old copies after cleanup.
+Show the matching passage in the list and the preview. Prefer a complete
+phrase when one exists. Highlight a match without selecting it so that
+Copy still acts on the whole item until the user selects text.
+
 Use a private pasteboard for automated tests.

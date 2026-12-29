@@ -54,6 +54,7 @@ extension Launcher {
         if case .clip(let entry) = item.action {
             reading.title = entry.subtitle
             reading.bodyText = entry.text ?? entry.title
+            if entry.kind == .text { reading.query = query.term }
             if let text = entry.text,
                 entry.isTruncated || text.count > 480 || text.filter({ $0 == "\n" }).count > 11
             {
@@ -71,6 +72,7 @@ extension Launcher {
     }
 
     private var historyStatus: String {
+        if rows.first?.id == "history-loading" { return "Clipboard" }
         guard !query.term.isEmpty else { return "Clipboard · \(preferences.history?.count ?? 0)" }
         let count = rows.lazy.filter { if case .clip = $0.action { true } else { false } }.count
         if count == 1 { return "1 match" }

@@ -173,7 +173,7 @@ private func checkHistoryPermissions(_ folder: URL) throws {
     }
     waitFor { hits != nil }
     guard let first = hits?.first else { preconditionFailure("No history match") }
-    precondition(hits?.count == 1 && first.isTruncated && first.title.contains("row3"))
+    precondition(hits?.count == 1 && first.isTruncated && first.title.prefix(16).contains("row3"))
     var loaded: String?
     Task { [history] in loaded = await history.loadFullText(first.id) }
     waitFor { loaded != nil }
@@ -193,6 +193,29 @@ private func checkHistoryPermissions(_ folder: URL) throws {
     }
     let remaining = try store.search("", limit: 20, offset: 0)
     precondition(remaining.map(\.title) == ["larger"])
+    let text = "Example 1 " + String(repeating: "0", count: 2_048) + " Example 100 CAFÉ 纸飞机"
+    try store.save(
+        .init(type: .string, data: Data(text.utf8)), app: "Demo", bundle: "test", at: .now,
+        limits: .init(cutoff: nil, maxItems: 10))
+    for term in ["Example 100", "纸飞机", "cafe"] {
+        let rows = try store.search(term, limit: 3, offset: 0)
+        let expected = term == "cafe" ? "CAFÉ" : term
+        precondition(rows.count == 1 && rows[0].title.prefix(24).contains(expected))
+    }
+    var checkedPreview = false
+    Task {
+        let phrase = await ReadingPane.firstHit(in: text, query: "example 100")
+        let accent = await ReadingPane.firstHit(in: text, query: "cafe")
+        let fallback = await ReadingPane.firstHit(in: text, query: "Demo 纸飞机")
+        let sourceOnly = await ReadingPane.firstHit(in: text, query: "Demo")
+        precondition(phrase == (text as NSString).range(of: "Example 100"))
+        precondition(accent == (text as NSString).range(of: "CAFÉ"))
+        precondition(fallback == (text as NSString).range(of: "纸飞机") && sourceOnly == nil)
+        checkedPreview = true
+    }
+    waitFor { checkedPreview }
+    let bySource = try store.search("Demo", limit: 1, offset: 0)
+    precondition(bySource.first?.title.hasPrefix("Example 1 ") == true)
 }
 
 private func waitForInterruption(_ interrupted: () -> Bool) {

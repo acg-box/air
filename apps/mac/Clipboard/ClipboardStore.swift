@@ -292,15 +292,20 @@ final class ClipboardStore {
         let filter = clauses.isEmpty ? "" : "WHERE " + clauses.joined(separator: " AND ")
         var values = [Value.string(NSPasteboard.PasteboardType.string.rawValue)]
         values.append(contentsOf: terms.map { Value.string(String($0)) })
+        // Keep a phrase together when possible. Leave enough room before the
+        // trailing ellipsis to show the actual match, even in a narrow list.
+        var position = "instr(searchable, ?2)"
+        if terms.count > 1 {
+            values.append(.string(terms.joined(separator: " ")))
+            position = "coalesce(nullif(instr(searchable, ?\(values.count)), 0), \(position))"
+        }
         values += [.integer(Int64(max(0, limit))), .integer(Int64(max(0, offset)))]
-        // A long clip may match well below its first line. Show enough original
-        // text around the hit to tell similar copies apart.
         let context =
             terms.isEmpty
             ? "NULL"
             : """
-            CASE WHEN format=?1 AND instr(searchable, ?2)>96
-                THEN substr(CAST(payload AS TEXT), instr(searchable, ?2)-36, 176) END
+            CASE WHEN format=?1 AND \(position) BETWEEN 19 AND length(CAST(payload AS TEXT))
+                THEN substr(CAST(payload AS TEXT), \(position)-8, 128) END
             """
         var entries: [ClipboardEntry] = []
         try run(

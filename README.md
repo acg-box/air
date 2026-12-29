@@ -79,6 +79,9 @@ system defaults. A call app can choose a device of its own.
 - Return pastes into the previous app when Air has Accessibility access.
   Otherwise Air copies the item. Press ⌘V to paste it. If macOS blocks
   recording, check **Privacy & Security → Paste from Other Apps**.
+- Search for a phrase to see the matching passage in the preview.
+  The highlight leaves the text unselected. Select part of a preview
+  and press ⌘C to copy only that part.
 - Press ⌘Z to undo recent deletions in reverse order. Air can hold up
   to 20 deleted items or 32 MiB in memory. Each expires after eight seconds.
   Editing the query or closing the panel ends undo for that search.

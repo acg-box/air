@@ -91,7 +91,13 @@ import AppKit
         defer { refreshing = false }
         pending?.cancel()
         if let history = preferences.history, history.prefersBackgroundSearch {
-            if !keep { setRows([.note("Searching history…", symbol: "clipboard")]) }
+            if !keep {
+                setRows([
+                    ResultItem(
+                        id: "history-loading", title: "Searching history…",
+                        icon: .symbol("clipboard", .secondaryLabelColor), action: .none)
+                ])
+            }
             let revision = editNumber
             let term = query.term
             let count = limit

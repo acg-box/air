@@ -58,11 +58,26 @@ struct Footer: View {
 struct ReadingPane: View {
     var title = ""
     var bodyText: String?
+    var query = ""
     var image: NSImage?
     var mounted: (NSTextView) -> Void = { _ in }
     var longEntry: Int64?
     var load: (@MainActor (Int64) async -> String?)?
     @State private var fullText: (id: Int64, text: String)?
+
+    @concurrent static func firstHit(in text: String, query: String) async -> NSRange? {
+        let value = text as NSString
+        let words = query.split(maxSplits: 15, whereSeparator: \.isWhitespace).map(String.init)
+        let candidates = words.count > 1 ? [words.joined(separator: " ")] + words : words
+        for term in candidates {
+            if Task.isCancelled { return nil }
+            let range = value.range(
+                of: term, options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+                range: NSRange(location: 0, length: value.length), locale: Locale(identifier: "en_US_POSIX"))
+            if range.location != NSNotFound { return range }
+        }
+        return nil
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -71,7 +86,7 @@ struct ReadingPane: View {
                 Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 8))
             } else if let bodyText {
                 let text = fullText?.id == longEntry ? fullText?.text ?? bodyText : bodyText
-                PreviewText(text: text, mounted: mounted)
+                PreviewText(text: text, query: query, mounted: mounted)
             }
             Spacer(minLength: 0)
         }
@@ -89,7 +104,19 @@ struct ReadingPane: View {
 // Use the AppKit responder chain for an exact, selectable substring of a preview.
 private struct PreviewText: NSViewRepresentable {
     let text: String
+    let query: String
     let mounted: (NSTextView) -> Void
+
+    final class Coordinator {
+        var query = ""
+        var lookup: Task<Void, Never>?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    static func dismantleNSView(_ scroll: NSScrollView, coordinator: Coordinator) {
+        coordinator.lookup?.cancel()
+    }
 
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
@@ -114,19 +141,47 @@ private struct PreviewText: NSViewRepresentable {
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
-        guard let view = scroll.documentView as? NSTextView, view.string != text else { return }
-        let expanding = !view.string.isEmpty && text.hasPrefix(view.string)
-        let range = view.selectedRange()
+        guard let view = scroll.documentView as? NSTextView else { return }
+        let state = context.coordinator
+        let sameQuery = state.query == query
+        guard !sameQuery || view.string != text else { return }
+        state.lookup?.cancel()
+        state.query = query
+        let expanding = sameQuery && !view.string.isEmpty && text.hasPrefix(view.string)
+        let selection = view.selectedRange()
         let origin = scroll.contentView.bounds.origin
+        view.layoutManager?.allowsNonContiguousLayout = text.utf16.count > 65_536
         view.string = text
+        view.textStorage?.removeAttribute(
+            .backgroundColor, range: NSRange(location: 0, length: text.utf16.count))
         if expanding {
-            view.setSelectedRange(range)
+            view.setSelectedRange(selection)
             scroll.contentView.scroll(to: origin)
         } else {
             view.setSelectedRange(NSRange(location: 0, length: 0))
             view.scrollToBeginningOfDocument(nil)
         }
+        guard !query.isEmpty else { return }
+        // Highlight without selecting. Command-C still copies the entire item until
+        // the user selects a range. Do not undo manual scrolling when a preview grows.
+        let jump = !expanding || (selection.length == 0 && origin.y == 0)
+        state.lookup = Task { @MainActor [weak view, query, text] in
+            guard let hit = await ReadingPane.firstHit(in: text, query: query), !Task.isCancelled, let view
+            else { return }
+            view.textStorage?.addAttribute(
+                .backgroundColor, value: NSColor.systemYellow.withAlphaComponent(0.36), range: hit)
+            guard jump, view.selectedRange().length == 0 else { return }
+            view.window?.contentView?.layoutSubtreeIfNeeded()
+            view.scrollRangeToVisible(hit)
+            // The vertical scroller can reduce the line width on the first layout.
+            // Check the hit again after the text has wrapped at its final width.
+            await Task.yield()
+            if !Task.isCancelled && view.selectedRange().length == 0 {
+                view.scrollRangeToVisible(hit)
+            }
+        }
     }
+
 }
 
 private final class Canvas: NSView {
