@@ -66,9 +66,7 @@ enum NativeTests {
             preferences.history?.stop()
         }
         launcher.shown = true
-        launcher.enter("1 in to cm")
-        launcher.execute(.complete)
-        precondition(launcher.panel.search.stringValue == "=2.54" && launcher.query.error == nil)
+        testCalculations(launcher)
         let sample = directory.appending(path: "Example File.command")
         launcher.setRows([
             ResultItem(
@@ -101,6 +99,45 @@ enum NativeTests {
         testClipActions(launcher, board: board)
     }
 
+    @MainActor private static func testCalculations(_ launcher: Launcher) {
+        for (start, expected) in [("1/3", "1"), ("10/3", "10")] {
+            launcher.enter(start)
+            launcher.execute(.complete)
+            launcher.enter(launcher.panel.search.stringValue + "*3")
+            precondition(launcher.rows.first?.title == expected)
+        }
+        launcher.enter("1 in to cm")
+        launcher.execute(.complete)
+        precondition(launcher.panel.search.stringValue == "=2.54" && launcher.query.error == nil)
+        for unfinished in ["23*14+", "19.99 *", "2+(", "200/", "1/0"] {
+            launcher.enter(unfinished)
+            precondition(launcher.rows.count == 1 && launcher.rows[0].id == "note")
+            precondition(launcher.footer(launcher.rows[0]).status == "Calculator")
+        }
+        launcher.enter("23*14+5")
+        precondition(launcher.rows.first?.title == "327")
+    }
+
+    @MainActor private static func testSelectedCopy(_ launcher: Launcher, board: NSPasteboard) {
+        // Copy the selected preview text only, even if the active result contains more data.
+        let preview = NSTextView()
+        preview.string = "prefix selected suffix"
+        preview.isEditable = false
+        preview.isSelectable = true
+        launcher.panel.contentView?.addSubview(preview)
+        defer { preview.removeFromSuperview() }
+        precondition(launcher.panel.makeFirstResponder(preview))
+        preview.setSelectedRange(NSRange(location: 7, length: 8))
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+            windowNumber: launcher.panel.windowNumber, context: nil, characters: "c",
+            charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8)
+        guard let event else { preconditionFailure("Missing copy event") }
+        precondition(launcher.handle(event))
+        precondition(launcher.shown && board.string(forType: .string) == "selected")
+        _ = launcher.panel.makeFirstResponder(launcher.panel.search)
+    }
+
     @MainActor private static func testClipActions(_ launcher: Launcher, board: NSPasteboard) {
         let preferences = launcher.preferences
         preferences.clipboardEnabled = true
@@ -110,6 +147,7 @@ enum NativeTests {
             launcher.enter("clip ")
             precondition(launcher.rows.first?.title == message)
         }
+        testSelectedCopy(launcher, board: board)
         launcher.execute(.pin)
         precondition(launcher.rows.first?.badge == "Pinned")
         launcher.move(1)
@@ -138,6 +176,16 @@ enum NativeTests {
         precondition(launcher.rows.first?.id == "note" && preferences.history?.canUndoDelete == true)
         launcher.execute(.undoDelete)
         precondition(launcher.rows.first?.title == "sample-105" && launcher.rows.first?.badge == "Pinned")
+        launcher.enter("clip sample-10")
+        precondition(launcher.rows.first?.title == "sample-105")
+        let next = launcher.rows[1].title
+        launcher.execute(.delete)
+        launcher.execute(.delete)
+        launcher.execute(.undoDelete)
+        precondition(launcher.rows.first?.title == next && preferences.history?.canUndoDelete == true)
+        launcher.execute(.undoDelete)
+        precondition(launcher.rows.first?.title == "sample-105" && launcher.rows.first?.badge == "Pinned")
+        precondition(preferences.history?.canUndoDelete == false)
         launcher.execute(.delete)
         launcher.hide()
         precondition(preferences.history?.canUndoDelete == false)

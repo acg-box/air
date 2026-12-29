@@ -47,6 +47,7 @@ struct Query: Decodable {
     let term: String
     let matches: [String]
     let value: String?
+    let continuation: String?
     let error: String?
 
     static func parse(_ text: String) -> Query {
@@ -55,7 +56,9 @@ struct Query: Decodable {
             let data = Data(bytes: result, count: strlen(result))
             if let query = try? JSONDecoder().decode(Self.self, from: data) { return query }
         }
-        return Query(scope: "all", term: "", matches: [], value: nil, error: "Can’t read this query.")
+        return Query(
+            scope: "all", term: "", matches: [], value: nil, continuation: nil,
+            error: "Can’t read this query.")
     }
 }
 
@@ -185,7 +188,14 @@ final class Commands {
         if let error = query.error, query.matches.isEmpty {
             return [.note(error, "Edit the expression to try again.", symbol: "plus.forwardslash.minus")]
         }
-        if query.term.hasPrefix("=") {
+        if query.scope == "calculator" && !["=", "＝"].contains(query.term) {
+            return [
+                .note(
+                    "Complete the expression", "Type the next number or close the parentheses.",
+                    symbol: "plus.forwardslash.minus")
+            ]
+        }
+        if query.term.hasPrefix("=") || query.term.hasPrefix("＝") {
             return [
                 .note(
                     "Enter an expression", "Try 19.99 × 3, 15% of 80 or 255 to hex",

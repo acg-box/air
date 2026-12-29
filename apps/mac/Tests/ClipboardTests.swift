@@ -23,14 +23,7 @@ func testClipboard() throws {
 
     var history = try openHistory()
     defer { history.stop() }
-    let fm = FileManager.default
-    let folderAttributes = try fm.attributesOfItem(atPath: folder.path)
-    let dbPath = folder.appending(path: "History.sqlite").path
-    let dbAttributes = try fm.attributesOfItem(atPath: dbPath)
-    precondition(folderAttributes[.posixPermissions] as? Int == 0o700)
-    precondition(dbAttributes[.posixPermissions] as? Int == 0o600)
-    let flags = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
-    precondition(flags.isExcludedFromBackup == true)
+    try checkHistoryPermissions(folder)
     write("before opt-in")
     history.poll()
     history.start()
@@ -120,6 +113,41 @@ func testClipboard() throws {
     precondition(history.count == 0 && board.changeCount == lastChange)
     history.start()
     try testBackgroundSearch(history, board: board, folder: folder)
+    try testDeletionHistory(history, board: board)
+}
+
+private func checkHistoryPermissions(_ folder: URL) throws {
+    let fm = FileManager.default
+    let folderAttributes = try fm.attributesOfItem(atPath: folder.path)
+    let dbPath = folder.appending(path: "History.sqlite").path
+    let dbAttributes = try fm.attributesOfItem(atPath: dbPath)
+    precondition(folderAttributes[.posixPermissions] as? Int == 0o700)
+    precondition(dbAttributes[.posixPermissions] as? Int == 0o600)
+    let flags = try folder.resourceValues(forKeys: [.isExcludedFromBackupKey])
+    precondition(flags.isExcludedFromBackup == true)
+}
+
+@MainActor private func testDeletionHistory(_ history: ClipboardHistory, board: NSPasteboard) throws {
+    history.start()
+    history.maxItems = 50
+    for index in 1...22 {
+        board.clearContents()
+        precondition(board.setString("copy-\(index)", forType: .string))
+        history.poll()
+    }
+    let saved = history.search("copy-")
+    precondition(saved.count == 22)
+    for item in saved { try history.delete(item.id) }
+    precondition(history.count == 0)
+    for _ in 0..<20 { try history.undoDelete() }
+    precondition(history.count == 20 && !history.canUndoDelete)
+    precondition(history.search("copy-22").isEmpty && history.search("copy-21").isEmpty)
+    let current = history.search("copy-20")
+    guard let item = current.first else { preconditionFailure("The last undo failed") }
+    try history.delete(item.id)
+    try history.clear(includingPinned: true)
+    try history.undoDelete()
+    precondition(history.count == 0 && !history.canUndoDelete)
 }
 
 @MainActor private func testBackgroundSearch(_ history: ClipboardHistory, board: NSPasteboard, folder: URL)
@@ -143,7 +171,12 @@ func testClipboard() throws {
         hits = await history.searchAsync("row3")
     }
     waitFor { hits != nil }
-    precondition(hits?.count == 1 && hits?.first?.title.contains("row3") == true)
+    guard let first = hits?.first else { preconditionFailure("No history match") }
+    precondition(hits?.count == 1 && first.isTruncated && first.title.contains("row3"))
+    var loaded: String?
+    Task { [history] in loaded = await history.loadFullText(first.id) }
+    waitFor { loaded != nil }
+    precondition(loaded == block + "row3")
     precondition(history.statusMessage == nil)
     try history.clear(includingPinned: true)
     precondition(!history.prefersBackgroundSearch)
@@ -205,7 +238,7 @@ func testClipboard() throws {
     let long = String(repeating: "abc", count: 5_000) + "\nneedle"
     copy(long)
     let item = history.search("needle")[0]
-    precondition(item.text?.count == 2_048 && item.title.contains("needle"))
+    precondition(item.text?.count == 2_048 && item.isTruncated && item.title.contains("needle"))
     let text = try history.fullText(item.id)
     precondition(text == long)
     try history.restore(item.id)

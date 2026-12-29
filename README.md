@@ -45,7 +45,7 @@ Air leaves other apps’ settings alone.
 | Type | Result |
 | --- | --- |
 | `200 + 10%`, `15% of 80`, `255 to hex` | Press Return to copy the result or Tab to continue the calculation. |
-| `clip invoice` | Preview saved items. Use ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete the entry. Press ⌘Z within eight seconds to undo a deletion before you edit or dismiss the search. |
+| `clip invoice` | Preview saved items. Use ⌥↑ or ⌥↓ to scroll, ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete. |
 | `df apple`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
 | `toggle`, `dark`, `light` | Change the macOS appearance. **Settings → General** controls the appearance of Air separately. |
@@ -77,6 +77,9 @@ system defaults. A call app can choose a device of its own.
 - Return pastes into the previous app when Air has Accessibility access.
   Otherwise Air copies the item. Press ⌘V to paste it. If macOS blocks
   recording, check **Privacy & Security → Paste from Other Apps**.
+- Press ⌘Z to undo recent deletions in reverse order. Air can hold up
+  to 20 deleted items or 32 MiB in memory. Each expires after eight seconds.
+  Editing the query or closing the panel ends undo for that search.
 - Air skips marked private or temporary items. Apps can copy sensitive
   content without a marker. Exclude those apps in **Settings → Clipboard**
   or pause recording from the menu bar before copying a secret.

@@ -24,6 +24,14 @@ Send the list only the text and image references it needs for display.
 Recheck the selected item before acting on a response from the view.
 Keep usage counts on the Mac. Do not store queries in the ranking model.
 
+Keep a partial expression in the calculator while the user types.
+Use a short decimal result for display and copy. Use the full decimal
+value when Tab starts the next calculation. This avoids a second rounding
+step between operations.
+
+Use a compact settings panel with scrollable forms. A resizable document
+window can take over a large tile in a window manager.
+
 ## Keep the microphone connected
 
 Treat the input and output as independent ordered lists of stable device
@@ -39,6 +47,7 @@ app can still select an individual device instead of the default.
 Start capture only after the user turns it on. Limit retention and size.
 Exclude concealed and temporary data and let users exclude applications.
 A copied item remains usable when Accessibility permission is unavailable.
-A single deletion can be undone for eight seconds. Keep that item only
-in memory and discard it when the query changes or the panel closes.
+Keep recent deletions in memory for eight seconds each. Bound the undo
+history by count and size. Discard it when the query changes or the
+panel closes.
 Use a private pasteboard for automated tests.

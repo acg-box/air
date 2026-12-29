@@ -156,19 +156,17 @@ import SwiftUI
     private func showSettings(_ tab: SettingsTab) {
         preferences.settingsTab = tab
         if settings == nil {
-            let window = NSWindow(
+            let window = NSPanel(
                 contentRect: NSRect(x: 0, y: 0, width: 590, height: 500),
-                styleMask: [.titled, .closable, .resizable, .miniaturizable],
-                backing: .buffered, defer: false)
+                styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.hidesOnDeactivate = false
             window.isReleasedWhenClosed = false
             window.title = "Air Settings"
             let content = NSHostingView(rootView: SettingsView(preferences: preferences))
             content.sizingOptions = []
             window.contentView = content
             window.setContentSize(NSSize(width: 590, height: 500))
-            window.contentMinSize = NSSize(width: 550, height: 420)
             window.center()
-            window.setFrameAutosaveName("Air Settings")
             settings = window
         }
         NSApp.activate()

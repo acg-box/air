@@ -46,8 +46,19 @@ extension Launcher {
             move(text == "n" ? 1 : -1)
             return true
         }
+        let hasPreview =
+            (query.scope == "dictionary" || query.scope == "clipboard")
+            && rows.indices.contains(selected) && rows[selected].preview != nil
+        if hasPreview && flags == .option && (key == kVK_UpArrow || key == kVK_DownArrow) {
+            if key == kVK_UpArrow {
+                panel.readingText?.scrollPageUp(nil)
+            } else {
+                panel.readingText?.scrollPageDown(nil)
+            }
+            return true
+        }
         guard flags.isEmpty else { return false }
-        if query.scope == "dictionary" && rows.first?.preview != nil {
+        if hasPreview && rows.count == 1 {
             switch key {
             case kVK_UpArrow:
                 panel.readingText?.scrollLineUp(nil)
@@ -60,6 +71,12 @@ extension Launcher {
                 return true
             case kVK_PageDown:
                 panel.readingText?.scrollPageDown(nil)
+                return true
+            case kVK_Home:
+                panel.readingText?.scrollToBeginningOfDocument(nil)
+                return true
+            case kVK_End:
+                panel.readingText?.scrollToEndOfDocument(nil)
                 return true
             default: break
             }
@@ -130,7 +147,7 @@ extension Launcher {
             switch item.action {
             case .input(let text): enter(text)
             case .copy(let result) where item.id == "answer":
-                enter("=" + result.prefix(while: { !$0.isWhitespace }))
+                enter("=" + (query.continuation ?? String(result.prefix(while: { !$0.isWhitespace }))))
             case .launch: enter(item.title)
             case .file(let url, let reveal):
                 let path = url.path + (url.hasDirectoryPath && !url.path.hasSuffix("/") ? "/" : "")

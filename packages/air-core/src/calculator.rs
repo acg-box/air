@@ -12,10 +12,21 @@ const DIV_ZERO: Problem = Problem::Invalid("Cannot divide by zero.");
 const CURRENCIES: [char; 4] = ['$', '€', '£', '¥'];
 const SYNTAX: Problem = Problem::Invalid("Check the operators and parentheses.");
 
-enum Problem {
+#[derive(Debug)]
+pub(crate) enum Problem {
 	Search,
 	Incomplete,
 	Invalid(&'static str),
+}
+
+pub(crate) struct Answer {
+	pub(crate) value: String,
+	pub(crate) continuation: String,
+}
+impl Answer {
+	fn decimal(value: Decimal) -> Self {
+		Self { value: display(value), continuation: value.normalize().to_string() }
+	}
 }
 
 struct Parser<'a> {
@@ -23,11 +34,15 @@ struct Parser<'a> {
 	calculating: bool,
 }
 impl<'a> Parser<'a> {
-	fn preview(&mut self) -> Evaluation<String> {
+	fn preview(&mut self) -> Evaluation<Answer> {
 		let (value, _) = self.expression(0, 0)?;
 
 		if self.rest.is_empty() {
-			return if self.calculating { Ok(display(value)) } else { Err(Problem::Search) };
+			return if self.calculating {
+				Ok(Answer::decimal(value))
+			} else {
+				Err(Problem::Search)
+			};
 		}
 		if self.rest.starts_with(')') {
 			return Err(SYNTAX);
@@ -137,6 +152,9 @@ impl<'a> Parser<'a> {
 
 		let Some(rest) = self.rest.trim_start().strip_prefix('(') else {
 			return if self.rest.is_empty() {
+				// A trailing unknown name can be a search such as "1-Password2".
+				self.calculating = false;
+
 				Err(Problem::Incomplete)
 			} else if self.calculating && self.rest.starts_with([')', '*', '/', '^', '%']) {
 				Err(SYNTAX)
@@ -241,13 +259,17 @@ impl<'a> Parser<'a> {
 	}
 }
 
-/// Return a copyable result, leaving searches and incomplete expressions alone.
-pub(crate) fn calculate(query: &str) -> Result<Option<String>, String> {
+/// Keep the full decimal for the next expression, even when rounding the preview.
+pub(crate) fn calculate(query: &str) -> Evaluation<Answer> {
 	let query = query.trim();
 	let explicit = query.starts_with(['=', '＝']);
 
 	if query.len() > 1_024 {
-		return if explicit { Err("Use a shorter expression.".into()) } else { Ok(None) };
+		return if explicit {
+			Err(Problem::Invalid("Use a shorter expression."))
+		} else {
+			Err(Problem::Search)
+		};
 	}
 
 	let input = normalize(query);
@@ -259,7 +281,7 @@ pub(crate) fn calculate(query: &str) -> Result<Option<String>, String> {
 			|| !query.contains(|c: char| {
 				c.is_ascii_digit() || matches!(c, 'π' | '(' | '+' | '-' | '*' | '/' | '^')
 			})) {
-		return Ok(None);
+		return Err(Problem::Search);
 	}
 
 	let mut symbols = query.chars().filter(|c| CURRENCIES.contains(c));
@@ -267,16 +289,20 @@ pub(crate) fn calculate(query: &str) -> Result<Option<String>, String> {
 	if let Some(first) = symbols.next()
 		&& symbols.any(|c| c != first)
 	{
-		return Ok(None);
+		return Err(Problem::Search);
 	}
 
 	let mut parser = Parser { rest: query, calculating: explicit };
 
 	match parser.preview() {
-		Ok(result) => Ok(Some(result)),
-		Err(Problem::Invalid(message)) => Err(message.into()),
-		Err(Problem::Search) if explicit => Err("Check the expression.".into()),
-		Err(Problem::Search | Problem::Incomplete) => Ok(None),
+		Err(Problem::Search) if explicit => Err(Problem::Invalid("Check the expression.")),
+		// Wait for a numeric operand before treating an opening parenthesis as math.
+		Err(Problem::Incomplete)
+			if !explicit
+				&& (!parser.calculating
+					|| !query.contains(|c: char| c.is_ascii_digit() || c == 'π')) =>
+			Err(Problem::Search),
+		other => other,
 	}
 }
 
@@ -412,7 +438,7 @@ fn display(value: Decimal) -> String {
 	value.round_dp(15 + value.scale().saturating_sub(digits)).normalize().to_string()
 }
 
-fn convert(value: Decimal, suffix: &str) -> Evaluation<String> {
+fn convert(value: Decimal, suffix: &str) -> Evaluation<Answer> {
 	let mut words = suffix.split_whitespace();
 	let from = words.next().ok_or(Problem::Search)?;
 	let connector = matches!(from, "to" | "in");
@@ -432,7 +458,9 @@ fn convert(value: Decimal, suffix: &str) -> Evaluation<String> {
 			return Err(Problem::Invalid("Use a whole number for base conversion."));
 		}
 
-		return Ok(if value < Decimal::ZERO { format!("-{digits}") } else { digits });
+		let value = if value < Decimal::ZERO { format!("-{digits}") } else { digits };
+
+		return Ok(Answer { continuation: value.clone(), value });
 	}
 	if !matches!(next, "to" | "in") {
 		return Err(Problem::Search);
@@ -459,8 +487,12 @@ fn convert(value: Decimal, suffix: &str) -> Evaluation<String> {
 		_ if factor == divisor => value,
 		_ => binary(b'/', binary(b'*', value, factor)?, divisor)?,
 	};
+	let mut answer = Answer::decimal(result);
 
-	Ok(format!("{} {to}", display(result)))
+	answer.value.push(' ');
+	answer.value.push_str(to);
+
+	Ok(answer)
 }
 
 fn unit(name: &str) -> Option<(&'static str, Decimal)> {
@@ -499,12 +531,16 @@ fn unit(name: &str) -> Option<(&'static str, Decimal)> {
 
 #[cfg(test)]
 mod tests {
-	use crate::calculator;
+	use crate::calculator::{self, Problem};
 
 	fn check(cases: &[(&str, &str)]) {
 		for (query, expected) in cases {
-			assert_eq!(calculator::calculate(query), Ok(Some((*expected).into())), "{query}");
+			assert_eq!(calculator::calculate(query).unwrap().value, *expected, "{query}");
 		}
+	}
+
+	fn check_invalid(query: &str) {
+		assert!(matches!(calculator::calculate(query), Err(Problem::Invalid(_))), "{query}");
 	}
 
 	#[test]
@@ -571,7 +607,7 @@ mod tests {
 			"acos(0)",
 			"atan(1)*2",
 		] {
-			assert!(calculator::calculate(&format!("tan({angle})")).is_err(), "{angle}");
+			check_invalid(&format!("tan({angle})"));
 		}
 
 		check(&[
@@ -633,7 +669,10 @@ mod tests {
 			"1 in to",
 			"20% of",
 		] {
-			assert_eq!(calculator::calculate(term), Ok(None), "{term}");
+			assert!(
+				matches!(calculator::calculate(term), Err(Problem::Search | Problem::Incomplete)),
+				"{term}"
+			);
 		}
 	}
 
@@ -664,12 +703,12 @@ mod tests {
 			"exp(1000000)",
 			"exp(-1000000)",
 		] {
-			assert!(calculator::calculate(query).is_err(), "{query}");
+			check_invalid(query);
 		}
 
-		assert!(calculator::calculate(&format!("={}1", "(".repeat(40))).is_err());
-		assert!(calculator::calculate(&format!("={}1", "-".repeat(40))).is_err());
-		assert!(calculator::calculate(&format!("={}1", "1^".repeat(40))).is_err());
-		assert!(calculator::calculate(&format!("={}1", "1+".repeat(512))).is_err());
+		check_invalid(&format!("={}1", "(".repeat(40)));
+		check_invalid(&format!("={}1", "-".repeat(40)));
+		check_invalid(&format!("={}1", "1^".repeat(40)));
+		check_invalid(&format!("={}1", "1+".repeat(512)));
 	}
 }

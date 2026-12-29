@@ -9,6 +9,7 @@ struct ClipboardEntry: Identifiable, Sendable {
     let kind: Kind
     let title: String
     let text: String?
+    let isTruncated: Bool
     let date: Date
     let source: String?
     let isPinned: Bool

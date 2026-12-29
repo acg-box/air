@@ -60,6 +60,9 @@ struct ReadingPane: View {
     var bodyText: String?
     var image: NSImage?
     var mounted: (NSTextView) -> Void = { _ in }
+    var longEntry: Int64?
+    var load: (@MainActor (Int64) async -> String?)?
+    @State private var fullText: (id: Int64, text: String)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -67,11 +70,19 @@ struct ReadingPane: View {
             if let image {
                 Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 8))
             } else if let bodyText {
-                PreviewText(text: bodyText, mounted: mounted)
+                let text = fullText?.id == longEntry ? fullText?.text ?? bodyText : bodyText
+                PreviewText(text: text, mounted: mounted)
             }
             Spacer(minLength: 0)
         }
         .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .task(id: longEntry) {
+            fullText = nil
+            guard let longEntry else { return }
+            do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
+            guard let text = await load?(longEntry), !Task.isCancelled else { return }
+            fullText = (longEntry, text)
+        }
     }
 }
 
@@ -104,9 +115,17 @@ private struct PreviewText: NSViewRepresentable {
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         guard let view = scroll.documentView as? NSTextView, view.string != text else { return }
+        let expanding = !view.string.isEmpty && text.hasPrefix(view.string)
+        let range = view.selectedRange()
+        let origin = scroll.contentView.bounds.origin
         view.string = text
-        view.setSelectedRange(NSRange(location: 0, length: 0))
-        view.scrollToBeginningOfDocument(nil)
+        if expanding {
+            view.setSelectedRange(range)
+            scroll.contentView.scroll(to: origin)
+        } else {
+            view.setSelectedRange(NSRange(location: 0, length: 0))
+            view.scrollToBeginningOfDocument(nil)
+        }
     }
 }
 

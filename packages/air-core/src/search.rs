@@ -1,7 +1,7 @@
 //! Interpret shortcuts before ranking. Never send a partial query to an external service.
 use serde::{Deserialize, Serialize};
 
-use crate::calculator;
+use crate::calculator::{self, Problem};
 
 #[derive(Deserialize)]
 pub(crate) struct Candidate {
@@ -27,8 +27,9 @@ impl Candidate {
 			});
 		}
 
-		let primary = score(&self.name, query);
-		let alias = self.aliases.iter().filter_map(|a| score(a, query)).max().map(|n| n - 28);
+		let primary = score(&self.name, query, self.app);
+		let alias =
+			self.aliases.iter().filter_map(|a| score(a, query, false)).max().map(|n| n - 28);
 		let quality = primary.max(alias)?;
 		let frequency = self.uses.saturating_add(1).ilog2().min(6) as i32;
 
@@ -165,11 +166,22 @@ impl Index {
 		}
 		if query.len() <= 4_096 {
 			match calculator::calculate(query) {
-				Ok(value) => response.value = value,
-				Err(error) => response.error = Some(error),
+				Ok(answer) => {
+					response.value = Some(answer.value);
+					response.continuation = Some(answer.continuation);
+
+					return response;
+				},
+				Err(Problem::Incomplete) => {
+					response.scope = "calculator";
+
+					return response;
+				},
+				Err(Problem::Invalid(message)) => response.error = Some(message.into()),
+				Err(Problem::Search) => {},
 			}
 		}
-		if query.len() <= 512 && response.value.is_none() && !query.starts_with('=') {
+		if query.len() <= 512 && !query.starts_with(['=', '＝']) {
 			response.matches = self.ranked(query);
 		}
 
@@ -183,19 +195,21 @@ pub(crate) struct Response<'a> {
 	term: &'a str,
 	matches: Vec<&'a str>,
 	value: Option<String>,
+	continuation: Option<String>,
 	error: Option<String>,
 }
 
 // Keep exact short names above popularity. Count words and acronym boundaries
 // before falling back to an ordered subsequence.
-fn score(label: &str, needle: &str) -> Option<i32> {
+fn score(label: &str, needle: &str, app_name: bool) -> Option<i32> {
 	let penalty = i32::try_from(label.len().saturating_sub(needle.len()).min(25)).ok()?;
 
 	if label == needle {
 		return Some(1_000);
 	}
 	if label.starts_with(needle) {
-		return Some(800 - penalty);
+		// Let a close app prefix beat a slightly shorter command before either is used.
+		return Some(800 - penalty + if app_name { 4 } else { 0 });
 	}
 
 	if let Some(at) = label.find(needle) {
@@ -318,6 +332,91 @@ mod tests {
 		}
 
 		assert_eq!(index.query("file:///Applications").scope, "files");
+	}
+
+	#[test]
+	fn prefers_a_close_app_prefix_until_the_user_chooses_a_command() {
+		let index = |uses| {
+			let mut command = entry("Calculate", &["=", "calculator", "math"], uses);
+
+			command.app = false;
+
+			Index::build(vec![command, entry("Calculator", &[], 0)])
+		};
+		let fresh = index(0);
+
+		assert_eq!(fresh.query("calc").matches, ["Calculator", "Calculate"]);
+		assert_eq!(fresh.query("calculate").matches[0], "Calculate");
+		assert_eq!(fresh.query("calculator").matches[0], "Calculator");
+		assert_eq!(index(1).query("calc").matches[0], "Calculate");
+	}
+
+	#[test]
+	fn continues_with_full_precision_and_without_unit_labels() {
+		let index = Index::default();
+
+		for (query, display, continuation, suffix, expected) in [
+			("1/3", "0.333333333333333", "0.3333333333333333333333333333", "*3", "1"),
+			("20 min to h", "0.333333333333333 h", "0.3333333333333333333333333333", "*60", "20"),
+			("255 to hex", "0xff", "0xff", "+1", "256"),
+			("-255 to octal", "-0o377", "-0o377", "+1", "-254"),
+		] {
+			let result = index.query(query);
+
+			assert_eq!(result.value.as_deref(), Some(display), "{query}");
+			assert_eq!(result.continuation.as_deref(), Some(continuation), "{query}");
+
+			let next = format!("={}{suffix}", result.continuation.unwrap());
+
+			assert_eq!(index.query(&next).value.as_deref(), Some(expected), "{next}");
+		}
+	}
+
+	#[test]
+	fn stays_in_the_calculator_between_operands() {
+		let index = Index::default();
+
+		for query in ["23*", "23*14+", "2+(", "19.99 *", "200/", "(1+2", "２＋", "=", "=sin("] {
+			let result = index.query(query);
+
+			assert_eq!(result.scope, "calculator", "{query}");
+			assert!(result.matches.is_empty() && result.error.is_none(), "{query}");
+			assert!(result.value.is_none() && result.continuation.is_none(), "{query}");
+		}
+		for (query, expected) in [("23*1", "23"), ("23*14", "322"), ("23*14+5", "327")] {
+			assert_eq!(index.query(query).value.as_deref(), Some(expected), "{query}");
+		}
+	}
+
+	#[test]
+	fn preserves_non_math_searches_and_exact_app_names() {
+		let index = Index::build(vec![entry("1Password", &[], 0), entry("2+", &[], 0)]);
+
+		for query in [
+			"23",
+			"19.99",
+			"-",
+			"Air",
+			"Air(",
+			"1-Password",
+			"1-Password2",
+			"1Password",
+			"2+",
+			"192.0.2.1",
+			"example.com/",
+			"https://example.com/2+",
+			"2.3.4",
+			"2 days ago",
+		] {
+			let result = index.query(query);
+
+			assert_eq!(result.scope, "all", "{query}");
+			assert!(result.error.is_none() && result.value.is_none(), "{query}");
+			assert!(result.continuation.is_none(), "{query}");
+		}
+
+		assert_eq!(index.query("2+").matches, ["2+"]);
+		assert_eq!(index.query("1P").matches, ["1Password"]);
 	}
 
 	#[test]

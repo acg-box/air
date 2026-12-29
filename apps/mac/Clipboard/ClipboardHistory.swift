@@ -15,9 +15,8 @@ final class ClipboardHistory {
     private let board: NSPasteboard
     private let thumbnails = NSCache<NSNumber, NSImage>()
     @ObservationIgnored private var pending: [Int64] = []
-    @ObservationIgnored private var deleted: ClipboardStore.Deletion?
-    @ObservationIgnored private var forgetDeletion: Task<Void, Never>?
-    var canUndoDelete: Bool { deleted != nil }
+    @ObservationIgnored private var deletions: [(id: Int64, item: ClipboardStore.Deletion)] = []
+    var canUndoDelete: Bool { !deletions.isEmpty }
     @ObservationIgnored private var loading = false
     @ObservationIgnored private var failedImages: Set<Int64> = []
     @ObservationIgnored private var trimRevision = 0
@@ -253,6 +252,10 @@ final class ClipboardHistory {
         try store.read(id).content.text
     }
 
+    func loadFullText(_ id: Int64) async -> String? {
+        try? await reader.fullText(id)
+    }
+
     /// Call only for visible rows. Decode the full-size source off the main thread,
     /// one at a time. A pending request uses an ordinary image icon in the list.
     func thumbnail(_ id: Int64) -> NSImage? {
@@ -295,12 +298,16 @@ final class ClipboardHistory {
     }
 
     func delete(_ id: Int64) throws {
-        deleted = try store.delete(id)
-        forgetDeletion?.cancel()
-        forgetDeletion = Task { @MainActor [weak self] in
-            do { try await Task.sleep(for: .seconds(8)) } catch { return }
-            self?.discardDeletion()
-            self?.onChange?()
+        deletions.append((id, try store.delete(id)))
+        // The task retains the ID only. Clearing the search releases all deleted payloads.
+        while deletions.count > 20 || deletions.reduce(0, { $0 + $1.item.content.data.count }) > 32 << 20 {
+            deletions.removeFirst()
+        }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(8))
+            guard let self, let index = self.deletions.firstIndex(where: { $0.id == id }) else { return }
+            self.deletions.remove(at: index)
+            if !self.canUndoDelete { self.onChange?() }
         }
         thumbnails.removeObject(forKey: NSNumber(value: id))
         pending.removeAll { $0 == id }
@@ -309,19 +316,15 @@ final class ClipboardHistory {
     }
 
     func undoDelete() throws {
-        guard let deleted else { return }
+        guard let deleted = deletions.last?.item else { return }
         try store.save(
             deleted.content, app: deleted.app, bundle: deleted.bundle, at: deleted.copied,
             limits: limits(at: .now), restoringPin: deleted.pinned)
-        discardDeletion()
+        deletions.removeLast()
         try refresh()
     }
 
-    func discardDeletion() {
-        forgetDeletion?.cancel()
-        forgetDeletion = nil
-        deleted = nil
-    }
+    func discardDeletion() { deletions.removeAll() }
 
     private func clearThumbnails() {
         thumbnails.removeAllObjects()

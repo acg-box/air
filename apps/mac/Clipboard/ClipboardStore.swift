@@ -219,7 +219,7 @@ final class ClipboardStore {
 
         init(path: String) { self.path = path }
 
-        func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
+        private func connection() throws -> ClipboardStore {
             try Task.checkCancellation()
             if store == nil {
                 let reader = try ClipboardStore(path: path, mode: SQLITE_OPEN_READONLY)
@@ -227,7 +227,15 @@ final class ClipboardStore {
                 store = reader
             }
             guard let store else { throw ClipboardError.storage }
-            return try store.search(query, limit: limit, offset: offset)
+            return store
+        }
+
+        func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
+            try connection().search(query, limit: limit, offset: offset)
+        }
+
+        func fullText(_ id: Int64) throws -> String? {
+            try connection().read(id).content.text
         }
     }
 
@@ -251,7 +259,7 @@ final class ClipboardStore {
         try run(
             """
             SELECT id,format,title,source,copied,pinned,
-                CASE WHEN format=?1 THEN substr(payload,1,8192) END, \(context)
+                CASE WHEN format=?1 THEN substr(payload,1,8192) END, \(context), length(payload)
             FROM clips \(filter) ORDER BY pinned DESC,copied DESC,id DESC LIMIT ? OFFSET ?
             """, values
         ) { row in
@@ -264,7 +272,9 @@ final class ClipboardStore {
                 ClipboardEntry(
                     id: sqlite3_column_int64(row, 0), kind: kind,
                     title: hit.isEmpty ? string(row, 2) : "… " + hit,
-                    text: preview, date: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
+                    text: preview,
+                    isTruncated: kind == .text && (preview?.utf8.count ?? 0) < sqlite3_column_int(row, 8),
+                    date: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
                     source: app.isEmpty ? nil : app, isPinned: sqlite3_column_int(row, 5) != 0
                 ))
         }

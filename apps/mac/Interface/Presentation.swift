@@ -18,7 +18,8 @@ extension Launcher {
             case "files", "reveal": "folder"
             case "timestamp": "clock"
             case "ip": "network"
-            default: query.value == nil ? "magnifyingglass" : "plus.forwardslash.minus"
+            case "calculator": "plus.forwardslash.minus"
+            default: query.value == nil && query.error == nil ? "magnifyingglass" : "plus.forwardslash.minus"
             }
         let definition = query.scope == "dictionary" ? item.preview.map(DictionaryLookup.preview) : nil
         panel.layout(
@@ -33,6 +34,15 @@ extension Launcher {
         if case .clip(let entry) = item.action {
             reading.title = entry.subtitle
             reading.bodyText = entry.text ?? entry.title
+            if let text = entry.text,
+                entry.isTruncated || text.count > 480 || text.filter({ $0 == "\n" }).count > 11
+            {
+                reading.title += " · ⌥↑↓ Scroll"
+            }
+            if entry.isTruncated {
+                reading.longEntry = entry.id
+                reading.load = { [weak self] id in await self?.preferences.history?.loadFullText(id) }
+            }
             if entry.kind == .image { reading.image = preferences.history?.thumbnail(entry.id) }
         } else if let definition {
             reading.bodyText = definition
@@ -52,16 +62,24 @@ extension Launcher {
         var status =
             switch query.scope {
             case "clipboard": historyStatus
-            case "processes": "Processes · " + count
-            case "applications": "Running Apps · " + count
+            case "processes": item.id == "note" ? "Processes" : "Processes · " + count
+            case "applications": item.id == "note" ? "Running Apps" : "Running Apps · " + count
             case "input": "Audio Input"
             case "output": "Audio Output"
             case "dictionary": item.preview == nil ? "Dictionary" : "Dictionary · ↑↓ Scroll"
             case "spelling": "Spelling"
-            case "files", "reveal": "Files · " + count
+            case "files", "reveal": item.id == "note" ? "Files" : "Files · " + count
+            case "calculator": "Calculator"
             case "timestamp": "Timestamp"
             case "ip": "Local IPv4"
-            default: query.term.isEmpty ? "Air  " + preferences.label("search") : count
+            default:
+                if item.id == "note", query.error != nil || query.term.hasPrefix("=") {
+                    "Calculator"
+                } else if query.term.isEmpty {
+                    "Air  " + preferences.label("search")
+                } else {
+                    item.id == "note" ? "Air" : count
+                }
             }
         var warning = false
         var hints = [Hint]()
