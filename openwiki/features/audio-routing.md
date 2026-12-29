@@ -5,19 +5,21 @@ description: Configure separate input and output priorities and diagnose a devic
 tags: [audio, microphone, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:35:42.195Z
+    at: 2026-12-29T20:03:16.718Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
   - id: openwiki-source-a7e31887b2d16b0d621e993e
     resource: repo://apps/mac/Audio/CoreAudioRouting.swift
+  - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
+    resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+generated: { by: "codex", at: "2026-12-29T20:03:16.718Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -27,10 +29,16 @@ Press ⌃ ⌥ I, select the USB microphone, and press ⌘P. Check that it shows
 headphones should take over the speakers automatically. Air controls the
 Mac defaults. A conferencing app can choose its own microphone.
 
+Air lists the current device first among unpinned devices. **Use & Pin**
+changes the default immediately. **Unpin & Switch** removes the current
+pin and switches to the next available one.
+
 ## Add a fallback
 
-Pin another input. It goes to the end of the saved order. In **Settings →
-Audio**, use the arrows to change that order. Air uses the first connected
+Use **Pin as Fallback** to add an input to the end of the saved order.
+If the earlier pins are offline, **Use & Pin as Fallback** selects that
+input immediately. In **Settings → Audio**, use the arrows to change the
+order. Air uses the first connected
 pin and leaves the Mac default alone if all pins disconnect. An offline
 pin keeps its position. You can still remove it if the audio service is
 unavailable.
