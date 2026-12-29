@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:35:42.195Z
+    at: 2026-12-29T19:47:45.684Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -17,11 +17,17 @@ sources:
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
     resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-99041f0b0d12d0599efc48e1
+    resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
+  - id: openwiki-source-63bd57d552ab25cab3f8a1cc
+    resource: repo://apps/mac/Tests/ClipboardTests.swift
+  - id: openwiki-source-64d51a77d627f4d89abc9113
+    resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+generated: { by: "codex", at: "2026-12-29T19:47:45.684Z" }
 ---
 
 # Manage local clipboard history
@@ -48,14 +54,20 @@ separate encryption. Disabling recording keeps earlier copies. Use
 Search ignores case, diacritics, and character width. Each term must
 match. The list shows pinned items first, then recent copies. For large
 histories a separate read-only connection can abandon an old query.
-The preview can show only part of a long item. Restore reads the full
-payload.
+The list loads a short preview. When you stop on a long text entry, Air
+loads the full text for that item in the background. Use ⌥↑ or ⌥↓ to
+scroll the preview. Select part of a preview and press ⌘C to copy only
+that part.
 
 Use ⌘P to pin or unpin an entry. The default limits are 5,000 items and
 30 days. The store also accounts for the space used by content and search
 data. It removes old unpinned items first. If pins fill the limit, unpin
-some entries to make space. Use ⌘⌫ to delete one entry. While **Undo**
-is visible, ⌘Z can recover a deletion in the current search.
+some entries to make space.
+
+Use ⌘⌫ to delete one entry. While **Undo** is visible, press ⌘Z to
+restore recent deletions in reverse order. Air keeps up to 20 deleted
+items or 32 MiB in memory. Each item expires after eight seconds. Editing
+the query, closing the panel, or clearing history ends this recovery.
 
 ## Paste into the original app
 

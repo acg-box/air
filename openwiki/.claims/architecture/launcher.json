@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6c61d5b3bbde7946883788d4eefffb2f551453f8686b61695abea2792664a2ed",
+  "pageVersion": "sha256:54f2703b68aa14db17173f8087673003097256f85edc30d5113f1dd46279b600",
   "claims": [
     {
       "id": "claim_8c54e04d95974770acc741c28dfec74c",
@@ -21,8 +21,8 @@
       "statement": "The Rust engine checks installed names before keyword routing and evaluates calculations for ordinary queries.",
       "evidence": [
         {
-          "resource": "repo://packages/air-core/src/search.rs#L71-L178",
-          "version": "repo-lines-v1:sha256:cabe6eb5936f80ea23d5fd29920d436266bc3f781427b34883b4617c5c5032c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTk2MWU3YjY4YWIzNzY0MGQ0ZjlhYmU2Yzg4ZDRhYTEyMWFkODRjNzU4MTU2NGIxYjdjMTA3NzgxMTQ4YWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNDc3ZTUxN2Y2NzZkZTUxMGVmZjIzMTNkZDkxMWRiNWExYTNlZjUzYmYzODIyMmZmNDY3NGEwNjhiNGJjNTkxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2FmNTllMmE0ZjYwNTUxNmU1ZWE1M2IyMDkwYzNiZWMyMmU4MTliZDVkZjc4ZWJkNGM3MTFlMmEwYTRlZWQxIn0"
+          "resource": "repo://packages/air-core/src/search.rs#L72-L189",
+          "version": "repo-lines-v1:sha256:d99c6c3791524da0d1c0960e1c8de15d824cc682a8bf94dd4050d2018deb4125:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTk2MWU3YjY4YWIzNzY0MGQ0ZjlhYmU2Yzg4ZDRhYTEyMWFkODRjNzU4MTU2NGIxYjdjMTA3NzgxMTQ4YWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI2N2NkYTgyZGE2MDYyMzhlMDVlNjIzOTk1NjljNWVlMDM5OTM0MTk2NDhhZTVkNDNhMmJmOGNkNjM0N2Y4MjYzIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNDc3ZTUxN2Y2NzZkZTUxMGVmZjIzMTNkZDkxMWRiNWExYTNlZjUzYmYzODIyMmZmNDY3NGEwNjhiNGJjNTkxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJmNGIzMjJjNjA4NTg1OTY2ZmVhYThmNzM3Y2I2YjQ5NDRjZDBlNDE0YmQ1ZDMxNTU1NTc2YTFhNGEwZDc2YzMxIn0"
         }
       ]
     },
@@ -31,7 +31,7 @@
       "statement": "Air records the frequency and recency of eligible results locally and excludes destructive commands.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/Commands.swift#L85-L103",
+          "resource": "repo://apps/mac/Host/Commands.swift#L88-L106",
           "version": "repo-lines-v1:sha256:6b119c015aa48cdbd6896fd3fb081fb17cfffea0eda1ed194ddaee96da7e0571:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjdiOGY3YTUwMGFjNGZiNjhkZDdlZDg0ZWMyY2EzMGMxYTE2MjdjZWM5OGEyYTRmMjdkMzhmN2Y4YzFiYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMDM0YmFlYjZjMTY5ZDEzNjYxMjBjNDM5YmZkOWIxZTYwMDE4OGI4N2FlN2MwNjU0ZjZiYmRjMDhjMWE0YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NmNjYWJhNDFjMTU5MzRmOTI5ODI1MjZjNjY4MjEzNzAxMzZiZDUyOTc0Zjc5ZjE5N2U2NWQxOTI3MDEyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ODIyYWZhY2M1NjNjYWI3MmYzYzRlZWQ5ZGM4YzZlN2EwMzU3NDZkZjg0NjJkOGJjNTBlY2U5ZDFkMjdhMjgifQ"
         },
         {
@@ -91,11 +91,11 @@
       "statement": "Process termination and Empty Trash have a cancelable confirmation step.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/Execution.swift#L176-L211",
+          "resource": "repo://apps/mac/Host/Execution.swift#L193-L228",
           "version": "repo-lines-v1:sha256:5b152d116b4499c3b347494e3e46919e78d9116b4cfd039293e5ad39b359a52e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDk2MmM0ZjYwYTU0MWZjMzFkMDgwNzI4OGEyMDZjNmM5ZWViMmY1MTYzMjhmZTdhZDI2OWUzZThjMGE5NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTE4MGFiNDk1N2JhYzA5ZDQ2NThiYjY3OWJjNzg2ZWVjMjk4NTlmZjkzYzlhMDQwMTRlODUwNGY5YjM0NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NGU5NGU0OWE5NWVlYjczMzY1NDczNzI5NzhmMTBjMjlkMWExNDkzZTc1MmM0MjU0ZDk0ZWQzOWE5OTY3YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MjQxZGYzNTQ1ZGI2ZThmZDY4YzVhNmFhNTY3OWVmOTg0NjFkNGZhODNjZGQ1M2VhN2NkZDZiNzA4ZjM0NDYifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/Execution.swift#L93-L128",
+          "resource": "repo://apps/mac/Host/Execution.swift#L110-L145",
           "version": "repo-lines-v1:sha256:715deca6d2a39e926a85b8df969c8a99a90a3da71a298e25a420e4f7d35c2d84:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNGI1ZDc4OTkxMjU5NTgyOTE2YjMzMGUxMzA0NWIzNDVlMzQzNDU3Y2UwZmMzNzM3N2E1ZDcwZjU3NGQxYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2Zjc2OTQyNDAxYzUyMGJjZGJhYzU2MWM0MTI5ZDNmMWM4ZWVhYTg1N2NhNjdjYjBkYWEzOGJmZTdmMGNkNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiODcwNmFiOTQyNjdlNGRiNjY0YWNjZjliOTQ5MjAzMzIzN2VjNWJjODY3YTgwZjQ4ZDgxNTQ2OGIwZDk2YjQifQ"
         }
       ]
@@ -109,10 +109,46 @@
           "version": "repo-lines-v1:sha256:869751a9098268e5c48d943a67b99d0ce59e194d77d7d5e187c272fc92be1ed1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Yjg3N2JhOTE5ZTA2MzAwMTdjMWYxNTY1Y2IwZDZmYzJjZjgzYTM1Y2RjMzYzNTMyODcxZjcyMmRjMGFjM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YWQxYjk0N2I1Nzg3ZDhiNGM3NTZlZTM0NjFkZjM2MjZlM2ZmNmY3ZDQ5NjE4MTgyOWNiZmRkMGM0OTg2NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlNGE1MDNkZDJlZWEzZjZlODM5NDBlODBmMDk1ZmE4M2E3MzAxYzE2ODdkYmYxODU2ZTViM2JiMzU2MWEzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YTRkOWM2OGU3NTVlNWM3OTc0NDk2NGUxMTZjN2ViYzc0YzAxNzdjYzdmZjYwNzU5ZGM4NDNlNjhmYmRlODMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_594c46d67b2b40baa78746d366bf8d4f",
+      "statement": "Incomplete arithmetic stays in the calculator and Tab uses the full numeric continuation rather than the rounded display value.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/Execution.swift#L145-L156",
+          "version": "repo-lines-v1:sha256:a418682f2c8b606cd8ef7dda885632afd359f203d7b364b138fa05f93bac8b54:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjOTk4MGJiYTM1MTFjMWNmMDJkMzEyNzhkY2VlMzlmMzQ0MTRjMTkxMmRmZWY4YTQ3NWUxMjcyYjAwYjFkYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE1MGQzOTAwNDAxODU3MWNkYWQzMTQwN2M2MDU3ZDM3NTEyNzEwMjYwZDYyMTFhZGViNzgzOTZkMTc5NDc1OTkifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Tests/NativeTests.swift#L102-L119",
+          "version": "repo-lines-v1:sha256:bd577df9262048bfe1f882a247aaa02191f00d561eff90666e43cf16f669ff67:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlN2Q4MWFjNWY1ZDVjMzJjMzRjZWFmZDc1MjBmNzhjMGFhMjNlMGVhYmUzNjYwZjllYmM3YmY4ZGQ4YzNlMzciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc4YjQ0NTNlNjRkN2IwNTE5Y2U1OGFhNWYxMDcwZTg0N2I4ZTVhMzU5NDQ5MDQyMzdiMDczZTFjOTk3YmIxYTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA4ODI2NTc3MGQ2YWY2NDI1OThmZjc0OGExMmVjZmZjZTdmYTUzNWI0YTdkYTY4ZTgyMzQ2ZjA3OWM5MDczOWMifQ"
+        },
+        {
+          "resource": "repo://packages/air-core/src/calculator.rs#L20-L30",
+          "version": "repo-lines-v1:sha256:2cd0c441f8c7a16d1a811f5f08541d43156c3c891638bb1a46d1fbc8b8d0b3b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyMjY5NWM5ZmNhZTM3NjYyMzZlMDJhNmQ2YTFlODNhYmVlM2NlNmYwZjlmODNlNzEyMjkzMmFlZmJjMDNmZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhjOTQ1ODZmYjlhZjVkZGRiOTdhNjJhMDRlNTBlYTY3Nzc0YmZhMmY5YjJlNjAyYzdjYjZmNGI5NjUzMjk3ZjAifQ"
+        },
+        {
+          "resource": "repo://packages/air-core/src/search.rs#L167-L185",
+          "version": "repo-lines-v1:sha256:10368ec6cd937bb17e8484f0bdd46b29a7a5de4b2fed3d8ddf1ebf544a1458bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlN2U3ODlhMTBjN2E3ZDg2ZWQyNjY0ZjZjNzFmZTg5NmZjMmY1Y2UwMzY4ZGQ0MjdiMzY0YTFjOGVjM2ZmMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1OGQwMGYwMjExOTE0MWE4MmFlNTA1ZGMxMWY5OGRhYTQxYjBjYWJmOTE3M2VlMDk4MDZmYjA4Njg2ZjAzY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUyODE0NTI0YjlkMDJiZjgzZjZhOWFkMDc3N2RiZTIwNGVjNzNkNjg2NTVjOTQxNjUyMWYyOWQ3OThlYzk2OWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzYjkxYmFhNTNmN2YxYmZhNTYyMGYzZTMwNWE1OTcyMmI2YTkwODZkOTBhYWYzZmI3Njc2Yjg0YWEzMDQwN2IifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_1420a160ea834bb593a387197c0e810e",
+      "statement": "Settings use a compact, nonresizable panel to avoid automatic document tiling.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/App.swift#L156-L175",
+          "version": "repo-lines-v1:sha256:9815ffac3fc9e242295e80340ad3db7be0a00903023c92250921e5a7dd0a6076:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MzUwYzA1NGYyMDA0ZmUwZmRjYjc1OGUzODFjOGI4ZWNhZGZmOTA0NzkwYzQwZmY2MWU0YTIwNjhkNDdmNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxNTVhODI1MzhlODEyOGI2MjljY2QyYThmYTA5MWM0NGUzNzc1ZDA5ZjRhNjgxODNjYzQzZjkyOTkyM2U1YTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhODk2ZWM3ZGNhMDY1MjAzYzA0YzkzODRmNTQ3NGVlYWU1MWM3MzcwY2UzNmY2MGZlMjY4ODcyYTA5NDkyNjMifQ"
+        },
+        {
+          "resource": "repo://specs/architecture.md#L27-L34",
+          "version": "repo-lines-v1:sha256:6a9b41da7d5f831cd475e846836d82af2103f519c64535ae6d3c68393e70d6fd:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2Q4ZTUyYzEzMDk2OTIxYjU3NTY3NDc1MDdkOWY3Njk3YzgyYWM0OGQ2ZGM0OTMxYTI5ODJhZTMxMjgyMzNjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmViMjg1MWNlMzE2MjQwNTBjODA5NDdlNjUzZmRmMjM3NDAzZTI0MjhmMzI0NmUzYzIwMWQ2MWUyOGY0MzI1MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmRjMzBkNzgzNTYwZmIwZmYzOTJmM2UzYzJhZDJjYjI4ODFlODhmZjQ0MDU1MTJkMDNhODc2NWNkZjE1OTQxZiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-29T19:35:42.195Z"
+    "at": "2026-12-29T19:47:45.684Z"
   }
 }

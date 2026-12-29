@@ -5,10 +5,12 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:35:42.195Z
+    at: 2026-12-29T19:47:45.684Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
+  - id: openwiki-source-01129ece1d3746b090d78d18
+    resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-51a0c08d333cec5e33423622
     resource: repo://apps/mac/Host/Commands.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
@@ -17,13 +19,17 @@ sources:
     resource: repo://apps/mac/Host/Launcher.swift
   - id: openwiki-source-062694f6e70bc999720cd220
     resource: repo://apps/mac/Interface/ResultList.swift
+  - id: openwiki-source-64d51a77d627f4d89abc9113
+    resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-d5bf92c7f70da308dbe0a033
+    resource: repo://packages/air-core/src/calculator.rs
   - id: openwiki-source-122645cba3c770db7f28ad43
     resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-bfae76c84b534365a67ab03e
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+generated: { by: "codex", at: "2026-12-29T19:47:45.684Z" }
 ---
 
 # From a shortcut to a result
@@ -45,6 +51,11 @@ edit. A delayed dictionary, process, or file result must still belong to
 the displayed revision. When the app inventory changes, the host checks
 whether the current text now selects a different provider.
 
+For a partial expression such as `23*14+`, the calculator keeps a
+single row until the next operand arrives. Tab continues with the full
+numeric value. Copy uses the shorter display value. For example,
+`1/3`, Tab, then `*3` gives 1.
+
 ## Update the panel
 
 AppKit owns the window, input method, and system actions. Native Shell
@@ -52,6 +63,9 @@ renders a virtual list. The host can send a selection change without
 resending row text. Each replacement list gets a generation number.
 A click from an earlier generation cannot activate the new occupant of
 the same index.
+
+Settings use a separate compact panel with scrollable forms. This keeps
+a window manager from treating preferences as a resizable document.
 
 ## Check the effect
 
