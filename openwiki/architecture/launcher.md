@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:47:45.684Z
+    at: 2026-12-29T20:31:27.727Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -23,13 +23,15 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-d5bf92c7f70da308dbe0a033
     resource: repo://packages/air-core/src/calculator.rs
+  - id: openwiki-source-febbf5bdd4a2b2b621ff657e
+    resource: repo://packages/air-core/src/calculator/number.rs
   - id: openwiki-source-122645cba3c770db7f28ad43
     resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-bfae76c84b534365a67ab03e
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T19:47:45.684Z" }
+generated: { by: "codex", at: "2026-12-29T20:31:27.727Z" }
 ---
 
 # From a shortcut to a result
@@ -52,9 +54,15 @@ the displayed revision. When the app inventory changes, the host checks
 whether the current text now selects a different provider.
 
 For a partial expression such as `23*14+`, the calculator keeps a
-single row until the next operand arrives. Tab continues with the full
-numeric value. Copy uses the shorter display value. For example,
-`1/3`, Tab, then `*3` gives 1.
+single row until the next operand arrives. Copy uses the short display
+value. Tab keeps a fraction such as `(1/3)` when a decimal would lose
+precision. Type `*3-1` after Tab to get exactly zero. Tab also groups
+negative results so a power applies to the full operand.
+
+Both parts of a fraction must fit in the decimal input range. If either
+part is too large, Air uses checked decimal arithmetic. When possible,
+Tab keeps the expression in parentheses so the next operation uses the
+same arithmetic.
 
 ## Update the panel
 
