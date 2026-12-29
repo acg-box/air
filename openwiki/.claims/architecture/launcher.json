@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:6c61d5b3bbde7946883788d4eefffb2f551453f8686b61695abea2792664a2ed",
+  "claims": [
+    {
+      "id": "claim_8c54e04d95974770acc741c28dfec74c",
+      "statement": "Search shortcuts prefill an editable command in the existing launcher panel.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/Launcher.swift#L110-L132",
+          "version": "repo-lines-v1:sha256:b7e50a05bc2a00c44007ad5e2b733a1ec4e0902a0e52fb1ba9ca51bcb796e856:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZDk3ZTRlMWFlNGFiNjc3ODBkY2FiMjBmNGEzY2MxZmRmOGU0ZDVkNzAwY2JiOWY2MjE1ODY3Yzc0OWJjMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5OGE0ZjQ0NDVlZDZhOGEzNmRlZjFhZTg3ZmMzZWM5OGE3OTYzNmI1ZWNjYTczN2Y5ZWZmNDBjNjViNTVlODEifQ"
+        },
+        {
+          "resource": "repo://specs/architecture.md#L5-L8",
+          "version": "repo-lines-v1:sha256:842d36c11cf3597532fc417b3c8dc9c5e4336a01ba14890d9464c346e124079c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYwMGNiOWMwOTAzZWQ0ZGZmOGFhZjJmNDg1N2E4OTI1Y2Q3MDFlMzcxNTUzOTRhMDkzYWJkN2EyMTkwYTNmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFhNTJmNzYyNWNkYzMzMGVmMzkxYzUzMjg1ZjgzNjIyZTkzODg1MTZmZWIxZmIwMTBhMTE2NjU4MTBiZmI0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYyZDJmYTlkMjcwYjg0NThiYzYyODI0OTBmZDBkODAyOGFlZDUzNThlZWFlYTFhMGI2NDEyZTYzNjJkMzBkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ1YTI0ZjQ5MjIyNDVmNGMxNzQyZGZhZTEwZTM5Yzg4Y2JjNTY0NmRjZjIxZjAxY2EyZTFhMjRlMGJlZWNlOCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_5f3492b43d684fd193c4748f609f14b0",
+      "statement": "The Rust engine checks installed names before keyword routing and evaluates calculations for ordinary queries.",
+      "evidence": [
+        {
+          "resource": "repo://packages/air-core/src/search.rs#L71-L178",
+          "version": "repo-lines-v1:sha256:cabe6eb5936f80ea23d5fd29920d436266bc3f781427b34883b4617c5c5032c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTA4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiZTk2MWU3YjY4YWIzNzY0MGQ0ZjlhYmU2Yzg4ZDRhYTEyMWFkODRjNzU4MTU2NGIxYjdjMTA3NzgxMTQ4YWIzIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIwNDc3ZTUxN2Y2NzZkZTUxMGVmZjIzMTNkZDkxMWRiNWExYTNlZjUzYmYzODIyMmZmNDY3NGEwNjhiNGJjNTkxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhM2FmNTllMmE0ZjYwNTUxNmU1ZWE1M2IyMDkwYzNiZWMyMmU4MTliZDVkZjc4ZWJkNGM3MTFlMmEwYTRlZWQxIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_201393f6948b4871a8249ced625bcf55",
+      "statement": "Air records the frequency and recency of eligible results locally and excludes destructive commands.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/Commands.swift#L85-L103",
+          "version": "repo-lines-v1:sha256:6b119c015aa48cdbd6896fd3fb081fb17cfffea0eda1ed194ddaee96da7e0571:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1MjdiOGY3YTUwMGFjNGZiNjhkZDdlZDg0ZWMyY2EzMGMxYTE2MjdjZWM5OGEyYTRmMjdkMzhmN2Y4YzFiYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVhMDM0YmFlYjZjMTY5ZDEzNjYxMjBjNDM5YmZkOWIxZTYwMDE4OGI4N2FlN2MwNjU0ZjZiYmRjMDhjMWE0YmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4NmNjYWJhNDFjMTU5MzRmOTI5ODI1MjZjNjY4MjEzNzAxMzZiZDUyOTc0Zjc5ZjE5N2U2NWQxOTI3MDEyZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2ODIyYWZhY2M1NjNjYWI3MmYzYzRlZWQ5ZGM4YzZlN2EwMzU3NDZkZjg0NjJkOGJjNTBlY2U5ZDFkMjdhMjgifQ"
+        },
+        {
+          "resource": "repo://specs/architecture.md#L22-L25",
+          "version": "repo-lines-v1:sha256:2a2a70a61fff4ec22d9d498ca5ba2c6d38117e80353d806cf02ef0f00e475817:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmFjM2EzN2JkNTJhZjFkM2ZiMzA2ODRlZTEyOTE1NzI5YmU2NWI4MDczZDUwMzc2MmUwMTA0OTEwNzdkZjZjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2FiNTk1ZDBiZmI5OTY0YWZlNTVjMGYzZmYxNGMxN2YyOWM2NjAxZWZjNzYzYmRmMjM0OTc2ZWIyMmQ1NDY1YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjBjNmUxMjI2NTFkYWIyNGFlYTg3ZGM1NTNmYTgzMDE2OWJhYzEwY2NjOTE0YzU5ZjE3NWViNGQzNjZkNjU1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzJhOWUxODNlZTk4ODE1NDVkZjUyNTgwMjAwMDE5MmU5NjZiNGJlZmRjZmMyNGZjMDZhM2NmZmY4M2UwM2I4ZCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7c6faefb74284f7aaeb14a1c6e8661f0",
+      "statement": "The launcher checks the query revision before accepting delayed results and checks the search scope again after a catalog update.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/Launcher.swift#L162-L227",
+          "version": "repo-lines-v1:sha256:832b250b428b054004a7aaa32e4a7a7cbac93c3f34000c7f766ecf8a89873785:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Y2ZlYmFjMTljODQ0YjBiMDhiNmMxZjMzM2RhY2IyMjdmMzBkYTViYTFiMjcyM2IyNmM4OTg3MGNkMjBmY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYjY0NzgyN2NlYzAyMTVkMDQ2NzNiN2UzYTQzYjI3M2JjZDJlOTM2NTMwNmI1NDg1MWYxMDcxYWE1Y2FlN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3M2QzNTgzZGQ0Y2FkMzc3MTNjYWY4ODEzNGQ1YTUxOWQ5YTNkNTJmOWE2YWQ2MTNmODYxNGE2NDFkODMyM2EifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Host/Launcher.swift#L239-L265",
+          "version": "repo-lines-v1:sha256:581f6d716aeb41091ff2d1ae2096452c9f29b89bf5c3b5772941f587f07b5ba9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjM2OTIzY2ZlZjI1MWEzNGQyNzJkMWY2YWM4ZDYzMmIxY2FlMTdiNTY3MzhiZmY2ZTFkMGJjY2VmNDk3NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ZDkwYTYxNzQyNTJmNzNlMTdiZDBjNDdkNjQ3MDNlZjc1YTA5OTU3YzFmOTRkMmJmOWI1YjdhMGQ2Y2Q4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNmZjNTllMTJhZmZjZThjMTUwMDVjMTMzM2ZkYjExNjQyNmYyMDA0NjFjOGM4MTllOTFlY2UyNjM3MDE0ODEifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Host/Launcher.swift#L65-L82",
+          "version": "repo-lines-v1:sha256:61a439bb98fc4374fbd99e4ac5216c3e88f1198dcf12fb6e93810cae091419bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNmM2MwY2ZjZmY1Y2IxMjJkNjc0ZmIxYmY4NWZkNjY3MzFiNDdkNTlmYjE4Nzk4ZGFmMzY5ZDRiOGZmYzU3M2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1ZjhlYWU1MjE2YzYzZjZhNTA1NTRmYWU5OGMyZmE3ZGM0MWY2YWM3OWZjODEwN2FmMTVhZTVjN2FkZGYxNTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0ZWIxYmVkMDA2ZWMyOGViNmRlY2JkZTlkNWY5NDQwZGJiNzllMmVjOTVhNjUxY2JlNWMzYzVlYTY0YmUxY2MifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_73df4c99f0604ab6a23b251abc60902a",
+      "statement": "AppKit owns the input panel and Native Shell renders a virtual list with independent selection updates.",
+      "evidence": [
+        {
+          "resource": "repo://packages/air-core/src/surface.rs#L242-L281",
+          "version": "repo-lines-v1:sha256:435abba964c98347edbbf6cd9406b8dbefec941ad57b26891f2112a58919a0e8:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4YjAyYWY0NTVhZDc0ODRmYTg3NzY3YTllMGI5N2M5MjBjZGU4YzZiZGU1OTQyMmU0Mzc2ZDhlYzhhYmFhZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmYWMxOGEzYjU0OTg2OTA0YzI3NzhhNDBjZjVkZWM0ZmViYzU2MmNlNWRhOThlNTY3MmMxZWM2NzY5YWI2MTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ4NWNiNDk5NDMyYjNkMzAzNjE3NjMwZjJjN2FlMjk3MGM5NDY4NzNkNDc3Y2YwOTFjZTgxNGViMDlmMDRjMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://specs/architecture.md#L13-L20",
+          "version": "repo-lines-v1:sha256:89de010aa5aec4aa9ae5775593224485ff387310886fe40d93d5d2d2283776f2:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzA5ODc0NWY3ZDE0ZmMzYWZhMjIwMzc2ZjA1ZjAxMThkODM0OGQ4M2QyNzZiM2U2YTJkNzk2MTVhNmI3MjBmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWZhN2NkOWJjYzM2ZjRmMTFmMmVhMTBlN2JlMTc4NWMwOGNjY2I2Mjk1Y2FiY2E1ZGJkZDQ4NDU2N2E0N2I3YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjYzZDRkYTliZDc3MjExY2FhYWM2Mzc2NzgwZmFmNTBlZjNiNjFlZWRjZTdjYTk4ZWYyNjlhNTIzZDBiNWM3MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDMwNmVkYjBlODQ0ZTA0MWRhOGZhZWQxY2MzMGJhMmI2YjY0Mzg1YTAzY2VlNjg1ZjE5ZWM2ZTViNmM3OGY5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_4ef996827d394e09a2c9eb37ee688541",
+      "statement": "The host rejects clicks from a superseded result list by checking the generation.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Interface/ResultList.swift#L3-L10",
+          "version": "repo-lines-v1:sha256:99438c06c16187c28dbcf45f1d295ae65b4da97347e696be1807115f1edf5d32:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGI0ZTAwMjcxOGFiOTFjNmNlNGJkMDZlNzI1MzY4Y2M0YmU3MWU1NTY4YmU2ZGNmNTg1M2RhZWVjNTk1NjJlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0ZDgwZTgyZmM1YWIxNmY5OTg2Zjk0MmNmYmVjMjQwNWIwNzQ1NjM4MWQ2MDIwMzBmZTBhMGNhMGZlNjQyNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWQ2M2I4MTQ4Zjg1Y2JhZWI4YzVlMTc3MTIxOGY4YzMyY2ZkM2VjNWUxNDkwZWNmNzBjN2U0YzMxMjc3MjBmYSJ9"
+        },
+        {
+          "resource": "repo://apps/mac/Interface/ResultList.swift#L87-L105",
+          "version": "repo-lines-v1:sha256:025e0954e50cb00b2700f6373ae116faf2cf470ef67ea42cc10e6e072ba0d447:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0MTdkNmVhZjAwMjBmNWVhZDA2MWI2YTUwZDI5YzIyMzgzMmVkZTdmYzI4M2U4M2Q1ZjFiNWFmMTY0Mzc5YWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExOGQ2YTUwOTE4Zjk3NjRjMjBjZGZhZjdhZGMyOGZjNzIxNmU1YWJmZGNhOWQzNjNmMDEyNGYxMjU4MWFjMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NjFjODliM2MxZGNjZWMyMjUwNDhkMGQ2NWM0ZDQ3NzA1NGJjYTYxZjJhZjIzMzkyMDE4ZWM3ZWNiYzY1ZjUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cc61869a27ca433aa8bc28ab7f1329fd",
+      "statement": "Process termination and Empty Trash have a cancelable confirmation step.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Host/Execution.swift#L176-L211",
+          "version": "repo-lines-v1:sha256:5b152d116b4499c3b347494e3e46919e78d9116b4cfd039293e5ad39b359a52e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyMDk2MmM0ZjYwYTU0MWZjMzFkMDgwNzI4OGEyMDZjNmM5ZWViMmY1MTYzMjhmZTdhZDI2OWUzZThjMGE5NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZTE4MGFiNDk1N2JhYzA5ZDQ2NThiYjY3OWJjNzg2ZWVjMjk4NTlmZjkzYzlhMDQwMTRlODUwNGY5YjM0NGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NGU5NGU0OWE5NWVlYjczMzY1NDczNzI5NzhmMTBjMjlkMWExNDkzZTc1MmM0MjU0ZDk0ZWQzOWE5OTY3YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MjQxZGYzNTQ1ZGI2ZThmZDY4YzVhNmFhNTY3OWVmOTg0NjFkNGZhODNjZGQ1M2VhN2NkZDZiNzA4ZjM0NDYifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Host/Execution.swift#L93-L128",
+          "version": "repo-lines-v1:sha256:715deca6d2a39e926a85b8df969c8a99a90a3da71a298e25a420e4f7d35c2d84:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEzNGI1ZDc4OTkxMjU5NTgyOTE2YjMzMGUxMzA0NWIzNDVlMzQzNDU3Y2UwZmMzNzM3N2E1ZDcwZjU3NGQxYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ2Zjc2OTQyNDAxYzUyMGJjZGJhYzU2MWM0MTI5ZDNmMWM4ZWVhYTg1N2NhNjdjYjBkYWEzOGJmZTdmMGNkNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiODcwNmFiOTQyNjdlNGRiNjY0YWNjZjliOTQ5MjAzMzIzN2VjNWJjODY3YTgwZjQ4ZDgxNTQ2OGIwZDk2YjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f4d887f18d7744ec9a23a338b8351721",
+      "statement": "A normal app quit uses AppKit and direct signals use a revalidated process identity and an audit token.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Actions/ProcessManager.swift#L85-L127",
+          "version": "repo-lines-v1:sha256:869751a9098268e5c48d943a67b99d0ce59e194d77d7d5e187c272fc92be1ed1:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2Yjg3N2JhOTE5ZTA2MzAwMTdjMWYxNTY1Y2IwZDZmYzJjZjgzYTM1Y2RjMzYzNTMyODcxZjcyMmRjMGFjM2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE1YWQxYjk0N2I1Nzg3ZDhiNGM3NTZlZTM0NjFkZjM2MjZlM2ZmNmY3ZDQ5NjE4MTgyOWNiZmRkMGM0OTg2NjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlNGE1MDNkZDJlZWEzZjZlODM5NDBlODBmMDk1ZmE4M2E3MzAxYzE2ODdkYmYxODU2ZTViM2JiMzU2MWEzMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5YTRkOWM2OGU3NTVlNWM3OTc0NDk2NGUxMTZjN2ViYzc0YzAxNzdjYzdmZjYwNzU5ZGM4NDNlNjhmYmRlODMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.11.0",
+    "at": "2026-12-29T19:35:42.195Z"
+  }
+}

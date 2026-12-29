@@ -1,0 +1,56 @@
+---
+type: Workflow
+title: Keep a preferred microphone connected
+description: Configure separate input and output priorities and diagnose a device that does not stay selected.
+tags: [audio, microphone, core-audio, preferences]
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-29T19:35:42.195Z
+sources:
+  - id: openwiki-source-16ad7bd613b78ce2e4eb9856
+    resource: repo://apps/mac/Audio/AudioController.swift
+  - id: openwiki-source-a7e31887b2d16b0d621e993e
+    resource: repo://apps/mac/Audio/CoreAudioRouting.swift
+  - id: openwiki-source-18cc3b0365e726625705149f
+    resource: repo://apps/mac/Settings/AudioSettings.swift
+  - id: openwiki-source-4538fad8e25558f5605921af
+    resource: repo://apps/mac/Tests/AudioTests.swift
+  - id: openwiki-source-0906720ef476c8fe4fd7e795
+    resource: repo://specs/architecture.md
+generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+---
+
+# Keep a preferred microphone connected
+
+Press ⌃ ⌥ I, select the USB microphone, and press ⌘P. Check that it shows
+**Pinned · 1** and **Current input**. Leave the output list empty if
+headphones should take over the speakers automatically. Air controls the
+Mac defaults. A conferencing app can choose its own microphone.
+
+## Add a fallback
+
+Pin another input. It goes to the end of the saved order. In **Settings →
+Audio**, use the arrows to change that order. Air uses the first connected
+pin and leaves the Mac default alone if all pins disconnect. An offline
+pin keeps its position. You can still remove it if the audio service is
+unavailable.
+
+**Use & Pin First** requests a different default while a pin is active.
+Air waits for the system to report the new device before it changes the
+order. If the change fails, the previous order stays in effect. A change
+made outside Air cannot reorder the pins.
+
+## Check an unexpected switch
+
+1. Compare **Current input** with the first connected pin. Confirm that
+   the call app uses the system default.
+2. If Air reports a routing error, check for another audio manager and
+   use **Refresh**. Air listens for device, default, service, and wake
+   events. It checks again after connection and spaces out retries.
+3. Reproduce a failure with the simulated routes in the
+   [native tests](../operations/build-and-test.md). They cover delayed
+   writes, lost notifications, reconnects, and competing switches.
+
+Air saves device UIDs separately for input and output. It resolves a UID
+again before a write because a hardware object number can be reused.
+Return to the [keyboard guide](../quickstart.md).

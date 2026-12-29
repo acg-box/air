@@ -1,0 +1,70 @@
+---
+type: Operations
+title: Build and test the Mac app
+description: Build a local app, test the Rust and Swift boundary, and identify what the checks cover.
+tags: [macos, testing, build, signing]
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-29T19:35:42.195Z
+sources:
+  - id: openwiki-source-e05e3253cc972e8bd548b5cf
+    resource: repo://.github/workflows/check.yml
+  - id: openwiki-source-221fbcadfaee50736b8d2109
+    resource: repo://.github/workflows/dependencies.yml
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-6ea2c621089d34a78bbd0799
+    resource: repo://apps/mac/Tests/ActionTests.swift
+  - id: openwiki-source-4538fad8e25558f5605921af
+    resource: repo://apps/mac/Tests/AudioTests.swift
+  - id: openwiki-source-64d51a77d627f4d89abc9113
+    resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-c8b1a2a9f2113ec43d4066da
+    resource: repo://Makefile.toml
+  - id: openwiki-source-add75925bd683ceccb29482b
+    resource: repo://packages/air-core/Cargo.toml
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
+  - id: openwiki-source-73648466f19505c9eee80e79
+    resource: repo://script/build_and_run.sh
+generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+---
+
+# Build and test the Mac app
+
+Use Xcode with a macOS 26 or later SDK and the Rust toolchain selected
+by the repository. Run the commands from the repository root.
+
+| Goal | Command |
+| --- | --- |
+| Test ranking and arithmetic | `cargo test --locked --workspace` |
+| Test the Mac host with its Rust library | `./script/build_and_run.sh --test` |
+| Open a development build | `./script/build_and_run.sh` |
+| Make an optimized local app | `./script/build_and_run.sh --release` |
+
+## Build boundary
+
+The script builds the locked Rust core as a static library. Swift imports
+the C interface and links the library for the host architecture. The
+bundle includes the compiled Icon Composer assets, app license, and
+third-party notices. Update the notices when dependencies change.
+
+The release command produces `build/release/Air.app`. The script strips
+local symbols, signs the bundle, and verifies the signature. Without
+`AIR_SIGN_IDENTITY` it uses an ad hoc signature. A successful build does
+not indicate Apple notarization.
+
+## Choose a check
+
+The native test executable uses a private pasteboard, simulated devices,
+and temporary child processes. The tests compile the automation commands.
+They do not empty the Trash or change the Mac appearance.
+
+For repository checks, use the Node and npm versions in `package.json`.
+Run `npm ci` and then `cargo make check`. Review the diff because this
+task can fix and format files. The separate `cargo make check-deps`
+task checks for unused dependencies and evaluates Rust and npm policies.
+
+GitHub runs Clippy, Rust tests, native tests, and the release build on a
+Mac for pull requests and pushes to main. Dependency checks have their own
+schedule. For the interaction contract, see [the launcher](../architecture/launcher.md).

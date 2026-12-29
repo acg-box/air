@@ -1,0 +1,66 @@
+---
+type: Architecture
+title: From a shortcut to a result
+description: Trace an editable search across the Mac host, the Rust index, and the Native Shell list.
+tags: [launcher, search, native-shell, keyboard]
+verified:
+  - by: openwiki/0.11.0
+    at: 2026-12-29T19:35:42.195Z
+sources:
+  - id: openwiki-source-dac761adba5ff73245b6d290
+    resource: repo://apps/mac/Actions/ProcessManager.swift
+  - id: openwiki-source-51a0c08d333cec5e33423622
+    resource: repo://apps/mac/Host/Commands.swift
+  - id: openwiki-source-fa90abeb90f0033d0291d50a
+    resource: repo://apps/mac/Host/Execution.swift
+  - id: openwiki-source-3b51620a19f0a1b5b4a44763
+    resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-062694f6e70bc999720cd220
+    resource: repo://apps/mac/Interface/ResultList.swift
+  - id: openwiki-source-122645cba3c770db7f28ad43
+    resource: repo://packages/air-core/src/search.rs
+  - id: openwiki-source-bfae76c84b534365a67ab03e
+    resource: repo://packages/air-core/src/surface.rs
+  - id: openwiki-source-0906720ef476c8fe4fd7e795
+    resource: repo://specs/architecture.md
+generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+---
+
+# From a shortcut to a result
+
+A shortcut can put a command such as `df ` in the same field that accepts
+an app name. The Mac host keeps the field editable. The user can replace
+the prefix without leaving the panel.
+
+## Choose a result
+
+Rust checks installed names and aliases before it selects a command.
+For example, an installed Find My can match its full name. A query such
+as `find report` starts Finder search. The index also evaluates arithmetic.
+Air learns how often and how recently you launch an app or choose an
+eligible command. Air excludes destructive actions from this learning.
+
+The host starts the selected provider. The search revision changes on each
+edit. A delayed dictionary, process, or file result must still belong to
+the displayed revision. When the app inventory changes, the host checks
+whether the current text now selects a different provider.
+
+## Update the panel
+
+AppKit owns the window, input method, and system actions. Native Shell
+renders a virtual list. The host can send a selection change without
+resending row text. Each replacement list gets a generation number.
+A click from an earlier generation cannot activate the new occupant of
+the same index.
+
+## Check the effect
+
+Air asks for confirmation before it empties the Trash or stops a process.
+Esc cancels the pending action. A normal app quit lets the app handle
+unsaved work. Before it sends a process signal, Air checks the process
+identity again and uses the kernel audit token. Do not retry with a
+numeric PID alone if the process has changed.
+
+For provider-specific behavior, see [audio routing](../features/audio-routing.md)
+and [clipboard history](../features/clipboard-history.md). To check the
+host and core together, see [build and test](../operations/build-and-test.md).
