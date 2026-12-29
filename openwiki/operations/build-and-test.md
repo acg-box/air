@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:35:42.195Z
+    at: 2026-12-29T20:19:29.848Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
