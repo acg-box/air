@@ -1,5 +1,25 @@
 import AppKit
 
+extension AudioDevice {
+    func pinAction(in devices: [AudioDevice]) -> (title: String, help: String) {
+        let other = devices.first { $0.id != id && $0.priority != nil && $0.isConnected }
+        if priority != nil {
+            if isCurrent, let other {
+                return ("Unpin & Switch", "Unpin \(name) and switch to \(other.name)")
+            }
+            return ("Unpin", "Unpin \(name)")
+        }
+        if devices.contains(where: { $0.priority != nil }) {
+            if other == nil && !isCurrent {
+                return ("Use & Pin as Fallback", "Use \(name) now and add it as a fallback")
+            }
+            return ("Pin as Fallback", "Add \(name) as a fallback")
+        }
+        if !isCurrent { return ("Use & Pin", "Switch to \(name) now and keep it active when connected") }
+        return ("Pin", "Keep using \(name) when connected")
+    }
+}
+
 extension Launcher {
     func render(selectionOnly: Bool = false, preserveScroll: Bool = false) {
         guard shown, rows.indices.contains(selected) else { return }
@@ -128,13 +148,11 @@ extension Launcher {
             case .route(let direction, let device):
                 let devices = preferences.audio.devices(direction)
                 let pin = devices.first { $0.priority != nil && $0.isConnected }
-                let hasPins = devices.contains { $0.priority != nil }
                 if let message = preferences.audio.errorMessage {
                     status = message
                     warning = true
                 }
-                let label = device.priority != nil ? "Unpin" : hasPins ? "Pin as Fallback" : "Pin"
-                hints = [Hint(label, "⌘P", .pin)]
+                hints = [Hint(device.pinAction(in: devices).title, "⌘P", .pin)]
                 if device.isConnected {
                     let promote = pin != nil && pin?.id != device.id
                     hints.append(Hint(promote ? "Use & Pin First" : "Use", "↩", .run))
@@ -144,8 +162,8 @@ extension Launcher {
             case .none: break
             }
         }
-        if query.scope == "clipboard", preferences.history?.canUndoDelete == true {
-            status = "Deleted"
+        if query.scope == "clipboard", let history = preferences.history, history.canUndoDelete {
+            status = "\(history.deletionCount) deleted"
             hints.insert(Hint("Undo", "⌘Z", .undoDelete), at: 0)
         }
         return Footer(

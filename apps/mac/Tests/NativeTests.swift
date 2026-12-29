@@ -181,11 +181,34 @@ enum NativeTests {
         let next = launcher.rows[1].title
         launcher.execute(.delete)
         launcher.execute(.delete)
+        precondition(launcher.footer(launcher.rows[0]).status == "2 deleted")
         launcher.execute(.undoDelete)
+        precondition(launcher.footer(launcher.rows[0]).status == "1 deleted")
         precondition(launcher.rows.first?.title == next && preferences.history?.canUndoDelete == true)
         launcher.execute(.undoDelete)
         precondition(launcher.rows.first?.title == "sample-105" && launcher.rows.first?.badge == "Pinned")
         precondition(preferences.history?.canUndoDelete == false)
+        // Exercise a second deletion before the first background refresh can run.
+        launcher.hide()
+        let block = String(repeating: "x", count: 1 << 20)
+        for index in 0..<4 {
+            board.clearContents()
+            precondition(board.setString(block + "other-\(index)", forType: .string))
+            preferences.history?.poll()
+        }
+        precondition(preferences.history?.prefersBackgroundSearch == true)
+        launcher.shown = true
+        launcher.enter("clip sample-10")
+        waitFor { launcher.rows.first?.title == "sample-105" }
+        let third = launcher.rows[2].id
+        launcher.execute(.delete)
+        precondition(launcher.rows.first?.title == next)
+        launcher.execute(.delete)
+        precondition(launcher.rows.first?.id == third && preferences.history?.deletionCount == 2)
+        launcher.execute(.undoDelete)
+        launcher.execute(.undoDelete)
+        waitFor { launcher.rows.first?.title == "sample-105" }
+        precondition(launcher.rows[1].title == next && preferences.history?.deletionCount == 0)
         launcher.execute(.delete)
         launcher.hide()
         precondition(preferences.history?.canUndoDelete == false)

@@ -10,16 +10,17 @@ final class ClipboardHistory {
     @ObservationIgnored var onThumbnails: (() -> Void)?
     @ObservationIgnored var onPasteFallback: (() -> Void)?
     private let store: ClipboardStore
-    private let reader: ClipboardStore.Reader
     private let defaults: UserDefaults
     private let board: NSPasteboard
     private let thumbnails = NSCache<NSNumber, NSImage>()
     @ObservationIgnored private var pending: [Int64] = []
     @ObservationIgnored private var deletions: [(id: Int64, item: ClipboardStore.Deletion)] = []
-    var canUndoDelete: Bool { !deletions.isEmpty }
+    var deletionCount: Int { deletions.count }
+    var canUndoDelete: Bool { deletionCount > 0 }
     @ObservationIgnored private var loading = false
     @ObservationIgnored private var failedImages: Set<Int64> = []
     @ObservationIgnored private var trimRevision = 0
+    @ObservationIgnored private var revision = 0
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var retention: Timer?
     @ObservationIgnored private var appSwitch: NotificationCenter.ObservationToken?
@@ -83,7 +84,6 @@ final class ClipboardHistory {
         board = pasteboard
         let folder = directory ?? URL.applicationSupportDirectory.appending(path: "Air/Clipboard")
         store = try ClipboardStore(directory: folder)
-        reader = ClipboardStore.Reader(path: store.path)
         isPaused = defaults.bool(forKey: "clipboard.paused")
         excludedBundleIDs = Set(defaults.stringArray(forKey: "clipboard.excluded") ?? [])
         days = min(max(0, defaults.object(forKey: "clipboard.days") as? Int ?? 30), 3_650)
@@ -169,6 +169,7 @@ final class ClipboardHistory {
     }
 
     private func refresh() throws {
+        revision &+= 1
         if trimRevision != store.trimRevision {
             trimRevision = store.trimRevision
             clearThumbnails()
@@ -240,8 +241,9 @@ final class ClipboardHistory {
     func searchAsync(_ query: String, limit: Int = 100, offset: Int = 0) async -> [ClipboardEntry] {
         expire()
         do {
-            let entries = try await reader.search(query, limit: limit, offset: offset)
-            return Task.isCancelled ? [] : entries
+            return try await readLatest { try await $0.search(query, limit: limit, offset: offset) }
+        } catch is CancellationError {
+            return []
         } catch {
             if !Task.isCancelled { report(error) }
             return []
@@ -253,7 +255,24 @@ final class ClipboardHistory {
     }
 
     func loadFullText(_ id: Int64) async -> String? {
-        try? await reader.fullText(id)
+        try? await readLatest { try await $0.fullText(id) }
+    }
+
+    // A writer can interrupt a read even if the write later fails. Retry the
+    // current query, but never publish a result from before a change.
+    func readLatest<Value: Sendable>(_ fetch: @MainActor (ClipboardStore.Reader) async throws -> Value)
+        async throws -> Value
+    {
+        while !Task.isCancelled {
+            let start = revision
+            do {
+                let value = try await fetch(store.reader)
+                if start == revision && !Task.isCancelled { return value }
+            } catch is CancellationError {
+                continue
+            }
+        }
+        throw CancellationError()
     }
 
     /// Call only for visible rows. Decode the full-size source off the main thread,
@@ -307,7 +326,7 @@ final class ClipboardHistory {
             try? await Task.sleep(for: .seconds(8))
             guard let self, let index = self.deletions.firstIndex(where: { $0.id == id }) else { return }
             self.deletions.remove(at: index)
-            if !self.canUndoDelete { self.onChange?() }
+            self.onChange?()
         }
         thumbnails.removeObject(forKey: NSNumber(value: id))
         pending.removeAll { $0 == id }

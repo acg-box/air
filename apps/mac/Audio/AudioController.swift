@@ -216,7 +216,8 @@ final class AudioController {
             rows.append(device)
         }
         let sorted = available.sorted {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            if $0.isCurrent != $1.isCurrent { return $0.isCurrent }
+            return $0.name.localizedStandardCompare($1.name) == .orderedAscending
         }
         for device in sorted {
             if !rows.contains(where: { $0.id == device.id }) { rows.append(device) }

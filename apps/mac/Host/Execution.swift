@@ -235,7 +235,13 @@ extension Launcher {
         case .copy(let value) where operation == .run: try copy(value)
         case .clip(let entry):
             if operation == .pin { try preferences.history?.togglePin(entry.id) }
-            if operation == .delete { try preferences.history?.delete(entry.id) }
+            if operation == .delete, let history = preferences.history {
+                try history.delete(entry.id)
+                // Keep the next keystroke off the deleted row while a large search refills the list.
+                if history.prefersBackgroundSearch {
+                    setRows(rows.filter { $0.id != item.id }, keep: true)
+                }
+            }
             if operation == .run {
                 let target = previousApp
                 hide()

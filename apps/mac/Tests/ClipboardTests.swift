@@ -114,6 +114,7 @@ func testClipboard() throws {
     history.start()
     try testBackgroundSearch(history, board: board, folder: folder)
     try testDeletionHistory(history, board: board)
+    try testOverlappingWrites(in: folder.appending(path: "concurrent"))
 }
 
 private func checkHistoryPermissions(_ folder: URL) throws {
@@ -177,6 +178,7 @@ private func checkHistoryPermissions(_ folder: URL) throws {
     Task { [history] in loaded = await history.loadFullText(first.id) }
     waitFor { loaded != nil }
     precondition(loaded == block + "row3")
+    try testInterruptedSearch(history, expected: first.id)
     precondition(history.statusMessage == nil)
     try history.clear(includingPinned: true)
     precondition(!history.prefersBackgroundSearch)
@@ -191,6 +193,93 @@ private func checkHistoryPermissions(_ folder: URL) throws {
     }
     let remaining = try store.search("", limit: 20, offset: 0)
     precondition(remaining.map(\.title) == ["larger"])
+}
+
+private func waitForInterruption(_ interrupted: () -> Bool) {
+    let deadline = ContinuousClock.now + .seconds(5)
+    while !interrupted() && ContinuousClock.now < deadline {
+        Thread.sleep(forTimeInterval: 0.001)
+    }
+    precondition(interrupted())
+}
+
+@MainActor private func testInterruptedSearch(_ history: ClipboardHistory, expected: Int64) throws {
+    let inProgress = DispatchGroup()
+    inProgress.enter()
+    var result: [ClipboardEntry]?
+    Task {
+        do {
+            var first = true
+            result = try await history.readLatest { reader in
+                if first {
+                    first = false
+                    try await reader.duringRead { interrupted in
+                        inProgress.leave()
+                        waitForInterruption(interrupted)
+                    }
+                }
+                return try await reader.search("row3", limit: 1, offset: 0)
+            }
+        } catch {
+            preconditionFailure("The current query must resume if the write fails.")
+        }
+    }
+    waitFor { inProgress.wait(timeout: .now()) == .success }
+    do {
+        try history.delete(-1)
+        preconditionFailure("The missing item must cause the write to fail.")
+    } catch ClipboardError.missing {}
+    waitFor { result != nil }
+    precondition(result?.first?.id == expected)
+}
+
+@MainActor private func testOverlappingWrites(in folder: URL) throws {
+    let store = try ClipboardStore(directory: folder)
+    let reader = store.reader
+    let limits = ClipboardStore.Limits(cutoff: nil, maxItems: 20)
+    let marker = "unique marker for the overlapping clipboard search"
+    let content = ClipboardContent(type: .string, data: Data(marker.utf8))
+    try store.save(content, app: "Test", bundle: "", at: .now, limits: limits)
+
+    func duringSearch(_ write: () throws -> Void) throws {
+        let started = DispatchSemaphore(value: 0)
+        let cancelled = DispatchSemaphore(value: 0)
+        Task.detached {
+            do {
+                try await reader.duringRead { interrupted in
+                    started.signal()
+                    waitForInterruption(interrupted)
+                }
+                preconditionFailure("The writer must interrupt the scan.")
+            } catch is CancellationError {
+                cancelled.signal()
+            } catch {
+                preconditionFailure("A cancelled scan must not cause a storage error.")
+            }
+        }
+        precondition(started.wait(timeout: .now() + 5) == .success)
+        try write()
+        precondition(cancelled.wait(timeout: .now() + 5) == .success)
+    }
+
+    try duringSearch {
+        let fresh = ClipboardContent(type: .string, data: Data("new copy".utf8))
+        try store.save(fresh, app: "Test", bundle: "", at: .now, limits: limits)
+    }
+    let matches = try store.search("new copy", limit: 2, offset: 0)
+    guard matches.count == 1, let item = matches.first else { preconditionFailure("Lost copy") }
+    try duringSearch { try store.togglePin(item.id, limits: limits) }
+    try duringSearch {
+        let removed = try store.delete(item.id)
+        precondition(removed.pinned && removed.content.text == "new copy")
+    }
+    try duringSearch { try store.trim(to: limits) }
+    try duringSearch { try store.clear(includingPinned: true) }
+    let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+    let data = try Data(contentsOf: folder.appending(path: "History.sqlite"))
+    let totals = try store.statistics()
+    precondition(totals.count == 0 && !files.contains { $0.hasSuffix("-wal") || $0.hasSuffix("-journal") })
+    precondition(data.range(of: content.data) == nil)
 }
 
 @MainActor private func testPrivacyAndFormats(
@@ -281,7 +370,7 @@ private func checkHistoryPermissions(_ folder: URL) throws {
 
 }
 
-@MainActor private func waitFor(_ check: () -> Bool) {
+@MainActor func waitFor(_ check: () -> Bool) {
     let until = Date.now.addingTimeInterval(2)
     while !check() && Date.now < until {
         RunLoop.main.run(until: .now.addingTimeInterval(0.01))

@@ -29,6 +29,7 @@ struct AudioSettings: View {
                 Text("No devices connected").foregroundStyle(.secondary)
             }
             ForEach(devices) { device in
+                let pin = device.pinAction(in: devices)
                 HStack(spacing: 10) {
                     Button {
                         try? audio.select(device.id, for: direction)
@@ -72,21 +73,14 @@ struct AudioSettings: View {
                             .disabled(priority >= pinned.count)
                             .help("Decrease priority")
                         }
-                        Button("Unpin \(device.name)", systemImage: "pin.fill") {
-                            try? audio.setPinned(false, id: device.id, for: direction)
-                        }
-                        .foregroundStyle(.tint)
-                        .help("Unpin \(device.name)")
-                    } else {
-                        Button("Pin \(device.name)", systemImage: "pin") {
-                            try? audio.setPinned(true, id: device.id, for: direction)
-                        }
-                        .foregroundStyle(.secondary)
-                        .help(
-                            pinned.isEmpty
-                                ? "Always use \(device.name) when connected"
-                                : "Add \(device.name) as a fallback")
                     }
+                    Button(pin.help, systemImage: device.priority == nil ? "pin" : "pin.fill") {
+                        try? audio.setPinned(device.priority == nil, id: device.id, for: direction)
+                    }
+                    .foregroundStyle(
+                        device.priority == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint)
+                    )
+                    .help(pin.help)
                 }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)

@@ -1,12 +1,14 @@
 import AppKit
 import CryptoKit
 import SQLite3
+import Synchronization
 
 /// A single local database. Put searchable metadata first so list queries can
 /// skip the overflow pages that contain full-size images.
 final class ClipboardStore {
     private let db: OpaquePointer
-    let path: String
+    private let path: String
+    private(set) lazy var reader = Reader(path: path)
     private(set) var trimRevision = 0
 
     private init(path: String, mode: Int32) throws {
@@ -97,6 +99,7 @@ final class ClipboardStore {
             switch sqlite3_step(statement) {
             case SQLITE_ROW: try row(statement)
             case SQLITE_DONE: return
+            case SQLITE_INTERRUPT: throw CancellationError()
             default: throw ClipboardError.storage
             }
         }
@@ -109,13 +112,15 @@ final class ClipboardStore {
     }
 
     private func transaction(_ update: () throws -> Void) throws {
-        try run("BEGIN IMMEDIATE")
-        do {
-            try update()
-            try run("COMMIT")
-        } catch {
-            try? run("ROLLBACK")
-            throw error
+        try reader.write {
+            try run("BEGIN IMMEDIATE")
+            do {
+                try update()
+                try run("COMMIT")
+            } catch {
+                try? run("ROLLBACK")
+                throw error
+            }
         }
     }
 
@@ -162,7 +167,7 @@ final class ClipboardStore {
                     .number(date.timeIntervalSince1970), .integer(Int64(bytes)), .data(digest),
                     .string(key), .data(content.data), .integer(restoringPin == true ? 1 : 0),
                 ])
-            try trim(to: limits)
+            try applyLimits(limits)
             // If pins use all the space, keep the previous history intact.
             var kept = false
             try run("SELECT 1 FROM clips WHERE digest=?", [.data(digest)]) { _ in kept = true }
@@ -171,6 +176,10 @@ final class ClipboardStore {
     }
 
     func trim(to limits: Limits) throws {
+        try reader.write { try applyLimits(limits) }
+    }
+
+    private func applyLimits(_ limits: Limits) throws {
         let changes = sqlite3_total_changes64(db)
         defer { if sqlite3_total_changes64(db) != changes { trimRevision &+= 1 } }
         if let cutoff = limits.cutoff {
@@ -217,26 +226,64 @@ final class ClipboardStore {
         private let path: String
         private var store: ClipboardStore?
 
-        init(path: String) { self.path = path }
+        private let gate = NSLock()
+        private let writing = Atomic(false)
 
-        private func connection() throws -> ClipboardStore {
-            try Task.checkCancellation()
-            if store == nil {
-                let reader = try ClipboardStore(path: path, mode: SQLITE_OPEN_READONLY)
-                sqlite3_progress_handler(reader.db, 100, { _ in Task.isCancelled ? 1 : 0 }, nil)
-                store = reader
+        fileprivate init(path: String) { self.path = path }
+
+        // The main actor is the only writer. Interrupt long scans before waiting for
+        // their statements to finalize. This keeps a copy from racing a read lock.
+        fileprivate nonisolated func write<T>(_ update: () throws -> T) rethrows -> T {
+            writing.store(true, ordering: .relaxed)
+            return try gate.withLock {
+                defer { writing.store(false, ordering: .relaxed) }
+                return try update()
             }
-            guard let store else { throw ClipboardError.storage }
-            return store
+        }
+
+        private nonisolated var interrupted: Bool {
+            Task.isCancelled || writing.load(ordering: .relaxed)
+        }
+
+        private func read<T>(_ query: (ClipboardStore) throws -> T) throws -> T {
+            try gate.withLock {
+                guard !interrupted else { throw CancellationError() }
+                if store == nil {
+                    let reader = try ClipboardStore(path: path, mode: SQLITE_OPEN_READONLY)
+                    sqlite3_progress_handler(
+                        reader.db, 100,
+                        { context in
+                            guard let context else { return 1 }
+                            let owner = Unmanaged<Reader>.fromOpaque(context).takeUnretainedValue()
+                            return owner.interrupted ? 1 : 0
+                        }, Unmanaged.passUnretained(self).toOpaque())
+                    store = reader
+                }
+                guard let store else { throw ClipboardError.storage }
+                let result = Result { try query(store) }
+                guard !interrupted else { throw CancellationError() }
+                return try result.get()
+            }
         }
 
         func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
-            try connection().search(query, limit: limit, offset: offset)
+            try read { try $0.search(query, limit: limit, offset: offset) }
         }
 
         func fullText(_ id: Int64) throws -> String? {
-            try connection().read(id).content.text
+            try read { try $0.read(id).content.text }
         }
+
+        #if AIR_TESTS
+            // Run the test while SQLite has a row and still holds its read lock.
+            func duringRead(_ observe: @Sendable (() -> Bool) -> Void) throws {
+                try read { connection in
+                    try connection.run("SELECT id FROM clips LIMIT 1") { _ in
+                        observe { self.interrupted }
+                    }
+                }
+            }
+        #endif
     }
 
     func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
@@ -300,7 +347,7 @@ final class ClipboardStore {
         try transaction {
             try run("UPDATE clips SET pinned=1-pinned WHERE id=?", [.integer(id)])
             guard sqlite3_changes(db) > 0 else { throw ClipboardError.missing }
-            try trim(to: limits)
+            try applyLimits(limits)
         }
     }
 
@@ -313,23 +360,28 @@ final class ClipboardStore {
     }
 
     func delete(_ id: Int64) throws -> Deletion {
-        var deletion: Deletion?
-        try run(
-            "DELETE FROM clips WHERE id=? RETURNING format,payload,source,bundle,copied,pinned",
-            [.integer(id)]
-        ) { row in
-            guard let data = sqlite3_column_blob(row, 1) else { throw ClipboardError.invalid }
-            let payload = Data(bytes: data, count: Int(sqlite3_column_bytes(row, 1)))
-            deletion = Deletion(
-                content: .init(type: .init(string(row, 0)), data: payload), app: string(row, 2),
-                bundle: string(row, 3), copied: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
-                pinned: sqlite3_column_int(row, 5) != 0)
+        try reader.write {
+            var deletion: Deletion?
+            try run(
+                "DELETE FROM clips WHERE id=? RETURNING format,payload,source,bundle,copied,pinned",
+                [.integer(id)]
+            ) { row in
+                guard let data = sqlite3_column_blob(row, 1) else { throw ClipboardError.invalid }
+                let payload = Data(bytes: data, count: Int(sqlite3_column_bytes(row, 1)))
+                deletion = Deletion(
+                    content: .init(type: .init(string(row, 0)), data: payload), app: string(row, 2),
+                    bundle: string(row, 3),
+                    copied: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
+                    pinned: sqlite3_column_int(row, 5) != 0)
+            }
+            guard let deletion else { throw ClipboardError.missing }
+            return deletion
         }
-        guard let deletion else { throw ClipboardError.missing }
-        return deletion
     }
 
     func clear(includingPinned: Bool) throws {
-        try run(includingPinned ? "DELETE FROM clips" : "DELETE FROM clips WHERE pinned=0")
+        try reader.write {
+            try run(includingPinned ? "DELETE FROM clips" : "DELETE FROM clips WHERE pinned=0")
+        }
     }
 }

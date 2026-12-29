@@ -59,6 +59,12 @@ func testAudio() throws {
     audio.refresh()
     precondition(changes == 1 && routing.observeCount == 1 && routing.selections.isEmpty)
 
+    func pinTitle(_ id: String) -> String? {
+        let inputs = audio.devices(.input)
+        return inputs.first { $0.id == id }?.pinAction(in: inputs).title
+    }
+    precondition(audio.devices(.input).first?.isCurrent == true)
+    precondition(pinTitle("usb") == "Use & Pin" && pinTitle("internal") == "Pin")
     try audio.setPinned(true, id: "usb", for: .input)
     precondition(routing.input == "usb")
     precondition(audio.devices(.input).first?.priority == 1)
@@ -82,6 +88,7 @@ func testAudio() throws {
     precondition(audio.devices(.input).first?.id == "usb")
 
     // Adding a fallback while the primary is offline must preserve its place.
+    precondition(pinTitle("headset") == "Use & Pin as Fallback")
     try audio.setPinned(true, id: "headset", for: .input)
     precondition(routing.input == "headset")
     precondition(audio.devices(.input).prefix(2).map(\.id) == ["usb", "headset"])
@@ -91,9 +98,11 @@ func testAudio() throws {
     try audio.setPinned(false, id: "headset", for: .input)
 
     // Priority edits, a second-choice fallback, and unpinning an offline device.
+    precondition(pinTitle("internal") == "Pin as Fallback" && pinTitle("usb") == "Unpin")
     let beforePin = routing.selections.count
     try audio.setPinned(true, id: "internal", for: .input)
     precondition(routing.input == "usb" && routing.selections.count == beforePin)
+    precondition(pinTitle("usb") == "Unpin & Switch" && pinTitle("internal") == "Unpin")
     precondition(audio.devices(.input).prefix(2).map(\.id) == ["usb", "internal"])
     try audio.movePinned("internal", to: 0, for: .input)
     precondition(routing.input == "internal")

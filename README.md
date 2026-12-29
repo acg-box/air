@@ -63,10 +63,12 @@ Press ⌃ ⌥ I, select the microphone, and press ⌘P. Air uses the first
 connected pin while it runs. Connect headphones and the output can still
 change. To control output too, pin a speaker separately.
 
-Press ⌘P on another device to add it as a fallback. Use **Settings → Audio** to order pins. If all pins are offline, macOS
-chooses the device. When a pin reconnects, Air restores it. Selecting
-another device in Air while a pin is active moves the selected device to
-the top of the list. Press ⌘P again to unpin it. These choices control
+Air shows the current device first among unpinned devices. **Use & Pin**
+changes the default immediately. Press ⌘P on another device to add it as
+a fallback. Use **Settings → Audio** to order pins. If all pins are
+offline, macOS chooses the device. Air restores a pin when it reconnects.
+Selecting another device while a pin is active moves that device to the
+top of the list. Press ⌘P again to unpin it. These choices control
 system defaults. A call app can choose a device of its own.
 
 ## Clipboard and permissions

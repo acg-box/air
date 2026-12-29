@@ -36,11 +36,13 @@ window can take over a large tile in a window manager.
 
 Treat the input and output as independent ordered lists of stable device
 IDs. Restore the first available preference after a change. Leave the
-system choice alone when all preferences are offline. Append new pins
-as fallbacks. Promote a manual selection above an active pin only after
-Core Audio confirms the change. Save an unpin even when the next device
-cannot start. Changes from another app must leave the order intact. A call
-app can still select an individual device instead of the default.
+system choice alone when all preferences are offline. Show the current
+device first among unpinned devices. Indicate when a pin action will
+switch the default device. Append new pins as fallbacks. Promote a manual
+selection above an active pin only after Core Audio confirms the change.
+Save an unpin even when the next device cannot start. Changes from
+another app must leave the order intact. A call app can still select an
+individual device instead of the default.
 
 ## Keep clipboard data local
 
@@ -50,4 +52,12 @@ A copied item remains usable when Accessibility permission is unavailable.
 Keep recent deletions in memory for eight seconds each. Bound the undo
 history by count and size. Discard it when the query changes or the
 panel closes.
+
+Use a separate read-only connection for large searches. Before a write,
+interrupt the background scan and wait for its statement to close.
+This prevents an active search from blocking a new copy. Discard results
+from an older revision. Retry interrupted queries that the user still
+needs. Remove a deleted row immediately so that a second deletion acts
+on the next item. Keep SQLite secure deletion and the rollback
+journal so that a second log does not retain old copies after cleanup.
 Use a private pasteboard for automated tests.

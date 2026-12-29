@@ -4,13 +4,21 @@ extension ResultItem {
     @MainActor static func devices(_ audio: AudioController, query: Query) -> [ResultItem] {
         AudioDirection.allCases.filter { query.scope == "audio" || query.scope == $0.rawValue }
             .flatMap { direction in
-                audio.devices(direction).filter {
+                let devices = audio.devices(direction)
+                let activePin = devices.first { $0.priority != nil && $0.isConnected }
+                return devices.filter {
                     query.term.isEmpty || $0.name.localizedStandardContains(query.term)
                 }.map { device in
                     let label = direction == .input ? "Input" : "Output"
-                    let mode =
-                        device.isCurrent
-                        ? "Current \(label.lowercased())" : device.isConnected ? label : "Disconnected"
+                    let current = device.isCurrent ? "Current \(label.lowercased())" : label
+                    let mode: String
+                    if !device.isConnected {
+                        mode = "Disconnected"
+                    } else if let activePin, device.id != activePin.id {
+                        mode = "\(current) · Use & Pin First"
+                    } else {
+                        mode = current
+                    }
                     let pin = device.priority.map { "Pinned · \($0)" } ?? ""
                     return ResultItem(
                         id: direction.rawValue + device.id, title: device.name, detail: mode,
