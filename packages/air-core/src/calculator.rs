@@ -1,8 +1,12 @@
 //! Bounded, offline arithmetic for the launcher's live preview.
 
+mod number;
+
 use std::borrow::Cow;
 
-use rust_decimal::{Decimal, MathematicalOps, RoundingStrategy, prelude::FromPrimitive as _};
+use rust_decimal::{Decimal, MathematicalOps, prelude::FromPrimitive as _};
+
+use self::number::Number;
 
 type Evaluation<T> = Result<T, Problem>;
 
@@ -24,8 +28,15 @@ pub(crate) struct Answer {
 	pub(crate) continuation: String,
 }
 impl Answer {
-	fn decimal(value: Decimal) -> Self {
-		Self { value: display(value), continuation: value.normalize().to_string() }
+	// Tab must insert one operand. A following power binds more tightly than a sign or division.
+	fn new(value: String, continuation: String) -> Self {
+		let continuation = if continuation.starts_with('-') || continuation.contains('/') {
+			format!("({continuation})")
+		} else {
+			continuation
+		};
+
+		Self { value, continuation }
 	}
 }
 
@@ -35,11 +46,12 @@ struct Parser<'a> {
 }
 impl<'a> Parser<'a> {
 	fn preview(&mut self) -> Evaluation<Answer> {
+		let source = self.rest;
 		let (value, _) = self.expression(0, 0)?;
 
 		if self.rest.is_empty() {
 			return if self.calculating {
-				Ok(Answer::decimal(value))
+				Ok(value.answer(Some(source)))
 			} else {
 				Err(Problem::Search)
 			};
@@ -53,7 +65,7 @@ impl<'a> Parser<'a> {
 
 	// The second result is true for a standalone percent. Addition and subtraction
 	// apply it to the left operand, e.g. 200 + 10% = 220.
-	fn expression(&mut self, minimum: u8, depth: u8) -> Evaluation<(Decimal, bool)> {
+	fn expression(&mut self, minimum: u8, depth: u8) -> Evaluation<(Number, bool)> {
 		if depth >= 32 {
 			return Err(Problem::Invalid("Simplify the nested expression."));
 		}
@@ -90,7 +102,7 @@ impl<'a> Parser<'a> {
 				b'%' if !percent => {
 					self.rest = &self.rest[1..];
 					self.calculating = true;
-					left = binary(b'/', left, Decimal::ONE_HUNDRED)?;
+					left = left.apply(b'/', Decimal::ONE_HUNDRED)?;
 					percent = true;
 
 					continue;
@@ -113,22 +125,22 @@ impl<'a> Parser<'a> {
 			let (mut right, relative) = self.expression(next, depth + 1)?;
 
 			if relative && matches!(operator, b'+' | b'-') {
-				right = binary(b'*', left, right)?;
+				right = left.apply(b'*', right)?;
 			}
 
-			left = binary(operator, left, right)?;
+			left = left.apply(operator, right)?;
 			percent = false;
 		}
 
 		Ok((left, percent))
 	}
 
-	fn atom(&mut self, depth: u8) -> Evaluation<Decimal> {
+	fn atom(&mut self, depth: u8) -> Evaluation<Number> {
 		if let Some(rest) = self.rest.strip_prefix('π') {
 			self.rest = rest;
 			self.calculating = true;
 
-			return Ok(Decimal::PI);
+			return Ok(Decimal::PI.into());
 		}
 		if let Some(rest) = self.rest.strip_prefix(CURRENCIES) {
 			self.rest = rest.trim_start();
@@ -138,15 +150,15 @@ impl<'a> Parser<'a> {
 			return Err(Problem::Incomplete);
 		}
 		if self.rest.starts_with(|c: char| c.is_ascii_digit() || c == '.') {
-			return self.number();
+			return self.number().map(Number::from);
 		}
 
 		let name = self.take_while(|c| c.is_ascii_alphanumeric()).to_ascii_lowercase();
 
 		match name.as_str() {
-			"pi" => return Ok(Decimal::PI),
-			"tau" => return Ok(Decimal::TWO_PI),
-			"e" => return Ok(Decimal::E),
+			"pi" => return Ok(Decimal::PI.into()),
+			"tau" => return Ok(Decimal::TWO_PI.into()),
+			"e" => return Ok(Decimal::E.into()),
 			_ => {},
 		}
 
@@ -174,7 +186,7 @@ impl<'a> Parser<'a> {
 			SYNTAX
 		})?;
 
-		function(&name, value)
+		value.function(&name)
 	}
 
 	fn take_while(&mut self, predicate: impl Fn(char) -> bool) -> &'a str {
@@ -259,7 +271,7 @@ impl<'a> Parser<'a> {
 	}
 }
 
-/// Keep the full decimal for the next expression, even when rounding the preview.
+/// Keep the value for the next expression separate from the rounded preview.
 pub(crate) fn calculate(query: &str) -> Evaluation<Answer> {
 	let query = query.trim();
 	let explicit = query.starts_with(['=', '＝']);
@@ -325,6 +337,43 @@ fn normalize(query: &str) -> Cow<'_, str> {
 		.collect()
 }
 
+// Reuse existing outer parentheses on repeated Tab. Check a new group against
+// the same length and depth limits as typed input.
+fn group(source: &str) -> Option<String> {
+	if source.len() + 3 > 1_024 {
+		return None;
+	}
+
+	let mut parser = Parser { rest: source, calculating: true };
+
+	if source.starts_with('(') && parser.atom(0).is_ok() && parser.rest.is_empty() {
+		return Some(source.to_owned());
+	}
+
+	parser.rest = source;
+
+	parser.expression(0, 1).ok()?;
+
+	Some(format!("({source})"))
+}
+
+fn fractional_power(base: Decimal, exponent: Decimal) -> Evaluation<Decimal> {
+	if base < Decimal::ZERO {
+		return Err(Problem::Invalid("Use a nonnegative base for a fractional power."));
+	}
+	if base.is_zero() && exponent < Decimal::ZERO {
+		return Err(DIV_ZERO);
+	}
+
+	let result = Decimal::from_f64(base.as_f64().powf(exponent.as_f64())).ok_or(RANGE)?;
+
+	if result.is_zero() && !base.is_zero() {
+		return Err(RANGE);
+	}
+
+	Ok(result)
+}
+
 fn binary(op: u8, left: Decimal, right: Decimal) -> Evaluation<Decimal> {
 	let result = match op {
 		b'+' => left.checked_add(right),
@@ -336,11 +385,7 @@ fn binary(op: u8, left: Decimal, right: Decimal) -> Evaluation<Decimal> {
 		// Discount, e.g. 20% off 90 = 72.
 		b'o' => Decimal::ONE.checked_sub(left).and_then(|x| x.checked_mul(right)),
 		b'^' if left.is_zero() && right < Decimal::ZERO => return Err(DIV_ZERO),
-		b'^' if right.is_integer() =>
-			left.checked_powi(right.as_i128().try_into().map_err(|_| RANGE)?),
-		b'^' if left < Decimal::ZERO =>
-			return Err(Problem::Invalid("Use a nonnegative base for a fractional power.")),
-		b'^' => Decimal::from_f64(left.as_f64().powf(right.as_f64())),
+		b'^' => left.checked_powi(right.as_i128().try_into().map_err(|_| RANGE)?),
 		_ => return Err(SYNTAX),
 	}
 	.ok_or(RANGE)?;
@@ -365,17 +410,10 @@ fn trig_component(angle: Decimal, value: Option<Decimal>) -> Evaluation<Decimal>
 	Ok(value)
 }
 
-fn function(name: &str, x: Decimal) -> Evaluation<Decimal> {
+fn scientific(name: &str, x: Decimal) -> Evaluation<Decimal> {
 	let real = Problem::Invalid("This function is undefined for that value.");
 
 	match name {
-		"" => Ok(x),
-		"abs" => Ok(x.abs()),
-		"floor" => Ok(x.floor()),
-		"ceil" => Ok(x.ceil()),
-		"trunc" => Ok(x.trunc()),
-		"rint" | "near" => Ok(x.round()),
-		"round" => Ok(x.round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)),
 		"sin" => trig_component(x, x.checked_sin()),
 		"cos" => trig_component(x, x.checked_cos()),
 		"tan" => trig_component(x, x.checked_sin())?
@@ -438,14 +476,14 @@ fn display(value: Decimal) -> String {
 	value.round_dp(15 + value.scale().saturating_sub(digits)).normalize().to_string()
 }
 
-fn convert(value: Decimal, suffix: &str) -> Evaluation<Answer> {
+fn convert(value: Number, suffix: &str) -> Evaluation<Answer> {
 	let mut words = suffix.split_whitespace();
 	let from = words.next().ok_or(Problem::Search)?;
 	let connector = matches!(from, "to" | "in");
 	let next = words.next().ok_or(Problem::Search)?;
 
 	if connector && words.clone().next().is_none() {
-		let n = value.as_i128().unsigned_abs();
+		let n = value.decimal.as_i128().unsigned_abs();
 		let digits = match next {
 			"hex" | "hexadecimal" => format!("0x{n:x}"),
 			"bin" | "binary" => format!("0b{n:b}"),
@@ -458,9 +496,9 @@ fn convert(value: Decimal, suffix: &str) -> Evaluation<Answer> {
 			return Err(Problem::Invalid("Use a whole number for base conversion."));
 		}
 
-		let value = if value < Decimal::ZERO { format!("-{digits}") } else { digits };
+		let value = if value.decimal < Decimal::ZERO { format!("-{digits}") } else { digits };
 
-		return Ok(Answer { continuation: value.clone(), value });
+		return Ok(Answer::new(value.clone(), value));
 	}
 	if !matches!(next, "to" | "in") {
 		return Err(Problem::Search);
@@ -481,13 +519,13 @@ fn convert(value: Decimal, suffix: &str) -> Evaluation<Answer> {
 
 	let result = match (from, to) {
 		("c" | "C" | "°C", "f" | "F" | "°F") =>
-			binary(b'+', binary(b'*', value, Decimal::new(18, 1))?, Decimal::from(32))?,
+			value.apply(b'*', Decimal::new(18, 1))?.apply(b'+', Decimal::from(32))?,
 		("f" | "F" | "°F", "c" | "C" | "°C") =>
-			binary(b'/', binary(b'-', value, Decimal::from(32))?, Decimal::new(18, 1))?,
+			value.apply(b'-', Decimal::from(32))?.apply(b'/', Decimal::new(18, 1))?,
 		_ if factor == divisor => value,
-		_ => binary(b'/', binary(b'*', value, factor)?, divisor)?,
+		_ => value.apply(b'*', factor)?.apply(b'/', divisor)?,
 	};
-	let mut answer = Answer::decimal(result);
+	let mut answer = result.answer(None);
 
 	answer.value.push(' ');
 	answer.value.push_str(to);
@@ -564,6 +602,38 @@ mod tests {
 			("2^64-1", "18446744073709551615"),
 			("1e-28", "0.0000000000000000000000000001"),
 		]);
+	}
+
+	#[test]
+	fn preserves_repeating_fractions_without_zeroing_small_values() {
+		check(&[
+			("1/3*3-1", "0"),
+			("1/7*7-1", "0"),
+			("1/3+2/3-1", "0"),
+			("-(2/3)*3+2", "0"),
+			("abs(-2/3)*3-2", "0"),
+			("3^-1*3-1", "0"),
+			("(1/3)^2*9-1", "0"),
+			("1/3+50%", "0.5"),
+			("1/3*3 to hex", "0x1"),
+			("0.9999999999999999999999999999-1", "-0.0000000000000000000000000001"),
+			("1/3*3-1+1e-28", "0.0000000000000000000000000001"),
+			("(1/11+1e-28-1/11)*1e28", "1"),
+			("pi+1/3-1/3-pi", "0"),
+			("4^.5/3*3-2", "0"),
+			("floor((3e28-1)/3e28)", "0"),
+			("ceil((1-3e28)/3e28)", "0"),
+			("trunc((1-3e28)/3e28)", "0"),
+			("round((3e28-1)/6e28)", "0"),
+			("near((3e28+1)/6e28)", "1"),
+			("near(2.5)+rint(-3.5)", "-2"),
+			("round(-2.5)", "-3"),
+		]);
+
+		assert!(matches!(
+			calculator::calculate("1/(1/3*3-1)"),
+			Err(Problem::Invalid("Cannot divide by zero."))
+		));
 	}
 
 	#[test]
@@ -692,6 +762,9 @@ mod tests {
 			"sqrt(-9)",
 			"tan(pi/2)",
 			"(-1)^.5",
+			"(-2)^((3e28-1)/3e28)",
+			"1/(4^.5/3*3-2)",
+			"0^-.5",
 			"1,2+1",
 			"0b12",
 			"1 kg in m",

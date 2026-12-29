@@ -25,9 +25,15 @@ Recheck the selected item before acting on a response from the view.
 Keep usage counts on the Mac. Do not store queries in the ranking model.
 
 Keep a partial expression in the calculator while the user types.
-Use a short decimal result for display and copy. Use the full decimal
-value when Tab starts the next calculation. This avoids a second rounding
-step between operations.
+Show and copy a short decimal result. Keep a reduced fraction across
+operations and Tab when the quotient has no exact decimal representation.
+For example, Tab continues `1/3` as `(1/3)`, so multiplication by three
+gives exactly one. Group negative results too, so a power applies to the
+full result. Keep the numerator and denominator within the decimal
+input range. Use checked decimal arithmetic if the fraction exceeds this
+limit. When possible, keep that expression in parentheses on Tab to
+preserve the calculation. Limit the length and depth of typed and
+generated expressions to bound the work for each keystroke.
 
 Use a compact settings panel with scrollable forms. A resizable document
 window can take over a large tile in a window manager.
