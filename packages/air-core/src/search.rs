@@ -167,6 +167,7 @@ impl Index {
 		if query.len() <= 4_096 {
 			match calculator::calculate(query) {
 				Ok(answer) => {
+					response.rounded = answer.rounded;
 					response.value = Some(answer.value);
 					response.continuation = Some(answer.continuation);
 
@@ -195,6 +196,7 @@ pub(crate) struct Response<'a> {
 	term: &'a str,
 	matches: Vec<&'a str>,
 	value: Option<String>,
+	rounded: bool,
 	continuation: Option<String>,
 	error: Option<String>,
 }
@@ -359,6 +361,8 @@ mod tests {
 			("1/3", "0.333333333333333", "(1/3)", "*3-1", "0"),
 			("20 min to h", "0.333333333333333 h", "(1/3)", "*60-20", "0"),
 			("1/10", "0.1", "0.1", "*10", "1"),
+			("sqrt(2)", "1.414213562373095", "sqrt(2)", "^2-2", "0"),
+			("cbrt(2)", "1.259921049894873", "cbrt(2)", "^3-2", "0"),
 			("pi+1/3", "3.474925986923127", "(pi+1/3)", "-1/3-pi", "0"),
 			("(pi+1/3)", "3.474925986923127", "(pi+1/3)", "-1/3-pi", "0"),
 			("-2/3", "-0.666666666666667", "(-2/3)", "^2*9", "4"),
@@ -375,6 +379,18 @@ mod tests {
 			let next = format!("={}{suffix}", result.continuation.unwrap());
 
 			assert_eq!(index.query(&next).value.as_deref(), Some(expected), "{next}");
+		}
+	}
+
+	#[test]
+	fn labels_only_the_rounded_preview() {
+		let index = Index::default();
+
+		for query in ["1/3", "1+1e-16", "sqrt(2)", "20 min to h"] {
+			assert!(index.query(query).rounded, "{query}");
+		}
+		for query in ["1/2", "1+1e-16-1", "sqrt(2)^2", "255 to hex", "36 km/h in m/s"] {
+			assert!(!index.query(query).rounded, "{query}");
 		}
 	}
 

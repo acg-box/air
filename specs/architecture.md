@@ -35,6 +35,10 @@ limit. When possible, keep that expression in parentheses on Tab to
 preserve the calculation. Limit the length and depth of typed and
 generated expressions to bound the work for each keystroke.
 
+Keep a square or cube root with its argument until a matching power
+can cancel it. Use `≈` for a rounded preview and `=` for a result that
+fits the display. Keep the symbol separate from the text that Air copies.
+
 Use a compact settings panel with scrollable forms. A resizable document
 window can take over a large tile in a window manager.
 

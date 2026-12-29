@@ -44,7 +44,7 @@ Air leaves other apps’ settings alone.
 
 | Type | Result |
 | --- | --- |
-| `200 + 10%`, `15% of 80`, `255 to hex` | Press Return to copy the result or Tab to continue the calculation. |
+| `200 + 10%`, `15% of 80`, `255 to hex`, `60 mph to km/h` | Press Return to copy the displayed result. The `≈` symbol marks a rounded preview. Press Tab to continue with the full value. |
 | `clip invoice` | Preview saved items. Use ⌥↑ or ⌥↓ to scroll, ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete. |
 | `df apple`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |

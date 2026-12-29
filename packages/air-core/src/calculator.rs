@@ -25,18 +25,19 @@ pub(crate) enum Problem {
 
 pub(crate) struct Answer {
 	pub(crate) value: String,
+	pub(crate) rounded: bool,
 	pub(crate) continuation: String,
 }
 impl Answer {
 	// Tab must insert one operand. A following power binds more tightly than a sign or division.
-	fn new(value: String, continuation: String) -> Self {
+	fn new(value: String, continuation: String, rounded: bool) -> Self {
 		let continuation = if continuation.starts_with('-') || continuation.contains('/') {
 			format!("({continuation})")
 		} else {
 			continuation
 		};
 
-		Self { value, continuation }
+		Self { value, continuation, rounded }
 	}
 }
 
@@ -346,7 +347,7 @@ fn group(source: &str) -> Option<String> {
 
 	let mut parser = Parser { rest: source, calculating: true };
 
-	if source.starts_with('(') && parser.atom(0).is_ok() && parser.rest.is_empty() {
+	if parser.atom(0).is_ok() && parser.rest.is_empty() {
 		return Some(source.to_owned());
 	}
 
@@ -498,7 +499,7 @@ fn convert(value: Number, suffix: &str) -> Evaluation<Answer> {
 
 		let value = if value.decimal < Decimal::ZERO { format!("-{digits}") } else { digits };
 
-		return Ok(Answer::new(value.clone(), value));
+		return Ok(Answer::new(value.clone(), value, false));
 	}
 	if !matches!(next, "to" | "in") {
 		return Err(Problem::Search);
@@ -542,6 +543,10 @@ fn unit(name: &str) -> Option<(&'static str, Decimal)> {
 		"in" | "inch" | "inches" => ("length", 254, 4),
 		"ft" | "foot" | "feet" => ("length", 3_048, 4),
 		"mi" | "mile" | "miles" => ("length", 1_609_344, 3),
+		// Use metres per hour so the factors are exact finite decimals.
+		"mph" | "mi/h" => ("speed", 1_609_344, 3),
+		"km/h" | "kph" | "kmh" => ("speed", 1_000, 0),
+		"m/s" | "mps" => ("speed", 3_600, 0),
 		"g" => ("mass", 1, 0),
 		"kg" => ("mass", 1_000, 0),
 		"lb" | "lbs" => ("mass", 45_359_237, 5),
@@ -621,6 +626,22 @@ mod tests {
 			("(1/11+1e-28-1/11)*1e28", "1"),
 			("pi+1/3-1/3-pi", "0"),
 			("4^.5/3*3-2", "0"),
+			("sqrt(2)^2-2", "0"),
+			("sqrt(2)*sqrt(2)-2", "0"),
+			("sqrt(2)*(-sqrt(2))+2", "0"),
+			("sqrt(2)^-2", "0.5"),
+			("sqrt(4/9)*3", "2"),
+			("sqrt(1/3)^2*3-1", "0"),
+			("sqrt(2)^2-2+1e-28", "0.0000000000000000000000000001"),
+			("(2^.5)^2-2", "0"),
+			("cbrt(-2)^3+2", "0"),
+			("(-cbrt(2))^3+2", "0"),
+			("cbrt(1/27)*3", "1"),
+			("1+1e-16-1", "0.0000000000000001"),
+			("60 mph to km/h", "96.56064 km/h"),
+			("60 mph to kph", "96.56064 kph"),
+			("36 km/h in m/s", "10 m/s"),
+			("1 m/s to km/h", "3.6 km/h"),
 			("floor((3e28-1)/3e28)", "0"),
 			("ceil((1-3e28)/3e28)", "0"),
 			("trunc((1-3e28)/3e28)", "0"),
@@ -760,6 +781,7 @@ mod tests {
 			"atanh(1)",
 			"log(-1)",
 			"sqrt(-9)",
+			"1/(sqrt(2)^2-2)",
 			"tan(pi/2)",
 			"(-1)^.5",
 			"(-2)^((3e28-1)/3e28)",

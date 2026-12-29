@@ -92,6 +92,11 @@ enum NativeTests {
         launcher.execute(.run)
         precondition(board.string(forType: .string) == "84")
         launcher.shown = true
+        launcher.enter("1/3")
+        precondition(launcher.rows.first?.detail == "Copy rounded result")
+        launcher.execute(.run)
+        precondition(board.string(forType: .string) == "0.333333333333333")
+        launcher.shown = true
         launcher.enter("emptytrash")
         precondition(launcher.rows.first?.id == "emptyTrash")
         launcher.execute(.run)
@@ -112,6 +117,16 @@ enum NativeTests {
             launcher.enter(launcher.panel.search.stringValue + "-\(expected)")
             precondition(launcher.rows.first?.title == "0")
         }
+        launcher.enter("sqrt(2)")
+        precondition(launcher.rows.first?.detail == "Copy rounded result")
+        launcher.execute(.complete)
+        launcher.enter(launcher.panel.search.stringValue + "^2")
+        precondition(launcher.rows.first?.title == "2" && launcher.rows.first?.detail == "Copy result")
+        launcher.execute(.complete)
+        launcher.enter(launcher.panel.search.stringValue + "-2")
+        precondition(launcher.rows.first?.title == "0")
+        launcher.enter("60 mph to km/h")
+        precondition(launcher.rows.first?.title == "96.56064 km/h")
         launcher.enter("-1/2")
         launcher.execute(.complete)
         launcher.enter(launcher.panel.search.stringValue + "^2")

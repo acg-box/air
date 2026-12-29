@@ -47,6 +47,7 @@ struct Query: Decodable {
     let term: String
     let matches: [String]
     let value: String?
+    let rounded: Bool
     let continuation: String?
     let error: String?
 
@@ -57,7 +58,7 @@ struct Query: Decodable {
             if let query = try? JSONDecoder().decode(Self.self, from: data) { return query }
         }
         return Query(
-            scope: "all", term: "", matches: [], value: nil, continuation: nil,
+            scope: "all", term: "", matches: [], value: nil, rounded: false, continuation: nil,
             error: "Can’t read this query.")
     }
 }
@@ -177,11 +178,25 @@ final class Commands {
         }
     }
 
+    private static let approximation = NSImage(size: NSSize(width: 32, height: 32), flipped: false) { rect in
+        let mark = NSAttributedString(
+            string: "≈",
+            attributes: [
+                .font: NSFont.systemFont(ofSize: 27, weight: .medium),
+                .foregroundColor: NSColor.systemOrange,
+            ])
+        let size = mark.size()
+        mark.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+        return true
+    }
+
     func results(for query: Query) -> [ResultItem] {
         if let result = query.value {
             return [
                 ResultItem(
-                    id: "answer", title: result, detail: "Copy result", icon: .symbol("equal", .systemOrange),
+                    id: "answer", title: result,
+                    detail: query.rounded ? "Copy rounded result" : "Copy result",
+                    icon: query.rounded ? .picture(Self.approximation) : .symbol("equal", .systemOrange),
                     action: .copy(result))
             ]
         }
