@@ -49,7 +49,7 @@ command = "cargo"
 
 [tasks.test]
 clear        = true
-dependencies = ["test-rust", "test-typescript"]
+dependencies = ["test-rust", "test-typescript", "test-mac"]
 
 [tasks.test-rust]
 args    = ["nextest", "run", "--locked", "--workspace", "--all-targets", "--all-features"]
@@ -103,3 +103,15 @@ command = "node"
 [tasks.list-template-markers]
 args    = ["scripts/list-template-markers.ts"]
 command = "node"
+
+[tasks.mac]
+command = "./script/build_and_run.sh"
+
+[tasks.test-mac]
+args      = ["--test"]
+command   = "./script/build_and_run.sh"
+condition = { platforms = ["mac"] }
+
+[tasks.build-mac]
+args    = ["--release"]
+command = "./script/build_and_run.sh"

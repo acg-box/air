@@ -1,0 +1,386 @@
+import AppKit
+import Carbon.HIToolbox
+import Observation
+
+@MainActor @Observable
+final class ClipboardHistory {
+    enum RestoreResult { case copied, pasting, needsAccessibility }
+
+    @ObservationIgnored var onChange: (() -> Void)?
+    @ObservationIgnored var onThumbnails: (() -> Void)?
+    @ObservationIgnored var onPasteFallback: (() -> Void)?
+    private let store: ClipboardStore
+    private let reader: ClipboardStore.Reader
+    private let defaults: UserDefaults
+    private let board: NSPasteboard
+    private let thumbnails = NSCache<NSNumber, NSImage>()
+    @ObservationIgnored private var pending: [Int64] = []
+    @ObservationIgnored private var deleted: ClipboardStore.Deletion?
+    @ObservationIgnored private var forgetDeletion: Task<Void, Never>?
+    var canUndoDelete: Bool { deleted != nil }
+    @ObservationIgnored private var loading = false
+    @ObservationIgnored private var failedImages: Set<Int64> = []
+    @ObservationIgnored private var trimRevision = 0
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var retention: Timer?
+    @ObservationIgnored private var appSwitch: NotificationCenter.ObservationToken?
+    @ObservationIgnored private var lastChange = 0
+    @ObservationIgnored private var awaitingContents = false
+    @ObservationIgnored private var nextTrim = Date.distantPast
+    private(set) var isRunning = false
+    private(set) var count = 0
+    private(set) var prefersBackgroundSearch = false
+    private(set) var accessBehavior: NSPasteboard.AccessBehavior = .default
+    private var issue: String?
+
+    var statusMessage: String? {
+        if isRunning, !isPaused, accessBehavior == .ask || accessBehavior == .alwaysDeny {
+            return "In System Settings, set Air’s pasteboard access to Always Allow."
+        }
+        return issue
+    }
+
+    var isPaused: Bool {
+        didSet {
+            guard isPaused != oldValue else { return }
+            defaults.set(isPaused, forKey: "clipboard.paused")
+            if isRunning { skipCurrent() }
+            onChange?()
+        }
+    }
+
+    var excludedBundleIDs: Set<String> {
+        didSet {
+            defaults.set(excludedBundleIDs.sorted(), forKey: "clipboard.excluded")
+            if isRunning { skipCurrent() }
+        }
+    }
+
+    private var days: Int
+    var retentionDays: Int {
+        get { days }
+        set {
+            days = min(max(0, newValue), 3_650)
+            defaults.set(days, forKey: "clipboard.days")
+            prune()
+        }
+    }
+
+    private var itemLimit: Int
+    var maxItems: Int {
+        get { itemLimit }
+        set {
+            itemLimit = min(max(1, newValue), 50_000)
+            defaults.set(itemLimit, forKey: "clipboard.maxItems")
+            prune()
+        }
+    }
+
+    init(
+        directory: URL? = nil, defaults: UserDefaults = .standard,
+        pasteboard: NSPasteboard = .general
+    ) throws {
+        self.defaults = defaults
+        board = pasteboard
+        let folder = directory ?? URL.applicationSupportDirectory.appending(path: "Air/Clipboard")
+        store = try ClipboardStore(directory: folder)
+        reader = ClipboardStore.Reader(path: store.path)
+        isPaused = defaults.bool(forKey: "clipboard.paused")
+        excludedBundleIDs = Set(defaults.stringArray(forKey: "clipboard.excluded") ?? [])
+        days = min(max(0, defaults.object(forKey: "clipboard.days") as? Int ?? 30), 3_650)
+        let savedLimit = defaults.object(forKey: "clipboard.maxItems") as? Int ?? 5_000
+        itemLimit = min(max(1, savedLimit), 50_000)
+        thumbnails.countLimit = 100
+        try store.trim(to: limits(at: .now))
+        try refresh()
+        nextTrim = Date.now.addingTimeInterval(3_600)
+        // Recording can be off for months. Expiry does not require clipboard access.
+        let retention = Timer(timeInterval: 3_600, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.expire() }
+        }
+        retention.tolerance = 60
+        RunLoop.main.add(retention, forMode: .common)
+        self.retention = retention
+    }
+
+    isolated deinit {
+        timer?.invalidate()
+        retention?.invalidate()
+    }
+
+    func expire(at date: Date = .now) {
+        if date >= nextTrim, days > 0, count > 0 { prune(at: date) }
+    }
+
+    /// Opt in to future changes. Never import the current clipboard at startup or on resume.
+    func start() {
+        guard !isRunning else { return }
+        isRunning = true
+        skipCurrent()
+        accessBehavior = board.accessBehavior
+        if board.name == .general {
+            // A copy followed by a quick app switch must still honor the source's exclusion.
+            appSwitch = NSWorkspace.shared.notificationCenter.addObserver(
+                of: NSWorkspace.self, for: .didDeactivateApplication
+            ) { [weak self] message in
+                guard let self, self.isRunning, !self.isPaused else { return }
+                self.poll(front: message.application)
+            }
+        }
+        let timer = Timer(timeInterval: 0.3, repeats: true) { [weak self] timer in
+            guard let self else {
+                timer.invalidate()
+                return
+            }
+            MainActor.assumeIsolated { self.poll() }
+        }
+        timer.tolerance = 0.05
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        onChange?()
+    }
+
+    func stop() {
+        guard isRunning else { return }
+        timer?.invalidate()
+        timer = nil
+        appSwitch = nil
+        isRunning = false
+        onChange?()
+    }
+
+    func refreshAccess() {
+        let current = board.accessBehavior
+        guard current != accessBehavior else { return }
+        accessBehavior = current
+        onChange?()
+    }
+
+    private func limits(at now: Date) -> ClipboardStore.Limits {
+        let cutoff = days == 0 ? nil : now.addingTimeInterval(-Double(days) * 86_400)
+        return .init(cutoff: cutoff, maxItems: maxItems)
+    }
+
+    private func prune(at date: Date = .now) {
+        nextTrim = date.addingTimeInterval(3_600)
+        do {
+            try store.trim(to: limits(at: date))
+            try refresh()
+        } catch { report(error) }
+    }
+
+    private func refresh() throws {
+        if trimRevision != store.trimRevision {
+            trimRevision = store.trimRevision
+            clearThumbnails()
+        }
+        let totals = try store.statistics()
+        count = totals.count
+        prefersBackgroundSearch = totals.bytes >= 8 << 20 || count >= 10_000
+        issue = nil
+        onChange?()
+    }
+
+    private func report(_ error: Error) {
+        let message = (error as? ClipboardError ?? .storage).localizedDescription
+        guard issue != message else { return }
+        issue = message
+        onChange?()
+    }
+
+    private func skipCurrent() {
+        lastChange = board.changeCount
+        awaitingContents = false
+    }
+
+    /// Changes that occur while a provider fulfills a lazy item invalidate the entire snapshot.
+    func poll(at date: Date = .now, front: NSRunningApplication? = nil) {
+        guard isRunning else { return }
+        expire(at: date)
+        guard !isPaused else { return }
+        let change = board.changeCount
+        let retry = change == lastChange
+        guard !retry || awaitingContents else { return }
+        awaitingContents = false
+        lastChange = change
+        refreshAccess()
+        guard accessBehavior == .alwaysAllow || accessBehavior == .default else { return }
+        defer { refreshAccess() }
+        let current = board.name == .general ? NSWorkspace.shared.frontmostApplication : nil
+        let app = front ?? current
+        let frontID = app?.bundleIdentifier ?? ""
+        guard !ClipboardContent.excluded(frontID, by: excludedBundleIDs),
+            !ClipboardContent.excluded(current?.bundleIdentifier ?? "", by: excludedBundleIDs)
+        else { return }
+        guard let items = board.pasteboardItems, !items.isEmpty else {
+            // clearContents changes the count. A later write by the same owner does
+            // not. Retry once if a poll landed between these two operations.
+            awaitingContents = !retry
+            return
+        }
+        do {
+            guard
+                let (content, bundle) = try ClipboardContent.read(
+                    from: board, items: items, exclusions: excludedBundleIDs, frontID: frontID
+                ), board.changeCount == change, isRunning, !isPaused, lastChange == change
+            else { return }
+            let name = bundle == app?.bundleIdentifier ? app?.localizedName ?? bundle : bundle
+            try store.save(content, app: name, bundle: bundle, at: date, limits: limits(at: date))
+            try refresh()
+        } catch { report(error) }
+    }
+
+    func search(_ query: String, limit: Int = 100, offset: Int = 0) -> [ClipboardEntry] {
+        expire()
+        do { return try store.search(query, limit: limit, offset: offset) } catch {
+            report(error)
+            return []
+        }
+    }
+
+    func searchAsync(_ query: String, limit: Int = 100, offset: Int = 0) async -> [ClipboardEntry] {
+        expire()
+        do {
+            let entries = try await reader.search(query, limit: limit, offset: offset)
+            return Task.isCancelled ? [] : entries
+        } catch {
+            if !Task.isCancelled { report(error) }
+            return []
+        }
+    }
+
+    func fullText(_ id: Int64) throws -> String? {
+        try store.read(id).content.text
+    }
+
+    /// Call only for visible rows. Decode the full-size source off the main thread,
+    /// one at a time. A pending request uses an ordinary image icon in the list.
+    func thumbnail(_ id: Int64) -> NSImage? {
+        if let image = thumbnails.object(forKey: NSNumber(value: id)) { return image }
+        guard pending.count < 24, !failedImages.contains(id), !pending.contains(id)
+        else { return nil }
+        pending.append(id)
+        if !loading {
+            loading = true
+            Task { [weak self] in await self?.loadThumbnails() }
+        }
+        return nil
+    }
+
+    private func loadThumbnails() async {
+        defer { loading = false }
+        var notifyAfter = Date.now.addingTimeInterval(0.1)
+        while let id = pending.first {
+            let content = try? store.read(id).content
+            let image = await Task.detached(priority: .utility) { content?.thumbnail() }.value
+            // A delete or a clear can cancel the request during decoding.
+            guard pending.first == id else { continue }
+            pending.removeFirst()
+            if let image {
+                let thumbnail = NSImage(cgImage: image, size: .zero)
+                thumbnails.setObject(thumbnail, forKey: NSNumber(value: id))
+            } else {
+                failedImages.insert(id)
+            }
+            if pending.isEmpty || Date.now >= notifyAfter {
+                notifyAfter = Date.now.addingTimeInterval(0.1)
+                onThumbnails?()
+            }
+        }
+    }
+
+    func togglePin(_ id: Int64) throws {
+        try store.togglePin(id, limits: limits(at: .now))
+        try refresh()
+    }
+
+    func delete(_ id: Int64) throws {
+        deleted = try store.delete(id)
+        forgetDeletion?.cancel()
+        forgetDeletion = Task { @MainActor [weak self] in
+            do { try await Task.sleep(for: .seconds(8)) } catch { return }
+            self?.discardDeletion()
+            self?.onChange?()
+        }
+        thumbnails.removeObject(forKey: NSNumber(value: id))
+        pending.removeAll { $0 == id }
+        failedImages.remove(id)
+        try refresh()
+    }
+
+    func undoDelete() throws {
+        guard let deleted else { return }
+        try store.save(
+            deleted.content, app: deleted.app, bundle: deleted.bundle, at: deleted.copied,
+            limits: limits(at: .now), restoringPin: deleted.pinned)
+        discardDeletion()
+        try refresh()
+    }
+
+    func discardDeletion() {
+        forgetDeletion?.cancel()
+        forgetDeletion = nil
+        deleted = nil
+    }
+
+    private func clearThumbnails() {
+        thumbnails.removeAllObjects()
+        pending.removeAll()
+        failedImages.removeAll()
+    }
+
+    func clear(includingPinned: Bool = false) throws {
+        try store.clear(includingPinned: includingPinned)
+        discardDeletion()
+        clearThumbnails()
+        if isRunning { skipCurrent() }
+        try refresh()
+    }
+
+    /// Dismiss the panel first. Only send a keystroke to the intended active process,
+    /// and only if the item still owns the pasteboard at delivery time.
+    @discardableResult
+    func restore(_ id: Int64, pasteTo target: NSRunningApplication? = nil) throws -> RestoreResult {
+        let (content, bundle) = try store.read(id)
+        try content.write(to: board, source: bundle)
+        skipCurrent()
+        guard board.name == .general, let target, !target.isTerminated,
+            target != .current
+        else { return .copied }
+        guard CGPreflightPostEventAccess() else { return .needsAccessibility }
+        if !target.isActive {
+            guard NSRunningApplication.current.isActive, target.activate(options: [])
+            else { return .copied }
+        }
+        let change = lastChange
+        Task { @MainActor [weak self] in
+            var sent = false
+            defer {
+                if !sent, let self, self.board.changeCount == change { self.onPasteFallback?() }
+            }
+            for _ in 0..<12 {
+                try? await Task.sleep(for: .milliseconds(25))
+                guard let self, self.board.changeCount == change, !target.isTerminated
+                else { return }
+                let active = NSWorkspace.shared.frontmostApplication
+                if active == .current || active == nil { continue }
+                guard active == target, target.isActive,
+                    let source = CGEventSource(stateID: .privateState),
+                    let down = CGEvent(
+                        keyboardEventSource: source,
+                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
+                    let up = CGEvent(
+                        keyboardEventSource: source,
+                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false)
+                else { return }
+                down.flags = .maskCommand
+                up.flags = .maskCommand
+                down.postToPid(target.processIdentifier)
+                up.postToPid(target.processIdentifier)
+                sent = true
+                return
+            }
+        }
+        return .pasting
+    }
+}

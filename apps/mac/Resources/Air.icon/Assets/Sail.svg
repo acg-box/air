@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sail" gradientUnits="userSpaceOnUse" x1="330" y1="274" x2="497" y2="645">
+      <stop offset="0" stop-color="#9DFBFF"/>
+      <stop offset="0.5" stop-color="#02BDFF"/>
+      <stop offset="1" stop-color="#0A63FF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sail)" d="M 566 179 C 600 141 639 158 651 198 C 582 399 489 529 340 606 C 284 635 216 664 169 679 C 127 692 113 672 143 639 Z"/>
+</svg>

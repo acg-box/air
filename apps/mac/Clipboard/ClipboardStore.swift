@@ -1,0 +1,325 @@
+import AppKit
+import CryptoKit
+import SQLite3
+
+/// A single local database. Put searchable metadata first so list queries can
+/// skip the overflow pages that contain full-size images.
+final class ClipboardStore {
+    private let db: OpaquePointer
+    let path: String
+    private(set) var trimRevision = 0
+
+    private init(path: String, mode: Int32) throws {
+        guard (try? FileManager.default.destinationOfSymbolicLink(atPath: path)) == nil else {
+            throw ClipboardError.storage
+        }
+        var connection: OpaquePointer?
+        guard sqlite3_open_v2(path, &connection, mode, nil) == SQLITE_OK, let connection else {
+            sqlite3_close(connection)
+            throw ClipboardError.storage
+        }
+        self.path = path
+        db = connection
+        sqlite3_busy_timeout(db, 200)
+    }
+
+    convenience init(directory: URL) throws {
+        let fm = FileManager.default
+        var folder = directory
+        guard (try? fm.destinationOfSymbolicLink(atPath: folder.path)) == nil else {
+            throw ClipboardError.storage
+        }
+        try fm.createDirectory(
+            at: folder, withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700])
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
+        var flags = URLResourceValues()
+        flags.isExcludedFromBackup = true
+        try folder.setResourceValues(flags)
+        let path = folder.appendingPathComponent("History.sqlite").path
+        try self.init(path: path, mode: SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE)
+        try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+        let setup = """
+            PRAGMA auto_vacuum = FULL;
+            PRAGMA secure_delete = ON;
+            PRAGMA journal_mode = DELETE;
+            PRAGMA temp_store = MEMORY;
+            CREATE TABLE IF NOT EXISTS clips (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                format TEXT NOT NULL, title TEXT NOT NULL,
+                source TEXT NOT NULL, bundle TEXT NOT NULL,
+                copied REAL NOT NULL, pinned INTEGER NOT NULL DEFAULT 0,
+                bytes INTEGER NOT NULL, digest BLOB NOT NULL UNIQUE,
+                searchable TEXT NOT NULL, payload BLOB NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS recent ON clips(pinned DESC, copied DESC, id DESC, bytes);
+            """
+        guard sqlite3_exec(db, setup, nil, nil, nil) == SQLITE_OK else {
+            throw ClipboardError.storage
+        }
+    }
+
+    deinit { sqlite3_close(db) }
+
+    private enum Value {
+        case string(String)
+        case data(Data)
+        case integer(Int64)
+        case number(Double)
+    }
+
+    private func run(
+        _ sql: String, _ values: [Value] = [],
+        row: (OpaquePointer) throws -> Void = { _ in }
+    ) throws {
+        var raw: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &raw, nil) == SQLITE_OK, let statement = raw else {
+            throw ClipboardError.storage
+        }
+        defer { sqlite3_finalize(statement) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        for (index, value) in values.enumerated() {
+            let n = Int32(index + 1)
+            let result: Int32
+            switch value {
+            case .string(let text):
+                result = sqlite3_bind_text(statement, n, text, Int32(text.utf8.count), transient)
+            case .data(let data):
+                result = data.withUnsafeBytes {
+                    sqlite3_bind_blob(statement, n, $0.baseAddress, Int32(data.count), transient)
+                }
+            case .integer(let number): result = sqlite3_bind_int64(statement, n, number)
+            case .number(let number): result = sqlite3_bind_double(statement, n, number)
+            }
+            guard result == SQLITE_OK else { throw ClipboardError.storage }
+        }
+        while true {
+            switch sqlite3_step(statement) {
+            case SQLITE_ROW: try row(statement)
+            case SQLITE_DONE: return
+            default: throw ClipboardError.storage
+            }
+        }
+    }
+
+    private func string(_ row: OpaquePointer, _ column: Int32) -> String {
+        guard let start = sqlite3_column_text(row, column) else { return "" }
+        let length = Int(sqlite3_column_bytes(row, column))
+        return String(decoding: UnsafeBufferPointer(start: start, count: length), as: UTF8.self)
+    }
+
+    private func transaction(_ update: () throws -> Void) throws {
+        try run("BEGIN IMMEDIATE")
+        do {
+            try update()
+            try run("COMMIT")
+        } catch {
+            try? run("ROLLBACK")
+            throw error
+        }
+    }
+
+    private func folded(_ text: String) -> String {
+        text.folding(
+            options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
+            locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    struct Limits {
+        let cutoff: Date?
+        let maxItems: Int
+        var maxBytes = 256 << 20
+    }
+
+    func save(
+        _ content: ClipboardContent, app: String, bundle: String, at date: Date,
+        limits: Limits, restoringPin: Bool? = nil
+    ) throws {
+        let (title, searchable) = try content.metadata()
+        let key = folded(searchable + "\n" + app)
+        let bytes = content.data.count + key.utf8.count + title.utf8.count
+        var hash = SHA256()
+        hash.update(data: Data(content.type.rawValue.utf8))
+        hash.update(data: content.data)
+        let digest = Data(hash.finalize())
+        // A new copy made since deletion takes precedence over the old timestamp and source.
+        let conflict =
+            restoringPin != nil
+            ? "pinned=max(pinned,excluded.pinned)"
+            : """
+            source=excluded.source, bundle=excluded.bundle, copied=excluded.copied,
+            searchable=excluded.searchable, bytes=excluded.bytes
+            """
+        try transaction {
+            try run(
+                """
+                INSERT INTO clips(format,title,source,bundle,copied,bytes,digest,searchable,payload,pinned)
+                VALUES (?,?,?,?,?,?,?,?,?,?)
+                ON CONFLICT(digest) DO UPDATE SET \(conflict)
+                """,
+                [
+                    .string(content.type.rawValue), .string(title), .string(app), .string(bundle),
+                    .number(date.timeIntervalSince1970), .integer(Int64(bytes)), .data(digest),
+                    .string(key), .data(content.data), .integer(restoringPin == true ? 1 : 0),
+                ])
+            try trim(to: limits)
+            // If pins use all the space, keep the previous history intact.
+            var kept = false
+            try run("SELECT 1 FROM clips WHERE digest=?", [.data(digest)]) { _ in kept = true }
+            guard kept else { throw ClipboardError.full }
+        }
+    }
+
+    func trim(to limits: Limits) throws {
+        let changes = sqlite3_total_changes64(db)
+        defer { if sqlite3_total_changes64(db) != changes { trimRevision &+= 1 } }
+        if let cutoff = limits.cutoff {
+            try run(
+                "DELETE FROM clips WHERE pinned=0 AND copied<=?",
+                [.number(cutoff.timeIntervalSince1970)])
+        }
+        let totals = try statistics()
+        let extraItems = totals.count - limits.maxItems
+        let extraBytes = totals.bytes - limits.maxBytes
+        guard extraItems > 0 || extraBytes > 0 else { return }
+        if extraBytes <= 0 {
+            try run(
+                """
+                DELETE FROM clips WHERE id IN (
+                    SELECT id FROM clips WHERE pinned=0 ORDER BY copied,id LIMIT ?
+                )
+                """, [.integer(Int64(extraItems))])
+            return
+        }
+        // Count the smallest prefix of unpinned oldest items that frees enough space.
+        try run(
+            """
+            DELETE FROM clips WHERE id IN (
+                SELECT id FROM (
+                    SELECT id, row_number() OVER w AS position,
+                           sum(bytes) OVER w - bytes AS prior
+                    FROM clips WHERE pinned=0 WINDOW w AS (ORDER BY copied,id)
+                ) WHERE position<=? OR prior<?
+            )
+            """, [.integer(Int64(extraItems)), .integer(Int64(extraBytes))])
+    }
+
+    func statistics() throws -> (count: Int, bytes: Int) {
+        var result = (0, 0)
+        try run("SELECT count(*), sum(bytes) FROM clips INDEXED BY recent") { row in
+            result = (Int(sqlite3_column_int64(row, 0)), Int(sqlite3_column_int64(row, 1)))
+        }
+        return result
+    }
+
+    /// A separate read-only handle lets typing and navigation continue during long scans.
+    actor Reader {
+        private let path: String
+        private var store: ClipboardStore?
+
+        init(path: String) { self.path = path }
+
+        func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
+            try Task.checkCancellation()
+            if store == nil {
+                let reader = try ClipboardStore(path: path, mode: SQLITE_OPEN_READONLY)
+                sqlite3_progress_handler(reader.db, 100, { _ in Task.isCancelled ? 1 : 0 }, nil)
+                store = reader
+            }
+            guard let store else { throw ClipboardError.storage }
+            return try store.search(query, limit: limit, offset: offset)
+        }
+    }
+
+    func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
+        let terms = folded(query).split(maxSplits: 15, whereSeparator: \.isWhitespace)
+        let clauses = terms.indices.map { "instr(searchable, ?\($0 + 2)) > 0" }
+        let filter = clauses.isEmpty ? "" : "WHERE " + clauses.joined(separator: " AND ")
+        var values = [Value.string(NSPasteboard.PasteboardType.string.rawValue)]
+        values.append(contentsOf: terms.map { Value.string(String($0)) })
+        values += [.integer(Int64(max(0, limit))), .integer(Int64(max(0, offset)))]
+        // A long clip may match well below its first line. Show enough original
+        // text around the hit to tell similar copies apart.
+        let context =
+            terms.isEmpty
+            ? "NULL"
+            : """
+            CASE WHEN format=?1 AND instr(searchable, ?2)>96
+                THEN substr(CAST(payload AS TEXT), instr(searchable, ?2)-36, 176) END
+            """
+        var entries: [ClipboardEntry] = []
+        try run(
+            """
+            SELECT id,format,title,source,copied,pinned,
+                CASE WHEN format=?1 THEN substr(payload,1,8192) END, \(context)
+            FROM clips \(filter) ORDER BY pinned DESC,copied DESC,id DESC LIMIT ? OFFSET ?
+            """, values
+        ) { row in
+            let kind = ClipboardContent.kind(for: .init(string(row, 1)))
+            let app = string(row, 3)
+            let preview = kind == .text ? String(string(row, 6).prefix(2_048)) : nil
+            let words = string(row, 7).split(whereSeparator: \.isWhitespace)
+            let hit = words.joined(separator: " ")
+            entries.append(
+                ClipboardEntry(
+                    id: sqlite3_column_int64(row, 0), kind: kind,
+                    title: hit.isEmpty ? string(row, 2) : "… " + hit,
+                    text: preview, date: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
+                    source: app.isEmpty ? nil : app, isPinned: sqlite3_column_int(row, 5) != 0
+                ))
+        }
+        return entries
+    }
+
+    func read(_ id: Int64) throws -> (content: ClipboardContent, bundle: String) {
+        var result: (ClipboardContent, String)?
+        try run("SELECT format,payload,bundle FROM clips WHERE id=?", [.integer(id)]) { row in
+            guard let data = sqlite3_column_blob(row, 1) else { throw ClipboardError.invalid }
+            let size = Int(sqlite3_column_bytes(row, 1))
+            result = (
+                ClipboardContent(
+                    type: .init(string(row, 0)),
+                    data: Data(bytes: data, count: size)), string(row, 2)
+            )
+        }
+        guard let result else { throw ClipboardError.missing }
+        return result
+    }
+
+    func togglePin(_ id: Int64, limits: Limits) throws {
+        try transaction {
+            try run("UPDATE clips SET pinned=1-pinned WHERE id=?", [.integer(id)])
+            guard sqlite3_changes(db) > 0 else { throw ClipboardError.missing }
+            try trim(to: limits)
+        }
+    }
+
+    struct Deletion {
+        let content: ClipboardContent
+        let app: String
+        let bundle: String
+        let copied: Date
+        let pinned: Bool
+    }
+
+    func delete(_ id: Int64) throws -> Deletion {
+        var deletion: Deletion?
+        try run(
+            "DELETE FROM clips WHERE id=? RETURNING format,payload,source,bundle,copied,pinned",
+            [.integer(id)]
+        ) { row in
+            guard let data = sqlite3_column_blob(row, 1) else { throw ClipboardError.invalid }
+            let payload = Data(bytes: data, count: Int(sqlite3_column_bytes(row, 1)))
+            deletion = Deletion(
+                content: .init(type: .init(string(row, 0)), data: payload), app: string(row, 2),
+                bundle: string(row, 3), copied: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),
+                pinned: sqlite3_column_int(row, 5) != 0)
+        }
+        guard let deletion else { throw ClipboardError.missing }
+        return deletion
+    }
+
+    func clear(includingPinned: Bool) throws {
+        try run(includingPinned ? "DELETE FROM clips" : "DELETE FROM clips WHERE pinned=0")
+    }
+}

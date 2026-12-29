@@ -1,0 +1,289 @@
+import AppKit
+
+@MainActor final class Launcher {
+    let panel = Panel()
+    let preferences: Preferences
+    let catalog = AppCatalog()
+    let files = FileSearch()
+    let commands: Commands
+    var openSettings: ((SettingsTab) -> Void)?
+    var notify: ((String) -> Void)?
+    var previousApp: NSRunningApplication?
+    var source: String?
+    var query = Query.parse("")
+    var rows: [ResultItem] = []
+    var selected = 0
+    var first = 0
+    var limit = 100
+    var pending: Task<Void, Never>?
+    var confirmation: (item: ResultItem, operation: Operation)?
+    var shown = false
+    private var refreshing = false
+    private var processes: [ProcessEntry]?
+    private var editNumber = 0
+
+    init(_ preferences: Preferences) {
+        self.preferences = preferences
+        commands = Commands(preferences: preferences)
+        panel.onEdit = { [weak self] text in self?.edit(text) }
+        panel.onKey = { [weak self] event in self?.handle(event) ?? false }
+        panel.onSettings = { [weak self] in self?.settings() }
+        panel.onDismiss = { [weak self] in self?.hide() }
+        panel.onAppearance = { [weak self] in
+            Task { @MainActor in
+                guard let self, self.shown else { return }
+                self.render()
+            }
+        }
+        panel.results.artwork = { [weak self] index in
+            guard let self, self.shown, self.rows.indices.contains(index) else { return nil }
+            let item = self.rows[index]
+            if case .clip(let entry) = item.action, entry.kind == .image,
+                let image = preferences.history?.thumbnail(entry.id)
+            {
+                return .picture(image)
+            }
+            return item.icon
+        }
+        panel.results.onOpen = { [weak self] index in self?.activateRow(index) }
+        catalog.onChange = { [weak self] in self?.index() }
+        preferences.onReset = { [weak self] in self?.index() }
+        preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }
+        preferences.history?.onThumbnails = { [weak self] in
+            guard let self, self.shown, self.query.scope == "clipboard" else { return }
+            self.render(preserveScroll: true)
+        }
+        preferences.audio.onChange = { [weak self] in self?.changed("audio") }
+    }
+
+    func refreshSources() {
+        processes = nil
+        preferences.audio.refresh()
+        catalog.refresh()
+        edit(panel.search.stringValue)
+    }
+
+    func index() {
+        commands.update(catalog.applications)
+        guard shown, confirmation == nil, !panel.isComposing else { return }
+        let text = panel.search.stringValue
+        let updated = Query.parse(text)
+        // An app discovered after the first keystroke can replace a keyword, or vice versa.
+        if updated.scope != query.scope {
+            edit(text)
+        } else if updated.scope == "all" {
+            query = updated
+            setRows(commands.results(for: query), keep: selected > 0)
+        }
+    }
+
+    func changed(_ kind: String) {
+        guard shown, confirmation == nil, !refreshing else { return }
+        if kind == "clipboard" && query.scope == "clipboard" {
+            refreshClips(keep: true)
+        } else if kind == "audio", ["audio", "input", "output"].contains(query.scope) {
+            setRows(ResultItem.devices(preferences.audio, query: query), keep: true)
+        }
+    }
+
+    func refreshClips(keep: Bool) {
+        refreshing = true
+        defer { refreshing = false }
+        pending?.cancel()
+        if let history = preferences.history, history.prefersBackgroundSearch {
+            if !keep { setRows([.note("Searching history…", symbol: "clipboard")]) }
+            let revision = editNumber
+            let term = query.term
+            let count = limit
+            pending = Task { [weak self] in
+                let results = await history.searchAsync(term, limit: count + 1)
+                guard let self, !Task.isCancelled, self.shown, self.editNumber == revision else { return }
+                self.setRows(
+                    ResultItem.clips(self.preferences, term: term, limit: count, entries: results), keep: keep
+                )
+            }
+        } else {
+            setRows(ResultItem.clips(preferences, term: query.term, limit: limit), keep: keep)
+        }
+    }
+
+    func present(_ id: String = "search", toggle: Bool = false) {
+        if toggle && shown && source == id {
+            hide()
+            return
+        }
+        if !shown {
+            let front = NSWorkspace.shared.frontmostApplication
+            previousApp = front == .current ? nil : front
+        }
+        source = id
+        shown = true
+        panel.locate()
+        let prefix = id == "search" ? "" : id == "=" ? "=" : id + " "
+        enter(prefix)
+        panel.makeKeyAndOrderFront(nil)
+        panel.focus(prefix)
+    }
+
+    func enter(_ text: String) {
+        panel.focus(text)
+        edit(text)
+    }
+
+    func settings(_ tab: SettingsTab? = nil) {
+        let active: SettingsTab =
+            switch query.scope {
+            case "input", "output", "audio": .audio
+            case "clipboard": .clipboard
+            default: !preferences.conflicts.isEmpty ? .shortcuts : .general
+            }
+        hide()
+        openSettings?(tab ?? active)
+    }
+
+    func hide() {
+        guard shown else { return }
+        shown = false
+        preferences.history?.discardDeletion()
+        previousApp = nil
+        pending?.cancel()
+        pending = nil
+        files.cancel()
+        processes = nil
+        confirmation = nil
+        panel.orderOut(nil)
+        panel.search.stringValue = ""
+        query = Query.parse("")
+        rows = []
+        panel.describe(Footer(), ReadingPane())
+        panel.results.display([], selected: 0, top: nil)
+    }
+
+    func edit(_ text: String) {
+        pending?.cancel()
+        files.cancel()
+        preferences.history?.discardDeletion()
+        editNumber &+= 1
+        let revision = editNumber
+        confirmation = nil
+        limit = 100
+        first = 0
+        selected = 0
+        guard shown else { return }
+        query = Query.parse(text)
+        let term = query.term
+        if !["processes", "applications"].contains(query.scope) { processes = nil }
+        switch query.scope {
+        case "audio", "input", "output":
+            setRows(ResultItem.devices(preferences.audio, query: query))
+        case "clipboard":
+            refreshing = true
+            preferences.history?.poll()
+            refreshing = false
+            refreshClips(keep: false)
+        case "processes", "applications":
+            let appsOnly = query.scope == "applications"
+            if let processes {
+                setRows(ResultItem.processes(processes, term: term, appsOnly: appsOnly))
+                return
+            }
+            setRows([.note("Reading running processes…", symbol: "waveform.path.ecg")])
+            pending = Task { [weak self] in
+                let processes = await ProcessManager.list()
+                guard let self, self.shown, self.editNumber == revision else { return }
+                self.processes = processes
+                self.setRows(ResultItem.processes(processes, term: term, appsOnly: appsOnly))
+            }
+        case "dictionary", "spelling":
+            lookup(term, spelling: query.scope == "spelling", revision: revision)
+        case "timestamp": setRows(ResultItem.time(term))
+        case "ip": setRows(ResultItem.addresses(term))
+        case "files", "reveal":
+            guard !term.isEmpty else {
+                setRows([
+                    .note(
+                        "Find files and folders", "Type a file name or a path such as ~/Downloads.",
+                        symbol: "folder")
+                ])
+                return
+            }
+            setRows([.note("Searching…", symbol: "folder")])
+            files.search(term) { [weak self] urls in
+                guard let self, self.shown, self.editNumber == revision else { return }
+                self.setRows(
+                    urls.map {
+                        ResultItem(
+                            id: $0.path, title: $0.lastPathComponent,
+                            detail: ($0.deletingLastPathComponent().path as NSString)
+                                .abbreviatingWithTildeInPath,
+                            icon: .file($0), action: .file($0, reveal: self.query.scope == "reveal"))
+                    }, keep: self.selected > 0)
+            }
+        case "google":
+            setRows(term.isEmpty ? [.note("Enter a Google search", symbol: "globe")] : Commands.web(term))
+        default: setRows(commands.results(for: query))
+        }
+    }
+
+    private func lookup(_ term: String, spelling: Bool, revision: Int) {
+        guard DictionaryLookup.url(for: term) != nil else {
+            setRows([
+                .note(
+                    "Enter a word or short phrase", spelling ? "Check spelling" : "Look up a definition",
+                    symbol: "book")
+            ])
+            return
+        }
+        let icon = Artwork.symbol("book.closed.fill", .systemRed)
+        let fallback = ResultItem(
+            id: "define", title: term, detail: "Open in Dictionary", icon: icon, action: .dictionary(term))
+        setRows(spelling ? [.note("Checking spelling…", symbol: "textformat.abc")] : [fallback])
+        pending = Task { [weak self] in
+            do { try await Task.sleep(for: .milliseconds(85)) } catch { return }
+            if spelling {
+                let words = await DictionaryLookup.suggestions(for: term)
+                guard let self, self.shown, revision == self.editNumber else { return }
+                self.setRows(
+                    words.isEmpty
+                        ? [.note("No spelling suggestions", "Check the spelling or try a different word.")]
+                        : words.map {
+                            ResultItem(
+                                id: $0, title: $0, detail: "Copy spelling", icon: icon, action: .copy($0))
+                        })
+            } else {
+                let definition = await DictionaryLookup.definition(for: term)
+                guard let self, self.shown, revision == self.editNumber else { return }
+                var row = fallback
+                row.preview = definition
+                row.detail =
+                    definition == nil
+                    ? "No local definition. Open Dictionary to check sources." : "Dictionary"
+                self.setRows([row])
+            }
+        }
+    }
+
+    func setRows(_ updated: [ResultItem], keep: Bool = false) {
+        guard shown, confirmation == nil else { return }
+        // Expanding a page replaces its sentinel with the first newly visible item.
+        let prior: String?
+        if keep, rows.indices.contains(selected), case .moreHistory = rows[selected].action {
+            prior = nil
+        } else {
+            prior = keep && rows.indices.contains(selected) ? rows[selected].id : nil
+        }
+        rows = updated.isEmpty ? [.note("No matches", "Try a shorter search or a different name.")] : updated
+        let match = prior.flatMap { id in rows.firstIndex { $0.id == id } }
+        selected = match ?? (keep ? min(selected, rows.count - 1) : 0)
+        if match == nil, case .route(_, let firstDevice) = rows[selected].action, !firstDevice.isConnected,
+            let online = rows.firstIndex(where: {
+                if case .route(_, let device) = $0.action { return device.isConnected }
+                return false
+            })
+        {
+            selected = online
+        }
+        first = max(0, min(first, selected, rows.count - panel.capacity))
+        render()
+    }
+}

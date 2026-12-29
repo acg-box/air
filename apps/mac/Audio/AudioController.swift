@@ -1,0 +1,370 @@
+import Foundation
+import Observation
+
+enum AudioDirection: String, CaseIterable {
+    case input, output
+}
+
+struct AudioDevice: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let symbol: String
+    var isCurrent = false
+    var isConnected = true
+    /// One-based position in the preferred list, including offline devices.
+    var priority: Int?
+}
+
+enum AudioRoutingError: LocalizedError {
+    case disconnected
+    case notPinned
+    case switchFailed(AudioDirection)
+    case competingRoute(AudioDirection)
+    case listener(Int32)
+
+    var errorDescription: String? {
+        switch self {
+        case .disconnected: "Device disconnected. Reconnect it and try again."
+        case .notPinned: "Pin the device before changing its priority."
+        case .switchFailed(let direction):
+            "The audio \(direction.rawValue) did not switch. Check the device and try again."
+        case .competingRoute(let direction):
+            "Could not keep the selected audio \(direction.rawValue). Check other audio apps."
+        case .listener(let status):
+            "Cannot monitor audio changes (\(status)). Air will retry."
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class AudioController {
+    private struct Selection {
+        let id: String
+        let promote: Bool
+        let deadline: ContinuousClock.Instant
+    }
+
+    private struct Repair {
+        let id: String
+        let attempt: Int
+        let verifyAt: ContinuousClock.Instant
+        let retryAt: ContinuousClock.Instant
+        var error: Error?
+    }
+
+    private let defaults: UserDefaults
+    private let now: () -> ContinuousClock.Instant
+    private let routing: any AudioRouting
+    private var rows: [AudioDirection: [AudioDevice]] = [:]
+    private(set) var errorMessage: String?
+    @ObservationIgnored var onChange: (() -> Void)?
+    @ObservationIgnored var onSelectionFailure: ((String) -> Void)?
+
+    @ObservationIgnored private var running = false
+    @ObservationIgnored private var monitorError: String?
+    @ObservationIgnored private var pending: Task<Void, Never>?
+    @ObservationIgnored private var settling: Task<Void, Never>?
+    @ObservationIgnored private var selections: [AudioDirection: Selection] = [:]
+    @ObservationIgnored private var repairs: [AudioDirection: Repair] = [:]
+    @ObservationIgnored private var recovery: Task<Void, Never>?
+    @ObservationIgnored private var serviceFailures = 0
+
+    init(
+        defaults: UserDefaults = .standard, routing: any AudioRouting = CoreAudioRouting(),
+        now: @escaping () -> ContinuousClock.Instant = { .now }
+    ) {
+        self.now = now
+        self.defaults = defaults
+        self.routing = routing
+    }
+
+    func start() {
+        guard !running else { return }
+        running = true
+        listen()
+        refresh()
+    }
+
+    func stop() {
+        running = false
+        routing.stop()
+        monitorError = nil
+        pending?.cancel()
+        pending = nil
+        settling?.cancel()
+        recovery?.cancel()
+        serviceFailures = 0
+        repairs.removeAll()
+        selections.removeAll()
+    }
+
+    func devices(_ direction: AudioDirection) -> [AudioDevice] {
+        rows[direction] ?? []
+    }
+
+    /// A successful switch in Air can replace an active pin. Wait for the HAL
+    /// to report the new default before changing the saved order.
+    func select(_ id: String, for direction: AudioDirection) throws {
+        do {
+            let available = try routing.read()[direction] ?? []
+            guard let device = available.first(where: { $0.id == id }) else {
+                throw AudioRoutingError.disconnected
+            }
+            let active = ordered(available, for: direction).first { $0.priority != nil && $0.isConnected }
+            if !device.isCurrent { try routing.select(id, for: direction) }
+            repairs[direction] = nil
+            selections[direction] = Selection(
+                id: id, promote: active != nil && active?.id != id, deadline: now() + .seconds(1))
+            refresh()
+        } catch {
+            publish(nil, error: error)
+            throw error
+        }
+    }
+
+    func setPinned(_ pinned: Bool, id: String, for direction: AudioDirection) throws {
+        try editPins(direction) { order in
+            if pinned {
+                guard !order.contains(where: { $0.id == id }) else { return }
+                guard let device = try routing.read()[direction]?.first(where: { $0.id == id }) else {
+                    throw AudioRoutingError.disconnected
+                }
+                order.append(device)
+            } else {
+                order.removeAll { $0.id == id }
+            }
+        }
+    }
+
+    func movePinned(_ id: String, to index: Int, for direction: AudioDirection) throws {
+        try editPins(direction) { order in
+            guard let old = order.firstIndex(where: { $0.id == id }) else {
+                throw AudioRoutingError.notPinned
+            }
+            let device = order.remove(at: old)
+            order.insert(device, at: max(0, min(index, order.count)))
+        }
+    }
+
+    private func editPins(
+        _ direction: AudioDirection, change: (inout [AudioDevice]) throws -> Void
+    ) throws {
+        do {
+            // Editing preferences must work even if the fallback cannot be used.
+            var order = ordered([], for: direction)
+            try change(&order)
+            save(order, for: direction)
+            selections[direction] = nil
+            repairs[direction] = nil
+            refresh()
+            // A confirmed user edit is not a failed automatic repair. If a
+            // headset takes over immediately, restore the pin without waiting.
+            if let repair = repairs[direction],
+                devices(direction).contains(where: { $0.id == repair.id && $0.isCurrent })
+            {
+                repairs[direction] = nil
+            }
+        } catch {
+            publish(nil, error: error)
+            throw error
+        }
+    }
+
+    private func save(_ order: [AudioDevice], for direction: AudioDirection) {
+        let saved = order.map { ["id": $0.id, "name": $0.name, "symbol": $0.symbol] }
+        defaults.set(saved, forKey: key(direction))
+    }
+
+    private func checkSelections(_ live: [AudioDirection: [AudioDevice]]) -> AudioRoutingError? {
+        var failure: AudioRoutingError?
+        for (direction, selection) in selections {
+            if let device = live[direction]?.first(where: { $0.id == selection.id && $0.isCurrent }) {
+                if selection.promote {
+                    let others = ordered([], for: direction).filter { $0.id != device.id }
+                    save([device] + others, for: direction)
+                }
+            } else if now() >= selection.deadline {
+                let error = AudioRoutingError.switchFailed(direction)
+                failure = error
+                onSelectionFailure?(error.localizedDescription)
+            } else {
+                continue
+            }
+            selections[direction] = nil
+        }
+        return failure
+    }
+
+    private func key(_ direction: AudioDirection) -> String {
+        "audio.\(direction.rawValue).pinned"
+    }
+
+    private func ordered(
+        _ available: [AudioDevice], for direction: AudioDirection
+    ) -> [AudioDevice] {
+        let pins = defaults.object(forKey: key(direction)) as? [[String: String]] ?? []
+        var rows: [AudioDevice] = []
+        for pin in pins {
+            guard let id = pin["id"], let name = pin["name"], let symbol = pin["symbol"],
+                !rows.contains(where: { $0.id == id })
+            else { continue }
+            var device =
+                available.first(where: { $0.id == id })
+                ?? AudioDevice(id: id, name: name, symbol: symbol, isConnected: false)
+            device.priority = rows.count + 1
+            rows.append(device)
+        }
+        let sorted = available.sorted {
+            $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
+        for device in sorted {
+            if !rows.contains(where: { $0.id == device.id }) { rows.append(device) }
+        }
+        return rows
+    }
+
+    private func publish(_ live: [AudioDirection: [AudioDevice]]?, error: Error? = nil) {
+        var updated = rows
+        if let live {
+            for direction in AudioDirection.allCases {
+                updated[direction] = ordered(live[direction] ?? [], for: direction)
+            }
+        }
+        let message = error?.localizedDescription ?? monitorError
+        guard updated != rows || message != errorMessage else { return }
+        rows = updated
+        errorMessage = message
+        onChange?()
+    }
+
+    func refresh() {
+        if running, monitorError != nil { listen() }
+        do {
+            var live = try routing.read()
+            guard running else {
+                publish(live)
+                return
+            }
+            var changed = false
+            let instant = now()
+            let failure = checkSelections(live)
+            // Do not reapply the old pin while a manual switch is in flight.
+            for direction in AudioDirection.allCases where selections[direction] == nil {
+                let list = ordered(live[direction] ?? [], for: direction)
+                let preferred = list.first { $0.priority != nil && $0.isConnected }
+                if repairs[direction]?.id != preferred?.id { repairs[direction] = nil }
+                guard let preferred else { continue }
+
+                // Device-change events can echo our own writes. Keep the deadline
+                // for this UID even if the HAL emits many events in a row.
+                if preferred.isCurrent {
+                    if let repair = repairs[direction], instant >= repair.verifyAt {
+                        repairs[direction] = nil
+                    }
+                    continue
+                }
+                if let repair = repairs[direction], instant < repair.retryAt { continue }
+                let attempt = (repairs[direction]?.attempt ?? 0) + 1
+                var repair = Repair(
+                    id: preferred.id, attempt: attempt,
+                    verifyAt: instant + retryDelay(1), retryAt: instant + retryDelay(attempt)
+                )
+                do {
+                    try routing.select(preferred.id, for: direction)
+                    changed = true
+                } catch {
+                    repair.error = error
+                }
+                repairs[direction] = repair
+            }
+            if changed { live = try routing.read() }
+            publish(live, error: failure ?? checkWrites(live))
+            scheduleRecovery()
+        } catch {
+            // Keep saved pins visible and editable while the service is unavailable.
+            publish([:], error: checkSelections([:]) ?? error)
+            scheduleRecovery(readFailed: true)
+        }
+    }
+
+    private func checkWrites(_ live: [AudioDirection: [AudioDevice]]) -> Error? {
+        var failure: Error?
+        for (direction, repair) in repairs {
+            let current = live[direction]?.first(where: { $0.isCurrent })
+            guard current?.id != repair.id else { continue }
+            if let error = repair.error {
+                failure = error
+            } else if repair.attempt >= 3 {
+                failure = AudioRoutingError.competingRoute(direction)
+            }
+        }
+        return failure
+    }
+
+    private func retryDelay(_ attempt: Int) -> Duration {
+        .milliseconds(min(30_000, 350 << min(7, attempt - 1)))
+    }
+
+    private func scheduleRecovery(readFailed: Bool = false) {
+        recovery?.cancel()
+        guard running else { return }
+        var delay: Duration?
+        if readFailed || monitorError != nil {
+            serviceFailures += 1
+            delay = retryDelay(serviceFailures)
+        } else {
+            serviceFailures = 0
+        }
+        for selection in selections.values {
+            let remaining = max(.milliseconds(55), now().duration(to: selection.deadline))
+            delay = min(delay ?? remaining, remaining, retryDelay(1))
+        }
+        if !readFailed {
+            for (direction, repair) in repairs {
+                // Confirm a successful change soon. A route that flips back
+                // before confirmation keeps its original backoff deadline.
+                let current = devices(direction).first(where: { $0.isCurrent })
+                let next = current?.id == repair.id ? repair.verifyAt : repair.retryAt
+                let wait = max(.milliseconds(55), now().duration(to: next))
+                delay = min(delay ?? wait, wait)
+            }
+        }
+        guard let delay else { return }
+        recovery = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            self?.recovery = nil
+            self?.refresh()
+        }
+    }
+
+    private func listen() {
+        do {
+            try routing.observe { [weak self] event in self?.receive(event) }
+            monitorError = nil
+        } catch {
+            monitorError = error.localizedDescription
+        }
+    }
+
+    private func receive(_ event: AudioUpdate) {
+        guard running else { return }
+        if event == .serviceRestarted { listen() }
+        if event != .defaultsChanged {
+            // After wake or hot-plug, a device can appear before it is usable.
+            settling?.cancel()
+            settling = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                if !Task.isCancelled { self?.refresh() }
+            }
+        }
+        guard pending == nil else { return }
+        pending = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(55))
+            guard !Task.isCancelled else { return }
+            self?.pending = nil
+            self?.refresh()
+        }
+    }
+}

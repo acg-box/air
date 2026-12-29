@@ -1,183 +1,112 @@
-<div align="center">
+# Air
 
-# name_placeholder
+[![Mac checks](https://github.com/acg-box/air/actions/workflows/check.yml/badge.svg)](https://github.com/acg-box/air/actions/workflows/check.yml)
 
-description_placeholder
+Air is a keyboard launcher for macOS 26 and later. Open an app, paste an
+earlier copy, or keep your USB microphone active when headphones connect.
+Each shortcut opens the same search field with the command ready to edit.
 
-[![License](https://img.shields.io/badge/License-GPLv3%20only-blue.svg)](https://spdx.org/licenses/GPL-3.0-only.html)
-[![Docs](https://img.shields.io/docsrs/name_placeholder)](https://docs.rs/name_placeholder)
-[![Release](https://github.com/hack-ink/name_placeholder/actions/workflows/release.yml/badge.svg)](https://github.com/hack-ink/name_placeholder/actions/workflows/release.yml)
-[![GitHub tag (latest by date)](https://img.shields.io/github/v/tag/hack-ink/name_placeholder)](https://github.com/hack-ink/name_placeholder/tags)
-[![GitHub last commit](https://img.shields.io/github/last-commit/hack-ink/name_placeholder?color=red&style=plastic)](https://github.com/hack-ink/name_placeholder)
+## Build and open Air
 
-</div>
-
-## Feature Highlights
-
-### TODO
-
-TODO
-
-## Status
-
-TODO
-
-## Workspace Posture
-
-- `apps/name_placeholder/` owns the default Rust CLI application package.
-- `scripts/` owns repository-maintenance TypeScript programs that run directly on
-  the pinned Node.js runtime.
-- `packages/` is reserved for reusable shared packages across Rust,
-  JavaScript/TypeScript, Python, Swift, or other language toolchains.
-- The root `Cargo.toml` is a Rust workspace manifest and owns shared metadata,
-  profiles, and dependency versions.
-- The root `package.json`, `package-lock.json`, and `tsconfig.json` own the
-  TypeScript script toolchain and its exact development dependencies.
-- `openwiki/` is the authoritative repository knowledge and agent-routing surface.
-
-## Usage
-
-### Installation
-
-#### Build from Source
+Use a Mac with Xcode 26 or later, the macOS SDK, and stable Rust.
 
 ```sh
-# Clone the repository.
-git clone https://github.com/hack-ink/name_placeholder
-cd name_placeholder
-
-# To install rustup on macOS and Unix without selecting a global default
-# toolchain, run the following command. This repository's rust-toolchain.toml
-# selects stable with the minimal profile for ordinary Rust commands.
-#
-# On Windows, download rustup-init.exe from `https://rustup.rs` and run it with
-# `--default-toolchain none`; rust-toolchain.toml still selects stable minimal.
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --default-toolchain none
-
-# Install the necessary dependencies. (Unix only)
-# Using Ubuntu as an example, this really depends on your distribution.
-sudo apt-get update
-sudo apt-get install <DEPENDENCIES>
-
-# Build the default Rust app, and the binary will be available at `target/release/name_placeholder`.
-cargo build --release -p name_placeholder --locked
-
-# Install the default Rust app from the workspace.
-cargo install --path apps/name_placeholder --locked --force
-
-# If you are a macOS user and want to have a `name_placeholder.app`, run the following command.
-# Install `cargo-bundle` to pack the binary into an app.
-cargo install cargo-bundle
-# Pack the app, and the it will be available at `target/release/bundle/osx/name_placeholder.app`.
-cd apps/name_placeholder
-cargo bundle --release
+git clone https://github.com/acg-box/air.git
+cd air
+./script/build_and_run.sh --release
+open build/release/Air.app
 ```
 
-#### Download Pre-built Binary
+This makes a locally signed app for the host architecture. For daily use,
+move Air to Applications before you grant permissions or enable **Open at
+login**. A local build has no Apple notarization.
 
-- **macOS**
-    - Download the latest pre-built binary from [GitHub Releases](https://github.com/hack-ink/name_placeholder/releases/latest).
-- **Windows**
-    - TODO
-- **Unix**
-    - TODO
+## Start from the keyboard
 
-### Configuration
+| Open | Default shortcut | Example |
+| --- | --- | --- |
+| Air | ⌥ Space | Type an app name, initials, or a calculation. |
+| Clipboard history | ⌃ ⌥ V | Type part of the text or the source app. |
+| Audio input | ⌃ ⌥ I | Select a microphone and press ⌘P to pin it. |
+| Audio output | ⌃ ⌥ O | Select a speaker and press Return. |
+| Dictionary | ⌃ ⌥ D | Type a word to see a local definition. |
+| Process list | ⌃ ⌥ K | Type a process name or PID. |
 
-#### TODO
+Press ↑ or ↓ to move, Return to act, and Esc to cancel. Use ⌘1 through
+⌘9 for a numbered result. Press ⌘R to refresh. Press ⌘, for settings.
+You can also right-click the paper plane in the menu bar.
 
-TODO
+In **Settings → Shortcuts**, assign keys to individual actions. If a
+shortcut is in use, release it in the other app or choose another key.
+Air leaves other apps’ settings alone.
 
-### Interaction
+## Commands
 
-TODO
+| Type | Result |
+| --- | --- |
+| `200 + 10%`, `15% of 80`, `255 to hex` | Press Return to copy the result or Tab to continue the calculation. |
+| `clip invoice` | Preview saved items. Use ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete the entry. Press ⌘Z within eight seconds to undo a deletion before you edit or dismiss the search. |
+| `df apple`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
+| `in`, `out`, `audio` | Search input devices, output devices, or both. |
+| `toggle`, `dark`, `light` | Change the macOS appearance. **Settings → General** controls the appearance of Air separately. |
+| `quit Safari` | Request a normal exit from a running app. |
+| `axe 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
+| `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
+| `emptytrash` | Review the request. Confirmation permanently deletes the items in the Trash. |
+| `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. ⌘ Return reveals an app or file. |
+| `ts`, `ts 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
+| `example.org`, `g swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
 
-### Update
+## Keep a microphone active
 
-TODO
+Press ⌃ ⌥ I, select the microphone, and press ⌘P. Air uses the first
+connected pin while it runs. Connect headphones and the output can still
+change. To control output too, pin a speaker separately.
+
+Press ⌘P on another device to add it as a fallback. Use **Settings → Audio** to order pins. If all pins are offline, macOS
+chooses the device. When a pin reconnects, Air restores it. Selecting
+another device in Air while a pin is active moves the selected device to
+the top of the list. Press ⌘P again to unpin it. These choices control
+system defaults. A call app can choose a device of its own.
+
+## Clipboard and permissions
+
+- Press ⌃ ⌥ V and choose **Turn On Clipboard History** to save new text,
+  images, and file references. Recording starts off. Air skips the
+  existing clipboard when recording starts or resumes.
+- Return pastes into the previous app when Air has Accessibility access.
+  Otherwise Air copies the item. Press ⌘V to paste it. If macOS blocks
+  recording, check **Privacy & Security → Paste from Other Apps**.
+- Air skips marked private or temporary items. Apps can copy sensitive
+  content without a marker. Exclude those apps in **Settings → Clipboard**
+  or pause recording from the menu bar before copying a secret.
+- History stays in `~/Library/Application Support/Air/Clipboard` in a
+  local SQLite database without separate encryption. The defaults are
+  5,000 items and 30 days. You can select up to 50,000 items. Air also
+  limits stored content and search data to 256 MiB. Pinned items survive
+  automatic cleanup. Turning recording off keeps saved items. Use
+  **Clear History** to remove them.
+- macOS can request Automation access for Finder to empty the Trash or
+  for System Events to change the appearance. Lock Screen uses a private
+  macOS function. If it is unavailable, press ⌃ ⌘ Q.
 
 ## Development
 
-`rust-toolchain.toml` selects the stable toolchain with the minimal profile and
-installs Clippy for the repository lint gate. Rust formatting remains a separate
-nightly rustfmt invocation through `rustup run nightly`.
-
-Install the exact TypeScript development graph without running package lifecycle
-scripts:
-
-```sh
-npm ci --ignore-scripts
-```
-
-List tracked template markers before adopting the template:
+Rust handles search, calculation, and the [Native Shell](https://nsh.dev/)
+result list. AppKit and SwiftUI provide the Liquid Glass panel, settings,
+and system integration. See [architecture](specs/architecture.md) for the
+boundaries and [third-party notices](apps/mac/Resources/Notices.txt) for
+the bundled dependencies.
 
 ```sh
-cargo make list-template-markers
+cargo test --locked --workspace
+./script/build_and_run.sh --test
+./script/build_and_run.sh
 ```
 
-Correct repository formatting when needed:
+Use the Node and npm versions in `package.json` for repository tools.
+Run `npm ci` before `cargo make check`. This additional check uses
+cargo-nextest, vstyle, Taplo, and nightly rustfmt. It can format and fix
+source files. Use `cargo make check-deps` for dependency checks.
 
-```sh
-cargo make fmt
-```
-
-Run the repository source-validation gate:
-
-```sh
-cargo make check
-```
-
-`cargo make lint` applies Clippy, Oxlint, and vstyle fixes. `cargo make fmt`
-formats Rust, TOML, and TypeScript. Review the changes before you commit.
-`cargo make check` runs the type checker, applies fixes and formatting, and
-runs the Rust and TypeScript tests. Use `cargo make check-deps` to check
-unused dependencies, Rust advisories and licenses, and the npm lockfile.
-
-### Architecture
-
-This template starts as a workspace-first monorepo:
-
-- runnable products belong under `apps/`
-- repository-maintenance programs belong under `scripts/`
-- reusable packages belong under `packages/`
-- repository-native checks are exposed through `Makefile.toml`
-- durable architecture, runbook, and routing notes belong under `openwiki/`
-
-## Support Me
-
-If you find this project helpful and would like to support its development, you can buy me a coffee!
-
-Your support is greatly appreciated and motivates me to keep improving this project.
-
-- **Fiat**
-    - [Ko-fi](https://ko-fi.com/hack_ink)
-    - [Afdian](https://afdian.com/a/hack_ink)
-- **Crypto**
-    - **Bitcoin**
-        - `bc1pedlrf67ss52md29qqkzr2avma6ghyrt4jx9ecp9457qsl75x247sqcp43c`
-    - **Ethereum**
-        - `0x3e25247CfF03F99a7D83b28F207112234feE73a6`
-    - **Polkadot**
-        - `156HGo9setPcU2qhFMVWLkcmtCEGySLwNqa3DaEiYSWtte4Y`
-
-Thank you for your support!
-
-## Appreciation
-
-We would like to extend our heartfelt gratitude to the following projects and contributors:
-
-- The Rust community for their continuous support and development of the Rust ecosystem.
-
-## Additional Acknowledgements
-
-- TODO
-
----
-
-<div align="right">
-
-### License
-
-<sup>Licensed under [GPL-3.0-only](LICENSE).</sup>
-
-</div>
+Air uses the [GNU General Public License v3.0](LICENSE).

@@ -1,0 +1,263 @@
+import AppKit
+import Carbon.HIToolbox
+
+extension Launcher {
+    func handle(_ event: NSEvent) -> Bool {
+        guard shown else { return false }
+        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        let text = event.charactersIgnoringModifiers?.lowercased()
+        let key = Int(event.keyCode)
+        if event.isARepeat, flags == .command || flags == .option || key == kVK_Tab || key == kVK_Escape {
+            return true
+        }
+        if flags == .command {
+            switch text {
+            case ",": settings()
+            case "p": execute(.pin)
+            case "c":
+                if let text = panel.selectedText {
+                    do { try writeClipboard(text) } catch { notify?(error.localizedDescription) }
+                } else {
+                    execute(.copy)
+                }
+            case "r": refreshSources()
+            case "z" where query.scope == "clipboard" && preferences.history?.canUndoDelete == true:
+                execute(.undoDelete)
+            default:
+                if key == kVK_Return {
+                    execute(.reveal)
+                } else if key == kVK_Delete, query.scope == "clipboard" {
+                    execute(.delete)
+                } else if let text, let n = Int(text), n > 0, rows.indices.contains(n - 1),
+                    confirmation == nil
+                {
+                    activateRow(n - 1)
+                } else {
+                    return false
+                }
+            }
+            return true
+        }
+        if flags == .option, key == kVK_Return {
+            execute(.force)
+            return true
+        }
+        if flags == .control, text == "n" || text == "p" {
+            move(text == "n" ? 1 : -1)
+            return true
+        }
+        guard flags.isEmpty else { return false }
+        if query.scope == "dictionary" && rows.first?.preview != nil {
+            switch key {
+            case kVK_UpArrow:
+                panel.readingText?.scrollLineUp(nil)
+                return true
+            case kVK_DownArrow:
+                panel.readingText?.scrollLineDown(nil)
+                return true
+            case kVK_PageUp:
+                panel.readingText?.scrollPageUp(nil)
+                return true
+            case kVK_PageDown:
+                panel.readingText?.scrollPageDown(nil)
+                return true
+            default: break
+            }
+        }
+        switch key {
+        case kVK_Escape: execute(.cancel)
+        case kVK_UpArrow: move(-1)
+        case kVK_DownArrow: move(1)
+        case kVK_PageDown: move(panel.capacity)
+        case kVK_PageUp: move(-panel.capacity)
+        case kVK_Return, kVK_ANSI_KeypadEnter:
+            if !event.isARepeat { execute(.run) }
+        case kVK_Tab: execute(.complete)
+        default: return false
+        }
+        return true
+    }
+
+    func activateRow(_ index: Int) {
+        guard shown, confirmation == nil, rows.indices.contains(index) else { return }
+        move(index - selected)
+        execute(.run)
+    }
+
+    func move(_ amount: Int) {
+        guard !rows.isEmpty, confirmation == nil else { return }
+        selected = max(0, min(rows.count - 1, selected + amount))
+        render(selectionOnly: true)
+    }
+
+    func ask(_ item: ResultItem, operation: Operation, title: String, detail: String) {
+        pending?.cancel()
+        confirmation = (item, operation)
+        rows = [
+            ResultItem(
+                id: "confirm", title: title, detail: detail, key: "↩",
+                icon: .symbol("exclamationmark.triangle.fill", .systemOrange), action: .none)
+        ]
+        selected = 0
+        first = 0
+        render()
+    }
+
+    func execute(_ operation: Operation) {
+        guard shown, rows.indices.contains(selected) else { return }
+        if operation == .cancel {
+            if confirmation != nil { edit(panel.search.stringValue) } else { hide() }
+            return
+        }
+        if operation == .configure {
+            settings()
+            return
+        }
+        let item = rows[selected]
+        if let confirmed = confirmation {
+            guard operation == .run else { return }
+            confirmation = nil
+            switch confirmed.item.action {
+            case .process(let process):
+                let force = confirmed.operation == .force
+                perform { try await ProcessManager.terminate(process, force: force) }
+            case .system(let command): perform { try await SystemActions.perform(command) }
+            default: break
+            }
+            return
+        }
+        if operation == .complete {
+            switch item.action {
+            case .input(let text): enter(text)
+            case .copy(let result) where item.id == "answer":
+                enter("=" + result.prefix(while: { !$0.isWhitespace }))
+            case .launch: enter(item.title)
+            case .file(let url, let reveal):
+                let path = url.path + (url.hasDirectoryPath && !url.path.hasSuffix("/") ? "/" : "")
+                enter((reveal ? "find " : "") + path)
+            default: break
+            }
+            return
+        }
+        if operation == .run, commands.remember(item) {
+            commands.update(catalog.applications)
+        }
+        do { try apply(item, operation) } catch { notify?(error.localizedDescription) }
+    }
+
+    private func apply(_ item: ResultItem, _ operation: Operation) throws {
+        if operation == .undoDelete {
+            try preferences.history?.undoDelete()
+            return
+        }
+        if operation == .copy {
+            switch item.action {
+            case .clip(let entry):
+                try preferences.history?.restore(entry.id)
+                hide()
+                notify?("Copied to clipboard")
+            case .copy(let text): try copy(text)
+            case .file(let url, _): try copy(url.path)
+            case .dictionary:
+                if let definition = item.preview { try copy(definition) }
+            default: break
+            }
+            return
+        }
+        switch item.action {
+        case .launch(let app):
+            if operation == .reveal {
+                hide()
+                FileSearch.reveal(app.url)
+            } else if operation == .run {
+                perform { try await AppCatalog.launch(app) }
+            }
+        case .input(let prefix) where operation == .run: enter(prefix)
+        case .system(let command) where operation == .run:
+            if command == .emptyTrash {
+                ask(
+                    item, operation: operation, title: "Empty the Trash?",
+                    detail: "Finder will permanently delete the items in the Trash.")
+            } else if [.sleep, .lockScreen, .sleepDisplay].contains(command),
+                ![
+                    "sleep", "lock", "lockscreen", "sleep mac", "lock screen", "sleep displays",
+                    "displaysleep", "screen off", "锁屏", "休眠", "睡眠", "息屏",
+                ].contains(query.term.lowercased())
+            {
+                ask(
+                    item, operation: operation, title: item.title + "?",
+                    detail: "This will interrupt your current session.")
+            } else {
+                perform { try await SystemActions.perform(command) }
+            }
+        case .settings(let tab) where operation == .run: settings(tab)
+        case .route(let direction, let device):
+            if operation == .pin {
+                try preferences.audio.setPinned(device.priority == nil, id: device.id, for: direction)
+            } else if operation == .run, device.isConnected {
+                try preferences.audio.select(device.id, for: direction)
+                hide()
+            }
+        case .process(let process) where operation == .force || operation == .run:
+            let force = operation == .force
+            let label = force ? "Force Quit" : "Quit"
+            let consequence = force ? "Unsaved changes will be lost." : "Air will request a normal exit."
+            ask(
+                item, operation: operation, title: "\(label) \(process.name)?",
+                detail: "PID \(process.pid) · \(consequence)")
+        case .dictionary(let word) where operation == .run:
+            perform { try await DictionaryLookup.open(word) }
+        case .file(let url, let reveal):
+            if operation == .reveal || (operation == .run && reveal) {
+                hide()
+                FileSearch.reveal(url)
+            } else if operation == .run {
+                try FileSearch.open(url)
+                hide()
+            }
+        case .copy(let value) where operation == .run: try copy(value)
+        case .clip(let entry):
+            if operation == .pin { try preferences.history?.togglePin(entry.id) }
+            if operation == .delete { try preferences.history?.delete(entry.id) }
+            if operation == .run {
+                let target = previousApp
+                hide()
+                let result = try preferences.history?.restore(entry.id, pasteTo: target)
+                if result == .copied { notify?("Copied. Press ⌘V to paste.") }
+                if result == .needsAccessibility {
+                    notify?("Copied. Press ⌘V to paste. Allow Accessibility for direct paste.")
+                }
+            }
+        case .enableHistory where operation == .run:
+            preferences.clipboardEnabled = true
+            refreshClips(keep: false)
+        case .resumeHistory where operation == .run: preferences.history?.isPaused = false
+        case .moreHistory where operation == .run:
+            limit += 100
+            refreshClips(keep: true)
+        case .website(let url) where operation == .run:
+            guard NSWorkspace.shared.open(url) else { throw MacActionFailure("Couldn’t open your browser.") }
+            hide()
+        default: break
+        }
+    }
+
+    func perform(_ action: @escaping @MainActor () async throws -> Void) {
+        hide()
+        Task { @MainActor in
+            do { try await action() } catch { notify?(error.localizedDescription) }
+        }
+    }
+
+    private func writeClipboard(_ text: String) throws {
+        let board = preferences.pasteboard
+        board.clearContents()
+        guard board.setString(text, forType: .string) else { throw ClipboardError.write }
+    }
+
+    private func copy(_ text: String) throws {
+        try writeClipboard(text)
+        hide()
+        notify?("Copied to clipboard")
+    }
+}

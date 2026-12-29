@@ -1,6 +1,10 @@
 # AI
 .agent
-.codex
+!.codex/
+.codex/*
+!.codex/environments/
+.codex/environments/*
+!.codex/environments/environment.toml
 
 # Editor
 .vscode

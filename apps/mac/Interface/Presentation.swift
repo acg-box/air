@@ -1,0 +1,136 @@
+import AppKit
+
+extension Launcher {
+    func render(selectionOnly: Bool = false, preserveScroll: Bool = false) {
+        guard shown, rows.indices.contains(selected) else { return }
+        let item = rows[selected]
+        let split =
+            (query.scope == "clipboard"
+                && rows.contains { if case .clip = $0.action { true } else { false } })
+
+        let symbol =
+            switch query.scope {
+            case "input": "mic"
+            case "output", "audio": "speaker.wave.2"
+            case "clipboard": "clipboard"
+            case "processes", "applications": "waveform.path.ecg"
+            case "dictionary", "spelling": "book"
+            case "files", "reveal": "folder"
+            case "timestamp": "clock"
+            case "ip": "network"
+            default: query.value == nil ? "magnifyingglass" : "plus.forwardslash.minus"
+            }
+        let definition = query.scope == "dictionary" ? item.preview.map(DictionaryLookup.preview) : nil
+        panel.layout(
+            rows: rows.count, split: split, definition: definition,
+            symbol: symbol)
+        let visible = panel.capacity
+        first = min(first, selected)
+        first = max(first, selected + 1 - visible)
+        panel.results.display(
+            selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first)
+        var reading = ReadingPane()
+        if case .clip(let entry) = item.action {
+            reading.title = entry.subtitle
+            reading.bodyText = entry.text ?? entry.title
+            if entry.kind == .image { reading.image = preferences.history?.thumbnail(entry.id) }
+        } else if let definition {
+            reading.bodyText = definition
+        }
+        panel.describe(footer(item), reading)
+    }
+
+    private var historyStatus: String {
+        guard !query.term.isEmpty else { return "Clipboard · \(preferences.history?.count ?? 0)" }
+        let count = rows.lazy.filter { if case .clip = $0.action { true } else { false } }.count
+        if count == 1 { return "1 match" }
+        return "\(count)\(rows.last?.id == "more" ? "+" : "") matches"
+    }
+
+    func footer(_ item: ResultItem) -> Footer {
+        let count = "\(selected + 1) of \(rows.count)"
+        var status =
+            switch query.scope {
+            case "clipboard": historyStatus
+            case "processes": "Processes · " + count
+            case "applications": "Running Apps · " + count
+            case "input": "Audio Input"
+            case "output": "Audio Output"
+            case "dictionary": item.preview == nil ? "Dictionary" : "Dictionary · ↑↓ Scroll"
+            case "spelling": "Spelling"
+            case "files", "reveal": "Files · " + count
+            case "timestamp": "Timestamp"
+            case "ip": "Local IPv4"
+            default: query.term.isEmpty ? "Air  " + preferences.label("search") : count
+            }
+        var warning = false
+        var hints = [Hint]()
+        if let confirmation {
+            status = "Confirm action"
+            warning = true
+            let action: String
+            if case .process = confirmation.item.action {
+                action = confirmation.operation == .force ? "Force Quit" : "Quit"
+            } else {
+                action = confirmation.item.title
+            }
+            hints = [Hint("Cancel", "esc", .cancel), Hint(action, "↩", .run)]
+        } else {
+            if query.scope == "all", query.term.isEmpty, !preferences.conflicts.isEmpty {
+                status = "Shortcut unavailable"
+                hints.append(Hint("Shortcuts", "⌘,", .configure))
+                warning = true
+            }
+            switch item.action {
+            case .launch, .file(_, reveal: false):
+                hints += [Hint("Show in Finder", "⌘↩", .reveal), Hint("Open", "↩", .run)]
+            case .file(_, reveal: true): hints = [Hint("Show in Finder", "↩", .run)]
+            case .input: hints.append(Hint("Open", "↩", .run))
+            case .settings, .website, .dictionary:
+                if item.preview != nil { hints.append(Hint("Copy", "⌘C", .copy)) }
+                hints.append(Hint("Open", "↩", .run))
+            case .system(let action):
+                hints.append(Hint(action == .emptyTrash ? "Review" : "Run", "↩", .run))
+            case .copy:
+                if item.id == "answer" {
+                    status = "Calculator"
+                    hints.append(Hint("Continue", "⇥", .complete))
+                }
+                hints.append(Hint("Copy", "↩", .run))
+            case .clip(let entry):
+                hints = [Hint(entry.isPinned ? "Unpin" : "Pin", "⌘P", .pin), Hint("Delete", "⌘⌫", .delete)]
+                if previousApp != nil && CGPreflightPostEventAccess() {
+                    hints += [Hint("Copy", "⌘C", .copy), Hint("Paste", "↩", .run)]
+                } else {
+                    hints.append(Hint("Copy", "↩", .run))
+                }
+            case .enableHistory: hints = [Hint("Turn On", "↩", .run)]
+            case .resumeHistory: hints = [Hint("Resume", "↩", .run)]
+            case .moreHistory: hints = [Hint("Show More", "↩", .run)]
+            case .route(let direction, let device):
+                let devices = preferences.audio.devices(direction)
+                let pin = devices.first { $0.priority != nil && $0.isConnected }
+                let hasPins = devices.contains { $0.priority != nil }
+                if let message = preferences.audio.errorMessage {
+                    status = message
+                    warning = true
+                }
+                let label = device.priority != nil ? "Unpin" : hasPins ? "Pin as Fallback" : "Pin"
+                hints = [Hint(label, "⌘P", .pin)]
+                if device.isConnected {
+                    let promote = pin != nil && pin?.id != device.id
+                    hints.append(Hint(promote ? "Use & Pin First" : "Use", "↩", .run))
+                }
+            case .process:
+                hints = [Hint("Force Quit…", "⌥↩", .force), Hint("Quit…", "↩", .run)]
+            case .none: break
+            }
+        }
+        if query.scope == "clipboard", preferences.history?.canUndoDelete == true {
+            status = "Deleted"
+            hints.insert(Hint("Undo", "⌘Z", .undoDelete), at: 0)
+        }
+        return Footer(
+            status: status, warning: warning, hints: hints, action: { [weak self] in self?.execute($0) })
+    }
+}

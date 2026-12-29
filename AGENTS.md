@@ -1,3 +1,17 @@
+# Air
+
+Keep a single editable command field and direct shortcuts. See
+[architecture](specs/architecture.md) for the Rust and Mac boundaries.
+
+- Run `cargo test --locked --workspace` for core changes and
+  `./script/build_and_run.sh --test` for Mac integration. Check the
+  signed bundle with `./script/build_and_run.sh --release` after changes
+  to the native surface, resources, or build.
+- Use private pasteboards, disposable child processes, and simulated
+  audio routes for tests. Keep personal history and system defaults
+  intact. Stop before a real lock, sleep, or Trash operation.
+- Check the bundled notices when a runtime dependency changes.
+
 <!-- OPENWIKI:START -->
 
 ## OpenWiki

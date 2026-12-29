@@ -1,0 +1,25 @@
+[package]
+authors.workspace     = true
+description.workspace = true
+edition.workspace     = true
+license.workspace     = true
+name                  = "air-core"
+publish               = false
+repository.workspace  = true
+version.workspace     = true
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+rust_decimal = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-base           = { workspace = true }
+nsh-core           = { workspace = true }
+nsh-platform-macos = { workspace = true }
