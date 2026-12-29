@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T19:47:45.684Z
+    at: 2026-12-29T20:37:18.971Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -17,14 +17,16 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+generated: { by: "codex", at: "2026-12-29T20:37:18.971Z" }
 ---
 
 # Start using Air
 
 On a Mac with macOS 26 or later, [build and open the app](operations/build-and-test.md).
 Press ⌥ Space and type an app name. Press Return to open it. You can
-also type `15% of 80` to see a result or `df apple` to look up a word.
+also type `15% of 80` to see a result, `60 mph to km/h` to convert a
+speed, or `df apple` to look up a word. For a calculation, press Tab to
+continue or Return to copy the displayed value.
 
 ## Go directly to a task
 

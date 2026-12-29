@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:31:27.727Z
+    at: 2026-12-29T20:37:18.971Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -31,7 +31,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T20:31:27.727Z" }
+generated: { by: "codex", at: "2026-12-29T20:37:18.971Z" }
 ---
 
 # From a shortcut to a result
@@ -58,6 +58,11 @@ single row until the next operand arrives. Copy uses the short display
 value. Tab keeps a fraction such as `(1/3)` when a decimal would lose
 precision. Type `*3-1` after Tab to get exactly zero. Tab also groups
 negative results so a power applies to the full operand.
+
+A rounded preview has an `≈` symbol. Air copies the number without
+the symbol. Tab preserves a square or cube root so its matching power
+can recover the original argument. For example, enter `sqrt(2)`, press
+Tab, and type `^2-2` to get zero.
 
 Both parts of a fraction must fit in the decimal input range. If either
 part is too large, Air uses checked decimal arithmetic. When possible,
