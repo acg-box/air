@@ -1,0 +1,105 @@
+[config]
+default_to_workspace = false
+skip_core_tasks      = true
+
+# Local source checks
+
+[tasks.check]
+clear        = true
+dependencies = ["typecheck", "lint", "fmt", "test"]
+
+[tasks.typecheck]
+args    = ["node_modules/typescript/bin/tsc", "--noEmit", "--project", "tsconfig.json"]
+command = "node"
+
+[tasks.lint]
+dependencies = ["lint-rust", "lint-typescript", "lint-vstyle"]
+
+[tasks.lint-rust]
+args = [
+	"clippy",
+	"--fix",
+	"--allow-dirty",
+	"--locked",
+	"--all-features",
+	"--all-targets",
+	"--workspace",
+	"--",
+	"-D",
+	"warnings",
+]
+command = "cargo"
+
+[tasks.lint-typescript]
+args    = ["node_modules/oxlint/bin/oxlint", "--fix", "scripts"]
+command = "node"
+
+[tasks.lint-vstyle]
+args = [
+	"--locked",
+	"vstyle",
+	"tune",
+	"--language",
+	"rust",
+	"--workspace",
+	"--all-features",
+	"--strict",
+]
+command = "cargo"
+
+[tasks.test]
+clear        = true
+dependencies = ["test-rust", "test-typescript"]
+
+[tasks.test-rust]
+args    = ["nextest", "run", "--locked", "--workspace", "--all-targets", "--all-features"]
+command = "cargo"
+
+[tasks.test-typescript]
+args    = ["--test"]
+command = "node"
+
+# Dependency checks use current advisory data.
+
+[tasks.check-deps]
+dependencies = ["check-unused", "check-rust-deps", "check-node-deps"]
+
+[tasks.check-unused]
+args    = ["machete"]
+command = "cargo"
+
+[tasks.check-rust-deps]
+args    = ["deny", "--workspace", "--locked", "--all-features", "check"]
+command = "cargo"
+
+[tasks.check-node-deps]
+args    = ["audit", "--package-lock-only", "--ignore-scripts"]
+command = "npm"
+
+# Format
+
+[tasks.fmt]
+dependencies = ["fmt-rust", "fmt-toml", "fmt-typescript"]
+
+[tasks.fmt-rust]
+args    = ["run", "nightly", "cargo", "fmt", "--all"]
+command = "rustup"
+
+[tasks.fmt-toml]
+args    = ["-c", "git ls-files -z -- '*.toml' | xargs -0 taplo fmt"]
+command = "sh"
+
+[tasks.fmt-typescript]
+args = [
+	"node_modules/oxfmt/bin/oxfmt",
+	"scripts",
+	"package.json",
+	"tsconfig.json",
+	".oxfmtrc.json",
+	".oxlintrc.json",
+]
+command = "node"
+
+[tasks.list-template-markers]
+args    = ["scripts/list-template-markers.ts"]
+command = "node"
