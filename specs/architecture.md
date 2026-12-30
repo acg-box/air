@@ -38,10 +38,10 @@ input methods and standard editing commands. Use the system glass material
 for the panel and system controls for preferences. Use an Icon Composer
 document to let macOS render the Dock icon for each appearance.
 
-Use one outline in the Dock and the menu bar. The forward lean suggests
-speed. Two slanted openings give the assistant a face at 18 points.
-Keep the glass fold in the Dock. Let macOS set the color of the
-monochrome menu bar template.
+Use one mark in the Dock and the menu bar. The tilted flash suggests
+a quick response. Keep a clear gap above the lower ray so it remains
+distinct at 18 points. Use three glass layers in the Dock. Let macOS
+set the color of the monochrome menu bar template.
 
 Keep the native field editor in charge of text, selection, and marked
 text. The nonactivating panel must handle editing shortcuts even when

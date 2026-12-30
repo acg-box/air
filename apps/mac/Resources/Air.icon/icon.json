@@ -2,27 +2,27 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "display-p3:0.13700,0.45100,0.98600,1.00000"
+        "automatic-gradient": "display-p3:0.94200,0.97100,1.00000,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "display-p3:0.03800,0.08800,0.17300,1.00000"
+        "automatic-gradient": "display-p3:0.04800,0.06200,0.13400,1.00000"
       }
     }
   ],
   "groups": [
     {
-      "name": "Current",
+      "name": "Ray",
       "layers": [
         {
-          "image-name": "Current.svg",
-          "name": "Current",
+          "image-name": "Ray.svg",
+          "name": "Ray",
           "glass": true,
           "opacity-specializations": [
             {
-              "value": 0.89
+              "value": 0.86
             },
             {
               "appearance": "dark",
@@ -37,7 +37,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:0.95000,0.95000,0.95000,1.00000"
+                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
               }
             }
           ]
@@ -45,13 +45,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.24
+        "opacity": 0.26
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.25
+            "value": 0.28
           }
         },
         {
@@ -64,11 +64,11 @@
       ]
     },
     {
-      "name": "Air",
+      "name": "Pulse",
       "layers": [
         {
-          "image-name": "Air.svg",
-          "name": "Air",
+          "image-name": "Pulse.svg",
+          "name": "Pulse",
           "glass": true,
           "opacity-specializations": [
             {
@@ -87,7 +87,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
+                "solid": "display-p3:0.98000,0.98000,0.98000,1.00000"
               }
             }
           ]
@@ -95,13 +95,63 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.39
+        "opacity": 0.38
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.09
+            "value": 0.17
+          }
+        },
+        {
+          "appearance": "tinted",
+          "value": {
+            "enabled": true,
+            "value": 0.34
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flick",
+      "layers": [
+        {
+          "image-name": "Flick.svg",
+          "name": "Flick",
+          "glass": true,
+          "opacity-specializations": [
+            {
+              "value": 1
+            },
+            {
+              "appearance": "dark",
+              "value": 0.99
+            },
+            {
+              "appearance": "tinted",
+              "value": 0.96
+            }
+          ],
+          "fill-specializations": [
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "display-p3:0.94000,0.94000,0.94000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency-specializations": [
+        {
+          "value": {
+            "enabled": true,
+            "value": 0.16
           }
         },
         {
