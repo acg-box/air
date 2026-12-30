@@ -41,8 +41,15 @@ struct Hotkey: Codable, Hashable, Sendable {
 
     var isStandardCommand: Bool {
         guard modifiers == .command else { return false }
-        return [kVK_ANSI_A, kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_Z, kVK_ANSI_Q, kVK_Tab]
-            .contains(Int(keyCode))
+        // Global registrations survive layout changes. Protect the physical keys
+        // and the current layout's equivalents for Settings, Close, Quit and Find.
+        let reserved = [
+            kVK_ANSI_A, kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_Z, kVK_ANSI_Q, kVK_Tab,
+            kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_F,
+        ]
+        if reserved.contains(Int(keyCode)) { return true }
+        guard let label = layoutLabel else { return false }
+        return [",", "W", "Q", "F"].contains(label)
     }
 
     var carbonModifiers: UInt32 {
@@ -61,6 +68,14 @@ struct Hotkey: Codable, Hashable, Sendable {
         if modifiers.contains(.shift) { prefix += "⇧" }
         if modifiers.contains(.command) { prefix += "⌘" }
         return prefix + keyLabel
+    }
+
+    var menuEquivalent: String? {
+        if Int(keyCode) == kVK_Space { return " " }
+        guard let key = layoutLabel?.lowercased(), key.count == 1,
+            key.first?.isLetter == true || key.first?.isNumber == true
+        else { return nil }
+        return key
     }
 
     private static let functionKeys = [

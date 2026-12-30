@@ -1,10 +1,40 @@
 import AppKit
 import Carbon.HIToolbox
 
+extension NSEvent {
+    fileprivate var windowCommandKey: String? {
+        // An input method can supply fullwidth punctuation, marked text or no text.
+        // Translate through the current layout only when the event lacks a usable key.
+        for value in [characters, charactersIgnoringModifiers] {
+            let key = value?.folding(options: [.widthInsensitive, .caseInsensitive], locale: nil)
+            if let key, key.utf8.count == 1, let byte = key.utf8.first, (32...126).contains(byte) {
+                return key
+            }
+        }
+        return characters(byApplyingModifiers: .command)?.lowercased()
+    }
+}
+
 extension Launcher {
     func handle(_ event: NSEvent) -> Bool {
         guard shown else { return false }
+        panel.results.cancelHover()
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if flags == .command, !event.modifierFlags.contains(.function) {
+            switch event.windowCommandKey {
+            case ",":
+                if !event.isARepeat { settings() }
+                return true
+            case "w":
+                if !event.isARepeat { hide() }
+                return true
+            case "q":
+                if !event.isARepeat { quit() }
+                return true
+            default: break
+            }
+        }
+        guard !panel.isComposing else { return false }
         let text = event.charactersIgnoringModifiers?.lowercased()
         let key = Int(event.keyCode)
         // Let AppKit repeat its text bindings, including Option-arrow and Option-delete.
@@ -20,49 +50,7 @@ extension Launcher {
             undoSearch(redo: true)
             return true
         }
-        if flags == .command {
-            // A nonactivating panel can own the keyboard while another app owns the Edit menu.
-            let editor = panel.search.currentEditor() as? NSTextView
-            switch text {
-            case ",": settings()
-            case "p": execute(.pin)
-            case "a": (panel.firstResponder as? NSTextView)?.selectAll(nil)
-            case "c", "x":
-                let cut = text == "x"
-                if cut && editor == nil { return true }
-                if let selection = panel.selectedText {
-                    do {
-                        try writeClipboard(selection)
-                        if cut { editor?.delete(nil) }
-                    } catch { notify?(error.localizedDescription) }
-                } else if !cut {
-                    execute(.copy)
-                }
-            case "v": _ = editor?.readSelection(from: preferences.pasteboard)
-            case "r": refreshSources()
-            case "z" where query.scope == "clipboard" && preferences.history?.canUndoDelete == true:
-                execute(.undoDelete)
-            case "z": undoSearch(redo: false)
-            default:
-                if key == kVK_Return {
-                    execute(.reveal)
-                } else if key == kVK_Delete, query.scope == "clipboard",
-                    (editor?.selectedRange.length ?? 0) == 0
-                {
-                    // Keep the query and its undo history when the last match disappears.
-                    if rows.indices.contains(selected), case .clip = rows[selected].action {
-                        execute(.delete)
-                    }
-                } else if let text, let n = Int(text), n > 0, rows.indices.contains(n - 1),
-                    confirmation == nil
-                {
-                    activateRow(n - 1)
-                } else {
-                    return false
-                }
-            }
-            return true
-        }
+        if flags == .command { return handleCommand(text, key: key) }
         if flags == .option, key == kVK_Return {
             execute(.force)
             return true
@@ -116,6 +104,49 @@ extension Launcher {
             if !event.isARepeat { execute(.run) }
         case kVK_Tab: execute(.complete)
         default: return false
+        }
+        return true
+    }
+
+    private func handleCommand(_ text: String?, key: Int) -> Bool {
+        // A nonactivating panel can own the keyboard while another app owns the Edit menu.
+        let editor = panel.search.currentEditor() as? NSTextView
+        switch text {
+        case "p": execute(.pin)
+        case "a": (panel.firstResponder as? NSTextView)?.selectAll(nil)
+        case "c", "x":
+            let cut = text == "x"
+            if cut && editor == nil { return true }
+            if let selection = panel.selectedText {
+                do {
+                    try writeClipboard(selection)
+                    if cut { editor?.delete(nil) }
+                } catch { notify?(.error(error.localizedDescription)) }
+            } else if !cut {
+                execute(.copy)
+            }
+        case "v": _ = editor?.readSelection(from: preferences.pasteboard)
+        case "r": refreshSources()
+        case "z" where query.scope == "clipboard" && preferences.history?.canUndoDelete == true:
+            execute(.undoDelete)
+        case "z": undoSearch(redo: false)
+        default:
+            if key == kVK_Return {
+                execute(.reveal)
+            } else if key == kVK_Delete, query.scope == "clipboard",
+                (editor?.selectedRange.length ?? 0) == 0
+            {
+                // Keep the query and its undo history when the last match disappears.
+                if rows.indices.contains(selected), case .clip = rows[selected].action {
+                    execute(.delete)
+                }
+            } else if let text, let n = Int(text), n > 0, rows.indices.contains(n - 1),
+                confirmation == nil
+            {
+                activateRow(n - 1)
+            } else {
+                return false
+            }
         }
         return true
     }
@@ -186,7 +217,7 @@ extension Launcher {
             case .launch: enter(item.title)
             case .file(let url, let reveal):
                 let path = url.path + (url.hasDirectoryPath && !url.path.hasSuffix("/") ? "/" : "")
-                enter((reveal ? "find " : "") + path)
+                enter((reveal ? preferences.keywords.prefix(for: "find") : "") + path)
             default: break
             }
             return
@@ -194,7 +225,17 @@ extension Launcher {
         if operation == .run, commands.remember(item) {
             commands.update(catalog.applications)
         }
-        do { try apply(item, operation) } catch { notify?(error.localizedDescription) }
+        do { try apply(item, operation) } catch { notify?(.error(error.localizedDescription)) }
+    }
+
+    func confirmEmptyTrash() {
+        // Always ask about this exact action, independent of the user's keywords and ranking.
+        let trash = SystemAction.emptyTrash
+        let (title, symbol, _) = trash.description
+        ask(
+            ResultItem(id: trash.rawValue, title: title, icon: .symbol(symbol), action: .system(trash)),
+            operation: .run, title: "Empty the Trash?",
+            detail: "Finder will permanently delete the items in the Trash.")
     }
 
     private func apply(_ item: ResultItem, _ operation: Operation) throws {
@@ -207,7 +248,6 @@ extension Launcher {
             case .clip(let entry):
                 try preferences.history?.restore(entry.id)
                 hide()
-                notify?("Copied to clipboard")
             case .copy(let text): try copy(text)
             case .file(let url, _): try copy(url.path)
             case .dictionary:
@@ -227,14 +267,9 @@ extension Launcher {
         case .input(let prefix) where operation == .run: enter(prefix)
         case .system(let command) where operation == .run:
             if command == .emptyTrash {
-                ask(
-                    item, operation: operation, title: "Empty the Trash?",
-                    detail: "Finder will permanently delete the items in the Trash.")
+                confirmEmptyTrash()
             } else if [.sleep, .lockScreen, .sleepDisplay].contains(command),
-                ![
-                    "sleep", "lock", "lockscreen", "sleep mac", "lock screen", "sleep displays",
-                    "displaysleep", "screen off", "锁屏", "休眠", "睡眠", "息屏",
-                ].contains(query.term.lowercased())
+                !command.isExplicit(query.term, keywords: preferences.keywords)
             {
                 ask(
                     item, operation: operation, title: item.title + "?",
@@ -278,12 +313,12 @@ extension Launcher {
                 }
             }
             if operation == .run {
-                let target = preferences.directPasteEnabled ? previousApp : nil
+                let target = pasteTarget
                 hide()
-                let result = try preferences.history?.restore(entry.id, pasteTo: target)
-                if result == .copied { notify?("Copied. Press ⌘V to paste.") }
-                if result == .needsPermission {
-                    notify?("Copied. Press ⌘V to paste. Set up direct paste in Air Settings → Clipboard.")
+                if let result = try preferences.history?.restore(entry.id, pasteTo: target),
+                    let feedback = Feedback.afterRestore(result, requestedPaste: target != nil)
+                {
+                    notify?(feedback)
                 }
             }
         case .enableHistory where operation == .run:
@@ -303,7 +338,7 @@ extension Launcher {
     func perform(_ action: @escaping @MainActor () async throws -> Void) {
         hide()
         Task { @MainActor in
-            do { try await action() } catch { notify?(error.localizedDescription) }
+            do { try await action() } catch { notify?(.error(error.localizedDescription)) }
         }
     }
 
@@ -316,6 +351,5 @@ extension Launcher {
     private func copy(_ text: String) throws {
         try writeClipboard(text)
         hide()
-        notify?("Copied to clipboard")
     }
 }

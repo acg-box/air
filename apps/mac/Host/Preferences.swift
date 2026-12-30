@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, appearance, shortcuts, audio, clipboard
+    case general, appearance, shortcuts, keywords, audio, clipboard
 }
 
 struct ShortcutAction: Identifiable {
@@ -22,6 +22,9 @@ struct ShortcutAction: Identifiable {
     let initial: Hotkey?
 
     static let openAir = Self("search", "Open Air", "magnifyingglass", .commandSpace)
+
+    var isTool: Bool { id != Self.openAir.id && SystemAction(rawValue: id) == nil }
+    var showsInMenu: Bool { ["clip", "in", "out", "df", "axe"].contains(id) }
 
     init(_ id: String, _ title: String, _ symbol: String, _ initial: Hotkey? = nil) {
         self.id = id
@@ -44,11 +47,17 @@ final class Preferences {
         ShortcutAction("clip", "Clipboard History", "clipboard"),
         ShortcutAction("in", "Audio Input", "mic"),
         ShortcutAction("out", "Audio Output", "speaker.wave.2"),
+        ShortcutAction("audio", "Audio Devices", "waveform"),
         ShortcutAction("df", "Dictionary", "book"),
         ShortcutAction("axe", "Quit a Process", "xmark.app"),
+        ShortcutAction("quit", "Quit an App", "app.dashed"),
         ShortcutAction("=", "Calculator", "plus.forwardslash.minus"),
         ShortcutAction("open", "File Search", "folder"),
+        ShortcutAction("find", "Reveal in Finder", "folder.badge.magnifyingglass"),
         ShortcutAction("sp", "Spelling", "textformat.abc"),
+        ShortcutAction("ts", "Convert Timestamp", "clock"),
+        ShortcutAction("ip", "Local IP Addresses", "network"),
+        ShortcutAction("google", "Search Google", "globe"),
         ShortcutAction("toggleTheme", "Toggle System Appearance", "circle.lefthalf.filled"),
         ShortcutAction("lightMode", "Light Mode", "sun.max"),
         ShortcutAction("darkMode", "Dark Mode", "moon"),
@@ -58,12 +67,31 @@ final class Preferences {
         ShortcutAction("emptyTrash", "Empty Trash", "trash"),
     ]
 
-    var settingsTab = SettingsTab.general
+    var settingsTab = SettingsTab.general {
+        didSet { if settingsTab != .shortcuts { shortcutFilter = ShortcutFilter() } }
+    }
+    var shortcutFilter = ShortcutFilter()
     var settingsMessage: String?
     var conflicts = [String: String]()
     @ObservationIgnored var onReset: (() -> Void)?
     @ObservationIgnored var onUpdate: (() -> Void)?
+    @ObservationIgnored var onMenuBarChange: (() -> Void)?
     private var shortcuts: [String: Hotkey] = [:]
+    private(set) var keywords: CommandKeywords
+
+    func setKeywords(_ words: [String], for id: String) throws {
+        let next = try keywords.replacing(id, with: words, actions: keywordActions)
+        guard next != keywords else { return }
+        keywords = next
+        keywords.save(to: defaults)
+        onUpdate?()
+    }
+
+    func resetKeywords() {
+        keywords = .defaults
+        keywords.save(to: defaults)
+        onUpdate?()
+    }
 
     var clipboardEnabled: Bool {
         didSet {
@@ -82,6 +110,10 @@ final class Preferences {
         didSet { glass.save(to: defaults, replacing: oldValue) }
     }
 
+    var position: LauncherPosition {
+        didSet { position.save(to: defaults) }
+    }
+
     var appearance: String {
         didSet {
             defaults.set(appearance, forKey: "appearance")
@@ -90,8 +122,16 @@ final class Preferences {
     }
     var showInDock: Bool {
         didSet {
+            guard showInDock != oldValue else { return }
             defaults.set(showInDock, forKey: "showInDock")
             NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
+        }
+    }
+    var showInMenuBar: Bool {
+        didSet {
+            guard showInMenuBar != oldValue else { return }
+            defaults.set(showInMenuBar, forKey: "showInMenuBar")
+            onMenuBarChange?()
         }
     }
     private let loginItem: any LoginItem
@@ -142,6 +182,9 @@ final class Preferences {
         clipboardEnabled = (savedHistory ?? newProfile) && history != nil
         directPasteEnabled = defaults.object(forKey: "clipboard.directPaste") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
+        showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
+        position = LauncherPosition(defaults: defaults)
+        keywords = CommandKeywords(defaults: defaults)
         glass = LauncherGlass(defaults: defaults)
         let theme = defaults.string(forKey: "appearance") ?? "system"
         appearance = ["light", "dark"].contains(theme) ? theme : "system"
@@ -185,6 +228,10 @@ final class Preferences {
     }
 
     func set(_ key: Hotkey?, for action: ShortcutAction) throws {
+        // A reserved combination still belongs to its saved action after a registration conflict.
+        if let key, actions.contains(where: { $0.id != action.id && shortcuts[$0.id] == key }) {
+            throw HotkeyError.duplicate
+        }
         try keys.set(key, for: action.id)
         shortcuts[action.id] = key
         conflicts[action.id] = nil

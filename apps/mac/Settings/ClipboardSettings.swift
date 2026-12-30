@@ -23,17 +23,23 @@ struct ClipboardSettings: View {
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         } else if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
-                            LabeledContent {
+                            SettingsActionRow {
                                 Button("Privacy & Security…") { openPrivacy() }
                             } label: {
                                 Text("Paste from Other Apps")
                                 Text("Choose Always Allow for Air to save new copies.")
+                                    .font(.callout)
+                                    .foregroundStyle(.secondary)
                             }
                         } else if let message = history.statusMessage {
                             Label(message, systemImage: "info.circle")
                                 .fixedSize(horizontal: false, vertical: true)
                                 .foregroundStyle(.secondary)
                         }
+                    }
+                    if let action = preferences.actions.first(where: { $0.id == "clip" }) {
+                        ShortcutRow(preferences: preferences, action: action)
+                        KeywordRow(preferences: preferences, action: action, title: "Keywords")
                     }
                     DirectPaste(enabled: $preferences.directPasteEnabled)
                 } footer: {
@@ -115,7 +121,7 @@ private struct HistoryLimits: View {
         }
 
         Section {
-            LabeledContent {
+            SettingsActionRow {
                 if enabled && !history.isPaused && history.hasEnabledTypes {
                     Button("Pause") { history.isPaused = true }
                 }
@@ -133,7 +139,10 @@ private struct HistoryLimits: View {
                     }
             } label: {
                 Text("Saved items")
-                Text(history.count, format: .number).monospacedDigit()
+                Text(history.count, format: .number)
+                    .monospacedDigit()
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             }
             Picker(
                 "Maximum items",

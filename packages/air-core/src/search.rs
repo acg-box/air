@@ -1,10 +1,280 @@
 //! Interpret shortcuts before ranking. Never send a partial query to an external service.
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::calculator::{self, Problem};
 
+// The host displays these exact defaults and sends the complete edited table with its items.
+pub(crate) const DEFAULT_KEYWORDS: &str = r#"{
+	"clip": ["clip", "clipboard", "cb", "剪贴板"],
+	"in": ["in", "mic", "input", "麦克风", "输入"],
+	"out": ["out", "output", "输出"],
+	"audio": ["audio", "音频"],
+	"axe": ["axe", "kill", "进程"],
+	"quit": ["quit"],
+	"df": ["df", "define", "dict", "查词"],
+	"sp": ["sp", "spell"],
+	"open": ["open", "files", "文件"],
+	"find": ["find", "reveal"],
+	"ts": ["ts", "timestamp"],
+	"ip": ["ip"],
+	"google": ["google", "g"],
+	"=": ["="],
+	"lockScreen": ["lock", "锁屏"],
+	"sleep": ["sleep", "休眠", "睡眠"],
+	"sleepDisplay": ["displaysleep", "息屏"],
+	"emptyTrash": ["empty", "emptytrash", "清空回收站"],
+	"toggleTheme": ["toggle"],
+	"lightMode": ["light"],
+	"darkMode": ["dark"]
+}"#;
+
 #[derive(Deserialize)]
-pub(crate) struct Candidate {
+pub(crate) struct Catalog {
+	items: Vec<Candidate>,
+	keywords: HashMap<String, Vec<String>>,
+}
+
+pub(crate) struct Index {
+	items: Vec<Candidate>,
+	keywords: HashMap<String, String>,
+}
+impl Index {
+	fn with_defaults(items: Vec<Candidate>) -> Self {
+		let keywords = serde_json::from_str(DEFAULT_KEYWORDS).expect("Valid default keywords");
+
+		Self::build(Catalog { items, keywords }).expect("Unique default keywords")
+	}
+
+	pub(crate) fn build(Catalog { mut items, keywords }: Catalog) -> Option<Self> {
+		// Reject ambiguous edits before replacing the active index. Never pick a route
+		// based on the iteration order of a JSON dictionary.
+		let mut routes = HashMap::new();
+
+		for (id, aliases) in keywords {
+			for alias in aliases {
+				if alias.is_empty() || alias.contains(char::is_whitespace) {
+					return None;
+				}
+
+				if let Some(previous) = routes.insert(alias.to_lowercase(), id.clone())
+					&& previous != id
+				{
+					return None;
+				}
+			}
+		}
+		for item in &mut items {
+			item.name = item.name.to_lowercase();
+
+			for alias in &mut item.aliases {
+				*alias = alias.to_lowercase();
+			}
+		}
+
+		Some(Self { items, keywords: routes })
+	}
+
+	fn ranked(&self, query: &str) -> Vec<&str> {
+		let needle = query.to_lowercase();
+		let mut hits: Vec<_> =
+			self.items.iter().filter_map(|c| Some((c.rank(&needle)?, c))).collect();
+
+		hits.sort_unstable_by(|(a, l), (b, r)| {
+			b.cmp(a)
+				.then_with(|| r.recent.cmp(&l.recent))
+				.then_with(|| l.name.cmp(&r.name))
+				.then_with(|| l.id.cmp(&r.id))
+		});
+
+		hits.into_iter()
+			.take(if query.is_empty() { 7 } else { 80 })
+			.map(|(_, c)| c.id.as_str())
+			.collect()
+	}
+
+	pub(crate) fn query<'a>(&'a self, raw: &'a str) -> Response<'a> {
+		let query = raw.trim();
+		let mut response = Response { scope: "all", term: query, ..Response::default() };
+
+		if raw.starts_with([' ', '\''])
+			|| query.starts_with(['/', '~'])
+			|| query.starts_with("file://")
+		{
+			response.scope = "files";
+			response.term = query.strip_prefix('\'').unwrap_or(query).trim_start();
+
+			return response;
+		}
+
+		let (_, suffix) = query.split_once(char::is_whitespace).unwrap_or((query, ""));
+		// An installed name such as Google Chrome or Find My wins over
+		// a plain-language keyword. A trailing space explicitly enters a mode.
+		let lower = query.to_lowercase();
+
+		if !lower.is_empty() && !raw.ends_with(char::is_whitespace) {
+			let mut apps = self.items.iter().filter(|c| c.app);
+			let exact = |c: &&Candidate| c.name == lower || c.aliases.contains(&lower);
+			let named = apps.clone().any(|c| exact(&c));
+
+			if let Some(base) = lower.strip_suffix(".app")
+				&& !named
+			{
+				response.matches = apps
+					.clone()
+					.filter(|c| c.name == base || c.aliases.iter().any(|a| a == base))
+					.map(|c| c.id.as_str())
+					.collect();
+
+				if !response.matches.is_empty() {
+					return response;
+				}
+			}
+
+			if named
+				|| (!suffix.is_empty()
+					&& apps.any(|c| {
+						c.name.starts_with(&lower)
+							|| c.aliases.iter().any(|a| a.starts_with(&lower))
+					})) {
+				response.matches = self.ranked(&lower);
+
+				if named {
+					response.matches.sort_by_key(|id| {
+						!self.items.iter().any(|c| c.id == *id && c.app && exact(&c))
+					});
+				}
+
+				return response;
+			}
+		}
+
+		let title = match lower.as_str() {
+			"clipboard history" => "clipboard",
+			"audio input" => "input",
+			"audio output" => "output",
+			"audio devices" => "audio",
+			"quit a process" => "processes",
+			"quit an app" => "applications",
+			"define a word" => "dictionary",
+			"check spelling" => "spelling",
+			"search files" => "files",
+			"reveal in finder" => "reveal",
+			_ => "",
+		};
+
+		if !title.is_empty() && !raw.ends_with(char::is_whitespace) {
+			return Response { scope: title, ..Response::default() };
+		}
+
+		let prefix = lower.split_whitespace().next().unwrap_or_default();
+
+		if !query.starts_with(['=', '＝'])
+			&& let Some(id) = self.keywords.get(prefix)
+			&& let Some(result) = self.keyword(id, raw, suffix.trim())
+		{
+			return result;
+		}
+		if query.len() <= 4_096 {
+			response.calculate(query);
+		}
+		if response.value.is_none()
+			&& response.scope == "all"
+			&& query.len() <= 512
+			&& !query.starts_with(['=', '＝'])
+		{
+			response.matches = self.ranked(query);
+		}
+
+		response
+	}
+
+	fn keyword<'a>(&'a self, id: &'a str, raw: &'a str, term: &'a str) -> Option<Response<'a>> {
+		let scope = match id {
+			"clip" => "clipboard",
+			"in" => "input",
+			"out" => "output",
+			"audio" => "audio",
+			"axe" => "processes",
+			"quit" => "applications",
+			"df" => "dictionary",
+			"sp" => "spelling",
+			"open" => "files",
+			"find" => "reveal",
+			"ts" => "timestamp",
+			"ip" => "ip",
+			"google" if raw.contains(char::is_whitespace) => "google",
+			"=" => {
+				// Alternate calculator words have the same semantics as a leading '='.
+				let mut result = Response {
+					scope: "calculator",
+					term: if term.is_empty() { "=" } else { term },
+					..Response::default()
+				};
+
+				result.calculate(&format!("={term}"));
+
+				return Some(result);
+			},
+			"lockScreen" | "sleep" | "sleepDisplay" | "emptyTrash" | "toggleTheme"
+			| "lightMode" | "darkMode"
+				if term.is_empty() && self.items.iter().any(|c| c.id == id && !c.app) =>
+			{
+				// Commands only move in the list. The host still handles Return and confirmation.
+				let query = raw.trim();
+				let mut matches = self.ranked(query);
+
+				matches.retain(|candidate| *candidate != id);
+				matches.insert(0, id);
+
+				return Some(Response {
+					scope: "all",
+					term: query,
+					matches,
+					..Response::default()
+				});
+			},
+			_ => return None,
+		};
+
+		Some(Response { scope, term, ..Response::default() })
+	}
+}
+
+impl Default for Index {
+	fn default() -> Self {
+		Self::with_defaults(Vec::new())
+	}
+}
+
+#[derive(Default, Serialize)]
+pub(crate) struct Response<'a> {
+	scope: &'static str,
+	term: &'a str,
+	matches: Vec<&'a str>,
+	value: Option<String>,
+	rounded: bool,
+	continuation: Option<String>,
+	error: Option<String>,
+}
+impl Response<'_> {
+	fn calculate(&mut self, query: &str) {
+		match calculator::calculate(query) {
+			Ok(answer) => {
+				self.rounded = answer.rounded;
+				self.value = Some(answer.value);
+				self.continuation = Some(answer.continuation);
+			},
+			Err(Problem::Incomplete) => self.scope = "calculator",
+			Err(Problem::Invalid(message)) => self.error = Some(message.into()),
+			Err(Problem::Search) => {},
+		}
+	}
+}
+
+#[derive(Deserialize)]
+struct Candidate {
 	id: String,
 	name: String,
 	aliases: Vec<String>,
@@ -35,170 +305,6 @@ impl Candidate {
 
 		Some(quality + frequency * 20 + i32::from(self.priority.min(20)))
 	}
-}
-
-#[derive(Default)]
-pub(crate) struct Index(Vec<Candidate>);
-impl Index {
-	pub(crate) fn build(mut items: Vec<Candidate>) -> Self {
-		for item in &mut items {
-			item.name = item.name.to_lowercase();
-
-			for alias in &mut item.aliases {
-				*alias = alias.to_lowercase();
-			}
-		}
-
-		Self(items)
-	}
-
-	fn ranked(&self, query: &str) -> Vec<&str> {
-		let needle = query.to_lowercase();
-		let mut hits: Vec<_> = self.0.iter().filter_map(|c| Some((c.rank(&needle)?, c))).collect();
-
-		hits.sort_unstable_by(|(a, l), (b, r)| {
-			b.cmp(a)
-				.then_with(|| r.recent.cmp(&l.recent))
-				.then_with(|| l.name.cmp(&r.name))
-				.then_with(|| l.id.cmp(&r.id))
-		});
-
-		hits.into_iter()
-			.take(if query.is_empty() { 7 } else { 80 })
-			.map(|(_, c)| c.id.as_str())
-			.collect()
-	}
-
-	pub(crate) fn query<'a>(&'a self, raw: &'a str) -> Response<'a> {
-		let query = raw.trim();
-		let mut response = Response { scope: "all", term: query, ..Response::default() };
-
-		if raw.starts_with([' ', '\''])
-			|| query.starts_with(['/', '~'])
-			|| query.starts_with("file://")
-		{
-			response.scope = "files";
-			response.term = query.strip_prefix('\'').unwrap_or(query).trim_start();
-
-			return response;
-		}
-
-		let (prefix, suffix) = query.split_once(char::is_whitespace).unwrap_or((query, ""));
-		// An installed name such as Google Chrome or Find My wins over
-		// a plain-language keyword. A trailing space explicitly enters a mode.
-		let lower = query.to_lowercase();
-
-		if !lower.is_empty() && !raw.ends_with(char::is_whitespace) {
-			let mut apps = self.0.iter().filter(|c| c.app);
-			let exact = |c: &&Candidate| c.name == lower || c.aliases.contains(&lower);
-			let named = apps.clone().any(|c| exact(&c));
-
-			if let Some(base) = lower.strip_suffix(".app")
-				&& !named
-			{
-				response.matches = apps
-					.clone()
-					.filter(|c| c.name == base || c.aliases.iter().any(|a| a == base))
-					.map(|c| c.id.as_str())
-					.collect();
-
-				if !response.matches.is_empty() {
-					return response;
-				}
-			}
-
-			if named
-				|| (!suffix.is_empty()
-					&& apps.any(|c| {
-						c.name.starts_with(&lower)
-							|| c.aliases.iter().any(|a| a.starts_with(&lower))
-					})) {
-				response.matches = self.ranked(&lower);
-
-				if named {
-					response.matches.sort_by_key(|id| {
-						!self.0.iter().any(|c| c.id == *id && c.app && exact(&c))
-					});
-				}
-
-				return response;
-			}
-		}
-
-		let title = match lower.as_str() {
-			"clipboard history" => "clipboard",
-			"audio input" => "input",
-			"audio output" => "output",
-			"quit a process" => "processes",
-			"define a word" => "dictionary",
-			"check spelling" => "spelling",
-			"search files" => "files",
-			_ => "",
-		};
-
-		if !title.is_empty() {
-			return Response { scope: title, ..Response::default() };
-		}
-
-		let mode = match prefix.to_lowercase().as_str() {
-			"clip" | "clipboard" | "cb" | "剪贴板" => "clipboard",
-			"in" | "mic" | "input" | "麦克风" | "输入" => "input",
-			"out" | "output" | "输出" => "output",
-			"audio" | "音频" => "audio",
-			"axe" | "kill" | "进程" => "processes",
-			"quit" => "applications",
-			"df" | "define" | "dict" | "查词" => "dictionary",
-			"sp" | "spell" => "spelling",
-			"open" | "files" | "文件" => "files",
-			"find" | "reveal" => "reveal",
-			"ts" | "timestamp" => "timestamp",
-			"ip" => "ip",
-			"google" if raw.contains(char::is_whitespace) => "google",
-			"g" if raw.contains(char::is_whitespace) => "google",
-			_ => "",
-		};
-
-		if !mode.is_empty() {
-			response.scope = mode;
-			response.term = suffix.trim();
-
-			return response;
-		}
-		if query.len() <= 4_096 {
-			match calculator::calculate(query) {
-				Ok(answer) => {
-					response.rounded = answer.rounded;
-					response.value = Some(answer.value);
-					response.continuation = Some(answer.continuation);
-
-					return response;
-				},
-				Err(Problem::Incomplete) => {
-					response.scope = "calculator";
-
-					return response;
-				},
-				Err(Problem::Invalid(message)) => response.error = Some(message.into()),
-				Err(Problem::Search) => {},
-			}
-		}
-		if query.len() <= 512 && !query.starts_with(['=', '＝']) {
-			response.matches = self.ranked(query);
-		}
-
-		response
-	}
-}
-
-#[derive(Default, Serialize)]
-pub(crate) struct Response<'a> {
-	scope: &'static str,
-	term: &'a str,
-	matches: Vec<&'a str>,
-	value: Option<String>,
-	rounded: bool,
-	continuation: Option<String>,
-	error: Option<String>,
 }
 
 // Keep exact short names above popularity. Count words and acronym boundaries
@@ -255,7 +361,7 @@ fn score(label: &str, needle: &str, app_name: bool) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
-	use crate::search::{Candidate, Index};
+	use crate::search::{Candidate, Catalog, Index};
 
 	fn entry(id: &str, aliases: &[&str], count: u32) -> Candidate {
 		Candidate {
@@ -269,9 +375,95 @@ mod tests {
 		}
 	}
 
+	fn custom(items: Vec<Candidate>, keywords: &str) -> Index {
+		let keywords = serde_json::from_str(keywords).expect("Valid keyword map");
+
+		Index::build(Catalog { items, keywords }).expect("Unique keywords")
+	}
+
+	#[test]
+	fn ambiguous_keywords_cannot_replace_the_index() {
+		for raw in [
+			r#"{"items":[],"keywords":{"in":["In"],"df":["IN"]}}"#,
+			r#"{"items":[],"keywords":{"clip":["two words"]}}"#,
+			r#"{"items":[],"keywords":{"out":[""]}}"#,
+		] {
+			assert!(Index::build(serde_json::from_str(raw).expect("Valid catalog")).is_none());
+		}
+	}
+
+	#[test]
+	fn edits_replace_the_defaults_and_preserve_case_in_the_term() {
+		let index = custom(
+			vec![entry("Word", &[], 0)],
+			r#"{"df":["Word","释义"],"in":["listen"],"out":["play"],"google":["web"],"clip":[]}"#,
+		);
+
+		for (query, scope, term) in [
+			("WORD　Air", "dictionary", "Air"),
+			("释义 汉字", "dictionary", "汉字"),
+			("listen USB", "input", "USB"),
+			("pLaY   Speakers", "output", "Speakers"),
+			("web", "all", "web"),
+			("web ", "google", ""),
+			("web Air", "google", "Air"),
+			("word ", "dictionary", ""),
+		] {
+			let result = index.query(query);
+
+			assert_eq!((result.scope, result.term), (scope, term), "{query}");
+		}
+
+		assert_eq!(index.query("word").matches, ["Word"]);
+
+		for old in ["df Apple", "define Apple", "查词 苹果", "in", "out", "clip", "g Air"] {
+			assert_eq!(index.query(old).scope, "all", "{old}");
+		}
+	}
+
+	#[test]
+	fn calculator_aliases_keep_explicit_and_implicit_math() {
+		let index = custom(vec![], r#"{"=":["calc","算"]}"#);
+		let prompt = index.query("calc ");
+
+		assert_eq!((prompt.scope, prompt.term), ("calculator", "="));
+		assert_eq!(index.query("calc 2+3").value.as_deref(), Some("5"));
+		assert_eq!(index.query("算 42").value.as_deref(), Some("42"));
+		assert_eq!(index.query("calc 5/").scope, "calculator");
+		assert_eq!(index.query("calc 1/0").error, index.query("=1/0").error);
+
+		for query in ["2+3", "=2+3", "= 2+3", "＝２＋３"] {
+			assert_eq!(index.query(query).value.as_deref(), Some("5"), "{query}");
+		}
+	}
+
+	#[test]
+	fn system_aliases_promote_one_existing_command_only_on_an_exact_word() {
+		let mut trash = entry("emptyTrash", &["em"], 0);
+
+		trash.app = false;
+
+		let index = custom(
+			vec![trash, entry("Email", &[], 99), entry("Clean", &[], 0)],
+			r#"{"emptyTrash":["em","Clean","清理"],"lockScreen":["x"]}"#,
+		);
+
+		for query in ["EM", "em ", "Clean ", "清理"] {
+			let result = index.query(query);
+
+			assert_eq!((result.scope, result.term), ("all", query.trim()));
+			assert_eq!(result.matches[0], "emptyTrash");
+			assert_eq!(result.matches.iter().filter(|id| **id == "emptyTrash").count(), 1);
+		}
+
+		assert_eq!(index.query("Clean").matches[0], "Clean");
+		assert!(!index.query("em now").matches.contains(&"emptyTrash"));
+		assert!(!index.query("x").matches.contains(&"lockScreen"));
+	}
+
 	#[test]
 	fn direct_keywords_do_not_steal_prefixes() {
-		let index = Index::build(vec![entry("Instruments", &[], 0)]);
+		let index = Index::with_defaults(vec![entry("Instruments", &[], 0)]);
 
 		assert_eq!(index.query("ins").matches, ["Instruments"]);
 
@@ -296,7 +488,7 @@ mod tests {
 
 	#[test]
 	fn installed_names_win_over_commands() {
-		let index = Index::build(vec![
+		let index = Index::with_defaults(vec![
 			entry("Find My", &[], 0),
 			entry("Google Chrome", &[], 0),
 			entry("Audio MIDI Setup", &[], 0),
@@ -320,11 +512,15 @@ mod tests {
 		}
 
 		assert_eq!(index.query("g Chrome").scope, "google");
+		assert_eq!(index.query("define a word ").term, "a word");
 
 		for (q, mode) in [
 			("Audio Input", "input"),
 			("audio output", "output"),
+			("Audio Devices", "audio"),
 			("Quit a Process", "processes"),
+			("Quit an App", "applications"),
+			("Reveal in Finder", "reveal"),
 			("clipboard history", "clipboard"),
 			("Define a Word", "dictionary"),
 		] {
@@ -343,7 +539,7 @@ mod tests {
 
 			command.app = false;
 
-			Index::build(vec![command, entry("Calculator", &[], 0)])
+			Index::with_defaults(vec![command, entry("Calculator", &[], 0)])
 		};
 		let fresh = index(0);
 
@@ -412,7 +608,7 @@ mod tests {
 
 	#[test]
 	fn preserves_non_math_searches_and_exact_app_names() {
-		let index = Index::build(vec![entry("1Password", &[], 0), entry("2+", &[], 0)]);
+		let index = Index::with_defaults(vec![entry("1Password", &[], 0), entry("2+", &[], 0)]);
 
 		for query in [
 			"23",
@@ -443,7 +639,7 @@ mod tests {
 
 	#[test]
 	fn remembers_choices_without_overriding_exact_matches() {
-		let index = Index::build(vec![
+		let index = Index::with_defaults(vec![
 			entry("Terminal", &["终端"], 0),
 			entry("Term", &[], 0),
 			entry("Termius", &[], 15),

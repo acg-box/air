@@ -55,17 +55,26 @@ extension Launcher {
         if case .clip(let entry) = item.action {
             reading.entryID = entry.id
             reading.title = entry.subtitle
-            reading.bodyText = entry.text ?? entry.title
-            if entry.kind == .text { reading.query = query.term }
-            if let text = entry.text,
-                entry.isTruncated || text.count > 480 || text.filter({ $0 == "\n" }).count > 11
-            {
-                reading.title += " · ⌥↑↓ Scroll"
+            switch entry.kind {
+            case .image:
+                reading.imageLabel = entry.title
+                reading.thumbnail = preferences.history?.thumbnail(entry.id)
+                reading.loadImage = { [weak self] id in
+                    await self?.preferences.history?.loadImagePreview(id)
+                }
+            case .text:
+                reading.bodyText = entry.text ?? entry.title
+                reading.query = query.term
+                if let text = entry.text,
+                    entry.isTruncated || text.count > 480 || text.filter({ $0 == "\n" }).count > 11
+                {
+                    reading.title += " · ⌥↑↓ Scroll"
+                }
+                if entry.isTruncated {
+                    reading.loadText = { [weak self] id in await self?.preferences.history?.loadFullText(id) }
+                }
+            case .files: reading.bodyText = entry.title
             }
-            if entry.isTruncated {
-                reading.load = { [weak self] id in await self?.preferences.history?.loadFullText(id) }
-            }
-            if entry.kind == .image { reading.image = preferences.history?.thumbnail(entry.id) }
         } else if let definition {
             reading.bodyText = definition
         }
@@ -137,9 +146,7 @@ extension Launcher {
                 hints.append(Hint("Copy", "↩", .run))
             case .clip(let entry):
                 hints = [Hint(entry.isPinned ? "Unpin" : "Pin", "⌘P", .pin), Hint("Delete", "⌘⌫", .delete)]
-                if preferences.directPasteEnabled, let previousApp,
-                    PasteAccess.forTarget(previousApp) != .unavailable
-                {
+                if pasteTarget != nil {
                     hints += [Hint("Copy", "⌘C", .copy), Hint("Paste", "↩", .run)]
                 } else {
                     hints.append(Hint("Copy", "↩", .run))

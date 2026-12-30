@@ -85,6 +85,11 @@ final class Commands {
         let recent: UInt64
     }
 
+    private struct Catalog: Encodable {
+        let items: [Candidate]
+        let keywords: [String: [String]]
+    }
+
     private var items = [String: ResultItem]()
     private var usage = [String: Usage]()
     private let preferences: Preferences
@@ -141,22 +146,19 @@ final class Commands {
             _ id: String, _ title: String, _ symbol: String, _ aliases: [String],
             _ priority: Int = 0, action: Destination? = nil
         ) {
+            let words = preferences.keywords[id]
             add(
                 ResultItem(
                     id: id, title: title, badge: preferences.label(id),
-                    icon: .symbol(symbol), action: action ?? .input(id == "=" ? "=" : id + " ")),
-                [id] + aliases, priority)
+                    icon: .symbol(symbol), action: action ?? .input(preferences.keywords.prefix(for: id))),
+                words + aliases, priority)
         }
-        command("clip", "Clipboard History", "clipboard", ["clipboard", "history", "paste", "剪贴板"], 20)
-        command("in", "Audio Input", "mic", ["microphone", "mic", "sound input", "麦克风", "输入"], 18)
-        command("out", "Audio Output", "speaker.wave.2", ["speakers", "sound output", "耳机", "输出"], 15)
-        command("axe", "Quit a Process", "xmark.app", ["kill", "processes", "force quit", "结束进程"])
-        command("df", "Define a Word", "book", ["dictionary", "define", "查词", "词典"])
-        command("sp", "Check Spelling", "textformat.abc", ["spell", "拼写"])
-        command("=", "Calculate", "plus.forwardslash.minus", ["calculator", "math", "计算器"])
-        command("open", "Search Files", "folder", ["files", "find", "文件"])
-        command("ts", "Convert Timestamp", "clock", ["timestamp", "unix", "时间戳"])
-        command("ip", "Local IP Addresses", "network", ["address", "network", "ip地址"])
+        let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15]
+        for tool in preferences.keywordActions {
+            command(
+                tool.id, tool.launcherTitle, tool.symbol, tool.synonyms, priority[tool.id] ?? 0,
+                action: SystemAction(rawValue: tool.id).map(Destination.system))
+        }
         command(
             "settings", "Air Settings", "gearshape",
             ["settings", "preferences", "设置"], action: .settings(.general))
@@ -165,15 +167,16 @@ final class Commands {
             ["glass", "liquid glass", "tint", "外观设置", "玻璃", "液态玻璃", "色调"], action: .settings(.appearance))
         command(
             "shortcuts", "Global Shortcuts", "keyboard",
-            ["hotkeys", "keys", "快捷键"], action: .settings(.shortcuts))
-        for action in SystemAction.allCases {
-            let (title, symbol, aliases) = action.description
-            command(
-                action.rawValue, title, symbol, aliases,
-                action == .toggleTheme ? 17 : 0, action: .system(action))
-        }
-        if let data = try? JSONEncoder().encode(candidates) {
-            _ = air_index(String(decoding: data, as: UTF8.self))
+            ["shortcuts", "hotkeys", "keys", "快捷键"], action: .settings(.shortcuts))
+        command(
+            "keywords", "Command Keywords", "textformat.abc",
+            ["keywords", "prefixes", "aliases", "前缀", "关键词", "关键字"], action: .settings(.keywords))
+        let catalog = Catalog(items: candidates, keywords: preferences.keywords.table)
+        guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
+        else {
+            preferences.settingsMessage =
+                "Air couldn’t update search. Check for duplicate keywords in Settings."
+            return
         }
     }
 
@@ -216,7 +219,11 @@ final class Commands {
             ]
         }
         var results = query.matches.compactMap { items[$0] }
-        if let url = Self.link(query.term),
+        let assigned =
+            results.first.map { first in
+                preferences.keywords[first.id].contains { $0.lowercased() == query.term.lowercased() }
+            } ?? false
+        if !assigned, let url = Self.link(query.term),
             results.first?.id.hasPrefix("app.") != true || query.term.contains("://")
         {
             results.insert(
@@ -229,7 +236,8 @@ final class Commands {
                 results.append(
                     ResultItem(
                         id: "dictionary", title: "Define “\(query.term)”", badge: "Dictionary",
-                        icon: .symbol("book"), action: .input("df " + query.term)))
+                        icon: .symbol("book"),
+                        action: .input(preferences.keywords.prefix(for: "df") + query.term + " ")))
             }
             results += Self.web(query.term)
         }
@@ -269,7 +277,16 @@ final class Commands {
 }
 
 extension SystemAction {
-    fileprivate var description: (String, String, [String]) {
+    // A partial search or a newly assigned shorthand must not interrupt the session on one Return.
+    func isExplicit(_ term: String, keywords: CommandKeywords = .defaults) -> Bool {
+        let word = term.lowercased()
+        if description.0.lowercased() == word { return true }
+        if self == .sleepDisplay && word == "screen off" { return true }
+        return CommandKeywords.defaults[rawValue].contains(word)
+            && keywords[rawValue].contains { $0.lowercased() == word }
+    }
+
+    var description: (String, String, [String]) {
         switch self {
         case .lockScreen: ("Lock Screen", "lock", ["lock", "锁屏"])
         case .sleep: ("Sleep Mac", "powersleep", ["sleep", "休眠", "睡眠"])

@@ -7,6 +7,7 @@ extension SettingsTab {
         case .general: "General"
         case .appearance: "Appearance"
         case .shortcuts: "Shortcuts"
+        case .keywords: "Keywords"
         case .audio: "Audio"
         case .clipboard: "Clipboard"
         }
@@ -17,6 +18,7 @@ extension SettingsTab {
         case .general: "gearshape"
         case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
+        case .keywords: "textformat.abc"
         case .audio: "waveform"
         case .clipboard: "clipboard"
         }
@@ -24,7 +26,7 @@ extension SettingsTab {
 }
 
 struct SettingsView: View {
-    let preferences: Preferences
+    @Bindable var preferences: Preferences
 
     var body: some View {
         HStack(spacing: 0) {
@@ -41,8 +43,10 @@ struct SettingsView: View {
                     switch preferences.settingsTab {
                     case .general: GeneralSettings(preferences: preferences)
                     case .appearance: AppearanceSettings(preferences: preferences)
-                    case .shortcuts: ShortcutSettings(preferences: preferences)
-                    case .audio: AudioSettings(audio: preferences.audio)
+                    case .shortcuts:
+                        ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
+                    case .keywords: KeywordSettings(preferences: preferences)
+                    case .audio: AudioSettings(preferences: preferences)
                     case .clipboard: ClipboardSettings(preferences: preferences)
                     }
                 }
@@ -123,6 +127,22 @@ struct SettingsView: View {
     }
 }
 
+struct SettingsActionRow<Actions: View, Label: View>: View {
+    @ViewBuilder var actions: Actions
+    @ViewBuilder var label: Label
+
+    var body: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 2) { label }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            actions
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
 private struct GeneralSettings: View {
     @Bindable var preferences: Preferences
     @State private var confirmReset = false
@@ -130,19 +150,25 @@ private struct GeneralSettings: View {
     var body: some View {
         Form {
             Section {
+                ShortcutRow(preferences: preferences, action: .openAir)
                 Toggle("Open at login", isOn: $preferences.launchAtLogin)
                 if preferences.loginStatus == .requiresApproval {
                     LabeledContent("Allow Air in Login Items") {
                         Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
                     }
                 }
+                Toggle("Show in Menu Bar", isOn: $preferences.showInMenuBar)
                 Toggle("Show in Dock", isOn: $preferences.showInDock)
             } footer: {
-                Text("Click the Air icon in the menu bar to search. Right-click it for Settings.")
+                if !preferences.showInMenuBar && !preferences.showInDock {
+                    Text("Open Air from Applications, then press ⌘, for Settings.")
+                }
             }
 
+            PositionSettings(preferences: preferences)
+
             Section {
-                LabeledContent {
+                SettingsActionRow {
                     Button("Reset Learning…") { confirmReset = true }
                         .confirmationDialog("Reset search ranking?", isPresented: $confirmReset) {
                             Button("Reset Learning", role: .destructive) { preferences.resetLearning() }
@@ -154,6 +180,8 @@ private struct GeneralSettings: View {
                 } label: {
                     Text("Search ranking")
                     Text("Frequently used results move to the top.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -162,83 +190,5 @@ private struct GeneralSettings: View {
             _ in
             preferences.refreshLoginStatus()
         }
-    }
-}
-
-private struct ShortcutSettings: View {
-    let preferences: Preferences
-    @State private var confirmReset = false
-
-    var body: some View {
-        Form {
-            if !preferences.conflicts.isEmpty {
-                LabeledContent {
-                    Button("Try Again") { preferences.registerShortcuts() }
-                } label: {
-                    Label("Some shortcuts are unavailable", systemImage: "exclamationmark.triangle")
-                    Text("Release them in the other app or choose different keys below.")
-                }
-            }
-            Section {
-                shortcut(.openAir)
-            } footer: {
-                Text(
-                    "Click to record. Press Esc to cancel or Delete to clear. All other shortcuts start empty."
-                )
-            }
-
-            Section("Tools") {
-                ForEach(preferences.actions.dropFirst().filter { SystemAction(rawValue: $0.id) == nil }) {
-                    action in
-                    shortcut(action)
-                }
-            }
-
-            Section("System") {
-                ForEach(preferences.actions.filter { SystemAction(rawValue: $0.id) != nil }) { action in
-                    shortcut(action)
-                }
-            }
-
-            Button("Restore Default Shortcuts…") { confirmReset = true }
-                .confirmationDialog("Restore default shortcuts?", isPresented: $confirmReset) {
-                    Button("Restore Defaults", role: .destructive) { preferences.resetShortcuts() }
-                } message: {
-                    Text("Open Air will use ⌘Space. All other global shortcuts will be cleared.")
-                }
-        }
-    }
-
-    private func shortcut(_ action: ShortcutAction) -> some View {
-        LabeledContent {
-            if let preset = action.initial,
-                preset != preferences.shortcut(action)
-            {
-                Button("Use \(preset.displayString)") {
-                    do {
-                        try preferences.set(preset, for: action)
-                        preferences.settingsMessage = nil
-                    } catch {
-                        preferences.settingsMessage =
-                            "\(preset.displayString) · \(error.localizedDescription)"
-                    }
-                }.buttonStyle(.link).foregroundStyle(Color.accentColor).help(
-                    "Release this shortcut in other apps first.")
-            }
-            HotkeyRecorder(
-                action.title, shortcut: preferences.shortcut(action), manager: preferences.keys
-            ) {
-                try preferences.set($0, for: action)
-            }
-        } label: {
-            Label(action.title, systemImage: action.symbol)
-            if let conflict = preferences.conflicts[action.id] {
-                Label(conflict, systemImage: "exclamationmark.triangle")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .accessibilityElement(children: .contain)
     }
 }

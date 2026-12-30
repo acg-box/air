@@ -218,11 +218,12 @@ struct ClipboardContent: Sendable {
         }
     }
 
-    func thumbnail() -> CGImage? {
+    func thumbnail(maxPixelSize: Int) -> CGImage? {
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
             kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: 128,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
         ]
         guard Self.imageTypes.contains(type),
             let source = CGImageSourceCreateWithData(data as CFData, nil),

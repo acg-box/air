@@ -83,6 +83,7 @@ struct CaptureButton: NSViewRepresentable {
     let manager: HotkeyManager
     let begin: () -> Void
     let commit: (Hotkey?) -> Void
+    var lookup = false
 
     func makeNSView(context: Context) -> RecorderButton {
         let button = RecorderButton()
@@ -107,9 +108,14 @@ struct CaptureButton: NSViewRepresentable {
 
         func refresh() {
             guard let owner else { return }
-            title =
-                monitor == nil ? owner.shortcut?.displayString ?? "Record Shortcut" : "Press keys…"
-            setAccessibilityLabel("\(owner.label) shortcut")
+            let idle = owner.lookup ? "Listen" : (owner.shortcut?.displayString ?? "Record Shortcut")
+            title = monitor == nil ? idle : "Press keys…"
+            if owner.lookup {
+                image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
+                imagePosition = .imageLeading
+                imageHugsTitle = true
+            }
+            setAccessibilityLabel(owner.lookup ? "Find by shortcut" : "\(owner.label) shortcut")
             setAccessibilityValue(title)
         }
 

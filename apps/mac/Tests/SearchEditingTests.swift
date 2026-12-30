@@ -2,107 +2,204 @@ import AppKit
 import Carbon.HIToolbox
 
 @MainActor func testSearchEditing(_ launcher: Launcher, board: NSPasteboard) {
-    let panel = launcher.panel
-    precondition(board.name != .general && launcher.preferences.pasteboard.name == board.name)
+    let fixture = EditingFixture(launcher: launcher)
+    fixture.testTextEditing(on: board)
+    fixture.testWindowCommands()
+}
+
+@MainActor private struct EditingFixture {
+    let launcher: Launcher
+    var panel: Panel { launcher.panel }
 
     // Use the actual panel and its field editor without activating Air or installing an Edit menu.
-    func press(
-        _ code: Int, _ chars: String, _ flags: NSEvent.ModifierFlags = .command, repeating: Bool = false
-    ) {
+    func key(
+        _ code: Int, _ chars: String, _ flags: NSEvent.ModifierFlags = .command, repeating: Bool = false,
+        unmodified: String? = nil
+    ) -> NSEvent {
         guard
             let event = NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
                 windowNumber: panel.windowNumber, context: nil, characters: chars,
-                charactersIgnoringModifiers: chars, isARepeat: repeating, keyCode: UInt16(code))
+                charactersIgnoringModifiers: unmodified ?? chars, isARepeat: repeating, keyCode: UInt16(code))
         else { preconditionFailure("Missing editing event") }
-        panel.sendEvent(event)
+        return event
     }
 
-    launcher.enter("café 🍐")
-    guard let editor = panel.search.currentEditor() as? NSTextView else {
-        preconditionFailure("Missing search editor")
+    func press(
+        _ code: Int, _ chars: String, _ flags: NSEvent.ModifierFlags = .command, repeating: Bool = false
+    ) {
+        panel.sendEvent(key(code, chars, flags, repeating: repeating))
     }
-    press(kVK_ANSI_A, "a")
-    precondition(panel.selectedText == "café 🍐")
-    press(kVK_ANSI_C, "c")
-    precondition(launcher.shown && board.string(forType: .string) == "café 🍐")
-    board.clearContents()
-    press(kVK_ANSI_X, "x")
-    precondition(board.string(forType: .string) == "café 🍐" && editor.string.isEmpty)
-    press(kVK_ANSI_V, "v")
-    precondition(editor.string == "café 🍐" && launcher.query.term == "café 🍐")
 
-    launcher.enter("3+4")
-    board.clearContents()
-    precondition(board.setString("20+22", forType: .string))
-    press(kVK_ANSI_X, "x")
-    precondition(board.string(forType: .string) == "20+22" && editor.string == "3+4")
-    press(kVK_ANSI_A, "a")
-    press(kVK_ANSI_V, "v")
-    precondition(launcher.query.value == "42")
-    press(kVK_ANSI_Z, "z")
-    precondition(editor.string == "3+4" && launcher.query.value == "7")
-    press(kVK_ANSI_Z, "Z", [.command, .shift])
-    precondition(editor.string == "20+22" && launcher.query.value == "42")
-    press(kVK_ANSI_C, "c")
-    precondition(!launcher.shown && board.string(forType: .string) == "42")
-    launcher.shown = true
-    launcher.enter("")
-    press(kVK_ANSI_Z, "z")
-    precondition(panel.search.stringValue.isEmpty)
+    func testTextEditing(on board: NSPasteboard) {
+        precondition(board.name != .general && launcher.preferences.pasteboard.name == board.name)
+        launcher.enter("café 🍐")
+        guard let editor = panel.search.currentEditor() as? NSTextView else {
+            preconditionFailure("Missing search editor")
+        }
+        press(kVK_ANSI_A, "a")
+        precondition(panel.selectedText == "café 🍐")
+        press(kVK_ANSI_C, "c")
+        precondition(launcher.shown && board.string(forType: .string) == "café 🍐")
+        board.clearContents()
+        press(kVK_ANSI_X, "x")
+        precondition(board.string(forType: .string) == "café 🍐" && editor.string.isEmpty)
+        press(kVK_ANSI_V, "v")
+        precondition(editor.string == "café 🍐" && launcher.query.term == "café 🍐")
 
-    launcher.enter("one two three")
-    press(kVK_ANSI_A, "a", .control)
-    precondition(editor.selectedRange() == NSRange(location: 0, length: 0))
-    press(kVK_ANSI_E, "e", .control)
-    precondition(editor.selectedRange() == NSRange(location: 13, length: 0))
-    press(kVK_LeftArrow, "\u{f702}", [.option, .shift])
-    precondition(panel.selectedText == "three")
-    press(kVK_LeftArrow, "\u{f702}", .command)
-    press(kVK_RightArrow, "\u{f703}", .option)
-    press(kVK_RightArrow, "\u{f703}", .option, repeating: true)
-    precondition(editor.selectedRange() == NSRange(location: 7, length: 0))
-    press(kVK_ANSI_K, "k", .control)
-    precondition(editor.string == "one two")
-    press(kVK_Delete, "\u{7f}", .option, repeating: true)
-    precondition(editor.string == "one ")
-    press(kVK_Delete, "\u{7f}")
-    precondition(editor.string.isEmpty && launcher.query.term.isEmpty)
-    press(kVK_ANSI_N, "n", .control)
-    precondition(launcher.selected == 1)
-    press(kVK_ANSI_P, "p", .control)
-    precondition(launcher.selected == 0)
-    editor.setMarkedText(
-        "拼", selectedRange: NSRange(location: 1, length: 0), replacementRange: editor.selectedRange())
-    precondition(panel.isComposing && launcher.query.term.isEmpty)
-    press(kVK_DownArrow, "\u{f701}", [])
-    precondition(launcher.selected == 0)
-    editor.unmarkText()
+        launcher.enter("3+4")
+        board.clearContents()
+        precondition(board.setString("20+22", forType: .string))
+        press(kVK_ANSI_X, "x")
+        precondition(board.string(forType: .string) == "20+22" && editor.string == "3+4")
+        press(kVK_ANSI_A, "a")
+        press(kVK_ANSI_V, "v")
+        precondition(launcher.query.value == "42")
+        press(kVK_ANSI_Z, "z")
+        precondition(editor.string == "3+4" && launcher.query.value == "7")
+        press(kVK_ANSI_Z, "Z", [.command, .shift])
+        precondition(editor.string == "20+22" && launcher.query.value == "42")
+        press(kVK_ANSI_C, "c")
+        precondition(!launcher.shown && board.string(forType: .string) == "42")
+        launcher.shown = true
+        launcher.enter("")
+        press(kVK_ANSI_Z, "z")
+        precondition(panel.search.stringValue.isEmpty)
 
-    // The first Undo restores the deleted item. The next one restores the search.
-    guard let history = launcher.preferences.history else { preconditionFailure("Missing test history") }
-    precondition(history.count == 0 && !history.isRunning)
-    history.start()
-    defer { history.stop() }
-    launcher.enter("clip ")
-    board.clearContents()
-    precondition(board.setString("test query", forType: .string))
-    press(kVK_ANSI_V, "v")
-    precondition(launcher.rows.first?.title == "test query")
-    press(kVK_Delete, "\u{7f}")
-    press(kVK_Delete, "\u{7f}", repeating: true)
-    // A second physical press after the last match must preserve Undo.
-    press(kVK_Delete, "\u{7f}")
-    precondition(history.count == 0 && history.canUndoDelete && editor.string == "clip test query")
-    press(kVK_ANSI_Z, "z")
-    precondition(history.count == 1 && !history.canUndoDelete && editor.string == "clip test query")
-    press(kVK_ANSI_Z, "z")
-    precondition(editor.string == "clip " && launcher.query.term.isEmpty)
-    press(kVK_ANSI_A, "a")
-    press(kVK_Delete, "\u{7f}")
-    precondition(history.count == 1 && editor.string.isEmpty)
-    launcher.enter("clip ")
-    press(kVK_Delete, "\u{7f}")
-    launcher.enter("")
-    precondition(history.count == 0 && !history.canUndoDelete)
+        launcher.enter("one two three")
+        press(kVK_ANSI_A, "a", .control)
+        precondition(editor.selectedRange() == NSRange(location: 0, length: 0))
+        press(kVK_ANSI_E, "e", .control)
+        precondition(editor.selectedRange() == NSRange(location: 13, length: 0))
+        press(kVK_LeftArrow, "\u{f702}", [.option, .shift])
+        precondition(panel.selectedText == "three")
+        press(kVK_LeftArrow, "\u{f702}", .command)
+        press(kVK_RightArrow, "\u{f703}", .option)
+        press(kVK_RightArrow, "\u{f703}", .option, repeating: true)
+        precondition(editor.selectedRange() == NSRange(location: 7, length: 0))
+        press(kVK_ANSI_K, "k", .control)
+        precondition(editor.string == "one two")
+        press(kVK_Delete, "\u{7f}", .option, repeating: true)
+        precondition(editor.string == "one ")
+        press(kVK_Delete, "\u{7f}")
+        precondition(editor.string.isEmpty && launcher.query.term.isEmpty)
+        press(kVK_ANSI_N, "n", .control)
+        precondition(launcher.selected == 1)
+        press(kVK_ANSI_P, "p", .control)
+        precondition(launcher.selected == 0)
+        editor.setMarkedText(
+            "拼", selectedRange: NSRange(location: 1, length: 0), replacementRange: editor.selectedRange())
+        precondition(panel.isComposing && launcher.query.term.isEmpty)
+        press(kVK_DownArrow, "\u{f701}", [])
+        precondition(launcher.selected == 0)
+        editor.unmarkText()
+
+        // The first Undo restores the deleted item. The next one restores the search.
+        guard let history = launcher.preferences.history else { preconditionFailure("Missing test history") }
+        precondition(history.count == 0 && !history.isRunning)
+        history.start()
+        defer { history.stop() }
+        launcher.enter("clip ")
+        board.clearContents()
+        precondition(board.setString("test query", forType: .string))
+        press(kVK_ANSI_V, "v")
+        precondition(launcher.rows.first?.title == "test query")
+        press(kVK_Delete, "\u{7f}")
+        press(kVK_Delete, "\u{7f}", repeating: true)
+        // A second physical press after the last match must preserve Undo.
+        press(kVK_Delete, "\u{7f}")
+        precondition(history.count == 0 && history.canUndoDelete && editor.string == "clip test query")
+        press(kVK_ANSI_Z, "z")
+        precondition(history.count == 1 && !history.canUndoDelete && editor.string == "clip test query")
+        press(kVK_ANSI_Z, "z")
+        precondition(editor.string == "clip " && launcher.query.term.isEmpty)
+        press(kVK_ANSI_A, "a")
+        press(kVK_Delete, "\u{7f}")
+        precondition(history.count == 1 && editor.string.isEmpty)
+        launcher.enter("clip ")
+        press(kVK_Delete, "\u{7f}")
+        launcher.enter("")
+        precondition(history.count == 0 && !history.canUndoDelete)
+
+    }
+
+    func testWindowCommands() {
+        guard let editor = panel.search.currentEditor() as? NSTextView else {
+            preconditionFailure("Missing search editor")
+        }
+        let previousSettings = launcher.openSettings
+        let previousQuit = launcher.quit
+        defer {
+            launcher.openSettings = previousSettings
+            launcher.quit = previousQuit
+        }
+        var quits = 0
+        launcher.quit = { quits += 1 }
+        precondition(!launcher.handle(key(kVK_ANSI_Q, "Q", [.command, .shift])))
+        precondition(!launcher.handle(key(kVK_ANSI_Q, "a", [.command, .option])))
+        press(kVK_ANSI_Q, "q", repeating: true)
+        precondition(quits == 0)
+        press(kVK_ANSI_Q, "q")
+        precondition(quits == 1)
+        var settings: [SettingsTab] = []
+        launcher.openSettings = { settings.append($0) }
+        // Physical W and comma can produce different characters on other layouts.
+        precondition(!launcher.handle(key(kVK_ANSI_W, "b")))
+        precondition(!launcher.handle(key(kVK_ANSI_Comma, ";")))
+        precondition(!launcher.handle(key(kVK_ANSI_W, "W", [.command, .shift])))
+        precondition(!launcher.handle(key(kVK_ANSI_Comma, ",", [.command, .option])))
+        press(kVK_ANSI_Comma, "，", repeating: true)
+        precondition(settings.isEmpty && launcher.shown)
+
+        // Some keyboard layouts change the character when Command is held.
+        panel.sendEvent(key(kVK_ANSI_W, "w", unmodified: ","))
+        precondition(!launcher.shown && settings.isEmpty)
+        launcher.shown = true
+        launcher.enter("")
+        panel.sendEvent(key(kVK_ANSI_Comma, ",", unmodified: "w"))
+        precondition(!launcher.shown && settings == [.general])
+        settings.removeAll()
+        launcher.shown = true
+        launcher.enter("clip ")
+        editor.setMarkedText(
+            "拼", selectedRange: NSRange(location: 1, length: 0), replacementRange: editor.selectedRange())
+        precondition(panel.isComposing)
+        press(kVK_ANSI_Q, "ｑ")
+        precondition(quits == 2)
+        press(kVK_ANSI_Comma, "，")
+        precondition(settings == [.clipboard] && !launcher.shown)
+        precondition(!launcher.handle(key(kVK_ANSI_W, "w")))
+        precondition(!launcher.handle(key(kVK_ANSI_Q, "q")))
+        launcher.shown = true
+        launcher.enter("")
+        panel.sendEvent(key(kVK_ANSI_Comma, "", unmodified: ","))
+        precondition(settings == [.clipboard, .general] && !launcher.shown)
+
+        // A keyboard layout can put comma elsewhere. Use its actual code for an empty IME event.
+        if let code = (0...50).first(where: { key($0, "").characters(byApplyingModifiers: .command) == "," })
+        {
+            launcher.shown = true
+            launcher.enter("")
+            press(code, "")
+            precondition(settings.count == 3 && !launcher.shown)
+        }
+
+        launcher.shown = true
+        launcher.enter("")
+        launcher.ask(.note("Test"), operation: .run, title: "Confirm", detail: "")
+        press(kVK_ANSI_W, "w")
+        precondition(!launcher.shown && launcher.confirmation == nil)
+        launcher.shown = true
+        launcher.enter("")
+        let preview = NSTextView()
+        preview.isEditable = false
+        panel.contentView?.addSubview(preview)
+        precondition(panel.makeFirstResponder(preview))
+        press(kVK_ANSI_W, "w")
+        precondition(!launcher.shown)
+        preview.removeFromSuperview()
+        launcher.shown = true
+        launcher.enter("")
+    }
+
 }

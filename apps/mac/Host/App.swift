@@ -14,7 +14,7 @@ import SwiftUI
     }
 #endif
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let preferences: Preferences
     private lazy var launcher = Launcher(preferences)
     private var settings: NSWindow?
@@ -43,11 +43,12 @@ import SwiftUI
     func applicationDidFinishLaunching(_ notification: Notification) {
         launcher.openSettings = { [weak self] in self?.showSettings($0) }
         launcher.notify = { [weak self] in self?.notify($0) }
-        preferences.audio.onSelectionFailure = { [weak self] in self?.notify($0) }
-        preferences.history?.onPasteFallback = { [weak self] in
-            self?.notify("Copied. If nothing pasted, press ⌘V.")
+        preferences.audio.onSelectionFailure = { [weak self] in self?.notify(.error($0)) }
+        preferences.history?.onPasteFallback = { [weak self] failure in
+            if failure == .unavailable { self?.notify(.manualPaste) }
         }
         preferences.onUpdate = { [weak self] in self?.launcher.index() }
+        preferences.onMenuBarChange = { [weak self] in self?.installStatus() }
         preferences.keys.onPress = { [weak self] in self?.shortcut($0) }
         preferences.registerShortcuts()
         installStatus()
@@ -58,8 +59,8 @@ import SwiftUI
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if settings?.isVisible != true { openAir() }
-        return true
+        openAir()
+        return false
     }
 
     func applicationDidResignActive(_ notification: Notification) {
@@ -77,9 +78,10 @@ import SwiftUI
         launcher.panel.results.stop()
     }
 
-    private func openAir(toggle: Bool = false) {
+    private func openAir() {
+        dismissFeedback()
         guard preferences.needsShortcutSetup else {
-            launcher.present(toggle: toggle)
+            launcher.present()
             return
         }
         if setup == nil {
@@ -106,12 +108,12 @@ import SwiftUI
     }
 
     private func shortcut(_ id: String) {
+        dismissFeedback()
         if preferences.needsShortcutSetup { return openAir() }
         if let command = SystemAction(rawValue: id) {
             if command == .emptyTrash {
                 launcher.present()
-                launcher.enter("emptytrash")
-                if launcher.rows.first?.id == command.rawValue { launcher.execute(.run) }
+                launcher.confirmEmptyTrash()
             } else {
                 launcher.perform { try await SystemActions.perform(command) }
             }
@@ -121,6 +123,12 @@ import SwiftUI
     }
 
     private func installStatus() {
+        guard preferences.showInMenuBar else {
+            if let status { NSStatusBar.system.removeStatusItem(status) }
+            status = nil
+            return
+        }
+        guard status == nil else { return }
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let button = item.button
         if let url = Bundle.main.url(forResource: "AirMenuTemplate", withExtension: "svg"),
@@ -130,46 +138,64 @@ import SwiftUI
             mark.size = NSSize(width: 18, height: 18)
             button?.image = mark
         } else {
-            button?.image = NSImage(systemSymbolName: "wind", accessibilityDescription: "Open Air")
+            button?.image = NSImage(systemSymbolName: "wind", accessibilityDescription: "Air")
         }
-        button?.setAccessibilityLabel("Open Air")
-        button?.target = self
-        button?.action = #selector(statusPressed)
-        button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        button?.toolTip = "Open Air · Right-click for shortcuts and settings"
+        button?.setAccessibilityLabel("Air")
+        button?.toolTip = "Air"
+        let menu = NSMenu(title: "Air")
+        menu.delegate = self
+        item.menu = menu
         status = item
     }
 
-    @objc private func statusPressed() {
-        guard let button = status?.button else { return }
-        if NSApp.currentEvent?.type == .rightMouseUp
-            || NSApp.currentEvent?.modifierFlags.contains(.control) == true
-        {
-            launcher.hide()
-            let menu = NSMenu()
-            for action in preferences.actions.prefix(preferences.needsShortcutSetup ? 1 : 9) {
-                let key = preferences.label(action.id)
-                let name = key.isEmpty ? action.title : action.title + "    " + key
-                let item = menu.addItem(withTitle: name, action: #selector(openItem(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = action.id
-                item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+    func menuWillOpen(_ menu: NSMenu) {
+        dismissFeedback()
+        launcher.hide()
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        func add(_ action: ShortcutAction) {
+            let item = menu.addItem(
+                withTitle: action.title, action: #selector(openItem(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = action.id
+            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+            if !preferences.label(action.id).isEmpty, let key = preferences.shortcut(action) {
+                if let equivalent = key.menuEquivalent {
+                    item.keyEquivalent = equivalent
+                    item.keyEquivalentModifierMask = key.modifiers
+                } else {
+                    item.title += "    " + key.displayString
+                }
             }
-            menu.addItem(.separator())
-            if !preferences.needsShortcutSetup, preferences.clipboardEnabled,
-                let history = preferences.history
-            {
-                let label = history.isPaused ? "Resume Clipboard History" : "Pause Clipboard History"
-                menu.addItem(withTitle: label, action: #selector(pause), keyEquivalent: "").target = self
-            }
-            menu.addItem(withTitle: "Settings…", action: #selector(configure), keyEquivalent: ",").target =
-                self
-            menu.addItem(
-                withTitle: "Quit Air", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY - 5), in: button)
-        } else {
-            openAir(toggle: true)
         }
+        add(.openAir)
+        if preferences.needsShortcutSetup {
+            menu.item(at: 0)?.title = "Set Up Air…"
+        } else {
+            let settings = menu.addItem(
+                withTitle: "Settings…", action: #selector(configure), keyEquivalent: ",")
+            settings.target = self
+            settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
+            menu.addItem(.separator())
+            for action in preferences.actions where action.showsInMenu {
+                add(action)
+            }
+            if preferences.clipboardEnabled, let history = preferences.history {
+                menu.addItem(.separator())
+                let label = history.isPaused ? "Resume Clipboard History" : "Pause Clipboard History"
+                let item = menu.addItem(withTitle: label, action: #selector(pause), keyEquivalent: "")
+                item.target = self
+                item.image = NSImage(
+                    systemSymbolName: history.isPaused ? "play" : "pause", accessibilityDescription: nil)
+            }
+        }
+        menu.addItem(.separator())
+        menu.addItem(
+            withTitle: "Quit Air", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
+        )
+        .target = NSApp
     }
 
     @objc private func pause() { preferences.history?.isPaused.toggle() }
@@ -208,10 +234,11 @@ import SwiftUI
 
     @objc private func configure() {
         if preferences.needsShortcutSetup { return openAir() }
-        launcher.settings()
+        if launcher.shown { launcher.settings() } else { showSettings(preferences.settingsTab) }
     }
 
     private func showSettings(_ tab: SettingsTab) {
+        dismissFeedback()
         preferences.settingsTab = tab
         if settings == nil {
             let size = NSSize(width: 736, height: 548)
@@ -242,33 +269,33 @@ import SwiftUI
         settings?.makeKeyAndOrderFront(nil)
     }
 
-    private func notify(_ message: String) {
+    private func dismissFeedback() {
         expiry?.cancel()
+        expiry = nil
         toast?.orderOut(nil)
-        let content = NSHostingView(
-            rootView:
-                Text(message).font(.body.weight(.medium)).multilineTextAlignment(.center)
-                .padding(.horizontal, 22).padding(.vertical, 15)
-                .frame(maxWidth: 450).glassEffect(.regular, in: .rect(cornerRadius: 20)))
-        let rect = (launcher.panel.screen ?? .main)?.visibleFrame ?? launcher.panel.frame
-        let size = content.fittingSize
-        let panel = NSPanel(
-            contentRect: NSRect(
-                x: rect.midX - size.width / 2, y: rect.minY + 65,
-                width: size.width, height: size.height),
-            styleMask: [.nonactivatingPanel, .borderless], backing: .buffered, defer: false)
-        panel.level = .statusBar
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
-        panel.contentView = content
-        panel.isOpaque = false
-        panel.ignoresMouseEvents = true
-        panel.backgroundColor = .clear
+        toast = nil
+    }
+
+    private func notify(_ feedback: Feedback) {
+        dismissFeedback()
+        let frame = (launcher.panel.screen ?? .main)?.visibleFrame ?? launcher.panel.frame
+        let panel = feedback.panel(in: frame)
         panel.orderFrontRegardless()
         toast = panel
+        NSAccessibility.post(
+            element: NSApp as Any, notification: .announcementRequested,
+            userInfo: [
+                .announcement: feedback.announcement, .priority: NSAccessibilityPriorityLevel.medium.rawValue,
+            ])
         expiry = Task { @MainActor in
-            do { try await Task.sleep(for: .seconds(message.count > 38 ? 5 : 1.4)) } catch { return }
-            self.toast?.orderOut(nil)
-            self.toast = nil
+            do { try await Task.sleep(for: feedback.duration) } catch { return }
+            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+                await NSAnimationContext.runAnimationGroup { context in
+                    context.duration = 0.12
+                    panel.animator().alphaValue = 0
+                }
+            }
+            if self.toast === panel { self.dismissFeedback() }
         }
     }
 }

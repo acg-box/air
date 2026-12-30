@@ -82,6 +82,18 @@ struct AppearanceSettings: View {
                     )
                 }
             }
+            let ids = [SystemAction.toggleTheme, .lightMode, .darkMode].map(\.rawValue)
+            let system = preferences.actions.filter { ids.contains($0.id) }
+            Section("System shortcuts") {
+                ForEach(system) { action in
+                    ShortcutRow(preferences: preferences, action: action)
+                }
+            }
+            Section("System keywords") {
+                ForEach(system) { action in
+                    KeywordRow(preferences: preferences, action: action)
+                }
+            }
         }
     }
 

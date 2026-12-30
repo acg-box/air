@@ -10,6 +10,13 @@ destructive action on the keystroke that opens its confirmation.
 Use the built-in commands first. A plug-in runtime would add distribution
 and permission boundaries without improving these tasks.
 
+Use stable command IDs for shortcuts and ranking. Keep keyword defaults
+in Rust. Store only changed groups in user preferences. Send the complete
+table with the search index so results and keywords change together.
+Reject conflicting keywords before saving. Use the first keyword to open
+a tool. An exact app name takes precedence during a normal search.
+Trailing whitespace makes the keyword explicit.
+
 ## Choose the first shortcut
 
 Suggest ⌘Space for Open Air. Leave every other global shortcut empty.
@@ -22,6 +29,12 @@ that the user chose the menu bar. A missing map means setup is pending.
 Keep existing assignments, including cleared shortcuts. A failed attempt
 must leave the old binding or the pending setup intact. Login must not
 interrupt the user with setup. Show it on the next manual open.
+
+Use the same shortcut assignments on each feature page and in the
+searchable list. While Listen is active, divert registered combinations
+to the search field. Keep standard editing and window commands local.
+Treat the Dock and menu bar as independent choices. Opening the app
+from Applications must work with both icons hidden and no global shortcut.
 
 Offer clipboard history, direct paste, and launch at login by default.
 Wait for the first choice before starting capture or changing the login
@@ -82,12 +95,22 @@ icon and text with the result icons and titles. Clip the material and the
 tint to one continuous contour. Keep the labels opaque as the user
 changes the background opacity.
 
+Center the initial panel in the visible area on the pointer's display.
+For custom positions, save percentages of the available travel in each
+direction. This keeps the whole panel on screens of different sizes.
+Reserve space for pending results when a command starts a lengthy scan.
+
 Omit the footer and its separator during app and command search. Reserve
 31 more points for specific actions, status, warnings, or confirmation.
 Keep the search field in place when the height changes. Provide **Show
 in Finder** through ⌘Return and the native context menu for apps and
 files. Check the generation and the result type before acting on a menu
 selection so that a later query cannot change the target.
+
+Keep each action and its shortcut in one button. Select a result after
+the pointer stays on its row for 55 ms. This lets the pointer cross rows
+on the way to an action. Cancel pending selection on key presses, clicks,
+exit, or a list change. Refresh thumbnails in place to preserve input.
 
 Use system Liquid Glass for Auto so the background can affect the material
 without screen capture. Follow the Mac accent color for the selection.
@@ -141,6 +164,14 @@ only with permission to post them. Ask for access only on a user action.
 Check focus and the change count from the original write before delivery.
 Cancel pending paste when the launcher opens again. If access or a
 standard command is unavailable, keep the copy for manual paste.
+Show the available Return action before the user selects it. Keep successful
+actions quiet. Suggest manual paste only when an expected paste could not
+start. A menu request can take effect even when the reply times out.
+
+Use small thumbnails in the list. Decode a separate preview of up to
+768 pixels for the selected image off the main thread. This preserves
+detail on a Retina display. Check the selected item before displaying
+the preview. Keep the original image for the pasteboard.
 
 Keep recent deletions in memory for eight seconds each. Bound the undo
 history by count and size. Discard it when the query changes or the

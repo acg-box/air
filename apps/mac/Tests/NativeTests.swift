@@ -10,7 +10,11 @@ enum NativeTests {
         try testCatalog()
         try testClipboard()
         try testHotkeys()
+        testShortcutFilter()
+        testFeedback()
         testAppearance()
+        testPosition()
+        try testKeywords()
         testSearchCursor()
         testPreviewIdentity()
         try testCommands()
@@ -82,6 +86,7 @@ enum NativeTests {
         testContextualFooter(launcher, rows: sampleRows, app: safari)
         testCalculations(launcher)
         testSearchEditing(launcher, board: board)
+        testShortcutDestinations(launcher)
         let sample = directory.appending(path: "Example File.command")
         launcher.setRows([
             ResultItem(
@@ -101,6 +106,8 @@ enum NativeTests {
         launcher.activateRow(1)
         precondition(launcher.selected == 1 && launcher.shown)
         launcher.enter("12*7")
+        var notices = [Feedback]()
+        launcher.notify = { notices.append($0) }
         launcher.execute(.complete)
         precondition(launcher.panel.search.stringValue == "=84")
         launcher.execute(.run)
@@ -115,12 +122,41 @@ enum NativeTests {
         precondition(launcher.rows.first?.id == "emptyTrash")
         launcher.execute(.run)
         precondition(launcher.confirmation != nil)
+        launcher.hoverRow(1)
+        precondition(launcher.selected == 0 && launcher.confirmation != nil)
         let confirmation = launcher.footer(launcher.rows[0])
         precondition(confirmation.warning && confirmation.hints.map(\.command) == [.cancel, .run])
         launcher.execute(.cancel)
         precondition(launcher.shown && launcher.confirmation == nil)
         precondition(launcher.footer(launcher.rows[0]).isEmpty)
         testClipActions(launcher, board: board)
+        precondition(notices.isEmpty, "Ordinary copy operations must not show notifications.")
+    }
+
+    @MainActor private static func testShortcutDestinations(_ launcher: Launcher) {
+        var page: SettingsTab?
+        launcher.openSettings = { page = $0 }
+        defer {
+            launcher.openSettings = nil
+            launcher.shown = true
+            launcher.enter("")
+        }
+        for (text, actionID) in [
+            ("df apple", "df"), ("sp word", "sp"), ("open ", "open"),
+            ("1+2", "="), ("ts ", "ts"), ("ip ", "ip"),
+        ] {
+            launcher.shown = true
+            launcher.enter(text)
+            launcher.settings()
+            let filter = launcher.preferences.shortcutFilter
+            let matching = launcher.preferences.actions.filter {
+                filter.matches($0, shortcut: launcher.preferences.shortcut($0))
+            }
+            precondition(page == .shortcuts && matching.map(\.id) == [actionID], text)
+        }
+        launcher.shown = true
+        launcher.settings(.shortcuts)
+        precondition(launcher.preferences.shortcutFilter == ShortcutFilter())
     }
 
     @MainActor private static func testContextualFooter(
@@ -132,8 +168,10 @@ enum NativeTests {
         precondition(compact.height == 305 && rows.count >= 8)
         precondition(!rows[0].canReveal && app.canReveal)
         for row in rows { precondition(launcher.footer(row).isEmpty) }
-        launcher.move(6)
-        precondition(launcher.panel.frame == compact)
+        launcher.hoverRow(6)
+        precondition(launcher.selected == 6 && launcher.panel.frame == compact && launcher.shown)
+        launcher.hoverRow(rows.count)
+        precondition(launcher.selected == 6)
         launcher.activateRow(0, operation: .reveal)
         precondition(launcher.selected == 6 && launcher.query.term.isEmpty && launcher.shown)
         launcher.move(1)
@@ -280,7 +318,9 @@ enum NativeTests {
         testSelectedCopy(launcher, board: board)
         launcher.execute(.pin)
         precondition(launcher.rows.first?.badge == "Pinned")
-        launcher.move(1)
+        let priorChange = board.changeCount
+        launcher.hoverRow(1)
+        precondition(launcher.selected == 1 && board.changeCount == priorChange && launcher.shown)
         launcher.execute(.run)
         precondition(board.string(forType: .string) == "first")
         precondition(!launcher.shown && launcher.previousApp == nil)

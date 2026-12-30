@@ -26,7 +26,7 @@ struct Footer: View {
     var isEmpty: Bool { status.isEmpty && hints.isEmpty && !warning }
 
     var body: some View {
-        HStack(spacing: 9) {
+        HStack(spacing: 6) {
             if warning {
                 Image(systemName: "exclamationmark.triangle").accessibilityLabel("Warning")
             }
@@ -38,15 +38,24 @@ struct Footer: View {
                 Button {
                     action(hint.command)
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(hint.title).lineLimit(1)
-                        Text(hint.key).font(.system(size: 11, weight: .medium))
-                            .padding(.horizontal, 4).frame(minWidth: 17, minHeight: 16)
-                            .background(.primary.opacity(0.07), in: .rect(cornerRadius: 4))
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(hint.title)
+                        HStack(spacing: 0) {
+                            if hint.key.hasSuffix("↩") {
+                                if hint.key.hasPrefix("⌘") { Text("⌘") }
+                                Image(systemName: "return").imageScale(.small)
+                            } else {
+                                Text(hint.key)
+                            }
+                        }
+                        .foregroundStyle(.primary.opacity(0.7))
                     }
-                    .padding(.vertical, 5).contentShape(.rect)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
                 }
-                .accessibilityLabel(hint.title).buttonStyle(.plain).fixedSize()
+                .accessibilityLabel(hint.title)
+                .accessibilityValue(hint.key)
+                .buttonStyle(FooterActionStyle()).fixedSize()
             }
         }
         .font(.system(size: 11))
@@ -54,15 +63,49 @@ struct Footer: View {
     }
 }
 
+private struct FooterActionStyle: ButtonStyle {
+    @State private var hovered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        configuration.label
+            .padding(.horizontal, 8)
+            .frame(height: 22)
+            .background(.primary.opacity(configuration.isPressed ? 0.20 : hovered ? 0.14 : 0.08), in: shape)
+            .overlay { shape.strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
+            .frame(height: 28)
+            .contentShape(.rect)
+            .onHover { hovered = $0 }
+    }
+}
+
 struct ReadingPane: View {
+    enum Preview {
+        case text(String)
+        case image(NSImage)
+        case loadingImage, imageUnavailable, empty
+    }
+
+    typealias Loaded = (id: Int64, text: String?, image: NSImage?)
+
     var title = ""
     var bodyText: String?
     var query = ""
-    var image: NSImage?
+    var thumbnail: NSImage?
+    var imageLabel = "Image preview"
     var mounted: (NSTextView) -> Void = { _ in }
     var entryID: Int64?
-    var load: (@MainActor (Int64) async -> String?)?
-    @State private var fullText: (id: Int64, text: String)?
+    var loadText: (@MainActor (Int64) async -> String?)?
+    var loadImage: (@MainActor (Int64) async -> NSImage?)?
+    @State private var loaded: Loaded?
+
+    func preview(after result: Loaded?) -> Preview {
+        let current = result?.id == entryID ? result : nil
+        if let image = current?.image ?? thumbnail { return .image(image) }
+        if loadImage != nil { return current == nil ? .loadingImage : .imageUnavailable }
+        if let text = current?.text ?? bodyText { return .text(text) }
+        return .empty
+    }
 
     @concurrent static func firstHit(in text: String, query: String) async -> NSRange? {
         let value = text as NSString
@@ -81,23 +124,35 @@ struct ReadingPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !title.isEmpty { Text(title).lineLimit(2).font(.callout).foregroundStyle(.secondary) }
-            if let image {
-                Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 8))
-            } else if let bodyText {
-                let text = fullText?.id == entryID ? fullText?.text ?? bodyText : bodyText
+            switch preview(after: loaded) {
+            case .image(let image):
+                Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
+                    .clipShape(.rect(cornerRadius: 8))
+                    .accessibilityLabel(imageLabel)
+            case .loadingImage:
+                ProgressView().controlSize(.small).accessibilityLabel("Loading image preview")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .imageUnavailable:
+                Label("Image preview unavailable", systemImage: "photo")
+                    .font(.callout).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            case .text(let text):
                 // A previous item can still be animating a page scroll. Keep that
                 // scroll and selection local to the item, including its full text.
                 PreviewText(text: text, query: query, mounted: mounted).id(entryID)
+            case .empty: EmptyView()
             }
             Spacer(minLength: 0)
         }
         .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: entryID) {
-            fullText = nil
-            guard let entryID, let load else { return }
+            loaded = nil
+            guard let entryID, loadText != nil || loadImage != nil else { return }
             do { try await Task.sleep(for: .milliseconds(80)) } catch { return }
-            guard let text = await load(entryID), !Task.isCancelled else { return }
-            fullText = (entryID, text)
+            let text = await loadText?(entryID)
+            let image = await loadImage?(entryID)
+            guard !Task.isCancelled else { return }
+            loaded = (entryID, text, image)
         }
     }
 }
@@ -233,6 +288,9 @@ private final class Canvas: NSView {
     var onDismiss: (() -> Void)?
     var onAppearance: (() -> Void)?
     private var anchor: NSScreen?
+    private var position = LauncherPosition()
+    private var openingHeight: CGFloat?
+    private var reserveRows = false
     private(set) var capacity = Metrics.maxRows
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -346,11 +404,14 @@ private final class Canvas: NSView {
         onAppearance?()
     }
 
-    func locate() {
+    func locate(_ position: LauncherPosition, reserveRows: Bool = false) {
+        self.position = position
+        self.reserveRows = reserveRows
+        openingHeight = nil
         anchor = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
         let height = anchor?.visibleFrame.height ?? 800
         let available = height - Metrics.header - Metrics.footerArea - 36
-        capacity = min(Metrics.maxRows, max(2, Int(available / Metrics.row)))
+        capacity = min(Metrics.maxRows, max(1, Int(available / Metrics.row)))
     }
 
     func layout(rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool) {
@@ -374,8 +435,13 @@ private final class Canvas: NSView {
             Metrics.header + listHeight + definitionHeight
             + (showsFooter ? Metrics.footerArea : Metrics.bottomInset)
         let left = wide ? floor(width * 0.51) : width
-        let top = min(area.maxY - 18, max(area.maxY - floor(area.height * 0.20), area.minY + height + 18))
-        let rect = NSRect(x: round(area.midX - width / 2), y: top - height, width: width, height: height)
+        // Anchor the field at its opening height while results shrink or grow.
+        if openingHeight == nil {
+            openingHeight = height + (reserveRows ? CGFloat(capacity - count) * Metrics.row : 0)
+        }
+        let rect = position.frame(
+            in: area.insetBy(dx: 14, dy: 18), size: NSSize(width: width, height: height),
+            openingHeight: openingHeight ?? height)
         if frame != rect { setFrame(rect, display: true, animate: false) }
         lens.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         let start = Metrics.header
@@ -436,7 +502,7 @@ private final class Canvas: NSView {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         // Handle launcher shortcuts before the field editor consumes Edit menu commands.
         if isKeyWindow, event.type == .keyDown, event.modifierFlags.contains(.command),
-            !isComposing, onKey?(event) == true
+            onKey?(event) == true
         {
             return true
         }
@@ -444,11 +510,7 @@ private final class Canvas: NSView {
     }
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, !isComposing,
-            onKey?(event) == true
-        {
-            return
-        }
+        if event.type == .keyDown, onKey?(event) == true { return }
         super.sendEvent(event)
     }
 

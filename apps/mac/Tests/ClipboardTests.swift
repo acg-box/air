@@ -554,26 +554,86 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
         options: [.urlReadingFileURLsOnly: true])
     precondition(restored as? [URL] == urls)
 
-    let data = try clipboardPNG()
+    try testImagePreview(history, on: board)
+}
+
+@MainActor private func testImagePreview(_ history: ClipboardHistory, on board: NSPasteboard) throws {
+    let data = try clipboardPNG(width: 1_536, height: 768)
     board.clearContents()
     precondition(board.setData(data, forType: .png))
     history.poll()
     let image = history.search("image")[0]
     precondition(image.kind == .image)
-    waitFor { history.thumbnail(image.id) != nil }
+    let abandoned = Task { await history.loadImagePreview(image.id) == nil }
+    abandoned.cancel()
+    var preview: NSImage?
+    Task {
+        let cancelled = await abandoned.value
+        precondition(cancelled)
+        preview = await history.loadImagePreview(image.id)
+    }
+    waitFor { history.thumbnail(image.id) != nil && preview != nil }
+    guard let preview, let thumbnail = history.thumbnail(image.id),
+        let pixels = preview.representations.first as? NSBitmapImageRep
+    else { preconditionFailure("Missing clipboard image") }
+    precondition(pixels.pixelsWide == 768 && pixels.pixelsHigh == 384)
+    // Each stripe is four pixels wide here, but narrower than one pixel in the list icon.
+    let dark = pixels.colorAt(x: 321, y: 192)?.usingColorSpace(.sRGB)
+    let light = pixels.colorAt(x: 325, y: 192)?.usingColorSpace(.sRGB)
+    precondition((dark?.redComponent ?? 1) < 0.2 && (light?.redComponent ?? 0) > 0.8)
+    let icon = thumbnail.representations.first
+    precondition(icon?.pixelsWide == 128 && icon?.pixelsHigh == 64)
+    testImagePreviewSwitch(id: image.id, thumbnail: thumbnail, preview: preview)
     try history.restore(image.id)
     precondition(board.data(forType: .png) == data)
     try history.delete(image.id)
     precondition(history.thumbnail(image.id) == nil)
+    var checkedDeletion = false
+    Task {
+        let removed = await history.loadImagePreview(image.id)
+        precondition(removed == nil)
+        checkedDeletion = true
+    }
+    waitFor { checkedDeletion }
 }
 
-@MainActor private func clipboardPNG() throws -> Data {
+@MainActor private func testImagePreviewSwitch(id: Int64, thumbnail: NSImage, preview: NSImage) {
+    var pane = ReadingPane()
+    pane.entryID = id
+    pane.loadImage = { _ in nil }
+    let success: ReadingPane.Loaded = (id, nil, preview)
+    let failure: ReadingPane.Loaded = (id, nil, nil)
+    guard case .loadingImage = pane.preview(after: nil),
+        case .imageUnavailable = pane.preview(after: failure)
+    else { preconditionFailure("A pending image must be distinct from a failed preview") }
+
+    pane.thumbnail = thumbnail
+    guard case .image(let initial) = pane.preview(after: nil), initial === thumbnail,
+        case .image(let sharp) = pane.preview(after: success), sharp === preview,
+        case .image(let fallback) = pane.preview(after: failure), fallback === thumbnail
+    else { preconditionFailure("Keep the thumbnail until a sharper image is available") }
+
+    // The old request can finish after SwiftUI receives the next selected item.
+    pane.entryID = id + 1
+    pane.thumbnail = nil
+    guard case .loadingImage = pane.preview(after: success),
+        case .loadingImage = pane.preview(after: failure)
+    else { preconditionFailure("An old image result must not replace the next preview") }
+}
+
+@MainActor private func clipboardPNG(width: Int = 2, height: Int = 2) throws -> Data {
     let bitmap = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: 2, pixelsHigh: 2,
+        bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height,
         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
         isPlanar: false, colorSpaceName: .deviceRGB,
         bytesPerRow: 0, bitsPerPixel: 0)
-    guard let data = bitmap?.representation(using: .png, properties: [:])
+    guard let bitmap, let context = NSGraphicsContext(bitmapImageRep: bitmap)?.cgContext
+    else { throw ClipboardError.invalid }
+    for x in stride(from: 0, to: width, by: 8) {
+        context.setFillColor(gray: x.isMultiple(of: 16) ? 0 : 1, alpha: 1)
+        context.fill(CGRect(x: x, y: 0, width: 8, height: height))
+    }
+    guard let data = bitmap.representation(using: .png, properties: [:])
     else { throw ClipboardError.invalid }
     return data
 }

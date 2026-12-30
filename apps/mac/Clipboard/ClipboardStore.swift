@@ -274,8 +274,12 @@ final class ClipboardStore {
             try read { try $0.search(query, limit: limit, offset: offset) }
         }
 
+        func content(_ id: Int64) throws -> ClipboardContent {
+            try read { try $0.read(id).content }
+        }
+
         func fullText(_ id: Int64) throws -> String? {
-            try read { try $0.read(id).content.text }
+            try content(id).text
         }
 
         #if AIR_TESTS

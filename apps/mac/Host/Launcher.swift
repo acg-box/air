@@ -7,8 +7,15 @@ import AppKit
     let files = FileSearch()
     let commands: Commands
     var openSettings: ((SettingsTab) -> Void)?
-    var notify: ((String) -> Void)?
+    var quit: () -> Void = { NSApp.terminate(nil) }
+    var notify: ((Feedback) -> Void)?
     var previousApp: NSRunningApplication?
+    var pasteTarget: NSRunningApplication? {
+        guard preferences.directPasteEnabled, let previousApp,
+            PasteAccess.forTarget(previousApp) != .unavailable
+        else { return nil }
+        return previousApp
+    }
     var source: String?
     var query = Query.parse("")
     var rows: [ResultItem] = []
@@ -46,12 +53,18 @@ import AppKit
             return item.icon
         }
         panel.results.onOpen = { [weak self] in self?.activateRow($0, operation: $1) }
+        panel.results.onHover = { [weak self] in self?.hoverRow($0) }
         catalog.onChange = { [weak self] in self?.index() }
         preferences.onReset = { [weak self] in self?.index() }
         preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }
         preferences.history?.onThumbnails = { [weak self] in
             guard let self, self.shown, self.query.scope == "clipboard" else { return }
-            self.render(preserveScroll: true)
+            self.panel.results.refreshThumbnails()
+            if self.rows.indices.contains(self.selected),
+                case .clip(let entry) = self.rows[self.selected].action, entry.kind == .image
+            {
+                self.render(selectionOnly: true, preserveScroll: true)
+            }
         }
         preferences.audio.onChange = { [weak self] in self?.changed("audio") }
     }
@@ -127,8 +140,12 @@ import AppKit
         source = id
         shown = true
         panel.applyGlass(preferences.glass)
-        panel.locate()
-        let prefix = id == "search" ? "" : id == "=" ? "=" : id + " "
+        // A cold catalog, process scan or large history can open on a single loading row.
+        let loading =
+            (id == "search" && catalog.applications.isEmpty) || id == "axe" || id == "quit"
+            || (id == "clip" && preferences.history?.prefersBackgroundSearch == true)
+        panel.locate(preferences.position, reserveRows: loading)
+        let prefix = preferences.keywords.prefix(for: id)
         enter(prefix)
         panel.makeKeyAndOrderFront(nil)
         panel.focus(prefix)
@@ -140,14 +157,41 @@ import AppKit
     }
 
     func settings(_ tab: SettingsTab? = nil) {
-        let active: SettingsTab =
-            switch query.scope {
-            case "input", "output", "audio": .audio
-            case "clipboard": .clipboard
-            default: !preferences.conflicts.isEmpty ? .shortcuts : .general
-            }
+        let active = tab ?? settingsForSearch()
+        if tab == .shortcuts { preferences.shortcutFilter = ShortcutFilter() }
         hide()
-        openSettings?(tab ?? active)
+        openSettings?(active)
+    }
+
+    private func settingsForSearch() -> SettingsTab {
+        // Tools with no settings page go straight to their shortcut.
+        let tool: String
+        switch query.scope {
+        case "input", "output", "audio": return .audio
+        case "clipboard": return .clipboard
+        case "dictionary": tool = "df"
+        case "spelling": tool = "sp"
+        case "files": tool = "open"
+        case "reveal": tool = "find"
+        case "processes": tool = "axe"
+        case "applications": tool = "quit"
+        case "google": tool = "google"
+        case "timestamp": tool = "ts"
+        case "ip": tool = "ip"
+        case "calculator": tool = "="
+        default:
+            if query.value != nil || query.error != nil {
+                tool = "="
+            } else if !preferences.conflicts.isEmpty {
+                preferences.shortcutFilter = ShortcutFilter()
+                return .shortcuts
+            } else {
+                return .general
+            }
+        }
+        guard let action = preferences.actions.first(where: { $0.id == tool }) else { return .general }
+        preferences.shortcutFilter = ShortcutFilter(text: action.title)
+        return .shortcuts
     }
 
     func hide() {
@@ -271,6 +315,13 @@ import AppKit
                 self.setRows([row])
             }
         }
+    }
+
+    func hoverRow(_ index: Int) {
+        guard shown, confirmation == nil, rows.indices.contains(index), selected != index else { return }
+        if case .none = rows[index].action { return }
+        selected = index
+        render(selectionOnly: true, preserveScroll: true)
     }
 
     func setRows(_ updated: [ResultItem], keep: Bool = false) {

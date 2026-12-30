@@ -9,28 +9,35 @@ use std::{
 	ptr,
 };
 
-use search::Index;
+use search::{DEFAULT_KEYWORDS, Index};
 
 thread_local! {
 	// Each window owner runs its index and queries on the main thread.
 	static INDEX: RefCell<Index> = RefCell::default();
 }
 
-/// Replace the command index without retaining any host pointers.
+/// Return the default keywords by command ID as UTF-8 JSON. Release once with `air_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn air_default_keywords() -> *mut c_char {
+	CString::new(DEFAULT_KEYWORDS).map_or(ptr::null_mut(), CString::into_raw)
+}
+
+/// Replace the command index and keyword routes together without retaining any host pointers.
 ///
 /// # Safety
-/// `items` must point to a valid, NUL-terminated JSON array for this call.
+/// `catalog` must point to a valid, NUL-terminated JSON object with items and keywords.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn air_index(items: *const c_char) -> bool {
-	if items.is_null() {
+pub unsafe extern "C" fn air_index(catalog: *const c_char) -> bool {
+	if catalog.is_null() {
 		return false;
 	}
 
 	// SAFETY: The caller lends an immutable C string until this function returns.
-	let bytes = unsafe { CStr::from_ptr(items) }.to_bytes();
-	let Ok(items) = serde_json::from_slice(bytes) else { return false };
+	let bytes = unsafe { CStr::from_ptr(catalog) }.to_bytes();
+	let Ok(catalog) = serde_json::from_slice(bytes) else { return false };
+	let Some(index) = Index::build(catalog) else { return false };
 
-	INDEX.set(Index::build(items));
+	INDEX.set(index);
 
 	true
 }
@@ -56,7 +63,7 @@ pub unsafe extern "C" fn air_search(query: *const c_char) -> *mut c_char {
 	})
 }
 
-/// Release one search result.
+/// Release one JSON string returned by Air.
 ///
 /// # Safety
 /// `value` must be null or a live pointer returned by `air_search`.

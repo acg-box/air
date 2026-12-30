@@ -14,10 +14,11 @@ final class ClipboardHistory {
 
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onThumbnails: (() -> Void)?
-    @ObservationIgnored var onPasteFallback: (() -> Void)?
+    @ObservationIgnored var onPasteFallback: ((PasteMenu.Failure) -> Void)?
     private let store: ClipboardStore
     private let defaults: UserDefaults
     private let board: NSPasteboard
+    private let imageDecoder = ImageDecoder()
     private let thumbnails = NSCache<NSNumber, NSImage>()
     @ObservationIgnored private var pending: [Int64] = []
     @ObservationIgnored private var deletions: [(id: Int64, item: ClipboardStore.Deletion)] = []
@@ -322,8 +323,36 @@ final class ClipboardHistory {
         throw CancellationError()
     }
 
-    /// Call only for visible rows. Decode the full-size source off the main thread,
-    /// one at a time. A pending request uses an ordinary image icon in the list.
+    // Decode one image at a time without holding the database lock or delaying searches.
+    private actor ImageDecoder {
+        func decode(
+            _ id: Int64, from reader: ClipboardStore.Reader, maxPixelSize: Int
+        ) async throws -> CGImage? {
+            let content = try await reader.content(id)
+            try Task.checkCancellation()
+            return content.thumbnail(maxPixelSize: maxPixelSize)
+        }
+    }
+
+    private func loadImage(_ id: Int64, maxPixelSize: Int) async -> NSImage? {
+        let image = try? await readLatest { reader in
+            try await imageDecoder.decode(id, from: reader, maxPixelSize: maxPixelSize)
+        }
+        guard let image else { return nil }
+        // Keep the decoded pixels. A resolution-independent NSImage can advertise
+        // a synthesized 2× representation even when no more detail is available.
+        let bitmap = NSBitmapImageRep(cgImage: image)
+        let result = NSImage(size: bitmap.size)
+        result.addRepresentation(bitmap)
+        return result
+    }
+
+    // The reading pane is about 350 points wide. Keep the Retina preview only in that pane.
+    func loadImagePreview(_ id: Int64) async -> NSImage? {
+        await loadImage(id, maxPixelSize: 768)
+    }
+
+    /// Call only for visible rows. A pending request uses an ordinary image icon in the list.
     func thumbnail(_ id: Int64) -> NSImage? {
         if let image = thumbnails.object(forKey: NSNumber(value: id)) { return image }
         guard pending.count < 24, !failedImages.contains(id), !pending.contains(id)
@@ -331,7 +360,7 @@ final class ClipboardHistory {
         pending.append(id)
         if !loading {
             loading = true
-            Task { [weak self] in await self?.loadThumbnails() }
+            Task(priority: .utility) { [weak self] in await self?.loadThumbnails() }
         }
         return nil
     }
@@ -340,14 +369,12 @@ final class ClipboardHistory {
         defer { loading = false }
         var notifyAfter = Date.now.addingTimeInterval(0.1)
         while let id = pending.first {
-            let content = try? store.read(id).content
-            let image = await Task.detached(priority: .utility) { content?.thumbnail() }.value
+            let image = await loadImage(id, maxPixelSize: 128)
             // A delete or a clear can cancel the request during decoding.
             guard pending.first == id else { continue }
             pending.removeFirst()
             if let image {
-                let thumbnail = NSImage(cgImage: image, size: .zero)
-                thumbnails.setObject(thumbnail, forKey: NSNumber(value: id))
+                thumbnails.setObject(image, forKey: NSNumber(value: id))
             } else {
                 failedImages.insert(id)
             }
@@ -430,11 +457,11 @@ final class ClipboardHistory {
             else { return .copied }
         }
         pasteTask = Task { @MainActor [weak self] in
-            var sent = false
+            var failure: PasteMenu.Failure? = .unavailable
             defer {
                 if !Task.isCancelled, let self {
                     self.pasteTask = nil
-                    if !sent, self.board.changeCount == change { self.onPasteFallback?() }
+                    if let failure, self.board.changeCount == change { self.onPasteFallback?(failure) }
                 }
             }
             for _ in 0..<12 {
@@ -446,7 +473,7 @@ final class ClipboardHistory {
                 guard active == target, target.isActive else { return }
                 let access = PasteAccess.forTarget(target)
                 if access == .selectedApps {
-                    sent = await PasteMenu.press(in: target.processIdentifier) {
+                    failure = await PasteMenu.press(in: target.processIdentifier) {
                         self.board.changeCount == change && !target.isTerminated && target.isActive
                             && NSWorkspace.shared.frontmostApplication == target
                             && PasteAccess.forTarget(target) == .selectedApps
@@ -468,7 +495,7 @@ final class ClipboardHistory {
                 up.flags = .maskCommand
                 down.postToPid(target.processIdentifier)
                 up.postToPid(target.processIdentifier)
-                sent = true
+                failure = nil
                 return
             }
         }

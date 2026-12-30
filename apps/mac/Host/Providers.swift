@@ -50,7 +50,7 @@ extension ResultItem {
             return [
                 .note(
                     "No matching app is running",
-                    "Type axe and a name or PID to include background processes.", symbol: "app.dashed")
+                    "Use Quit a Process to include background processes.", symbol: "app.dashed")
             ]
         }
         return matching.map { item in

@@ -1,17 +1,18 @@
 import SwiftUI
 
 struct AudioSettings: View {
-    let audio: AudioController
+    let preferences: Preferences
+    private var audio: AudioController { preferences.audio }
 
     var body: some View {
         Form {
             // The controller publishes both failed user actions and automatic routing errors.
             if let message = audio.errorMessage {
-                LabeledContent {
+                SettingsActionRow {
                     Button("Refresh") { audio.refresh() }
                 } label: {
                     Label {
-                        Text(message).fixedSize(horizontal: false, vertical: true)
+                        Text(message)
                     } icon: {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                     }
@@ -19,6 +20,17 @@ struct AudioSettings: View {
             }
             devices(.input, title: "Input")
             devices(.output, title: "Output")
+            let actions = preferences.actions.filter { ["in", "out", "audio"].contains($0.id) }
+            Section("Shortcuts") {
+                ForEach(actions) { action in
+                    ShortcutRow(preferences: preferences, action: action)
+                }
+            }
+            Section("Keywords") {
+                ForEach(actions) { action in
+                    KeywordRow(preferences: preferences, action: action)
+                }
+            }
         }
         .formStyle(.grouped)
     }

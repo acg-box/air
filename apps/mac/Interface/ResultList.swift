@@ -5,7 +5,16 @@ import AppKit
 private func openResult(_ generation: UInt64, _ index: UInt32, _ reveal: Bool) {
     Task { @MainActor in
         guard let list = ResultList.live, list.generation == generation else { return }
+        list.cancelHover()
         list.onOpen?(Int(index), reveal ? .reveal : .run)
+    }
+}
+
+private func hoverResult(_ generation: UInt64, _ index: UInt32, _ revision: UInt64) {
+    Task { @MainActor in
+        guard let list = ResultList.live, list.generation == generation, list.hoverRevision == revision
+        else { return }
+        list.onHover?(Int(index))
     }
 }
 
@@ -30,15 +39,24 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
             image.imageScaling = .scaleProportionallyDown
             list.registerSymbol(image, row: Int(index))
         case .picture(let picture):
-            image.image = picture
+            image.showPicture(picture)
             if picture.isTemplate { list.registerSymbol(image, row: Int(index)) }
-            image.wantsLayer = true
-            image.layer?.cornerRadius = 5
-            image.layer?.masksToBounds = true
         }
         image.frame = slot.bounds
         image.autoresizingMask = [.width, .height]
         slot.addSubview(image)
+    }
+}
+
+extension NSImageView {
+    fileprivate func showPicture(_ picture: NSImage) {
+        symbolConfiguration = nil
+        contentTintColor = nil
+        imageScaling = .scaleProportionallyUpOrDown
+        image = picture
+        wantsLayer = true
+        layer?.cornerRadius = 5
+        layer?.masksToBounds = true
     }
 }
 
@@ -64,10 +82,12 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
 
     fileprivate static weak var live: ResultList?
     fileprivate private(set) var generation: UInt64 = 0
+    fileprivate private(set) var hoverRevision: UInt64 = 0
     private var owner: UnsafeMutableRawPointer?
     private let icons = NSCache<NSURL, NSImage>()
     var artwork: ((Int) -> Artwork?)?
     var onOpen: ((Int, Operation) -> Void)?
+    var onHover: ((Int) -> Void)?
     private let symbols = NSHashTable<NSImageView>.weakObjects()
     private var selected = 0
     private var ink: LauncherInk?
@@ -75,7 +95,7 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
 
     init() {
         var raw: UnsafeMutableRawPointer?
-        owner = air_create(openResult, setImage, &raw)
+        owner = air_create(openResult, hoverResult, setImage, &raw)
         guard let raw, owner != nil else { preconditionFailure("Could not create the Native Shell surface.") }
         view = Unmanaged<NSView>.fromOpaque(raw).takeUnretainedValue()
         icons.countLimit = 120
@@ -89,8 +109,24 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         return image
     }
 
+    func cancelHover() {
+        guard let owner else { return }
+        // A completed hover may already be waiting for the main actor.
+        hoverRevision &+= 1
+        air_cancel_hover(owner, hoverRevision)
+    }
+
     func invalidateFileIcons() {
         icons.removeAllObjects()
+    }
+
+    // A decoded thumbnail replaces its placeholder without invalidating pending row actions.
+    func refreshThumbnails() {
+        for symbol in symbols.allObjects where symbol.superview != nil {
+            guard case .picture(let picture)? = artwork?(symbol.tag), !picture.isTemplate else { continue }
+            symbols.remove(symbol)
+            symbol.showPicture(picture)
+        }
     }
 
     func refreshAppearance(_ ink: LauncherInk) {

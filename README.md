@@ -40,19 +40,33 @@ login**. A local build has no Apple notarization.
    [**Choose Apps**](https://support.apple.com/en-us/149699) and allow
    only the apps you paste into. On earlier versions, click **Allow Direct
    Paste** and follow the system prompt.
-3. Choose **Continue** or **Skip Shortcut**. Click the Air icon in
-   the menu bar to open Air. Right-click it for Settings.
+3. Choose **Continue** or **Skip Shortcut**. Click the Air icon in the
+   menu bar for **Open Air**, **Settings**, tools, and **Quit Air**.
 
-Type an app name, initials, or a command. Use ↑ or ↓ to select a result,
-Return to act, and Esc to cancel. Use ⌘1 through ⌘9 for a numbered result.
-Press ⌘R to refresh and ⌘, to open Settings. To locate an app or file,
+Type an app name, initials, or a command. Move the pointer to a result or
+use ↑ or ↓ to select it. Press Return to act or Esc to cancel.
+Use ⌘1 through ⌘9 for a numbered result. Press ⌘R to refresh, ⌘, to open
+Settings, ⌘W to close the window, or ⌘Q to quit Air. To locate an app or file,
 press ⌘Return or choose **Show in Finder** from the result's context
 menu. Right-click the result or use the VoiceOver **Show Menu** action.
 
-Assign optional global shortcuts in **Settings → Shortcuts**. Click an
-action’s shortcut and press the new keys. Use Delete to clear it or Esc
-to cancel. Air keeps the old binding if the new one is unavailable.
-Use **Settings → General** to change startup and Dock options.
+## Set shortcuts and keywords
+
+In **Settings → Shortcuts**, press ⌘F to search by action, keyword, or
+key name. Choose **Listen** and press a combination to find its action.
+Filter the list by **Assigned** or **Unassigned**. Click a shortcut to
+change it. Press Delete to clear it or Esc to cancel. Air keeps the
+old shortcut if the new one is unavailable.
+
+In **Settings → Keywords**, click an action. Separate its keywords with
+commas or spaces. For example, enter `de, df, define` for Dictionary.
+All three open Dictionary. Air inserts `de` when you use the shortcut.
+Choose **Use Defaults** to restore an action. The Clipboard, Audio, and
+Appearance pages also have controls for their shortcuts and keywords.
+
+In **Settings → General**, choose whether Air opens at login and whether
+it appears in the Dock and menu bar. If you hide both icons, use the
+shortcut or open Air from Applications.
 
 ## Edit a search
 
@@ -63,6 +77,11 @@ Hold Shift to select text as you move. Use ⌘Z to undo and ⇧⌘Z to redo.
 In clipboard history, ⌘Z first restores an item you just deleted.
 
 ## Change the launcher
+
+Air opens in the center of the display that contains the pointer.
+To change this, go to **Settings → General → Launcher position**.
+Choose **Upper Center** or **Custom**. Drag the preview or adjust the
+two sliders. The search field stays in place as the list gets shorter.
 
 Type `glass` or go to **Settings → Appearance**. Select **System**,
 **Light**, or **Dark** for Air. The preview shows the active palette.
@@ -77,6 +96,8 @@ Type `glass` or go to **Settings → Appearance**. Select **System**,
   mode. App icons follow macOS in every theme.
 
 ## Commands
+
+The examples use the default keywords.
 
 | Type | Result |
 | --- | --- |
@@ -113,6 +134,9 @@ system defaults. A call app can choose a device of its own.
 
 - Type `clip` to find copies by content or source app. Recording starts
   after setup. Air skips the current clipboard on start and resume.
+- Select an image to see a larger preview. Copying restores the original
+  image. The buttons show which action each key performs. Successful
+  copies and pastes close the launcher without a notification.
 - In **Settings → Clipboard**, control each type separately. New profiles
   keep text for 30 days and images and file links for 7 days. Choose
   1, 7, 30, 90, or 365 days, or **No time limit**. Existing history

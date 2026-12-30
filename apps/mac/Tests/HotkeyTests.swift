@@ -43,11 +43,12 @@ func testHotkeys() throws {
         try manager.set(invalid, for: "launcher")
         preconditionFailure("Plain typing must not become a global shortcut.")
     } catch HotkeyError.invalid {}
-    do {
-        let paste = Hotkey(keyCode: UInt16(kVK_ANSI_V), modifiers: .command)
-        try manager.set(paste, for: "launcher")
-        preconditionFailure("Air must not intercept Paste across apps.")
-    } catch HotkeyError.standardCommand {}
+    for code in [kVK_ANSI_V, kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_Q, kVK_ANSI_F] {
+        do {
+            try manager.set(Hotkey(keyCode: UInt16(code), modifiers: .command), for: "launcher")
+            preconditionFailure("Air must not intercept standard shortcuts across apps.")
+        } catch HotkeyError.standardCommand {}
+    }
     do {
         try manager.set(clip, for: "launcher")
         preconditionFailure("Two actions cannot use one shortcut.")
@@ -82,6 +83,7 @@ func testHotkeys() throws {
         fixture.board.releaseGlobally()
         try? FileManager.default.removeItem(at: fixture.directory)
     }
+    try fixture.testMenu()
     try fixture.testConflictsAndReset()
     try fixture.testSavedChoices()
 }
@@ -105,6 +107,44 @@ private struct ShortcutFixture {
     let commandSpace = Hotkey(keyCode: UInt16(kVK_Space), modifiers: .command)
     let optionSpace = Hotkey(keyCode: UInt16(kVK_Space), modifiers: .option)
     let secondary = Hotkey(keyCode: UInt16(kVK_F12), modifiers: [])
+
+    func testMenu() throws {
+        let defaults = MemoryDefaults()
+        let (preferences, _) = start(defaults)
+        precondition(preferences.showInDock && preferences.showInMenuBar)
+        var visibilityChanges = 0
+        preferences.onMenuBarChange = { visibilityChanges += 1 }
+        preferences.showInMenuBar = false
+        preferences.showInMenuBar = false
+        let hidden = start(defaults).0
+        precondition(!hidden.showInMenuBar && hidden.showInDock && visibilityChanges == 1)
+        preferences.showInMenuBar = true
+        precondition(visibilityChanges == 2 && start(defaults).0.showInMenuBar)
+        let delegate = AppDelegate(preferences: preferences)
+        let menu = NSMenu(title: "Air")
+        delegate.menuNeedsUpdate(menu)
+        precondition(menu.items.first?.title == "Set Up Air…" && menu.item(withTitle: "Settings…") == nil)
+        try preferences.set(optionSpace, for: .openAir)
+        guard let history = preferences.history else { preconditionFailure("Missing clipboard history.") }
+        delegate.menuNeedsUpdate(menu)
+        precondition(menu.items[0].title == "Open Air" && menu.items[0].keyEquivalent == " ")
+        precondition(menu.items[0].keyEquivalentModifierMask == .option)
+        precondition(menu.items[1].title == "Settings…" && menu.items[1].keyEquivalent == ",")
+        precondition(menu.items[1].keyEquivalentModifierMask == .command && menu.items[1].target === delegate)
+        let commands = menu.items.compactMap { $0.representedObject as? String }
+        precondition(commands == ["search", "clip", "in", "out", "df", "axe"])
+        let quit = menu.items.last
+        precondition(quit?.title == "Quit Air" && quit?.keyEquivalent == "q" && quit?.target === NSApp)
+        precondition(
+            quit?.keyEquivalentModifierMask == .command
+                && quit?.action == #selector(NSApplication.terminate(_:)))
+        precondition(menu.item(withTitle: "Empty Trash") == nil)
+        precondition(menu.item(withTitle: "Pause Clipboard History") != nil)
+        history.isPaused = true
+        delegate.menuNeedsUpdate(menu)
+        precondition(menu.item(withTitle: "Resume Clipboard History") != nil)
+        history.isPaused = false
+    }
 
     func testConflictsAndReset() throws {
         let defaults = MemoryDefaults()
@@ -181,6 +221,16 @@ private struct ShortcutFixture {
         precondition(!restored.needsShortcutSetup && restored.shortcut(open) == optionSpace)
         precondition(restored.shortcut(clip) == secondary)
         precondition(Set(restoredDriver.keys.keys) == [optionSpace, secondary])
+        restored.keys.stop()
+        restoredDriver.occupied = secondary
+        restored.registerShortcuts()
+        precondition(restored.conflicts[clip.id] != nil)
+        restoredDriver.occupied = nil
+        do {
+            try restored.set(secondary, for: open)
+            preconditionFailure("A temporarily blocked shortcut is still assigned.")
+        } catch HotkeyError.duplicate {}
+        precondition(restored.shortcut(open) == optionSpace && restored.shortcut(clip) == secondary)
         restored.resetShortcuts()
         checkDefaults(restored)
         precondition(!restored.needsShortcutSetup && Set(restoredDriver.keys.keys) == [commandSpace])

@@ -4,13 +4,15 @@ use std::{
 	ffi::{CStr, c_char, c_void},
 	ptr,
 	rc::Rc,
+	time::Duration,
 };
 
 use nsh_core::{
 	element::{desktop, desktop::MenuItem},
 	prelude::{
-		self, ComponentBuilder as _, ContextMenuEvent, Element as _, IntoElement, ListLayout as _,
-		ParentElement as _, PointerEvents, Rgba, Signal, Styled as _, Text, component,
+		self, ComponentBuilder as _, ContextMenuEvent, Element as _, Interactive as _, IntoElement,
+		ListLayout as _, MouseEvent, ParentElement as _, Point, PointerEvents, Points, Rgba,
+		Signal, Spawned, Stored, Styled as _, Text, component,
 	},
 };
 use nsh_platform_macos::{
@@ -23,9 +25,12 @@ use serde_json::Value;
 
 type Action = extern "C" fn(u64, u32, bool);
 
+type Hover = extern "C" fn(u64, u32, u64);
+
 type Image = extern "C" fn(*mut c_void, u64, u32);
 
 const ROW_HEIGHT: f32 = 36.;
+const HOVER_DELAY: Duration = Duration::from_millis(55);
 
 struct Icon(Retained<NSView>, Image);
 impl NativeComponent for Icon {
@@ -35,10 +40,9 @@ impl NativeComponent for Icon {
 
 	fn set_prop(&mut self, name: &str, data: Option<&Value>) {
 		if name == "item"
-			&& let Some(data) = data
-			&& let (Some(version), Some(row)) = (data[0].as_u64(), data[1].as_u64())
+			&& let Some((version, row)) = data.and_then(row_id)
 		{
-			(self.1)(ptr::from_ref(&*self.0).cast_mut().cast(), version, row as u32);
+			(self.1)(ptr::from_ref(&*self.0).cast_mut().cast(), version, row);
 		}
 	}
 }
@@ -75,7 +79,6 @@ struct Frame {
 struct RowColors {
 	ink: Rgba,
 	muted: Rgba,
-	hover: Rgba,
 	highlight: Rgba,
 	pressed: Rgba,
 }
@@ -88,7 +91,6 @@ impl RowColors {
 			return Self {
 				ink,
 				muted: ink.alpha(0.85),
-				hover: accent.alpha(0.06),
 				highlight: accent.alpha(0.20),
 				pressed: accent.alpha(0.26),
 			};
@@ -101,9 +103,41 @@ impl RowColors {
 		Self {
 			ink,
 			muted,
-			hover: ink.alpha(if contrast { 0.1 } else { 0.05 }),
 			highlight: ink.alpha(if contrast { 0.24 } else { 0.11 }),
 			pressed: ink.alpha(if contrast { 0.3 } else { 0.17 }),
+		}
+	}
+}
+
+#[derive(Default)]
+struct Pointer {
+	position: Option<Point<Points>>,
+	row: Option<usize>,
+	delay: Option<Spawned<()>>,
+	revision: u64,
+}
+impl Pointer {
+	fn enter(&mut self, event: &MouseEvent, index: usize) -> bool {
+		// Modifier keys can repeat a move after the keyboard scrolls rows under the mouse.
+		if self.position.replace(event.page_position) == Some(event.page_position)
+			|| event.pressed_button.is_some()
+			|| self.row == Some(index)
+		{
+			return false;
+		}
+
+		self.cancel();
+
+		self.row = Some(index);
+
+		true
+	}
+
+	fn cancel(&mut self) {
+		self.row = None;
+
+		if let Some(delay) = self.delay.take() {
+			delay.cancel();
 		}
 	}
 }
@@ -118,11 +152,13 @@ impl Results {
 		&self,
 		index: usize,
 		selected: Signal<usize>,
+		pointer: Stored<Pointer>,
 		colors: RowColors,
 	) -> Option<impl IntoElement + use<>> {
 		let row = self.rows.get(index)?;
 		let generation = self.generation;
-		let RowColors { ink, muted, hover, highlight, pressed } = colors;
+		let enabled = row.enabled;
+		let RowColors { ink, muted, highlight, pressed } = colors;
 		let icon = prelude::native("AirImage")
 			.prop("item", serde_json::json!([generation, index]))
 			.size(prelude::px(24.))
@@ -156,19 +192,21 @@ impl Results {
 			prelude::host_post("air.open", serde_json::json!([generation, index, reveal]))
 		};
 		let button = nsh_base::button()
-			.disabled(!row.enabled)
+			.disabled(!enabled)
 			.accessibility_label(spoken)
 			.selected(move || selected.get() == index)
+			.on_press_down(move || pointer.with(Pointer::cancel))
 			.on_press(move || activate(false))
 			.rounded(prelude::px(8.))
 			.cursor_pointer()
 			.bg(move || if selected.get() == index { highlight } else { ink.alpha(0.) })
-			.hover(move |s| s.bg(if selected.get() == index { highlight } else { hover }))
 			.active(move |s| s.bg(pressed))
 			.flex_1()
 			.child(content);
 		let button = if row.can_reveal {
 			button.on_context_menu(move |event: &ContextMenuEvent| {
+				pointer.with(Pointer::cancel);
+
 				drop(desktop::popup_menu_at(
 					vec![
 						MenuItem::new("Show in Finder")
@@ -187,6 +225,27 @@ impl Results {
 				.h(prelude::px(ROW_HEIGHT))
 				.py(prelude::px(1.))
 				.px(prelude::px(6.))
+				.on_mouse_move(move |event: &MouseEvent| {
+					pointer.with(|p| {
+						if p.enter(event, index) && enabled {
+							let revision = p.revision;
+
+							p.delay = Some(prelude::set_timeout(HOVER_DELAY, move || {
+								prelude::host_post(
+									"air.hover",
+									serde_json::json!([generation, index, revision]),
+								);
+							}));
+						}
+					});
+				})
+				.on_mouse_leave(move |_: &MouseEvent| {
+					pointer.with(|p| {
+						if p.row == Some(index) {
+							p.cancel();
+						}
+					});
+				})
 				.child(button),
 		)
 	}
@@ -211,6 +270,7 @@ pub extern "C" fn air_row_height() -> f64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn air_create(
 	event: Action,
+	hover: Hover,
 	image: Image,
 	view: *mut *mut c_void,
 ) -> *mut c_void {
@@ -238,12 +298,15 @@ pub unsafe extern "C" fn air_create(
 	app.host().handle("air.open", move |request| {
 		let value = request.data();
 
-		if let (Some(version), Some(index), Some(reveal)) = (
-			value[0].as_u64(),
-			value[1].as_u64().and_then(|n| n.try_into().ok()),
-			value[2].as_bool(),
-		) {
+		if let (Some((version, index)), Some(reveal)) = (row_id(value), value[2].as_bool()) {
 			event(version, index, reveal);
+		}
+	});
+	app.host().handle("air.hover", move |request| {
+		let value = request.data();
+
+		if let (Some((version, index)), Some(revision)) = (row_id(value), value[2].as_u64()) {
+			hover(version, index, revision);
 		}
 	});
 
@@ -276,12 +339,25 @@ pub unsafe extern "C" fn air_display(raw: *mut c_void, state: *const c_char, dar
 		surface.app.set_appearance(if dark { Appearance::Dark } else { Appearance::Light });
 	}
 	if start {
-		let root = Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open"]}"#);
+		let root = Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open","air.hover"]}"#);
 
 		surface.app.load(App::Rust(root));
 	}
 
 	surface.app.host().send("air.display", Value::String(text.to_owned())).is_ok()
+}
+
+/// Give the keyboard priority over an earlier pointer move.
+///
+/// # Safety
+/// The caller must retain the surface and call on the main thread.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn air_cancel_hover(raw: *mut c_void, revision: u64) {
+	if !raw.is_null() && MainThreadMarker::new().is_some() {
+		// SAFETY: The host keeps the main-thread surface alive for this call.
+		let surface = unsafe { &*raw.cast::<Surface>() };
+		let _ = surface.app.host().send("air.cancelHover", Value::from(revision));
+	}
 }
 
 /// Stop the list and release its window owner.
@@ -298,6 +374,10 @@ pub unsafe extern "C" fn air_destroy(raw: *mut c_void) {
 	}
 }
 
+fn row_id(value: &Value) -> Option<(u64, u32)> {
+	Some((value[0].as_u64()?, value[1].as_u64()?.try_into().ok()?))
+}
+
 fn label(text: &str, size: f32, ink: Rgba) -> Text {
 	prelude::text(text.to_owned())
 		.text_size(prelude::px(size))
@@ -311,13 +391,24 @@ fn Launcher() -> impl IntoElement {
 	let data = prelude::signal(Results::default());
 	let appearance = prelude::signal(RowColors::new(false, false, None));
 	let selected = prelude::signal(0_usize);
+	let pointer = prelude::stored(Pointer::default());
 	let scroll = prelude::element_ref();
 
+	prelude::on_host_event("air.cancelHover", move |message| {
+		if let Some(revision) = message.as_u64() {
+			pointer.with(|p| {
+				p.cancel();
+
+				p.revision = revision;
+			});
+		}
+	});
 	prelude::on_host_event("air.display", move |message| {
 		let Some(payload) = message.as_str() else { return };
 		let Ok(frame) = serde_json::from_str::<Frame>(payload) else { return };
 
 		if let Some(rows) = frame.rows {
+			pointer.with(Pointer::cancel);
 			data.set(Results { generation: frame.generation, rows });
 		}
 
@@ -336,7 +427,9 @@ fn Launcher() -> impl IntoElement {
 			move || data.with(|results| results.rows.len()),
 			move |position| {
 				prelude::dynamic(move || {
-					data.with(|results| results.row(position.index(), selected, appearance.get()))
+					data.with(|results| {
+						results.row(position.index(), selected, pointer, appearance.get())
+					})
 				})
 			},
 		)
@@ -351,12 +444,57 @@ mod tests {
 	use nsh_core::prelude;
 	use serde_json::Value;
 
-	use crate::surface::{Frame, RowColors};
+	use crate::surface::{Frame, Pointer, RowColors};
 
 	fn colors(payload: &Value) -> RowColors {
 		let frame = serde_json::from_value::<Frame>(payload.clone()).unwrap();
 
 		RowColors::new(frame.dark, frame.contrast, frame.palette)
+	}
+
+	#[test]
+	fn only_pointer_motion_changes_the_keyboard_selection() {
+		let mut pointer = Pointer::default();
+		let mut event = prelude::MouseEvent::default();
+
+		assert!(pointer.enter(&event, 0));
+
+		pointer.cancel();
+
+		event.position.y = prelude::px(10.);
+		event.modifiers.cmd = true;
+
+		assert!(!pointer.enter(&event, 1));
+
+		event.page_position.y = prelude::px(8.);
+
+		assert!(pointer.enter(&event, 1));
+
+		event.pressed_button = Some(prelude::MouseButton::Left);
+		event.page_position.y = prelude::px(12.);
+
+		assert!(!pointer.enter(&event, 2));
+	}
+
+	#[test]
+	fn dwell_restarts_only_when_the_pointer_changes_rows() {
+		let mut pointer = Pointer::default();
+		let mut event = prelude::MouseEvent::default();
+
+		assert!(pointer.enter(&event, 0));
+
+		event.page_position.y = prelude::px(8.);
+
+		assert!(!pointer.enter(&event, 0));
+
+		event.page_position.y = prelude::px(42.);
+
+		assert!(pointer.enter(&event, 1));
+
+		event.page_position.y = prelude::px(8.);
+
+		assert!(pointer.enter(&event, 0));
+		assert_eq!(pointer.row, Some(0));
 	}
 
 	#[test]
@@ -373,7 +511,6 @@ mod tests {
 
 		assert_eq!(themed.ink, prelude::rgb(0xf8f8f2));
 		assert_eq!(themed.muted, themed.ink.alpha(0.85));
-		assert_eq!(themed.hover, prelude::rgb(0xbd93f9).alpha(0.06));
 		assert_eq!(themed.highlight, prelude::rgb(0xbd93f9).alpha(0.20));
 		assert_eq!(themed.pressed, prelude::rgb(0xbd93f9).alpha(0.26));
 
