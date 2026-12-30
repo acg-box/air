@@ -54,8 +54,8 @@ struct Row {
 	badge: String,
 	key: String,
 	enabled: bool,
-	#[serde(rename = "canReveal")]
-	can_reveal: bool,
+	#[serde(rename = "revealTitle")]
+	reveal_title: Option<String>,
 }
 
 #[derive(PartialEq, Deserialize)]
@@ -203,13 +203,13 @@ impl Results {
 			.active(move |s| s.bg(pressed))
 			.flex_1()
 			.child(content);
-		let button = if row.can_reveal {
+		let button = if let Some(title) = row.reveal_title.clone() {
 			button.on_context_menu(move |event: &ContextMenuEvent| {
 				pointer.with(Pointer::cancel);
 
 				drop(desktop::popup_menu_at(
 					vec![
-						MenuItem::new("Show in Finder")
+						MenuItem::new(title.clone())
 							.shortcut("mod+enter")
 							.on_select(move || activate(true)),
 					],
@@ -444,12 +444,28 @@ mod tests {
 	use nsh_core::prelude;
 	use serde_json::Value;
 
-	use crate::surface::{Frame, Pointer, RowColors};
+	use crate::surface::{Frame, Pointer, Row, RowColors};
 
 	fn colors(payload: &Value) -> RowColors {
 		let frame = serde_json::from_value::<Frame>(payload.clone()).unwrap();
 
 		RowColors::new(frame.dark, frame.contrast, frame.palette)
+	}
+
+	#[test]
+	fn only_revealable_rows_receive_a_localized_menu_title() {
+		let mut item = serde_json::json!({
+			"title": "Résumé", "detail": "", "badge": "", "key": "⌘1", "enabled": true
+		});
+
+		assert!(serde_json::from_value::<Row>(item.clone()).unwrap().reveal_title.is_none());
+
+		item["revealTitle"] = serde_json::json!("Im Finder anzeigen");
+
+		let row = serde_json::from_value::<Row>(item).unwrap();
+
+		assert_eq!(row.reveal_title.as_deref(), Some("Im Finder anzeigen"));
+		assert_eq!(row.title, "Résumé");
 	}
 
 	#[test]

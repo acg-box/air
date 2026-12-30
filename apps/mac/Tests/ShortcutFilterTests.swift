@@ -10,13 +10,13 @@ import Carbon.HIToolbox
     let letter = Hotkey(keyCode: v, modifiers: []).displayString
     let paste = Hotkey(keyCode: v, modifiers: [.option, .shift])
 
-    for name in ["clip", "History clip", "剪贴板", "Paste"] {
+    for name in ["clip", "History clip", clip.title, "Paste"] {
         precondition(ShortcutFilter(text: name).matches(clip, shortcut: nil))
     }
-    for name in ["  AUDIO  ", "麦克风", "in", "mic"] {
+    for name in ["  AUDIO  ", "Microphone", "in", "mic", mic.title] {
         precondition(ShortcutFilter(text: name).matches(mic, shortcut: nil))
     }
-    precondition(ShortcutFilter(text: "锁屏").matches(lock, shortcut: nil))
+    precondition(ShortcutFilter(text: lock.title).matches(lock, shortcut: nil))
     precondition(!ShortcutFilter(text: "Microphone").matches(clip, shortcut: nil))
     for (id, title, launcherTitle) in [
         ("df", "Dictionary", "Define a Word"), ("sp", "Spelling", "Check Spelling"),
@@ -24,15 +24,29 @@ import Carbon.HIToolbox
         ("darkMode", "Dark Mode", "Switch macOS to Dark Mode"), ("custom", "Custom Tool", "Custom Tool"),
     ] {
         let action = ShortcutAction(id, title, "star")
-        precondition(action.launcherTitle == launcherTitle)
-        precondition(ShortcutFilter(text: launcherTitle).matches(action, shortcut: nil))
-        precondition(ShortcutFilter(text: title).matches(action, shortcut: nil))
+        precondition(action.englishLauncherTitle == launcherTitle)
+        for name in [title, launcherTitle, action.title, action.launcherTitle] {
+            precondition(ShortcutFilter(text: name).matches(action, shortcut: nil))
+        }
     }
+    for (id, word) in CommandKeywords.defaults.table {
+        let action = ShortcutAction(id, id, "star")
+        precondition(!action.synonyms.contains { $0.lowercased() == word })
+    }
+    let dictionary = ShortcutAction("df", "Dictionary", "book")
+    for abbreviation in ["df", "DFN", "df word"] {
+        precondition(ShortcutFilter(text: abbreviation).matches(dictionary, shortcut: nil))
+    }
+    let shorthand = ShortcutFilter(text: "df")
+    precondition(!shorthand.matches(dictionary, shortcut: nil, keyword: "lookup"))
+    precondition(!shorthand.matches(mic, shortcut: nil, keyword: "studiofx"))
+    precondition(shorthand.matches(mic, shortcut: nil, keyword: "df"))
+    precondition(!ShortcutFilter(text: "fd").matches(dictionary, shortcut: nil))
     let custom = ShortcutFilter(text: "studio input")
     precondition(!custom.matches(mic, shortcut: nil))
-    precondition(custom.matches(mic, shortcut: nil, keywords: ["Studio microphone"]))
+    precondition(custom.matches(mic, shortcut: nil, keyword: "studio"))
 
-    for name in ["⌘Space", "cmd+space", "Command Space", "CMD + 空格"] {
+    for name in ["⌘Space", "cmd+space", "Command Space", "CMD + Spacebar"] {
         let filter = ShortcutFilter(text: name)
         precondition(filter.matches(.openAir, shortcut: .commandSpace))
         precondition(!filter.matches(.openAir, shortcut: shifted))

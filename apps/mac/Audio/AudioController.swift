@@ -24,14 +24,18 @@ enum AudioRoutingError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .disconnected: "Device disconnected. Reconnect it and try again."
-        case .notPinned: "Pin the device before changing its priority."
-        case .switchFailed(let direction):
-            "The audio \(direction.rawValue) did not switch. Check the device and try again."
-        case .competingRoute(let direction):
-            "Could not keep the selected audio \(direction.rawValue). Check other audio apps."
+        case .disconnected: tr("Device disconnected. Reconnect it and try again.")
+        case .notPinned: tr("Pin the device before changing its priority.")
+        case .switchFailed(.input):
+            tr("The audio input did not switch. Check the device and try again.")
+        case .switchFailed(.output):
+            tr("The audio output did not switch. Check the device and try again.")
+        case .competingRoute(.input):
+            tr("Could not keep the selected audio input. Check other audio apps.")
+        case .competingRoute(.output):
+            tr("Could not keep the selected audio output. Check other audio apps.")
         case .listener(let status):
-            "Cannot monitor audio changes (\(status)). Air will retry."
+            tr("Cannot monitor audio changes (%@). Air will retry.", String(status))
         }
     }
 }
@@ -57,12 +61,13 @@ final class AudioController {
     private let now: () -> ContinuousClock.Instant
     private let routing: any AudioRouting
     private var rows: [AudioDirection: [AudioDevice]] = [:]
-    private(set) var errorMessage: String?
+    private var lastError: Error?
+    var errorMessage: String? { lastError?.localizedDescription }
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onSelectionFailure: ((String) -> Void)?
 
     @ObservationIgnored private var running = false
-    @ObservationIgnored private var monitorError: String?
+    @ObservationIgnored private var monitorError: Error?
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var settling: Task<Void, Never>?
     @ObservationIgnored private var selections: [AudioDirection: Selection] = [:]
@@ -232,10 +237,10 @@ final class AudioController {
                 updated[direction] = ordered(live[direction] ?? [], for: direction)
             }
         }
-        let message = error?.localizedDescription ?? monitorError
-        guard updated != rows || message != errorMessage else { return }
+        let issue = error ?? monitorError
+        guard updated != rows || issue?.localizedDescription != errorMessage else { return }
         rows = updated
-        errorMessage = message
+        lastError = issue
         onChange?()
     }
 
@@ -345,7 +350,7 @@ final class AudioController {
             try routing.observe { [weak self] event in self?.receive(event) }
             monitorError = nil
         } catch {
-            monitorError = error.localizedDescription
+            monitorError = error
         }
     }
 

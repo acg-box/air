@@ -87,7 +87,7 @@ final class Commands {
 
     private struct Catalog: Encodable {
         let items: [Candidate]
-        let keywords: [String: [String]]
+        let keywords: [String: String]
     }
 
     private var items = [String: ResultItem]()
@@ -138,7 +138,7 @@ final class Commands {
         for app in apps where app.bundleID != Bundle.main.bundleIdentifier || app.bundleID == nil {
             add(
                 ResultItem(
-                    id: "app." + app.id, title: app.name, badge: app.isRunning ? "Running" : "",
+                    id: "app." + app.id, title: app.name, badge: app.isRunning ? tr("Running") : "",
                     icon: .file(app.url), action: .launch(app)), app.aliases,
                 favorites[app.bundleID ?? ""] ?? 0)
         }
@@ -146,36 +146,36 @@ final class Commands {
             _ id: String, _ title: String, _ symbol: String, _ aliases: [String],
             _ priority: Int = 0, action: Destination? = nil
         ) {
-            let words = preferences.keywords[id]
             add(
                 ResultItem(
                     id: id, title: title, badge: preferences.label(id),
                     icon: .symbol(symbol), action: action ?? .input(preferences.keywords.prefix(for: id))),
-                words + aliases, priority)
+                aliases, priority)
         }
         let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15]
         for tool in preferences.keywordActions {
             command(
-                tool.id, tool.launcherTitle, tool.symbol, tool.synonyms, priority[tool.id] ?? 0,
+                tool.id, tool.launcherTitle, tool.symbol,
+                tool.synonyms + [tool.title, tool.englishTitle, tool.englishLauncherTitle],
+                priority[tool.id] ?? 0,
                 action: SystemAction(rawValue: tool.id).map(Destination.system))
         }
         command(
-            "settings", "Air Settings", "gearshape",
-            ["settings", "preferences", "设置"], action: .settings(.general))
+            "settings", tr("Air Settings"), "gearshape",
+            ["settings", "preferences"], action: .settings(.general))
         command(
-            "appearanceSettings", "Appearance Settings", "paintpalette",
-            ["glass", "liquid glass", "tint", "外观设置", "玻璃", "液态玻璃", "色调"], action: .settings(.appearance))
+            "appearanceSettings", tr("Appearance Settings"), "paintpalette",
+            ["appearance settings", "glass", "liquid glass", "tint"], action: .settings(.appearance))
         command(
-            "shortcuts", "Global Shortcuts", "keyboard",
-            ["shortcuts", "hotkeys", "keys", "快捷键"], action: .settings(.shortcuts))
+            "shortcuts", tr("Global Shortcuts"), "keyboard",
+            ["shortcuts", "hotkeys", "keys"], action: .settings(.shortcuts))
         command(
-            "keywords", "Command Keywords", "textformat.abc",
-            ["keywords", "prefixes", "aliases", "前缀", "关键词", "关键字"], action: .settings(.keywords))
+            "keywords", tr("Command Keywords"), "tag",
+            ["keywords", "prefixes"], action: .settings(.keywords))
         let catalog = Catalog(items: candidates, keywords: preferences.keywords.table)
         guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
         else {
-            preferences.settingsMessage =
-                "Air couldn’t update search. Check for duplicate keywords in Settings."
+            preferences.settingsIssue = .search
             return
         }
     }
@@ -196,46 +196,48 @@ final class Commands {
             return [
                 ResultItem(
                     id: "answer", title: result,
-                    detail: query.rounded ? "Copy rounded result" : "Copy result",
+                    detail: query.rounded ? tr("Copy rounded result") : tr("Copy result"),
                     icon: query.rounded ? .picture(Self.approximation) : .symbol("equal"),
                     action: .copy(result))
             ]
         }
         if let error = query.error, query.matches.isEmpty {
-            return [.note(error, "Edit the expression to try again.", symbol: "plus.forwardslash.minus")]
+            return [
+                .note(tr(error), tr("Edit the expression to try again."), symbol: "plus.forwardslash.minus")
+            ]
         }
         if query.scope == "calculator" && !["=", "＝"].contains(query.term) {
             return [
                 .note(
-                    "Complete the expression", "Type the next number or close the parentheses.",
+                    tr("Complete the expression"), tr("Type the next number or close the parentheses."),
                     symbol: "plus.forwardslash.minus")
             ]
         }
         if query.term.hasPrefix("=") || query.term.hasPrefix("＝") {
             return [
                 .note(
-                    "Enter an expression", "Try 19.99 × 3, 15% of 80 or 255 to hex",
+                    tr("Enter an expression"), tr("Try 19.99 × 3, 15% of 80 or 255 to hex"),
                     symbol: "plus.forwardslash.minus")
             ]
         }
         var results = query.matches.compactMap { items[$0] }
         let assigned =
             results.first.map { first in
-                preferences.keywords[first.id].contains { $0.lowercased() == query.term.lowercased() }
+                preferences.keywords[first.id] == query.term.lowercased()
             } ?? false
         if !assigned, let url = Self.link(query.term),
             results.first?.id.hasPrefix("app.") != true || query.term.contains("://")
         {
             results.insert(
                 ResultItem(
-                    id: "url", title: query.term, detail: "Open in your default browser",
+                    id: "url", title: query.term, detail: tr("Open in your default browser"),
                     icon: .symbol("globe"), action: .website(url)), at: 0)
         }
         if !query.term.isEmpty, query.term.count < 2_048 {
             if DictionaryLookup.url(for: query.term) != nil {
                 results.append(
                     ResultItem(
-                        id: "dictionary", title: "Define “\(query.term)”", badge: "Dictionary",
+                        id: "dictionary", title: tr("Define “%@”", query.term), badge: tr("Dictionary"),
                         icon: .symbol("book"),
                         action: .input(preferences.keywords.prefix(for: "df") + query.term + " ")))
             }
@@ -270,7 +272,7 @@ final class Commands {
         guard !term.isEmpty, let url = components.url else { return [] }
         return [
             ResultItem(
-                id: "web", title: "Search Google for “\(term)”", badge: "Web Search",
+                id: "web", title: tr("Search Google for “%@”", term), badge: tr("Web Search"),
                 icon: .symbol("globe"), action: .website(url))
         ]
     }
@@ -280,29 +282,32 @@ extension SystemAction {
     // A partial search or a newly assigned shorthand must not interrupt the session on one Return.
     func isExplicit(_ term: String, keywords: CommandKeywords = .defaults) -> Bool {
         let word = term.lowercased()
-        if description.0.lowercased() == word { return true }
-        if self == .sleepDisplay && word == "screen off" { return true }
-        return CommandKeywords.defaults[rawValue].contains(word)
-            && keywords[rawValue].contains { $0.lowercased() == word }
+        if description.0.lowercased() == word || englishTitle.lowercased() == word { return true }
+        return CommandKeywords.defaults[rawValue] == word && keywords[rawValue] == word
+    }
+
+    var englishTitle: String {
+        switch self {
+        case .lockScreen: "Lock Screen"
+        case .sleep: "Sleep Mac"
+        case .sleepDisplay: "Sleep Displays"
+        case .emptyTrash: "Empty Trash"
+        case .toggleTheme: "Toggle System Appearance"
+        case .lightMode: "Switch macOS to Light Mode"
+        case .darkMode: "Switch macOS to Dark Mode"
+        }
     }
 
     var description: (String, String, [String]) {
-        switch self {
-        case .lockScreen: ("Lock Screen", "lock", ["lock", "锁屏"])
-        case .sleep: ("Sleep Mac", "powersleep", ["sleep", "休眠", "睡眠"])
-        case .sleepDisplay:
-            ("Sleep Displays", "display", ["displaysleep", "screen off", "息屏"])
-        case .emptyTrash:
-            ("Empty Trash", "trash", ["empty", "trash", "emptytrash", "清空回收站", "废纸篓"])
-        case .toggleTheme:
-            (
-                "Toggle System Appearance", "circle.lefthalf.filled",
-                ["toggle", "theme", "appearance", "切换主题", "外观"]
-            )
-        case .lightMode:
-            ("Switch macOS to Light Mode", "sun.max", ["light", "light theme", "浅色", "亮色"])
-        case .darkMode:
-            ("Switch macOS to Dark Mode", "moon", ["dark", "dark theme", "深色", "暗色"])
+        let title = tr(englishTitle)
+        return switch self {
+        case .lockScreen: (title, "lock", [])
+        case .sleep: (title, "powersleep", [])
+        case .sleepDisplay: (title, "display", ["screen off"])
+        case .emptyTrash: (title, "trash", ["trash"])
+        case .toggleTheme: (title, "circle.lefthalf.filled", ["theme", "appearance"])
+        case .lightMode: (title, "sun.max", ["light theme"])
+        case .darkMode: (title, "moon", ["dark theme"])
         }
     }
 }

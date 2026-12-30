@@ -16,31 +16,32 @@ struct ShortcutSettings: View {
 
     var body: some View {
         let matches = preferences.actions.filter {
-            filter.matches($0, shortcut: preferences.shortcut($0), keywords: preferences.keywords[$0.id])
+            filter.matches($0, shortcut: preferences.shortcut($0), keyword: preferences.keywords[$0.id])
         }
         VStack(spacing: 0) {
             controls
             if matches.isEmpty {
                 ContentUnavailableView {
-                    Label("No matching shortcuts", systemImage: "keyboard")
+                    Label(tr("No matching shortcuts"), systemImage: "keyboard")
                 } description: {
                     if let key = filter.key, filter.scope == .all {
-                        Text("No global shortcut in Air uses \(key.displayString).")
+                        Text(tr("No global shortcut in Air uses %@.", key.displayString))
                     } else {
-                        Text("Try a different action, key, or filter.")
+                        Text(tr("Try a different action, key, or filter."))
                     }
                 } actions: {
-                    Button("Clear Search") { filter = ShortcutFilter() }
+                    Button(tr("Clear Search")) { filter = ShortcutFilter() }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 Form {
                     if !preferences.conflicts.isEmpty {
                         SettingsActionRow {
-                            Button("Try Again") { preferences.registerShortcuts() }
+                            Button(tr("Try Again")) { preferences.registerShortcuts() }
                         } label: {
-                            Label("Some shortcuts are unavailable", systemImage: "exclamationmark.triangle")
-                            Text("Release them in the other app or choose different keys.")
+                            Label(
+                                tr("Some shortcuts are unavailable"), systemImage: "exclamationmark.triangle")
+                            Text(tr("Release them in the other app or choose different keys."))
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }
@@ -48,20 +49,21 @@ struct ShortcutSettings: View {
                         Section {
                             ShortcutRow(preferences: preferences, action: .openAir)
                         } footer: {
-                            Text("Click a shortcut to change it. Esc cancels and Delete clears it.")
+                            Text(tr("Click a shortcut to change it. Esc cancels and Delete clears it."))
                         }
                     }
-                    group("Tools", matches.filter(\.isTool))
-                    group("System", matches.filter { SystemAction(rawValue: $0.id) != nil })
+                    group(tr("Tools"), matches.filter(\.isTool))
+                    group(tr("System"), matches.filter { SystemAction(rawValue: $0.id) != nil })
                     if filter == ShortcutFilter() {
-                        Button("Restore Default Shortcuts…") { confirmReset = true }
-                            .confirmationDialog("Restore default shortcuts?", isPresented: $confirmReset) {
-                                Button("Restore Defaults", role: .destructive) {
-                                    preferences.resetShortcuts()
-                                }
-                            } message: {
-                                Text("Open Air will use ⌘Space. All other global shortcuts will be cleared.")
+                        Button(tr("Restore Default Shortcuts…")) { confirmReset = true }
+                            .confirmationDialog(tr("Restore default shortcuts?"), isPresented: $confirmReset)
+                        {
+                            Button(tr("Restore Defaults"), role: .destructive) {
+                                preferences.resetShortcuts()
                             }
+                        } message: {
+                            Text(tr("Open Air will use ⌘Space. All other global shortcuts will be cleared."))
+                        }
                     }
                 }
             }
@@ -80,18 +82,18 @@ struct ShortcutSettings: View {
 
     private var controls: some View {
         HStack(spacing: 8) {
-            SettingsSearchField(placeholder: "Search actions or keys", text: query)
+            SettingsSearchField(placeholder: tr("Search actions or keys"), text: query)
             CaptureButton(
-                label: "Find", shortcut: nil, manager: preferences.keys, begin: {},
+                label: tr("Find"), shortcut: nil, manager: preferences.keys, begin: {},
                 commit: { key in
                     filter = ShortcutFilter(key: key)
                 }, lookup: true
             )
             .frame(width: 118, height: 28)
-            .help("Listen for one shortcut to find its action in Air. Esc cancels.")
-            Picker("Show shortcuts", selection: $filter.scope) {
+            .help(tr("Listen for one shortcut to find its action in Air. Esc cancels."))
+            Picker(tr("Show shortcuts"), selection: $filter.scope) {
                 ForEach(ShortcutScope.allCases, id: \.self) { scope in
-                    Text(scope.rawValue).tag(scope)
+                    Text(scope.title).tag(scope)
                 }
             }
             .labelsHidden()

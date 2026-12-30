@@ -10,12 +10,28 @@ destructive action on the keystroke that opens its confirmation.
 Use the built-in commands first. A plug-in runtime would add distribution
 and permission boundaries without improving these tasks.
 
-Use stable command IDs for shortcuts and ranking. Keep keyword defaults
-in Rust. Store only changed groups in user preferences. Send the complete
-table with the search index so results and keywords change together.
-Reject conflicting keywords before saving. Use the first keyword to open
-a tool. An exact app name takes precedence during a normal search.
-Trailing whitespace makes the keyword explicit.
+Use stable command IDs for shortcuts and ranking. Give each action one
+English keyword. Rust supplies the defaults. Save only changed values.
+When migrating older lists, reserve the first valid English keyword per
+action before filling any gaps. Reject duplicates before saving. Replace
+the search index and keyword table together.
+
+Rank exact names, word prefixes, initials, and ordered letter matches.
+Use short forms such as `df` for `define` without storing extra aliases.
+Only enter a tool for a strong, unambiguous abbreviation followed by a
+space. An exact installed app name takes priority. An explicit custom
+keyword keeps its argument even when it completes a search label. Require
+confirmation for partial matches to commands that interrupt the session.
+
+## Change the interface language
+
+Use the same `interfaceLanguage` preference and language identifiers as
+rsnap. Remove the override to follow macOS. Compile Xcode string catalogs
+into language bundles for the app and the integration tests. Resolve the
+selected bundle once per change. Refresh AppKit menus, SwiftUI settings,
+and the command index together. Keep the English command names searchable
+in every language. Do not translate shortcuts, keywords, copied content,
+or device names. Let macOS choose the language of system dialogs.
 
 ## Choose the first shortcut
 

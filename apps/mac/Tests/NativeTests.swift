@@ -5,6 +5,8 @@ import SwiftUI
 enum NativeTests {
     @MainActor static func main() throws {
         _ = NSApplication.shared
+        AirL10n.select(.english)
+        try testLocalization()
         try testAudio()
         try testActions()
         try testCatalog()
@@ -53,12 +55,12 @@ enum NativeTests {
 
         for (query, id) in [
             ("light", "lightMode"), ("dark", "darkMode"), ("toggle", "toggleTheme"),
-            ("appearance", "toggleTheme"), ("外观", "toggleTheme"),
-            ("sleep", "sleep"), ("lock", "lockScreen"), ("emptytrash", "emptyTrash"),
+            ("appearance", "toggleTheme"),
+            ("sleep", "sleep"), ("lock", "lockScreen"), ("em", "emptyTrash"),
         ] {
             precondition(commands.results(for: .parse(query)).first?.id == id)
         }
-        for query in ["appearance settings", "glass", "liquid glass", "tint", "外观设置", "玻璃", "液态玻璃", "色调"] {
+        for query in ["appearance settings", "glass", "liquid glass", "tint"] {
             guard case .settings(.appearance)? = commands.results(for: .parse(query)).first?.action else {
                 preconditionFailure("Expected Appearance Settings for \(query)")
             }
@@ -118,7 +120,8 @@ enum NativeTests {
         launcher.execute(.run)
         precondition(board.string(forType: .string) == "0.333333333333333")
         launcher.shown = true
-        launcher.enter("emptytrash")
+        precondition(!SystemAction.sleepDisplay.isExplicit("screen off"))
+        launcher.enter("em")
         precondition(launcher.rows.first?.id == "emptyTrash")
         launcher.execute(.run)
         precondition(launcher.confirmation != nil)
@@ -179,7 +182,7 @@ enum NativeTests {
         launcher.move(-7)
         precondition(launcher.first == 0 && launcher.panel.frame == compact)
 
-        launcher.preferences.conflicts["search"] = "Shortcut unavailable"
+        launcher.preferences.conflicts["search"] = HotkeyError.occupied
         launcher.render()
         let conflict = launcher.footer(launcher.rows[launcher.selected])
         precondition(conflict.warning && conflict.hints.map(\.command) == [.configure])

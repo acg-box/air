@@ -4,12 +4,12 @@ import SwiftUI
 extension SettingsTab {
     fileprivate var title: String {
         switch self {
-        case .general: "General"
-        case .appearance: "Appearance"
-        case .shortcuts: "Shortcuts"
-        case .keywords: "Keywords"
-        case .audio: "Audio"
-        case .clipboard: "Clipboard"
+        case .general: tr("General")
+        case .appearance: tr("Appearance")
+        case .shortcuts: tr("Shortcuts")
+        case .keywords: tr("Keywords")
+        case .audio: tr("Audio")
+        case .clipboard: tr("Clipboard")
         }
     }
 
@@ -18,7 +18,7 @@ extension SettingsTab {
         case .general: "gearshape"
         case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
-        case .keywords: "textformat.abc"
+        case .keywords: "tag"
         case .audio: "waveform"
         case .clipboard: "clipboard"
         }
@@ -60,8 +60,8 @@ struct SettingsView: View {
                             .font(.callout)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
-                        Button("Dismiss", systemImage: "xmark.circle.fill") {
-                            preferences.settingsMessage = nil
+                        Button(tr("Dismiss"), systemImage: "xmark.circle.fill") {
+                            preferences.settingsIssue = nil
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.plain)
@@ -72,6 +72,8 @@ struct SettingsView: View {
                 }
             }
         }
+        .id(preferences.language)
+        .environment(\.locale, AirL10n.locale)
         .ignoresSafeArea(.container, edges: .top)
     }
 
@@ -85,10 +87,12 @@ struct SettingsView: View {
                     HStack(spacing: 9) {
                         Image(systemName: tab.symbol).font(.body.weight(.medium)).frame(width: 20)
                         Text(tab.title)
-                        Spacer()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.87)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         if tab == .shortcuts && !preferences.conflicts.isEmpty {
                             Image(systemName: "exclamationmark.circle.fill")
-                                .accessibilityLabel("Shortcut conflicts")
+                                .accessibilityLabel(tr("Shortcut conflicts"))
                         }
                     }
                     .padding(.horizontal, 10)
@@ -110,7 +114,7 @@ struct SettingsView: View {
                     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
                         as? String
                     {
-                        Text("Version \(version)").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Version %@", version)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
@@ -151,17 +155,22 @@ private struct GeneralSettings: View {
         Form {
             Section {
                 ShortcutRow(preferences: preferences, action: .openAir)
-                Toggle("Open at login", isOn: $preferences.launchAtLogin)
-                if preferences.loginStatus == .requiresApproval {
-                    LabeledContent("Allow Air in Login Items") {
-                        Button("Open Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                Picker(tr("Language"), selection: $preferences.language) {
+                    ForEach(InterfaceLanguage.allCases, id: \.self) { language in
+                        Text(language.name).tag(language)
                     }
                 }
-                Toggle("Show in Menu Bar", isOn: $preferences.showInMenuBar)
-                Toggle("Show in Dock", isOn: $preferences.showInDock)
+                Toggle(tr("Open at login"), isOn: $preferences.launchAtLogin)
+                if preferences.loginStatus == .requiresApproval {
+                    LabeledContent(tr("Allow Air in Login Items")) {
+                        Button(tr("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
+                    }
+                }
+                Toggle(tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar)
+                Toggle(tr("Show in Dock"), isOn: $preferences.showInDock)
             } footer: {
                 if !preferences.showInMenuBar && !preferences.showInDock {
-                    Text("Open Air from Applications, then press ⌘, for Settings.")
+                    Text(tr("Open Air from Applications, then press ⌘, for Settings."))
                 }
             }
 
@@ -169,17 +178,19 @@ private struct GeneralSettings: View {
 
             Section {
                 SettingsActionRow {
-                    Button("Reset Learning…") { confirmReset = true }
-                        .confirmationDialog("Reset search ranking?", isPresented: $confirmReset) {
-                            Button("Reset Learning", role: .destructive) { preferences.resetLearning() }
+                    Button(tr("Reset Learning…")) { confirmReset = true }
+                        .confirmationDialog(tr("Reset search ranking?"), isPresented: $confirmReset) {
+                            Button(tr("Reset Learning"), role: .destructive) { preferences.resetLearning() }
                         } message: {
                             Text(
-                                "Air will forget which results you selected. Your shortcuts and clipboard history will stay the same."
+                                tr(
+                                    "Air will forget your selections. Your shortcuts and clipboard history stay the same."
+                                )
                             )
                         }
                 } label: {
-                    Text("Search ranking")
-                    Text("Frequently used results move to the top.")
+                    Text(tr("Search ranking"))
+                    Text(tr("Frequently used results move to the top."))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }

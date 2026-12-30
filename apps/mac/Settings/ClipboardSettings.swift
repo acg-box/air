@@ -9,25 +9,25 @@ struct ClipboardSettings: View {
         Form {
             if let history = preferences.history {
                 Section {
-                    Toggle("Save clipboard history", isOn: $preferences.clipboardEnabled)
+                    Toggle(tr("Save clipboard history"), isOn: $preferences.clipboardEnabled)
                     if preferences.clipboardEnabled {
                         if history.isPaused {
-                            LabeledContent("Recording is paused") {
-                                Button("Resume") { history.isPaused = false }
+                            LabeledContent(tr("Recording is paused")) {
+                                Button(tr("Resume")) { history.isPaused = false }
                             }
                         } else if !history.hasEnabledTypes {
                             Label(
-                                "No new copies will be saved. Turn on a content type below.",
+                                tr("No new copies will be saved. Turn on a content type below."),
                                 systemImage: "info.circle"
                             )
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         } else if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
                             SettingsActionRow {
-                                Button("Privacy & Security…") { openPrivacy() }
+                                Button(tr("Privacy & Security…")) { openPrivacy() }
                             } label: {
-                                Text("Paste from Other Apps")
-                                Text("Choose Always Allow for Air to save new copies.")
+                                Text(tr("Paste from Other Apps"))
+                                Text(tr("Choose Always Allow for Air to save new copies."))
                                     .font(.callout)
                                     .foregroundStyle(.secondary)
                             }
@@ -39,23 +39,27 @@ struct ClipboardSettings: View {
                     }
                     if let action = preferences.actions.first(where: { $0.id == "clip" }) {
                         ShortcutRow(preferences: preferences, action: action)
-                        KeywordRow(preferences: preferences, action: action, title: "Keywords")
+                        KeywordRow(preferences: preferences, action: action, title: tr("Keyword"))
                     }
                     DirectPaste(enabled: $preferences.directPasteEnabled)
                 } footer: {
                     Text(
-                        "History stays on this Mac. Turning off recording keeps saved items until they expire."
+                        tr(
+                            "History stays on this Mac. Turning off recording keeps saved items until they expire."
+                        )
                     )
                 }
 
                 HistoryLimits(history: history, enabled: preferences.clipboardEnabled) {
-                    preferences.settingsMessage = $0
+                    preferences.settingsIssue = $0
                 }
-                ExcludedApps(history: history) { preferences.settingsMessage = $0 }
+                ExcludedApps(history: history) { preferences.settingsIssue = $0 }
             } else {
-                ContentUnavailableView(
-                    "Clipboard History Unavailable", systemImage: "clipboard",
-                    description: Text("Restart Air to open your history again."))
+                ContentUnavailableView {
+                    Label(tr("Clipboard History Unavailable"), systemImage: "clipboard")
+                } description: {
+                    Text(tr("Restart Air to open your history again."))
+                }
             }
         }
         .onAppear { refreshAccess() }
@@ -72,16 +76,40 @@ struct ClipboardSettings: View {
     private func openPrivacy() {
         let pane = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
         if let url = URL(string: pane), NSWorkspace.shared.open(url) { return }
-        preferences.settingsMessage = "Open System Settings and choose Privacy & Security."
+        preferences.settingsIssue = .privacy
     }
 }
 
 extension ClipboardEntry.Kind {
     fileprivate var name: String {
         switch self {
-        case .text: "Text"
-        case .image: "Images"
-        case .files: "File links"
+        case .text: tr("Text")
+        case .image: tr("Images")
+        case .files: tr("File links")
+        }
+    }
+
+    fileprivate var retentionLabel: String {
+        switch self {
+        case .text: tr("Keep text for")
+        case .image: tr("Keep images for")
+        case .files: tr("Keep file links for")
+        }
+    }
+
+    fileprivate var captureLabel: String {
+        switch self {
+        case .text: tr("Save text")
+        case .image: tr("Save images")
+        case .files: tr("Save file links")
+        }
+    }
+
+    fileprivate func removalMessage(olderThan age: String) -> String {
+        switch self {
+        case .text: tr("Air will permanently remove unpinned text older than %@.", age)
+        case .image: tr("Air will permanently remove unpinned images older than %@.", age)
+        case .files: tr("Air will permanently remove unpinned file links older than %@.", age)
         }
     }
 
@@ -97,7 +125,8 @@ extension ClipboardEntry.Kind {
 private struct HistoryLimits: View {
     let history: ClipboardHistory
     let enabled: Bool
-    let report: (String) -> Void
+    @Environment(\.locale) private var locale
+    let report: (SettingsIssue) -> Void
 
     @State private var confirmClear = false
     @State private var reduction: Reduction?
@@ -113,39 +142,45 @@ private struct HistoryLimits: View {
                 contentRow(kind)
             }
         } header: {
-            Text("Content and retention")
+            Text(tr("Content and retention"))
         } footer: {
             Text(
-                "Air saves local file links only. It skips hidden paths, temporary folders and common credential filenames."
+                tr(
+                    "Air saves local file links only. It skips hidden paths, temporary folders and common credential filenames."
+                )
             )
         }
 
         Section {
             SettingsActionRow {
                 if enabled && !history.isPaused && history.hasEnabledTypes {
-                    Button("Pause") { history.isPaused = true }
+                    Button(tr("Pause")) { history.isPaused = true }
                 }
-                Button("Clear History…") { confirmClear = true }
+                Button(tr("Clear History…")) { confirmClear = true }
                     .disabled(history.count == 0)
-                    .confirmationDialog("Clear clipboard history?", isPresented: $confirmClear) {
-                        Button("Clear Unpinned Items", role: .destructive) { clear(includingPinned: false) }
-                        Button("Clear All, Including Pinned Items", role: .destructive) {
+                    .confirmationDialog(tr("Clear clipboard history?"), isPresented: $confirmClear) {
+                        Button(tr("Clear Unpinned Items"), role: .destructive) {
+                            clear(includingPinned: false)
+                        }
+                        Button(tr("Clear All, Including Pinned Items"), role: .destructive) {
                             clear(includingPinned: true)
                         }
                     } message: {
                         Text(
-                            "This permanently deletes saved items from Air. It keeps the current clipboard and the original files."
+                            tr(
+                                "This permanently deletes saved items from Air. It keeps the current clipboard and the original files."
+                            )
                         )
                     }
             } label: {
-                Text("Saved items")
+                Text(tr("Saved items"))
                 Text(history.count, format: .number)
                     .monospacedDigit()
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Picker(
-                "Maximum items",
+                tr("Maximum items"),
                 selection: Binding(
                     get: { history.maxItems },
                     set: { count in
@@ -164,35 +199,41 @@ private struct HistoryLimits: View {
             }
         } footer: {
             Text(
-                "Air removes the oldest unpinned items first. Pinned items never expire and count toward the limit."
+                tr(
+                    "Air removes the oldest unpinned items first. Pinned items never expire and count toward the limit."
+                )
             )
         }
         .alert(
-            "Reduce clipboard history?",
+            tr("Reduce clipboard history?"),
             isPresented: Binding(
                 get: { reduction != nil },
                 set: { if !$0 { reduction = nil } }
             ), presenting: reduction
         ) { change in
-            Button("Reduce History", role: .destructive) {
+            Button(tr("Reduce History"), role: .destructive) {
                 switch change {
                 case .age(let kind, let days): history.setRetentionDays(days, for: kind)
                 case .count(let count): history.maxItems = count
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(tr("Cancel"), role: .cancel) {}
         } message: { change in
             switch change {
             case .age(let kind, let days):
-                Text(
-                    "Air will permanently remove unpinned \(kind.name.lowercased()) older than \(days == 1 ? "1 day" : "\(days) days")."
-                )
+                Text(kind.removalMessage(olderThan: duration(days)))
             case .count(let count):
                 Text(
-                    "Air will permanently remove the oldest unpinned items to keep up to \(count.formatted()) items."
+                    tr(
+                        "Air will permanently remove the oldest unpinned items to keep up to %@ items.",
+                        count.formatted(.number.locale(locale)))
                 )
             }
         }
+    }
+
+    private func duration(_ days: Int) -> String {
+        days == 1 ? tr("1 day") : tr("%@ days", String(days))
     }
 
     private func contentRow(_ kind: ClipboardEntry.Kind) -> some View {
@@ -212,16 +253,16 @@ private struct HistoryLimits: View {
         return HStack(spacing: 12) {
             Label(kind.name, systemImage: kind.symbol)
             Spacer()
-            Picker("Keep \(kind.name.lowercased()) for", selection: retention) {
+            Picker(kind.retentionLabel, selection: retention) {
                 let choices = Set([1, 7, 30, 90, 365, current]).filter { $0 > 0 }
                 ForEach(choices.sorted(), id: \.self) { days in
-                    Text(days == 1 ? "1 day" : "\(days) days").tag(days)
+                    Text(duration(days)).tag(days)
                 }
-                Text("No time limit").tag(0)
+                Text(tr("No time limit")).tag(0)
             }
             .labelsHidden()
             .fixedSize()
-            Toggle("Save \(kind.name.lowercased())", isOn: capture)
+            Toggle(kind.captureLabel, isOn: capture)
                 .labelsHidden()
                 .accessibilityAction { capture.wrappedValue.toggle() }
         }
@@ -229,14 +270,14 @@ private struct HistoryLimits: View {
 
     private func clear(includingPinned: Bool) {
         do { try history.clear(includingPinned: includingPinned) } catch {
-            report(error.localizedDescription)
+            report(.other(error))
         }
     }
 }
 
 private struct ExcludedApps: View {
     let history: ClipboardHistory
-    let report: (String) -> Void
+    let report: (SettingsIssue) -> Void
     @State private var choosing = false
 
     var body: some View {
@@ -244,7 +285,7 @@ private struct ExcludedApps: View {
             ForEach(history.excludedBundleIDs.sorted(), id: \.self) { id in
                 ExcludedApp(id: id) { history.excludedBundleIDs.remove(id) }
             }
-            Button("Exclude Apps…", systemImage: "plus") { choosing = true }
+            Button(tr("Exclude Apps…"), systemImage: "plus") { choosing = true }
                 .fileImporter(
                     isPresented: $choosing, allowedContentTypes: [.applicationBundle],
                     allowsMultipleSelection: true
@@ -253,21 +294,19 @@ private struct ExcludedApps: View {
                         var updated = history.excludedBundleIDs
                         for url in try result.get() {
                             guard let id = Bundle(url: url)?.bundleIdentifier else {
-                                report(
-                                    "Air could not identify \(url.lastPathComponent). Choose an app with a bundle identifier."
-                                )
+                                report(.unrecognized(url.lastPathComponent))
                                 continue
                             }
                             updated.insert(id)
                         }
                         history.excludedBundleIDs = updated
-                    } catch { report(error.localizedDescription) }
+                    } catch { report(.other(error)) }
                 }
                 .fileDialogDefaultDirectory(URL(fileURLWithPath: "/Applications", isDirectory: true))
         } header: {
-            Text("Excluded apps")
+            Text(tr("Excluded apps"))
         } footer: {
-            Text("Air ignores new copies from these apps and items marked as confidential.")
+            Text(tr("Air ignores new copies from these apps and items marked as confidential."))
         }
     }
 }
@@ -288,10 +327,11 @@ private struct ExcludedApp: View {
             }
             Text(name).lineLimit(1).help(id)
             Spacer()
-            Button("Remove \(name) from exclusions", systemImage: "minus.circle", action: remove)
+            let removeTitle = tr("Remove %@ from exclusions", name)
+            Button(removeTitle, systemImage: "minus.circle", action: remove)
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
-                .help("Remove \(name) from exclusions")
+                .help(removeTitle)
         }
         .onAppear { url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) }
     }

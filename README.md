@@ -58,11 +58,21 @@ Filter the list by **Assigned** or **Unassigned**. Click a shortcut to
 change it. Press Delete to clear it or Esc to cancel. Air keeps the
 old shortcut if the new one is unavailable.
 
-In **Settings → Keywords**, click an action. Separate its keywords with
-commas or spaces. For example, enter `de, df, define` for Dictionary.
-All three open Dictionary. Air inserts `de` when you use the shortcut.
-Choose **Use Defaults** to restore an action. The Clipboard, Audio, and
-Appearance pages also have controls for their shortcuts and keywords.
+In **Settings → Keywords**, click an action to change its keyword. Each
+action has one keyword. Start with an English letter. You can also use
+digits, hyphens, and underscores. The limit is 32 characters. The calculator
+also accepts `=`. Choose **Use Default** to restore one keyword. Clipboard,
+Audio, and Appearance also have controls for their shortcuts and keywords.
+
+For example, Dictionary uses `define`. Type `df` to find it or `df apple`
+to look up a word. Air matches letters in order. If you change the keyword
+to `lookup`, use `lookup apple` instead. **Keywords** and **Shortcuts** also
+recognize abbreviations. An exact app name such as `Find My` takes priority.
+
+In **Settings → General → Language**, choose **Follow System** or select
+English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish,
+French, or German. Changes take effect immediately. Keywords, shortcuts,
+and copied content stay the same.
 
 In **Settings → General**, choose whether Air opens at login and whether
 it appears in the Dock and menu bar. If you hide both icons, use the
@@ -103,15 +113,15 @@ The examples use the default keywords.
 | --- | --- |
 | `200 + 10%`, `15% of 80`, `255 to hex`, `60 mph to km/h` | Press Return to copy the displayed result. The `≈` symbol marks a rounded preview. Press Tab to continue with the full value. |
 | `clip invoice` | Preview saved items. Use ⌥↑ or ⌥↓ to scroll, ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete. |
-| `df apple`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
+| `define apple`, `df apple`, `spell langauge`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
 | `toggle`, `dark`, `light` | Change the macOS appearance. Use `glass` to change Air separately. |
 | `quit Safari` | Request a normal exit from a running app. |
-| `axe 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
+| `axe 1234`, `axe helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
-| `emptytrash` | Review the request. Confirmation permanently deletes the items in the Trash. |
+| `empty`, `em` | Review the request. Confirmation permanently deletes the items in the Trash. |
 | `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. |
-| `ts`, `ts 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
+| `timestamp`, `ts 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
 | `example.org`, `g swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
 
 ## Keep a microphone active

@@ -9,7 +9,7 @@ struct AudioSettings: View {
             // The controller publishes both failed user actions and automatic routing errors.
             if let message = audio.errorMessage {
                 SettingsActionRow {
-                    Button("Refresh") { audio.refresh() }
+                    Button(tr("Refresh")) { audio.refresh() }
                 } label: {
                     Label {
                         Text(message)
@@ -18,15 +18,15 @@ struct AudioSettings: View {
                     }
                 }
             }
-            devices(.input, title: "Input")
-            devices(.output, title: "Output")
+            devices(.input, title: tr("Input"))
+            devices(.output, title: tr("Output"))
             let actions = preferences.actions.filter { ["in", "out", "audio"].contains($0.id) }
-            Section("Shortcuts") {
+            Section(tr("Shortcuts")) {
                 ForEach(actions) { action in
                     ShortcutRow(preferences: preferences, action: action)
                 }
             }
-            Section("Keywords") {
+            Section(tr("Keywords")) {
                 ForEach(actions) { action in
                     KeywordRow(preferences: preferences, action: action)
                 }
@@ -41,7 +41,7 @@ struct AudioSettings: View {
         let preferred = pinned.first(where: \.isConnected)
         return Section {
             if devices.isEmpty {
-                Text("No devices connected").foregroundStyle(.secondary)
+                Text(tr("No devices connected")).foregroundStyle(.secondary)
             }
             ForEach(devices) { device in
                 let pin = device.pinAction(in: devices)
@@ -58,16 +58,16 @@ struct AudioSettings: View {
 
                     if let priority = device.priority, pinned.count > 1 {
                         ControlGroup {
-                            Button("Move \(device.name) up", systemImage: "chevron.up") {
+                            Button(tr("Move %@ up", device.name), systemImage: "chevron.up") {
                                 try? audio.movePinned(device.id, to: priority - 2, for: direction)
                             }
                             .disabled(priority == 1)
-                            .help("Increase priority")
-                            Button("Move \(device.name) down", systemImage: "chevron.down") {
+                            .help(tr("Increase priority"))
+                            Button(tr("Move %@ down", device.name), systemImage: "chevron.down") {
                                 try? audio.movePinned(device.id, to: priority, for: direction)
                             }
                             .disabled(priority == pinned.count)
-                            .help("Decrease priority")
+                            .help(tr("Decrease priority"))
                         }
                         .labelStyle(.iconOnly)
                         .fixedSize()
@@ -79,10 +79,13 @@ struct AudioSettings: View {
             Text(title)
         } footer: {
             if direction == .input && !devices.isEmpty && pinned.isEmpty {
-                Text("Select a microphone to use it now. Pin it to keep using it when headphones connect.")
+                Text(
+                    tr("Select a microphone to use it now. Pin it to keep using it when headphones connect."))
             } else if direction == .output {
                 Text(
-                    "Air uses the first connected pin in each list as your Mac’s default. Apps can choose other devices."
+                    tr(
+                        "Air uses the first connected pin in each list as your Mac’s default. Apps can choose other devices."
+                    )
                 )
             }
         }
@@ -92,9 +95,15 @@ struct AudioSettings: View {
         _ device: AudioDevice, for direction: AudioDirection, promote: Bool, pinCount: Int
     ) -> some View {
         let help =
-            promote ? "Use \(device.name) and pin it first" : "Use \(device.name) for \(direction.rawValue)"
-        let state = !device.isConnected ? "Offline" : device.isCurrent ? "Default" : nil
-        let pin = device.priority.map { pinCount > 1 ? "Priority \($0)" : "Pinned" }
+            if promote {
+                tr("Use %@ and pin it first", device.name)
+            } else if direction == .input {
+                tr("Use %@ for input", device.name)
+            } else {
+                tr("Use %@ for output", device.name)
+            }
+        let state = !device.isConnected ? tr("Offline") : device.isCurrent ? tr("Default") : nil
+        let pin = device.priority.map { pinCount > 1 ? tr("Priority %@", String($0)) : tr("Pinned") }
         let status = [state, pin].compactMap { $0 }.joined(separator: " · ")
 
         return Button {
@@ -119,10 +128,12 @@ struct AudioSettings: View {
                                 Text(status).foregroundStyle(.secondary)
                             }
                             if promote {
-                                Text("Use & Pin First").foregroundStyle(.tint)
+                                Text(tr("Use & Pin First")).foregroundStyle(.tint)
                             }
                         }
                         .font(.callout)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
@@ -135,6 +146,6 @@ struct AudioSettings: View {
         .accessibilityLabel(device.name)
         .accessibilityValue(status)
         .accessibilityHint(device.isConnected ? help : "")
-        .help(device.isConnected ? help : "\(device.name) is offline")
+        .help(device.isConnected ? help : tr("%@ is offline", device.name))
     }
 }

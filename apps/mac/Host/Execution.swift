@@ -234,8 +234,8 @@ extension Launcher {
         let (title, symbol, _) = trash.description
         ask(
             ResultItem(id: trash.rawValue, title: title, icon: .symbol(symbol), action: .system(trash)),
-            operation: .run, title: "Empty the Trash?",
-            detail: "Finder will permanently delete the items in the Trash.")
+            operation: .run, title: tr("Empty the Trash?"),
+            detail: tr("Finder will permanently delete the items in the Trash."))
     }
 
     private func apply(_ item: ResultItem, _ operation: Operation) throws {
@@ -272,8 +272,8 @@ extension Launcher {
                 !command.isExplicit(query.term, keywords: preferences.keywords)
             {
                 ask(
-                    item, operation: operation, title: item.title + "?",
-                    detail: "This will interrupt your current session.")
+                    item, operation: operation, title: tr("%@?", item.title),
+                    detail: tr("This will interrupt your current session."))
             } else {
                 perform { try await SystemActions.perform(command) }
             }
@@ -287,11 +287,12 @@ extension Launcher {
             }
         case .process(let process) where operation == .force || operation == .run:
             let force = operation == .force
-            let label = force ? "Force Quit" : "Quit"
-            let consequence = force ? "Unsaved changes will be lost." : "Air will request a normal exit."
+            let question = force ? tr("Force Quit %@?", process.name) : tr("Quit %@?", process.name)
+            let consequence =
+                force ? tr("Unsaved changes will be lost.") : tr("Air will request a normal exit.")
             ask(
-                item, operation: operation, title: "\(label) \(process.name)?",
-                detail: "PID \(process.pid) · \(consequence)")
+                item, operation: operation, title: question,
+                detail: tr("PID %@ · %@", String(process.pid), consequence))
         case .dictionary(let word) where operation == .run:
             perform { try await DictionaryLookup.open(word) }
         case .file(let url, let reveal):
@@ -329,7 +330,9 @@ extension Launcher {
             limit += 100
             refreshClips(keep: true)
         case .website(let url) where operation == .run:
-            guard NSWorkspace.shared.open(url) else { throw MacActionFailure("Couldn’t open your browser.") }
+            guard NSWorkspace.shared.open(url) else {
+                throw MacActionFailure(tr("Couldn’t open your browser."))
+            }
             hide()
         default: break
         }

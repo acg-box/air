@@ -108,7 +108,7 @@ import AppKit
             if !keep {
                 setRows([
                     ResultItem(
-                        id: "history-loading", title: "Searching history…",
+                        id: "history-loading", title: tr("Searching history…"),
                         icon: .symbol("clipboard"), action: .none)
                 ])
             }
@@ -241,7 +241,7 @@ import AppKit
                 setRows(ResultItem.processes(processes, term: term, appsOnly: appsOnly))
                 return
             }
-            setRows([.note("Reading running processes…", symbol: "waveform.path.ecg")])
+            setRows([.note(tr("Reading running processes…"), symbol: "waveform.path.ecg")])
             pending = Task { [weak self] in
                 let processes = await ProcessManager.list()
                 guard let self, self.shown, self.editNumber == revision else { return }
@@ -256,12 +256,12 @@ import AppKit
             guard !term.isEmpty else {
                 setRows([
                     .note(
-                        "Find files and folders", "Type a file name or a path such as ~/Downloads.",
+                        tr("Find files and folders"), tr("Type a file name or a path such as ~/Downloads."),
                         symbol: "folder")
                 ])
                 return
             }
-            setRows([.note("Searching…", symbol: "folder")])
+            setRows([.note(tr("Searching…"), symbol: "folder")])
             files.search(term) { [weak self] urls in
                 guard let self, self.shown, self.editNumber == revision else { return }
                 self.setRows(
@@ -274,7 +274,7 @@ import AppKit
                     }, keep: self.selected > 0)
             }
         case "google":
-            setRows(term.isEmpty ? [.note("Enter a Google search", symbol: "globe")] : Commands.web(term))
+            setRows(term.isEmpty ? [.note(tr("Enter a Google search"), symbol: "globe")] : Commands.web(term))
         default: setRows(commands.results(for: query))
         }
     }
@@ -283,15 +283,17 @@ import AppKit
         guard DictionaryLookup.url(for: term) != nil else {
             setRows([
                 .note(
-                    "Enter a word or short phrase", spelling ? "Check spelling" : "Look up a definition",
+                    tr("Enter a word or short phrase"),
+                    spelling ? tr("Check spelling") : tr("Look up a definition"),
                     symbol: "book")
             ])
             return
         }
         let icon = Artwork.symbol("book")
         let fallback = ResultItem(
-            id: "define", title: term, detail: "Open in Dictionary", icon: icon, action: .dictionary(term))
-        setRows(spelling ? [.note("Checking spelling…", symbol: "textformat.abc")] : [fallback])
+            id: "define", title: term, detail: tr("Open in Dictionary"), icon: icon, action: .dictionary(term)
+        )
+        setRows(spelling ? [.note(tr("Checking spelling…"), symbol: "textformat.abc")] : [fallback])
         pending = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(85)) } catch { return }
             if spelling {
@@ -299,10 +301,14 @@ import AppKit
                 guard let self, self.shown, revision == self.editNumber else { return }
                 self.setRows(
                     words.isEmpty
-                        ? [.note("No spelling suggestions", "Check the spelling or try a different word.")]
+                        ? [
+                            .note(
+                                tr("No spelling suggestions"),
+                                tr("Check the spelling or try a different word."))
+                        ]
                         : words.map {
                             ResultItem(
-                                id: $0, title: $0, detail: "Copy spelling", icon: icon, action: .copy($0))
+                                id: $0, title: $0, detail: tr("Copy spelling"), icon: icon, action: .copy($0))
                         })
             } else {
                 let definition = await DictionaryLookup.definition(for: term)
@@ -311,7 +317,7 @@ import AppKit
                 row.preview = definition
                 row.detail =
                     definition == nil
-                    ? "No local definition. Open Dictionary to check sources." : "Dictionary"
+                    ? tr("No local definition. Open Dictionary to check sources.") : tr("Dictionary")
                 self.setRows([row])
             }
         }
@@ -333,7 +339,9 @@ import AppKit
         } else {
             prior = keep && rows.indices.contains(selected) ? rows[selected].id : nil
         }
-        rows = updated.isEmpty ? [.note("No matches", "Try a shorter search or a different name.")] : updated
+        rows =
+            updated.isEmpty
+            ? [.note(tr("No matches"), tr("Try a shorter search or a different name."))] : updated
         let match = prior.flatMap { id in rows.firstIndex { $0.id == id } }
         selected = match ?? (keep ? min(selected, rows.count - 1) : 0)
         if match == nil, case .route(_, let firstDevice) = rows[selected].action, !firstDevice.isConnected,

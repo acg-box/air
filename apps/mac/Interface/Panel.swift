@@ -28,38 +28,51 @@ struct Footer: View {
     var body: some View {
         HStack(spacing: 6) {
             if warning {
-                Image(systemName: "exclamationmark.triangle").accessibilityLabel("Warning")
+                Image(systemName: "exclamationmark.triangle").accessibilityLabel(tr("Warning"))
             }
-            Text(status).lineLimit(1).truncationMode(.tail).foregroundStyle(.primary.opacity(0.76)).help(
-                status)
+            Text(status).lineLimit(1).truncationMode(.tail).foregroundStyle(.primary.opacity(0.76))
+                .frame(minWidth: status.isEmpty ? 0 : 68, alignment: .leading).help(status)
             Spacer(minLength: 8)
+            ViewThatFits(in: .horizontal) {
+                actions(showKeys: true)
+                actions(showKeys: false)
+            }
+            .layoutPriority(1)
+        }
+        .font(.system(size: 11))
+        .padding(.horizontal, 16).frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func actions(showKeys: Bool) -> some View {
+        HStack(spacing: 6) {
             ForEach(hints.indices, id: \.self) { index in
                 let hint = hints[index]
                 Button {
                     action(hint.command)
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(hint.title)
-                        HStack(spacing: 0) {
-                            if hint.key.hasSuffix("↩") {
-                                if hint.key.hasPrefix("⌘") { Text("⌘") }
-                                Image(systemName: "return").imageScale(.small)
-                            } else {
-                                Text(hint.key)
+                        Text(hint.title).minimumScaleFactor(0.9)
+                        if showKeys {
+                            HStack(spacing: 0) {
+                                if hint.key.hasSuffix("↩") {
+                                    if hint.key.count > 1 { Text(hint.key.dropLast()) }
+                                    Image(systemName: "return").imageScale(.small)
+                                } else {
+                                    Text(hint.key)
+                                }
                             }
+                            .foregroundStyle(.primary.opacity(0.7))
                         }
-                        .foregroundStyle(.primary.opacity(0.7))
                     }
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(1)
                 }
                 .accessibilityLabel(hint.title)
                 .accessibilityValue(hint.key)
-                .buttonStyle(FooterActionStyle()).fixedSize()
+                .help(hint.title + "  " + hint.key)
+                .buttonStyle(FooterActionStyle()).fixedSize(horizontal: showKeys, vertical: true)
             }
         }
-        .font(.system(size: 11))
-        .padding(.horizontal, 16).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -92,7 +105,7 @@ struct ReadingPane: View {
     var bodyText: String?
     var query = ""
     var thumbnail: NSImage?
-    var imageLabel = "Image preview"
+    var imageLabel = tr("Image preview")
     var mounted: (NSTextView) -> Void = { _ in }
     var entryID: Int64?
     var loadText: (@MainActor (Int64) async -> String?)?
@@ -130,10 +143,10 @@ struct ReadingPane: View {
                     .clipShape(.rect(cornerRadius: 8))
                     .accessibilityLabel(imageLabel)
             case .loadingImage:
-                ProgressView().controlSize(.small).accessibilityLabel("Loading image preview")
+                ProgressView().controlSize(.small).accessibilityLabel(tr("Loading image preview"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .imageUnavailable:
-                Label("Image preview unavailable", systemImage: "photo")
+                Label(tr("Image preview unavailable"), systemImage: "photo")
                     .font(.callout).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .text(let text):
@@ -186,7 +199,7 @@ private struct PreviewText: NSViewRepresentable {
             view.textContainer?.lineFragmentPadding = 0
             view.font = .systemFont(ofSize: 13)
             view.textColor = .labelColor
-            view.setAccessibilityLabel("Preview")
+            view.setAccessibilityLabel(tr("Preview"))
             let style = NSMutableParagraphStyle()
             style.lineSpacing = 2
             style.paragraphSpacing = 6
@@ -341,8 +354,6 @@ private final class Canvas: NSView {
         search.focusRingType = .none
         search.usesSingleLineMode = true
         search.font = .systemFont(ofSize: 18)
-        search.placeholderString = "Search"
-        search.setAccessibilityLabel("Search Air")
         search.delegate = self
         search.cell?.isScrollable = true
         search.lineBreakMode = .byClipping
@@ -352,15 +363,13 @@ private final class Canvas: NSView {
         lens.imageScaling = .scaleProportionallyDown
         lens.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .medium)
             .applying(.preferringMonochrome())
-        gear.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "Air Settings")
         gear.symbolConfiguration = .init(pointSize: 14, weight: .regular)
         gear.imagePosition = .imageOnly
         gear.isBordered = false
         gear.contentTintColor = .secondaryLabelColor
-        gear.setAccessibilityLabel("Air Settings")
-        gear.toolTip = "Air Settings  ⌘,"
         gear.target = self
         gear.action = #selector(configure)
+        refreshLocalization()
         footer.sizingOptions = []
         preview.sizingOptions = []
         footerRule.boxType = .separator
@@ -373,6 +382,16 @@ private final class Canvas: NSView {
     }
 
     @objc private func configure() { onSettings?() }
+
+    func refreshLocalization() {
+        search.placeholderString = tr("Search")
+        search.setAccessibilityLabel(tr("Search Air"))
+        readingText?.setAccessibilityLabel(tr("Preview"))
+        let settingsTitle = tr("Air Settings")
+        gear.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: settingsTitle)
+        gear.setAccessibilityLabel(settingsTitle)
+        gear.toolTip = settingsTitle + "  ⌘,"
+    }
 
     func applyGlass(_ settings: LauncherGlass) {
         glass.style = settings.style == .regular ? .regular : .clear

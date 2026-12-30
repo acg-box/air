@@ -8,33 +8,74 @@ struct ClipboardEntry: Identifiable, Sendable {
 
     let id: Int64
     let kind: Kind
-    let title: String
+    let storedTitle: String
+    let fileCount: Int
     let text: String?
     let isTruncated: Bool
     let date: Date
     let source: String?
     let isPinned: Bool
 
+    // Keep the stored search metadata stable across languages. A copied word or
+    // a single filename can look exactly like a generated label.
+    var title: String {
+        switch kind {
+        case .text:
+            if storedTitle == "Whitespace", let text, text.prefix(256).allSatisfy(\.isWhitespace) {
+                return tr("Whitespace")
+            }
+        case .image:
+            if let dimensions = storedTitle.wholeMatch(of: /Image · ([0-9]+) × ([0-9]+)/),
+                let width = Int(dimensions.1), let height = Int(dimensions.2)
+            {
+                let pixels = IntegerFormatStyle<Int>(locale: AirL10n.locale).grouping(.never)
+                return tr("Image · %@ × %@", width.formatted(pixels), height.formatted(pixels))
+            }
+        case .files:
+            let prefix = "\(fileCount) files · "
+            if fileCount > 1, storedTitle.hasPrefix(prefix) {
+                let count = fileCount.formatted(.number.locale(AirL10n.locale))
+                return tr("%@ files · %@", count, String(storedTitle.dropFirst(prefix.count)))
+            }
+        }
+        return storedTitle
+    }
+
     var subtitle: String {
-        let time = date.formatted(.relative(presentation: .named, unitsStyle: .abbreviated))
+        let time = date.formatted(
+            .relative(presentation: .named, unitsStyle: .abbreviated).locale(AirL10n.locale))
         return [source, time].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
-enum ClipboardError: String, LocalizedError {
-    case storage = "Can’t open clipboard history. Check free space and folder permissions."
-    case missing = "This item is no longer in clipboard history."
-    case invalid = "Air could not read this clipboard item."
-    case tooLarge = "Air skipped a large copy. The limit is 2 MB of text or 16 MB per image."
-    case full = "Clipboard history is full. Unpin some items or increase the history limit."
-    case pinLimit =
-        "This item is still pinned. Increase Maximum items in Clipboard Settings or delete another pin first."
-    case write = "Air could not copy the selected item. Try again."
+enum ClipboardError: LocalizedError {
+    case storage, missing, invalid, tooLarge, full, pinLimit, write
 
-    var errorDescription: String? { rawValue }
+    var errorDescription: String? {
+        switch self {
+        case .storage: return tr("Can’t open clipboard history. Check free space and folder permissions.")
+        case .missing: return tr("This item is no longer in clipboard history.")
+        case .invalid: return tr("Air could not read this clipboard item.")
+        case .tooLarge:
+            let size = ByteCountFormatStyle(style: .memory, allowedUnits: .mb, locale: AirL10n.locale)
+            return tr(
+                "Air skipped a large copy. The limit is %@ of text or %@ per image.",
+                size.format(Int64(ClipboardContent.textLimit)),
+                size.format(Int64(ClipboardContent.imageLimit)))
+        case .full: return tr("Clipboard history is full. Unpin some items or increase the history limit.")
+        case .pinLimit:
+            return tr(
+                "This item is still pinned. Increase Maximum items in Clipboard Settings or delete another pin first."
+            )
+        case .write: return tr("Air could not copy the selected item. Try again.")
+        }
+    }
 }
 
 struct ClipboardContent: Sendable {
+    fileprivate static let textLimit = 2 << 20
+    fileprivate static let imageLimit = 16 << 20
+
     let type: NSPasteboard.PasteboardType
     let data: Data
 
@@ -156,7 +197,7 @@ struct ClipboardContent: Sendable {
             guard enabled.contains(.files), items.allSatisfy({ $0.types.contains(.fileURL) })
             else { return nil }
             var urls: [URL] = []
-            var remaining = 2 << 20
+            var remaining = textLimit
             for item in items {
                 guard let value = item.string(forType: .fileURL) else { return nil }
                 remaining -= value.utf8.count
@@ -166,7 +207,7 @@ struct ClipboardContent: Sendable {
                 urls.append(url)
             }
             let data = try JSONEncoder().encode(urls)
-            guard data.count <= 2 << 20 else { throw ClipboardError.tooLarge }
+            guard data.count <= textLimit else { throw ClipboardError.tooLarge }
             return (Self(type: .fileURL, data: data), origin)
         }
         // An alternate representation must not turn a disabled image or file into saved text.
@@ -179,7 +220,7 @@ struct ClipboardContent: Sendable {
                 let type = imageTypes.first(where: { first.types.contains($0) }),
                 let data = first.data(forType: type)
             else { return nil }
-            guard data.count <= 16 << 20 else { throw ClipboardError.tooLarge }
+            guard data.count <= imageLimit else { throw ClipboardError.tooLarge }
             return (Self(type: type, data: data), origin)
         }
         guard enabled.contains(.text),
@@ -189,7 +230,7 @@ struct ClipboardContent: Sendable {
             let text = board.string(forType: .string) ?? board.string(forType: .URL),
             !text.isEmpty
         else { return nil }
-        guard text.utf8.count <= 2 << 20 else { throw ClipboardError.tooLarge }
+        guard text.utf8.count <= textLimit else { throw ClipboardError.tooLarge }
         return (Self(type: .string, data: Data(text.utf8)), origin)
     }
 

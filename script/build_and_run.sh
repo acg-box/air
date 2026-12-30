@@ -38,9 +38,17 @@ compile() {
     -import-objc-header "$src/Host/Air.h" -module-name Air -framework Network \
     ${flags[@]+"${flags[@]}"} "${sources[@]}" "$target/$profile/libair_core.a" "$@"
 }
+compile_languages() {
+  mkdir -p "$1"
+  local catalog
+  for catalog in "$src/Resources/"*.xcstrings; do
+    xcrun xcstringstool compile "$catalog" --output-directory "$1" --serialization-format binary
+  done
+}
 if [[ "$mode" == --test ]]; then
+  compile_languages "$build/AirLanguages.bundle"
   compile "$src"/Tests/*.swift -o "$build/AirTests"
-  "$build/AirTests"
+  AIR_TEST_RESOURCES="$build/AirLanguages.bundle" "$build/AirTests"
   exit
 fi
 is_our_app() {
@@ -53,6 +61,7 @@ if [[ "$mode" != --build && "$mode" != --release ]]; then
   done
 fi
 mkdir -p "$app/Contents/"{MacOS,Resources}
+compile_languages "$app/Contents/Resources"
 cp "$src/Resources/Info.plist" "$app/Contents/Info.plist"
 cp "$src/Resources/"{AirMenuTemplate.svg,Notices.txt} "$root/LICENSE" "$app/Contents/Resources/"
 xcrun actool --compile "$app/Contents/Resources" --app-icon Air --platform macosx \

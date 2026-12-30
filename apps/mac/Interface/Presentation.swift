@@ -5,18 +5,20 @@ extension AudioDevice {
         let other = devices.first { $0.id != id && $0.priority != nil && $0.isConnected }
         if priority != nil {
             if isCurrent, let other {
-                return ("Unpin & Switch", "Unpin \(name) and switch to \(other.name)")
+                return (tr("Unpin & Switch"), tr("Unpin %@ and switch to %@", name, other.name))
             }
-            return ("Unpin", "Unpin \(name)")
+            return (tr("Unpin"), tr("Unpin %@", name))
         }
         if devices.contains(where: { $0.priority != nil }) {
             if other == nil && !isCurrent {
-                return ("Use & Pin as Fallback", "Use \(name) now and add it as a fallback")
+                return (tr("Use & Pin as Fallback"), tr("Use %@ now and add it as a fallback", name))
             }
-            return ("Pin as Fallback", "Add \(name) as a fallback")
+            return (tr("Pin as Fallback"), tr("Add %@ as a fallback", name))
         }
-        if !isCurrent { return ("Use & Pin", "Switch to \(name) now and keep it active when connected") }
-        return ("Pin", "Keep using \(name) when connected")
+        if !isCurrent {
+            return (tr("Use & Pin"), tr("Switch to %@ now and keep it active when connected", name))
+        }
+        return (tr("Pin"), tr("Keep using %@ when connected", name))
     }
 }
 
@@ -68,7 +70,7 @@ extension Launcher {
                 if let text = entry.text,
                     entry.isTruncated || text.count > 480 || text.filter({ $0 == "\n" }).count > 11
                 {
-                    reading.title += " · ⌥↑↓ Scroll"
+                    reading.title = tr("%@ · %@ Scroll", reading.title, "⌥↑↓")
                 }
                 if entry.isTruncated {
                     reading.loadText = { [weak self] id in await self?.preferences.history?.loadFullText(id) }
@@ -82,33 +84,39 @@ extension Launcher {
     }
 
     private var historyStatus: String {
-        if rows.first?.id == "history-loading" { return "Clipboard" }
-        guard !query.term.isEmpty else { return "Clipboard · \(preferences.history?.count ?? 0)" }
+        if rows.first?.id == "history-loading" { return tr("Clipboard") }
+        guard !query.term.isEmpty else {
+            return tr("Clipboard · %@", String(preferences.history?.count ?? 0))
+        }
         let count = rows.lazy.filter { if case .clip = $0.action { true } else { false } }.count
-        if count == 1 { return "1 match" }
-        return "\(count)\(rows.last?.id == "more" ? "+" : "") matches"
+        if count == 1 { return tr("1 match") }
+        return tr("%@ matches", String(count) + (rows.last?.id == "more" ? "+" : ""))
     }
 
     func footer(_ item: ResultItem) -> Footer {
-        let count = "\(selected + 1) of \(rows.count)"
+        func position(_ title: String) -> String {
+            if item.id == "note" { return title }
+            return title + " · " + tr("%@ of %@", String(selected + 1), String(rows.count))
+        }
         var status =
             switch query.scope {
             case "clipboard": historyStatus
-            case "processes": item.id == "note" ? "Processes" : "Processes · " + count
-            case "applications": item.id == "note" ? "Running Apps" : "Running Apps · " + count
-            case "input": "Audio Input"
-            case "output": "Audio Output"
-            case "dictionary": item.preview == nil ? "Dictionary" : "Dictionary · ↑↓ Scroll"
-            case "spelling": "Spelling"
-            case "files", "reveal": item.id == "note" ? "Files" : "Files · " + count
-            case "calculator": "Calculator"
-            case "timestamp": "Timestamp"
-            case "ip": "Local IPv4"
+            case "processes": position(tr("Processes"))
+            case "applications": position(tr("Running Apps"))
+            case "input": tr("Audio Input")
+            case "output": tr("Audio Output")
+            case "dictionary":
+                item.preview == nil ? tr("Dictionary") : tr("%@ · %@ Scroll", tr("Dictionary"), "↑↓")
+            case "spelling": tr("Spelling")
+            case "files", "reveal": position(tr("Files"))
+            case "calculator": tr("Calculator")
+            case "timestamp": tr("Timestamp")
+            case "ip": tr("Local IPv4")
             default:
                 if item.id == "note",
                     query.error != nil || query.term.hasPrefix("=") || query.term.hasPrefix("＝")
                 {
-                    "Calculator"
+                    tr("Calculator")
                 } else {
                     ""
                 }
@@ -116,44 +124,47 @@ extension Launcher {
         var warning = false
         var hints = [Hint]()
         if let confirmation {
-            status = "Confirm action"
+            status = tr("Confirm action")
             warning = true
             let action: String
             if case .process = confirmation.item.action {
-                action = confirmation.operation == .force ? "Force Quit" : "Quit"
+                action = confirmation.operation == .force ? tr("Force Quit") : tr("Quit")
             } else {
                 action = confirmation.item.title
             }
-            hints = [Hint("Cancel", "esc", .cancel), Hint(action, "↩", .run)]
+            hints = [Hint(tr("Cancel"), "esc", .cancel), Hint(action, "↩", .run)]
         } else {
             if query.scope == "all", query.term.isEmpty, !preferences.conflicts.isEmpty {
-                status = "Shortcut unavailable"
-                hints.append(Hint("Shortcuts", "⌘,", .configure))
+                status = tr("Shortcut unavailable")
+                hints.append(Hint(tr("Shortcuts"), "⌘,", .configure))
                 warning = true
             }
             switch item.action {
             case .file(_, reveal: false):
-                hints = [Hint("Show in Finder", "⌘↩", .reveal), Hint("Open", "↩", .run)]
-            case .file(_, reveal: true): hints = [Hint("Show in Finder", "↩", .run)]
+                hints = [Hint(tr("Show in Finder"), "⌘↩", .reveal), Hint(tr("Open"), "↩", .run)]
+            case .file(_, reveal: true): hints = [Hint(tr("Show in Finder"), "↩", .run)]
             case .dictionary:
-                if item.preview != nil { hints.append(Hint("Copy", "⌘C", .copy)) }
-                hints.append(Hint("Open", "↩", .run))
+                if item.preview != nil { hints.append(Hint(tr("Copy"), "⌘C", .copy)) }
+                hints.append(Hint(tr("Open"), "↩", .run))
             case .copy:
                 if item.id == "answer" {
-                    status = "Calculator"
-                    hints.append(Hint("Continue", "⇥", .complete))
+                    status = tr("Calculator")
+                    hints.append(Hint(tr("Continue"), "⇥", .complete))
                 }
-                hints.append(Hint("Copy", "↩", .run))
+                hints.append(Hint(tr("Copy"), "↩", .run))
             case .clip(let entry):
-                hints = [Hint(entry.isPinned ? "Unpin" : "Pin", "⌘P", .pin), Hint("Delete", "⌘⌫", .delete)]
+                hints = [
+                    Hint(entry.isPinned ? tr("Unpin") : tr("Pin"), "⌘P", .pin),
+                    Hint(tr("Delete"), "⌘⌫", .delete),
+                ]
                 if pasteTarget != nil {
-                    hints += [Hint("Copy", "⌘C", .copy), Hint("Paste", "↩", .run)]
+                    hints += [Hint(tr("Copy"), "⌘C", .copy), Hint(tr("Paste"), "↩", .run)]
                 } else {
-                    hints.append(Hint("Copy", "↩", .run))
+                    hints.append(Hint(tr("Copy"), "↩", .run))
                 }
-            case .enableHistory: hints = [Hint("Turn On", "↩", .run)]
-            case .resumeHistory: hints = [Hint("Resume", "↩", .run)]
-            case .moreHistory: hints = [Hint("Show More", "↩", .run)]
+            case .enableHistory: hints = [Hint(tr("Turn On"), "↩", .run)]
+            case .resumeHistory: hints = [Hint(tr("Resume"), "↩", .run)]
+            case .moreHistory: hints = [Hint(tr("Show More"), "↩", .run)]
             case .route(let direction, let device):
                 let devices = preferences.audio.devices(direction)
                 let pin = devices.first { $0.priority != nil && $0.isConnected }
@@ -164,16 +175,17 @@ extension Launcher {
                 hints = [Hint(device.pinAction(in: devices).title, "⌘P", .pin)]
                 if device.isConnected {
                     let promote = pin != nil && pin?.id != device.id
-                    hints.append(Hint(promote ? "Use & Pin First" : "Use", "↩", .run))
+                    hints.append(Hint(promote ? tr("Use & Pin First") : tr("Use"), "↩", .run))
                 }
             case .process:
-                hints = [Hint("Force Quit…", "⌥↩", .force), Hint("Quit…", "↩", .run)]
+                hints = [Hint(tr("Force Quit…"), "⌥↩", .force), Hint(tr("Quit…"), "↩", .run)]
             case .launch, .input, .settings, .website, .system, .none: break
             }
         }
         if query.scope == "clipboard", let history = preferences.history, history.canUndoDelete {
-            status = "\(history.deletionCount) deleted"
-            hints.insert(Hint("Undo", "⌘Z", .undoDelete), at: 0)
+            status =
+                history.deletionCount == 1 ? tr("1 deleted") : tr("%@ deleted", String(history.deletionCount))
+            hints.insert(Hint(tr("Undo"), "⌘Z", .undoDelete), at: 0)
         }
         return Footer(
             status: status, warning: warning, hints: hints, action: { [weak self] in self?.execute($0) })

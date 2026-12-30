@@ -28,14 +28,14 @@ struct HotkeyRecorder: View {
                     begin: { errorMessage = nil }, commit: commit
                 )
                 .frame(width: 128, height: 26)
-                .help("Press a shortcut. Esc cancels and Delete clears it.")
+                .help(tr("Press a shortcut. Esc cancels and Delete clears it."))
 
-                Button("Clear \(label) shortcut", systemImage: "xmark.circle.fill") { commit(nil) }
+                Button(tr("Clear %@ shortcut", label), systemImage: "xmark.circle.fill") { commit(nil) }
                     .buttonStyle(.plain)
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.secondary)
                     .disabled(shortcut == nil)
-                    .help("Clear shortcut")
+                    .help(tr("Clear shortcut"))
             }
             if let errorMessage {
                 Text(errorMessage)
@@ -108,14 +108,14 @@ struct CaptureButton: NSViewRepresentable {
 
         func refresh() {
             guard let owner else { return }
-            let idle = owner.lookup ? "Listen" : (owner.shortcut?.displayString ?? "Record Shortcut")
-            title = monitor == nil ? idle : "Press keys…"
+            let idle = owner.lookup ? tr("Listen") : (owner.shortcut?.displayString ?? tr("Record Shortcut"))
+            title = monitor == nil ? idle : tr("Press keys…")
             if owner.lookup {
                 image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
-                imagePosition = .imageLeading
+                imagePosition = monitor == nil ? .imageLeading : .noImage
                 imageHugsTitle = true
             }
-            setAccessibilityLabel(owner.lookup ? "Find by shortcut" : "\(owner.label) shortcut")
+            setAccessibilityLabel(owner.lookup ? tr("Find by shortcut") : tr("%@ shortcut", owner.label))
             setAccessibilityValue(title)
         }
 

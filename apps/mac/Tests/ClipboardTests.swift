@@ -24,6 +24,7 @@ func testClipboard() throws {
 
     try testClipboardPolicies(on: board, folder: folder.appending(path: "policies"))
     try testLegacyClipboard(on: board, folder: folder.appending(path: "legacy"))
+    try testLocalizedClipboardSearch(in: folder.appending(path: "localized"))
     var history = try openHistory()
     defer { history.stop() }
     try checkHistoryPermissions(folder)
@@ -265,6 +266,53 @@ private func testPasteCommands() {
     precondition(history.count == 2)
     history.expire(at: unpinned.date.addingTimeInterval(8 * 86_400))
     precondition(history.count == 1 && history.search("")[0].id == photo.id)
+}
+
+@MainActor private func testLocalizedClipboardSearch(in folder: URL) throws {
+    defer { AirL10n.select(.english) }
+    let store = try ClipboardStore(directory: folder)
+    let urls = ["alpha.txt", "beta.txt"].map { URL(filePath: "/Users/Example/Documents/" + $0) }
+    let items = [
+        ClipboardContent(type: .png, data: try clipboardPNG(width: 1_536, height: 880)),
+        ClipboardContent(type: .fileURL, data: try JSONEncoder().encode(urls)),
+        ClipboardContent(type: .string, data: Data(" \t\n".utf8)),
+        ClipboardContent(type: .string, data: Data("Whitespace".utf8)),
+    ]
+    for item in items {
+        try store.save(item, app: "Demo", bundle: "test", at: .now, limits: .init(maxItems: 10))
+    }
+    let entries = try store.search("", limit: 10, offset: 0)
+    guard let image = entries.first(where: { $0.kind == .image }),
+        let files = entries.first(where: { $0.kind == .files }),
+        let blank = entries.first(where: { $0.text == " \t\n" })
+    else { preconditionFailure("Missing clipboard search fixtures") }
+
+    // The same rows must remain searchable after each language change.
+    for language in InterfaceLanguage.allCases where language != .system {
+        AirL10n.select(language)
+        for (query, expected) in [
+            (image.title, image.id), (tr("Images"), image.id), ("Image 1536", image.id),
+            (files.title, files.id), (tr("Files"), files.id), (tr("File links"), files.id),
+            (blank.title, blank.id),
+        ] {
+            let hits = try store.search(query, limit: 10, offset: 0)
+            precondition(hits.contains { $0.id == expected }, "\(language) · \(query)")
+        }
+    }
+    AirL10n.select(.simplifiedChinese)
+    for (query, expected) in [
+        ("图像", image.id), ("图像 1536", image.id), ("Image", image.id),
+        ("文件链接 alpha", files.id), ("空白字符", blank.id),
+    ] {
+        let hits = try store.search(query, limit: 10, offset: 0)
+        precondition(hits.map(\.id) == [expected], query)
+    }
+    let missing = try store.search("图像 9999", limit: 10, offset: 0)
+    precondition(missing.isEmpty)
+    let literal = ClipboardContent(type: .string, data: Data("图像 1536".utf8))
+    try store.save(literal, app: "Demo", bundle: "test", at: .now, limits: .init(maxItems: 10))
+    let mixed = try store.search("图像 1536", limit: 10, offset: 0)
+    precondition(mixed.map(\.kind) == [.text, .image])
 }
 
 private func checkHistoryPermissions(_ folder: URL) throws {

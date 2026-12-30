@@ -5,18 +5,18 @@ struct PositionSettings: View {
 
     var body: some View {
         Section {
-            Picker("Launcher position", selection: $preferences.position.mode) {
-                Text("Center").tag(LauncherPosition.Mode.center)
-                Text("Upper Center").tag(LauncherPosition.Mode.upper)
-                Text("Custom").tag(LauncherPosition.Mode.custom)
+            Picker(tr("Launcher position"), selection: $preferences.position.mode) {
+                Text(tr("Center")).tag(LauncherPosition.Mode.center)
+                Text(tr("Upper Center")).tag(LauncherPosition.Mode.upper)
+                Text(tr("Custom")).tag(LauncherPosition.Mode.custom)
             }
             .pickerStyle(.menu)
             if preferences.position.mode == .custom {
                 HStack(spacing: 20) {
                     PositionPreview(position: $preferences.position)
                     Grid(horizontalSpacing: 10, verticalSpacing: 12) {
-                        axis("From left", value: $preferences.position.horizontal)
-                        axis("From top", value: $preferences.position.vertical)
+                        axis(tr("From left"), value: $preferences.position.horizontal)
+                        axis(tr("From top"), value: $preferences.position.vertical)
                     }
                     .font(.callout)
                 }
@@ -24,17 +24,20 @@ struct PositionSettings: View {
         } footer: {
             if preferences.position.mode == .custom {
                 HStack {
-                    Text("Drag the preview. All displays share this position.")
+                    Text(tr("Drag the preview. All displays share this position."))
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Reset Position") { preferences.position = LauncherPosition() }
+                    Button(tr("Reset Position")) { preferences.position = LauncherPosition() }
                         .buttonStyle(.link)
+                        .layoutPriority(1)
                 }
             }
         }
     }
 
     private func axis(_ name: String, value: Binding<Double>) -> some View {
-        let percent = "\(Int(value.wrappedValue))%"
+        let percent = (value.wrappedValue / 100).formatted(
+            .percent.precision(.fractionLength(0)).locale(AirL10n.locale))
         return GridRow {
             Text(name).gridCellAnchor(.leading).accessibilityHidden(true)
             Slider(
@@ -43,7 +46,7 @@ struct PositionSettings: View {
             ) { Text(name) }
             .labelsHidden()
             .accessibilityValue(percent)
-            Text(percent).monospacedDigit().frame(width: 36, alignment: .trailing)
+            Text(percent).monospacedDigit().frame(width: 44, alignment: .trailing)
                 .accessibilityHidden(true)
         }
     }

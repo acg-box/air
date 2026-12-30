@@ -46,7 +46,7 @@ enum SystemActions {
     private static func lockScreen() throws {
         // Direct distribution only. Apple does not provide a public lock-screen API.
         // Resolve the login framework at the point of use so a missing symbol fails visibly.
-        let unavailable = MacActionFailure("Air can’t lock this Mac. Press Control–Command–Q.")
+        let unavailable = MacActionFailure(tr("Air can’t lock this Mac. Press Control–Command–Q."))
         let path = "/System/Library/PrivateFrameworks/login.framework/Versions/Current/login"
         guard let library = dlopen(path, RTLD_LOCAL | RTLD_LAZY) else { throw unavailable }
         defer { dlclose(library) }
@@ -61,18 +61,18 @@ enum SystemActions {
         defer { center.removeObserver(observer) }
         lock()
         guard locked.wait(timeout: .now() + 2) == .success else {
-            throw MacActionFailure("Air couldn’t confirm the lock. Press Control–Command–Q.")
+            throw MacActionFailure(tr("Air couldn’t confirm the lock. Press Control–Command–Q."))
         }
     }
 
     private static func sleepMac() throws {
         let connection = IOPMFindPowerManagement(mach_port_t(MACH_PORT_NULL))
         guard connection != 0 else {
-            throw MacActionFailure("Power management is unavailable. Use Sleep in the Apple menu.")
+            throw MacActionFailure(tr("Power management is unavailable. Use Sleep in the Apple menu."))
         }
         defer { IOServiceClose(connection) }
         guard IOPMSleepSystem(connection) == kIOReturnSuccess else {
-            throw MacActionFailure("macOS refused the sleep request. Try Sleep in the Apple menu.")
+            throw MacActionFailure(tr("macOS refused the sleep request. Try Sleep in the Apple menu."))
         }
     }
 
@@ -89,7 +89,7 @@ enum SystemActions {
         let output = diagnostics.fileHandleForReading.readDataToEndOfFile()
         request.waitUntilExit()
         guard request.terminationReason == .exit, request.terminationStatus == 0, output.isEmpty else {
-            throw MacActionFailure("macOS could not put the displays to sleep.")
+            throw MacActionFailure(tr("macOS could not put the displays to sleep."))
         }
     }
 
@@ -117,7 +117,7 @@ enum SystemActions {
 
     private static func automate(_ action: SystemAction) throws {
         guard let source = script(for: action), let script = NSAppleScript(source: source) else {
-            throw MacActionFailure("Could not prepare this command.")
+            throw MacActionFailure(tr("Could not prepare this command."))
         }
         var error: NSDictionary?
         script.executeAndReturnError(&error)
@@ -131,14 +131,14 @@ enum SystemActions {
         switch code {
         case -1_743, -1_744:
             return MacActionFailure(
-                "Allow Air to control \(target) in System Settings → Privacy & Security → Automation."
+                tr("Allow Air to control %@ in System Settings → Privacy & Security → Automation.", target)
             )
         case -128:
-            return MacActionFailure("The command was canceled.")
+            return MacActionFailure(tr("The command was canceled."))
         case -1_712:
-            return MacActionFailure("Check \(target) for a pending dialog before you retry.")
+            return MacActionFailure(tr("Check %@ for a pending dialog before you retry.", target))
         default:
-            return MacActionFailure("\(target) could not complete this command (\(code)).")
+            return MacActionFailure(tr("%@ could not complete this command (%@).", target, String(code)))
         }
     }
 }

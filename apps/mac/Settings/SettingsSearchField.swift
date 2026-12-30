@@ -1,15 +1,15 @@
 import SwiftUI
 
 struct SettingsSearchField: View {
-    let placeholder: LocalizedStringKey
+    let placeholder: String
     @Binding var text: String
     @FocusState private var searching: Bool
 
     var body: some View {
         HStack(spacing: 6) {
-            Button("Find", systemImage: "magnifyingglass") { searching = true }
+            Button(tr("Find"), systemImage: "magnifyingglass") { searching = true }
                 .keyboardShortcut("f")
-                .help("Find  ⌘F")
+                .help(tr("Find  ⌘F"))
             TextField(placeholder, text: $text)
                 .accessibilityLabel(Text(placeholder))
                 .textFieldStyle(.plain)
@@ -19,7 +19,7 @@ struct SettingsSearchField: View {
                     if text.isEmpty { searching = false } else { text = "" }
                 }
             if !text.isEmpty {
-                Button("Clear search", systemImage: "xmark.circle.fill") {
+                Button(tr("Clear Search"), systemImage: "xmark.circle.fill") {
                     text = ""
                     searching = true
                 }

@@ -67,7 +67,7 @@ extension NSImageView {
         let badge: String
         let key: String
         let enabled: Bool
-        let canReveal: Bool
+        let revealTitle: String?
     }
 
     private struct Frame: Encodable {
@@ -155,13 +155,14 @@ extension NSImageView {
             for symbol in symbols.allObjects { tint(symbol) }
         }
         let dark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let revealTitle = items == nil ? nil : tr("Show in Finder")
         let lines = items?.enumerated().map { index, item in
             let enabled = if case .none = item.action { false } else { true }
             let shortcut = index < 9 && enabled ? "⌘\(index + 1)" : ""
             return Line(
                 title: String(item.title.prefix(220)), detail: String(item.detail.prefix(180)),
                 badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled,
-                canReveal: item.canReveal)
+                revealTitle: item.canReveal ? revealTitle : nil)
         }
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,

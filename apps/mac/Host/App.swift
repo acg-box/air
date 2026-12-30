@@ -36,6 +36,7 @@ import SwiftUI
             event?.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
             == OSType(keyAELaunchedAsLogInItem)
         NSApp.setActivationPolicy(preferences.showInDock ? .regular : .accessory)
+        AirL10n.select(preferences.language)
         preferences.applyAppearance()
         installMenu()
     }
@@ -48,6 +49,15 @@ import SwiftUI
             if failure == .unavailable { self?.notify(.manualPaste) }
         }
         preferences.onUpdate = { [weak self] in self?.launcher.index() }
+        preferences.onLanguageChange = { [weak self] in
+            guard let self else { return }
+            self.installMenu()
+            self.settings?.title = tr("Air Settings")
+            self.launcher.panel.refreshLocalization()
+            if self.launcher.shown && !self.launcher.panel.isComposing {
+                self.launcher.edit(self.launcher.panel.search.stringValue)
+            }
+        }
         preferences.onMenuBarChange = { [weak self] in self?.installStatus() }
         preferences.keys.onPress = { [weak self] in self?.shortcut($0) }
         preferences.registerShortcuts()
@@ -172,10 +182,10 @@ import SwiftUI
         }
         add(.openAir)
         if preferences.needsShortcutSetup {
-            menu.item(at: 0)?.title = "Set Up Air…"
+            menu.item(at: 0)?.title = tr("Set Up Air…")
         } else {
             let settings = menu.addItem(
-                withTitle: "Settings…", action: #selector(configure), keyEquivalent: ",")
+                withTitle: tr("Settings…"), action: #selector(configure), keyEquivalent: ",")
             settings.target = self
             settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
             menu.addItem(.separator())
@@ -184,7 +194,7 @@ import SwiftUI
             }
             if preferences.clipboardEnabled, let history = preferences.history {
                 menu.addItem(.separator())
-                let label = history.isPaused ? "Resume Clipboard History" : "Pause Clipboard History"
+                let label = history.isPaused ? tr("Resume Clipboard History") : tr("Pause Clipboard History")
                 let item = menu.addItem(withTitle: label, action: #selector(pause), keyEquivalent: "")
                 item.target = self
                 item.image = NSImage(
@@ -193,7 +203,7 @@ import SwiftUI
         }
         menu.addItem(.separator())
         menu.addItem(
-            withTitle: "Quit Air", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
+            withTitle: tr("Quit Air"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
         )
         .target = NSApp
     }
@@ -208,26 +218,30 @@ import SwiftUI
         let bar = NSMenu()
         let app = NSMenu(title: "Air")
         app.addItem(
-            withTitle: "About Air", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
+            withTitle: tr("About Air"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: "Open Air", action: #selector(openItem(_:)), keyEquivalent: "n").target = self
-        app.addItem(withTitle: "Settings…", action: #selector(configure), keyEquivalent: ",").target = self
+        app.addItem(withTitle: tr("Open Air"), action: #selector(openItem(_:)), keyEquivalent: "n").target =
+            self
+        app.addItem(withTitle: tr("Settings…"), action: #selector(configure), keyEquivalent: ",").target =
+            self
         app.addItem(.separator())
-        app.addItem(withTitle: "Hide Air", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: "Quit Air", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: tr("Hide Air"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        app.addItem(
+            withTitle: tr("Quit Air"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        let edit = NSMenu(title: tr("Edit"))
+        edit.addItem(withTitle: tr("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: tr("Redo"), action: Selector(("redo:")), keyEquivalent: "Z")
         edit.addItem(.separator())
-        edit.addItem(withTitle: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        edit.addItem(withTitle: tr("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: tr("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: tr("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: tr("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
-        let window = NSMenu(title: "Window")
-        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        let window = NSMenu(title: tr("Window"))
+        window.addItem(
+            withTitle: tr("Close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         bar.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = window
         NSApp.mainMenu = bar
     }
@@ -257,7 +271,7 @@ import SwiftUI
             window.minSize = NSSize(width: 680, height: 440)
             window.hidesOnDeactivate = false
             window.isReleasedWhenClosed = false
-            window.title = "Air Settings"
+            window.title = tr("Air Settings")
             let content = NSHostingView(rootView: SettingsView(preferences: preferences))
             content.sizingOptions = []
             window.contentView = content

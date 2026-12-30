@@ -4,11 +4,11 @@ import SwiftUI
 @MainActor
 final class ShortcutSetupWindow: NSPanel {
     init(preferences: Preferences, finish: @escaping () -> Void) {
-        let size = NSSize(width: 480, height: 564)
+        let size = NSSize(width: 510, height: 568)
         super.init(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-        title = "Welcome to Air"
+        title = tr("Welcome to Air")
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         isMovableByWindowBackground = true
@@ -43,14 +43,43 @@ private struct ShortcutSetup: View {
     }
 
     var body: some View {
+        VStack(spacing: 14) {
+            ScrollView {
+                options.padding(.horizontal, 26)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+
+            HStack {
+                Button(tr("Skip Shortcut")) { complete(nil) }
+                    .buttonStyle(.glass)
+                    .help(tr("Open Air from the menu bar or Dock. Add a shortcut later in Settings."))
+                Spacer()
+                Button(tr("Continue")) { complete(proposed) }
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(reserved || rejected)
+            }
+            .controlSize(.large)
+            .padding(.horizontal, 26)
+        }
+        .padding(.top, 14)
+        .padding(.bottom, 22)
+        .onAppear { checkSystem() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
+            _ in
+            checkSystem()
+        }
+    }
+
+    private var options: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable().frame(width: 68, height: 68)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Welcome to Air").font(.title.weight(.bold))
-                    Text("Choose a shortcut and set your preferences.")
+                    Text(tr("Welcome to Air")).font(.title.weight(.bold))
+                    Text(tr("Choose a shortcut and set your preferences."))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -61,23 +90,24 @@ private struct ShortcutSetup: View {
                     .font(.title2)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Open Air").fontWeight(.medium)
-                    Text("Click the shortcut to change it.")
+                    Text(tr("Open Air")).fontWeight(.medium)
+                    Text(tr("Click the shortcut to change it."))
+                        .fixedSize(horizontal: false, vertical: true)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
-                Spacer()
+                Spacer(minLength: 0)
                 CaptureButton(
-                    label: "Open Air", shortcut: proposed, manager: preferences.keys,
+                    label: tr("Open Air"), shortcut: proposed, manager: preferences.keys,
                     begin: {}, commit: record
                 )
                 .frame(width: 124, height: 30)
-                .help("Press a new shortcut. Esc cancels.")
+                .help(tr("Press a new shortcut. Esc cancels."))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
             .glassEffect(.regular, in: .rect(cornerRadius: 16))
-            .padding(.top, 16)
+            .padding(.top, 12)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -89,16 +119,11 @@ private struct ShortcutSetup: View {
                         .foregroundStyle(problem != nil || reserved ? Color.primary : .secondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(
-                            problem != nil || reserved ? "Shortcut unavailable. " + message : message)
+                            problem != nil || reserved ? tr("Shortcut unavailable. %@", message) : message)
                 }
-                HStack(spacing: 16) {
-                    let other = proposed == .commandSpace ? Hotkey.optionSpace : .commandSpace
-                    Button("Choose \(other.displayString)") { choose(other) }
-                    if rejected {
-                        Button("Keep \(proposed.displayString)") { choose(proposed) }
-                    } else if proposed == .commandSpace || reserved {
-                        Button("Keyboard Settings…", action: keyboardSettings)
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) { alternatives }
+                    VStack(alignment: .leading, spacing: 6) { alternatives }
                 }
                 .buttonStyle(.link)
             }
@@ -107,9 +132,9 @@ private struct ShortcutSetup: View {
             .padding(.horizontal, 4)
             .padding(.top, 12)
 
-            VStack(alignment: .leading, spacing: 11) {
+            VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    option("Save clipboard history", isOn: $saveHistory)
+                    option(tr("Save clipboard history"), isOn: $saveHistory)
                         .disabled(preferences.history == nil)
                     Text(historySummary)
                 }
@@ -117,41 +142,31 @@ private struct ShortcutSetup: View {
                 Divider()
                 DirectPaste(enabled: $directPaste)
                 Divider()
-                option("Open at login", isOn: $atLogin)
+                option(tr("Open at login"), isOn: $atLogin)
             }
             .foregroundStyle(.secondary)
             .font(.callout)
             .padding(.horizontal, 16)
             .padding(.vertical, 13)
             .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 16))
-            .padding(.top, 18)
-
-            Spacer(minLength: 14)
-            HStack {
-                Button("Skip Shortcut") { complete(nil) }
-                    .buttonStyle(.glass)
-                    .help("Open Air from the menu bar or Dock. Add a shortcut later in Settings.")
-                Spacer()
-                Button("Continue") { complete(proposed) }
-                    .buttonStyle(.glassProminent)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(reserved || rejected)
-            }
-            .controlSize(.large)
+            .padding(.top, 14)
         }
-        .padding(.horizontal, 26)
-        .padding(.top, 14)
-        .padding(.bottom, 22)
-        .onAppear { checkSystem() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
-            _ in
-            checkSystem()
+    }
+
+    @ViewBuilder private var alternatives: some View {
+        let other = proposed == .commandSpace ? Hotkey.optionSpace : .commandSpace
+        Button(tr("Choose %@", other.displayString)) { choose(other) }
+        if rejected {
+            Button(tr("Keep %@", proposed.displayString)) { choose(proposed) }
+        } else if proposed == .commandSpace || reserved {
+            Button(tr("Keyboard Settings…"), action: keyboardSettings)
         }
     }
 
     private func option(_ label: String, isOn: Binding<Bool>) -> some View {
         HStack {
             Text(label).font(.body).foregroundStyle(Color.primary)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Toggle(label, isOn: isOn)
                 .labelsHidden()
@@ -162,32 +177,34 @@ private struct ShortcutSetup: View {
 
     private var historySummary: String {
         guard let history = preferences.history else {
-            return "Clipboard storage is unavailable. Check Air Settings after setup."
+            return tr("Clipboard storage is unavailable. Check Air Settings after setup.")
         }
-        if !saveHistory { return "Air won’t save new copies." }
-        if history.isPaused { return "Recording is paused. Resume from the menu bar." }
+        if !saveHistory { return tr("Air won’t save new copies.") }
+        if history.isPaused { return tr("Recording is paused. Resume from the menu bar.") }
         if ClipboardEntry.Kind.allCases.allSatisfy({ history.captures($0) }),
             history.retentionDays(for: .text) == 30,
             history.retentionDays(for: .image) == 7,
             history.retentionDays(for: .files) == 7
         {
-            return "On this Mac · Text 30 days · Images and file links 7 days"
+            return tr("On this Mac · Text 30 days · Images and file links 7 days")
         }
-        return "Air uses your saved content types and retention settings on this Mac."
+        return tr("Air uses your saved content types and retention settings on this Mac.")
     }
 
     private var message: String {
         if let problem { return problem }
         if proposed == .commandSpace {
             if reserved {
-                return
-                    "macOS uses ⌘Space. Choose another shortcut or turn off Show Spotlight search in Keyboard Shortcuts → Spotlight."
+                return tr(
+                    "macOS uses %@. Choose another shortcut or turn off Show Spotlight search in Keyboard Shortcuts → Spotlight.",
+                    proposed.displayString)
             }
-            return
-                "Spotlight uses ⌘Space by default. Choose a different shortcut if you want to keep it for Spotlight."
+            return tr(
+                "Spotlight uses %@ by default. Choose a different shortcut if you want to keep it for Spotlight.",
+                proposed.displayString)
         }
         if reserved { return HotkeyError.reserved.localizedDescription }
-        return "Add more shortcuts in Air Settings → Shortcuts."
+        return tr("Add more shortcuts in Air Settings → Shortcuts.")
     }
 
     private func checkSystem() {
@@ -197,7 +214,7 @@ private struct ShortcutSetup: View {
     private func record(_ key: Hotkey?) {
         rejected = true
         guard let key else {
-            problem = "Choose Skip Shortcut to continue without a shortcut."
+            problem = tr("Choose Skip Shortcut to continue without a shortcut.")
             return
         }
         guard key.isValid else {
@@ -234,6 +251,6 @@ private struct ShortcutSetup: View {
     private func keyboardSettings() {
         let pane = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"
         if let url = URL(string: pane), NSWorkspace.shared.open(url) { return }
-        problem = "Open System Settings → Keyboard → Keyboard Shortcuts to change the system shortcut."
+        problem = tr("Open System Settings → Keyboard → Keyboard Shortcuts to change the system shortcut.")
     }
 }

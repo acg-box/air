@@ -39,13 +39,13 @@ final class ClipboardHistory {
     private(set) var count = 0
     private(set) var prefersBackgroundSearch = false
     private(set) var accessBehavior: NSPasteboard.AccessBehavior = .default
-    private var issue: String?
+    private var issue: ClipboardError?
 
     var statusMessage: String? {
         if isRunning, !isPaused, accessBehavior == .ask || accessBehavior == .alwaysDeny {
-            return "In System Settings, set Air’s pasteboard access to Always Allow."
+            return tr("In System Settings, set Air’s pasteboard access to Always Allow.")
         }
-        return issue
+        return issue?.localizedDescription
     }
 
     var isPaused: Bool {
@@ -228,9 +228,9 @@ final class ClipboardHistory {
     }
 
     private func report(_ error: Error) {
-        let message = (error as? ClipboardError ?? .storage).localizedDescription
-        guard issue != message else { return }
-        issue = message
+        let problem = error as? ClipboardError ?? .storage
+        guard issue != problem else { return }
+        issue = problem
         onChange?()
     }
 

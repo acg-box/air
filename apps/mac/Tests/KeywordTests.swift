@@ -2,6 +2,7 @@ import AppKit
 
 extension NativeTests {
     @MainActor static func testKeywords() throws {
+        testKeywordStorage()
         let storage = MemoryDefaults()
         let directory = URL.temporaryDirectory.appending(path: "AirKeywords-\(UUID())")
         let board = NSPasteboard.withUniqueName()
@@ -21,74 +22,88 @@ extension NativeTests {
         let defaults = CommandKeywords.defaults
         precondition(Set(defaults.table.keys) == Set(preferences.keywordActions.map(\.id)))
         precondition(preferences.keywords == defaults && defaults.prefix(for: "search").isEmpty)
-        precondition(defaults.prefix(for: "df") == "df " && defaults.prefix(for: "=") == "=")
-        for (id, scope) in [
-            ("df", "dictionary"), ("clip", "clipboard"), ("in", "input"), ("out", "output"),
-            ("audio", "audio"), ("open", "files"), ("find", "reveal"), ("axe", "processes"),
-            ("quit", "applications"), ("ts", "timestamp"), ("google", "google"), ("ip", "ip"),
-            ("sp", "spelling"),
+        precondition(defaults.prefix(for: "df") == "define " && defaults.prefix(for: "=") == "=")
+        precondition(defaults["sp"] == "spell" && defaults["ts"] == "timestamp")
+        precondition(defaults["clip"] == "clip" && defaults["google"] == "google")
+        precondition(defaults["emptyTrash"] == "empty" && defaults["search"].isEmpty)
+        let short = Query.parse("df")
+        precondition(short.scope == "all" && short.matches.contains("df"))
+        precondition(Query.parse("df apple").scope == "dictionary")
+        precondition(Query.parse("查词 apple").scope != "dictionary")
+        precondition(Query.parse("em").matches.contains("emptyTrash"))
+
+        for (id, scope, key) in [
+            ("df", "dictionary", "lookup"), ("clip", "clipboard", "shelf"),
+            ("in", "input", "studio_mic"), ("out", "output", "speaker-2"),
+            ("audio", "audio", "sound"), ("open", "files", "launch"),
+            ("find", "reveal", "reveal"), ("axe", "processes", "stop"),
+            ("quit", "applications", "close"), ("ts", "timestamp", "epoch"),
+            ("google", "google", "web"), ("ip", "ip", "network"), ("sp", "spelling", "correct"),
         ] {
-            for word in defaults[id] {
-                precondition(Query.parse(word + " air").scope == scope, word)
-            }
-            let key = "zz" + id
-            try preferences.setKeywords([key, key.uppercased(), "新" + id], for: id)
+            precondition(Query.parse(defaults[id] + " air").scope == scope, id)
+            try preferences.setKeyword(" \(key.uppercased())\n", for: id)
             let prefix = preferences.keywords.prefix(for: id)
-            precondition(prefix == key + " " && preferences.keywords[id].count == 2)
+            precondition(prefix == key + " " && preferences.keywords[id] == key)
             precondition(Query.parse(prefix).scope == scope)
-            let custom = Query.parse("新" + id + " 空气")
+            let custom = Query.parse(key + " 空气")
             precondition(custom.scope == scope && custom.term == "空气")
-            for word in defaults[id] { precondition(Query.parse(word + " air").scope != scope) }
         }
+        precondition(Query.parse("define air").scope != "dictionary")
         let commands = launcher.commands
         let lookup = commands.results(for: .parse("swift")).first { $0.id == "dictionary" }
-        guard case .input("zzdf swift ")? = lookup?.action else {
+        guard case .input("lookup swift ")? = lookup?.action else {
             preconditionFailure("Old dictionary prefix")
         }
-        guard case .input("zzclip ")? = commands.results(for: .parse("")).first?.action else {
+        guard case .input("shelf ")? = commands.results(for: .parse("")).first?.action else {
             preconditionFailure("Old launcher prefix")
         }
         precondition(commands.results(for: .parse("keywords")).first?.id == "keywords")
-        try preferences.setKeywords(["calc"], for: "=")
+        try preferences.setKeyword("calc", for: "=")
         precondition(Query.parse("calc 6*7").value == "42" && Query.parse("=6*7").value == "42")
         precondition(preferences.keywords.prefix(for: "=") == "calc ")
-        try preferences.setKeywords([], for: "=")
+        try preferences.setKeyword(" = ", for: "=")
         precondition(preferences.keywords.prefix(for: "=") == "=")
 
         let previous = preferences.keywords
-        for words in [[], [""], ["a b"], ["zzIN"], ["x，y"], ["="], ["~"], ["'a"], ["/"], ["123"]] {
+        for word in [
+            "", "  ", "a b", "a,b", "x，y", "x、y", "STUDIO_MIC", "=", "查词", "eé", "K", "/",
+            "123", "_abc", "-abc", "a.b", "abc\0", String(repeating: "a", count: 33),
+        ] {
             do {
-                try preferences.setKeywords(words, for: "df")
+                try preferences.setKeyword(word, for: "df")
                 preconditionFailure("Invalid keywords must leave settings intact")
             } catch let failure as MacActionFailure {
-                if words == ["zzIN"] { precondition(failure.message.contains("Audio Input")) }
+                if word == "STUDIO_MIC",
+                    let owner = preferences.keywordActions.first(where: { $0.id == "in" })
+                {
+                    precondition(failure.message.contains(owner.title))
+                }
             }
-            precondition(preferences.keywords == previous && Query.parse("zzdf air").scope == "dictionary")
+            precondition(preferences.keywords == previous && Query.parse("lookup air").scope == "dictionary")
         }
-        try preferences.setKeywords(["lookup"], for: "df")
-        try preferences.setKeywords(["df"], for: "in")
+        try preferences.setKeyword(String(repeating: "a", count: 32), for: "df")
+        try preferences.setKeyword("df", for: "in")
         let owners = preferences.keywordActions.filter {
-            ShortcutFilter(text: "df").matches($0, shortcut: nil, keywords: preferences.keywords[$0.id])
+            ShortcutFilter(text: "df").matches($0, shortcut: nil, keyword: preferences.keywords[$0.id])
         }
-        precondition(owners.map(\.id) == ["in"])
-        try preferences.setKeywords(["zzz"], for: "sleep")
-        precondition(!SystemAction.sleep.isExplicit("sleep", keywords: preferences.keywords))
-        try preferences.setKeywords(["empty.test"], for: "emptyTrash")
-        precondition(commands.results(for: .parse("empty.test")).first?.id == "emptyTrash")
-        try preferences.setKeywords(["em"], for: "emptyTrash")
+        precondition(owners.contains { $0.id == "in" })
+        try preferences.setKeyword("zzz", for: "sleep")
+        precondition(!SystemAction.sleep.isExplicit("zzz", keywords: preferences.keywords))
+        try preferences.setKeyword("empty-test", for: "emptyTrash")
+        precondition(commands.results(for: .parse("empty-test")).first?.id == "emptyTrash")
+        try preferences.setKeyword("em", for: "emptyTrash")
         let restored = CommandKeywords(defaults: storage)
-        precondition(restored == preferences.keywords && restored["in"] == ["df"])
+        precondition(restored == preferences.keywords && restored["in"] == "df")
         precondition(Query.parse("df studio").scope == "input")
         precondition(Query.parse("em").matches.first == "emptyTrash")
         precondition(!SystemAction.sleep.isExplicit("lock") && !SystemAction.lockScreen.isExplicit("sl"))
-        precondition(SystemAction.lockScreen.isExplicit("Lock Screen") && SystemAction.sleep.isExplicit("休眠"))
+        precondition(SystemAction.lockScreen.isExplicit(SystemAction.lockScreen.description.0))
+        precondition(SystemAction.sleep.isExplicit("sleep"))
         launcher.shown = true
         launcher.enter("em")
         launcher.execute(.run)
         precondition(launcher.confirmation?.item.id == "emptyTrash")
         launcher.execute(.cancel)
-        try preferences.setKeywords([], for: "emptyTrash")
-        precondition(CommandKeywords(defaults: storage)["emptyTrash"].isEmpty)
         launcher.enter("1+1")
         launcher.confirmEmptyTrash()
         precondition(launcher.confirmation?.item.id == "emptyTrash")
@@ -96,6 +111,46 @@ extension NativeTests {
         precondition(launcher.confirmation == nil)
         preferences.resetKeywords()
         precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
+        precondition(storage.object(forKey: "command.keywords") == nil)
         precondition(Query.parse("df air").scope == "dictionary")
+    }
+
+    private static func testKeywordStorage() {
+        let storage = MemoryDefaults()
+        let key = "command.keywords"
+        let old = [
+            "df": ["查词", "bad.word", " LookUp ", "dict"], "in": ["out"], "out": ["IN"],
+            "clip": ["剪贴板"], "emptyTrash": [], "removed": ["ghost"],
+        ]
+        storage.set(old, forKey: key)
+        let migrated = CommandKeywords(defaults: storage)
+        precondition(migrated["df"] == "lookup" && migrated["clip"] == "clip")
+        precondition(migrated["in"] == "out" && migrated["out"] == "in")
+        precondition(migrated["emptyTrash"] == "empty" && migrated["removed"].isEmpty)
+        let delta = storage.object(forKey: key) as? [String: String]
+        precondition(delta == ["df": "lookup", "in": "out", "out": "in"])
+        precondition(CommandKeywords(defaults: storage) == migrated)
+
+        // Build 10 allowed users to release a default and assign it to a different command.
+        let moved = [
+            "lockScreen": [], "in": ["lock"], "df": ["lookup"], "audio": ["lock2"],
+            "clip": ["剪贴板"], "out": ["clip"],
+        ]
+        storage.set(moved, forKey: key)
+        let recovered = CommandKeywords(defaults: storage)
+        precondition(recovered["in"] == "lock" && recovered["lockScreen"] == "lock3")
+        precondition(recovered["audio"] == "lock2" && recovered["df"] == "lookup")
+        precondition(recovered["out"] == "clip" && recovered["clip"] == "clip2")
+        precondition(Set(recovered.table.values).count == CommandKeywords.defaults.table.count)
+        precondition(storage.object(forKey: key) is [String: String])
+        precondition(CommandKeywords(defaults: storage) == recovered)
+
+        // Recover atomically. Preserve the original data if two edits claim the same keyword.
+        let conflict = ["df": ["dictionary"], "in": ["out"]]
+        storage.set(conflict, forKey: key)
+        precondition(CommandKeywords(defaults: storage) == .defaults)
+        precondition(storage.object(forKey: key) as? [String: [String]] == conflict)
+        storage.set(["df": "lookup", "in": "out"], forKey: key)
+        precondition(CommandKeywords(defaults: storage) == .defaults)
     }
 }

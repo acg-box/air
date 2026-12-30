@@ -1,9 +1,15 @@
 import Foundation
 
-enum ShortcutScope: String, CaseIterable {
-    case all = "All"
-    case assigned = "Assigned"
-    case unassigned = "Unassigned"
+enum ShortcutScope: CaseIterable {
+    case all, assigned, unassigned
+
+    var title: String {
+        switch self {
+        case .all: tr("All")
+        case .assigned: tr("Assigned")
+        case .unassigned: tr("Unassigned")
+        }
+    }
 }
 
 struct ShortcutFilter: Equatable {
@@ -11,18 +17,19 @@ struct ShortcutFilter: Equatable {
     var key: Hotkey?
     var scope: ShortcutScope = .all
 
-    @MainActor func matches(_ action: ShortcutAction, shortcut: Hotkey?, keywords: [String]? = nil) -> Bool {
+    @MainActor func matches(_ action: ShortcutAction, shortcut: Hotkey?, keyword: String? = nil) -> Bool {
         if scope == .assigned && shortcut == nil { return false }
         if scope == .unassigned && shortcut != nil { return false }
         // A recorded combination must match the physical key even across input languages.
         if let key { return key == shortcut }
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty { return true }
-        let names =
-            ([action.title, action.launcherTitle] + action.synonyms
-            + (keywords ?? CommandKeywords.defaults[action.id]))
-            .joined(separator: " ")
-        if query.split(whereSeparator: \.isWhitespace).allSatisfy({ names.localizedStandardContains($0) }) {
+        let word = (keyword ?? CommandKeywords.defaults[action.id]).lowercased()
+        let titles = [action.title, action.englishTitle, action.launcherTitle, action.englishLauncherTitle]
+        let names = (titles + action.synonyms + [word]).joined(separator: " ")
+        if query.split(whereSeparator: \.isWhitespace).allSatisfy({
+            names.localizedStandardContains($0) || Self.isAbbreviation($0, of: word)
+        }) {
             return true
         }
         guard let shortcut else { return false }
@@ -33,10 +40,18 @@ struct ShortcutFilter: Equatable {
         return !requested.isEmpty && requested.isSubset(of: actual)
     }
 
+    // Match df in define. Only abbreviate the current keyword, so a renamed command loses its shorthand.
+    private static func isAbbreviation(_ token: Substring, of keyword: String) -> Bool {
+        var remaining = token.lowercased()[...]
+        guard remaining.count >= 2, remaining.first == keyword.first else { return false }
+        for letter in keyword where remaining.first == letter { remaining.removeFirst() }
+        return remaining.isEmpty
+    }
+
     private static let modifiers: Set<String> = ["⌘", "⌃", "⌥", "⇧"]
     private static let names = [
         "cmd": "⌘", "command": "⌘", "control": "⌃", "ctrl": "⌃", "option": "⌥", "opt": "⌥",
-        "alt": "⌥", "shift": "⇧", "spacebar": "space", "空格": "space", "␣": "space",
+        "alt": "⌥", "shift": "⇧", "spacebar": "space", "␣": "space",
         "return": "↩", "enter": "↩", "tab": "⇥", "esc": "⎋", "escape": "⎋",
         "delete": "⌫", "backspace": "⌫", "forwarddelete": "⌦", "fwddelete": "⌦",
         "home": "↖", "end": "↘", "pageup": "⇞", "pgup": "⇞", "pagedown": "⇟", "pgdn": "⇟",
@@ -68,39 +83,44 @@ struct ShortcutFilter: Equatable {
 }
 
 extension ShortcutAction {
-    var launcherTitle: String {
+    var englishLauncherTitle: String {
         switch id {
         case "df": "Define a Word"
         case "sp": "Check Spelling"
         case "=": "Calculate"
         case "open": "Search Files"
+        default: SystemAction(rawValue: id)?.englishTitle ?? englishTitle
+        }
+    }
+
+    var launcherTitle: String {
+        switch id {
+        case "df": tr("Define a Word")
+        case "sp": tr("Check Spelling")
+        case "=": tr("Calculate")
+        case "open": tr("Search Files")
         default: SystemAction(rawValue: id)?.description.0 ?? title
         }
     }
 
     var synonyms: [String] {
-        let aliases = CommandKeywords.defaults[id]
-        return searchAliases.filter { !aliases.contains($0) }
-    }
-
-    private var searchAliases: [String] {
-        switch id {
-        case "search": ["launcher", "启动器", "呼出"]
-        case "clip": ["clipboard", "history", "paste", "剪贴板", "剪切板", "粘贴"]
-        case "in": ["microphone", "mic", "sound input", "麦克风", "输入"]
-        case "out": ["speakers", "sound output", "耳机", "输出"]
-        case "audio": ["sound", "音频", "设备"]
-        case "axe": ["kill", "processes", "force quit", "结束进程", "杀进程"]
-        case "quit": ["running apps", "退出应用"]
-        case "df": ["dictionary", "define", "查词", "词典", "字典"]
-        case "sp": ["spell", "check spelling", "拼写"]
-        case "=": ["calculator", "math", "计算器"]
-        case "open": ["files", "文件"]
-        case "find": ["reveal", "show in finder", "访达", "显示文件"]
-        case "google": ["web search", "网页搜索", "谷歌"]
-        case "ts": ["timestamp", "unix", "时间戳"]
-        case "ip": ["address", "network", "ip地址"]
-        default: SystemAction(rawValue: id)?.description.2 ?? []
-        }
+        let terms =
+            switch id {
+            case "search": ["launcher"]
+            case "clip": ["paste"]
+            case "in": ["microphone", "sound input"]
+            case "out": ["speakers", "sound output"]
+            case "audio": ["sound"]
+            case "axe": ["processes", "force quit"]
+            case "quit": ["running apps"]
+            case "=": ["math"]
+            case "find": ["show in finder"]
+            case "google": ["web search"]
+            case "ts": ["unix"]
+            case "ip": ["network"]
+            default: SystemAction(rawValue: id)?.description.2 ?? []
+            }
+        let keyword = CommandKeywords.defaults[id]
+        return terms.filter { $0.caseInsensitiveCompare(keyword) != .orderedSame }
     }
 }

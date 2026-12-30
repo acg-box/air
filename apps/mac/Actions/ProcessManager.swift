@@ -97,7 +97,7 @@ enum ProcessManager {
         guard let signal = signal(isApplication: entry.isApplication, force: force) else {
             try revalidate(entry)
             guard entry.application?.terminate() == true else {
-                throw MacActionFailure("macOS refused the quit request for \(entry.name).")
+                throw MacActionFailure(tr("macOS refused the quit request for %@.", entry.name))
             }
             return
         }
@@ -110,10 +110,12 @@ enum ProcessManager {
         guard status != 0 else { return }
         let code = status < 0 ? errno : status
         if code == ESRCH { throw stale }
-        throw MacActionFailure("macOS refused to stop \(entry.name) (\(code)).")
+        throw MacActionFailure(tr("macOS refused to stop %@ (%@).", entry.name, String(code)))
     }
 
-    private static let stale = MacActionFailure("The process changed or quit. Refresh the list.")
+    private static var stale: MacActionFailure {
+        MacActionFailure(tr("The process changed or quit. Refresh the list."))
+    }
 
     private static func revalidate(_ entry: ProcessEntry) throws {
         guard let current = read(entry.pid, application: nil),
@@ -125,7 +127,7 @@ enum ProcessManager {
         var port = mach_port_name_t()
         guard task_name_for_pid(mach_task_self_, pid, &port) == KERN_SUCCESS else {
             if read(pid, application: nil) == nil { throw stale }
-            throw MacActionFailure("macOS denied access to this process. Try Activity Monitor.")
+            throw MacActionFailure(tr("macOS denied access to this process. Try Activity Monitor."))
         }
         defer { mach_port_deallocate(mach_task_self_, port) }
 

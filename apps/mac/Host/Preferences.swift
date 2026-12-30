@@ -17,7 +17,8 @@ enum SettingsTab: CaseIterable, Hashable {
 
 struct ShortcutAction: Identifiable {
     let id: String
-    let title: String
+    let englishTitle: String
+    var title: String { tr(englishTitle) }
     let symbol: String
     let initial: Hotkey?
 
@@ -28,7 +29,7 @@ struct ShortcutAction: Identifiable {
 
     init(_ id: String, _ title: String, _ symbol: String, _ initial: Hotkey? = nil) {
         self.id = id
-        self.title = title
+        self.englishTitle = title
         self.symbol = symbol
         self.initial = initial
     }
@@ -71,16 +72,28 @@ final class Preferences {
         didSet { if settingsTab != .shortcuts { shortcutFilter = ShortcutFilter() } }
     }
     var shortcutFilter = ShortcutFilter()
-    var settingsMessage: String?
-    var conflicts = [String: String]()
+    var settingsIssue: SettingsIssue?
+    var settingsMessage: String? { settingsIssue?.message }
+    var conflicts = [String: Error]()
     @ObservationIgnored var onReset: (() -> Void)?
     @ObservationIgnored var onUpdate: (() -> Void)?
+    @ObservationIgnored var onLanguageChange: (() -> Void)?
     @ObservationIgnored var onMenuBarChange: (() -> Void)?
     private var shortcuts: [String: Hotkey] = [:]
     private(set) var keywords: CommandKeywords
 
-    func setKeywords(_ words: [String], for id: String) throws {
-        let next = try keywords.replacing(id, with: words, actions: keywordActions)
+    var language: InterfaceLanguage {
+        didSet {
+            guard language != oldValue else { return }
+            language.save(to: defaults)
+            AirL10n.select(language)
+            onUpdate?()
+            onLanguageChange?()
+        }
+    }
+
+    func setKeyword(_ word: String, for id: String) throws {
+        let next = try keywords.replacing(id, with: word, actions: keywordActions)
         guard next != keywords else { return }
         keywords = next
         keywords.save(to: defaults)
@@ -143,8 +156,7 @@ final class Preferences {
             do {
                 if newValue { try loginItem.register() } else { try loginItem.unregister() }
             } catch {
-                settingsMessage =
-                    "Couldn’t change login items. Move Air to Applications and try again. \(error.localizedDescription)"
+                settingsIssue = .login(error)
             }
             refreshLoginStatus()
         }
@@ -169,13 +181,14 @@ final class Preferences {
     ) {
         self.keys = keys
         self.defaults = defaults
+        language = InterfaceLanguage(defaults: defaults)
         self.pasteboard = pasteboard
         audio = AudioController(defaults: defaults, routing: routing)
         do {
             history = try ClipboardHistory(directory: directory, defaults: defaults, pasteboard: pasteboard)
         } catch {
             history = nil
-            settingsMessage = "Can’t open clipboard history. \(error.localizedDescription)"
+            settingsIssue = .clipboard(error)
         }
         let savedHistory = defaults.object(forKey: "clipboard.enabled") as? Bool
         let newProfile = defaults.data(forKey: "shortcuts") == nil
@@ -215,7 +228,7 @@ final class Preferences {
         conflicts = [:]
         for action in actions {
             do { try keys.set(shortcuts[action.id], for: action.id) } catch {
-                conflicts[action.id] = error.localizedDescription
+                conflicts[action.id] = error
             }
         }
         onUpdate?()
@@ -245,13 +258,12 @@ final class Preferences {
         do {
             try keys.replaceAll(with: preset, for: launch.id)
         } catch {
-            settingsMessage =
-                "Shortcuts unchanged. Couldn’t use \(preset.displayString). \(error.localizedDescription)"
+            settingsIssue = .reset(preset, error)
             return
         }
         shortcuts = [launch.id: preset]
         conflicts.removeAll()
-        settingsMessage = nil
+        settingsIssue = nil
         save()
         onUpdate?()
     }

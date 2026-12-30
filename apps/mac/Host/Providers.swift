@@ -9,17 +9,19 @@ extension ResultItem {
                 return devices.filter {
                     query.term.isEmpty || $0.name.localizedStandardContains(query.term)
                 }.map { device in
-                    let label = direction == .input ? "Input" : "Output"
-                    let current = device.isCurrent ? "Current \(label.lowercased())" : label
+                    let label = direction == .input ? tr("Input") : tr("Output")
+                    let current =
+                        device.isCurrent
+                        ? (direction == .input ? tr("Current input") : tr("Current output")) : label
                     let mode: String
                     if !device.isConnected {
-                        mode = "Disconnected"
+                        mode = tr("Disconnected")
                     } else if let activePin, device.id != activePin.id {
-                        mode = "\(current) · Use & Pin First"
+                        mode = tr("%@ · Use & Pin First", current)
                     } else {
                         mode = current
                     }
-                    let pin = device.priority.map { "Pinned · \($0)" } ?? ""
+                    let pin = device.priority.map { tr("Pinned · %@", String($0)) } ?? ""
                     return ResultItem(
                         id: direction.rawValue + device.id, title: device.name, detail: mode,
                         badge: pin, icon: .symbol(device.symbol),
@@ -49,8 +51,8 @@ extension ResultItem {
         if appsOnly && matching.isEmpty {
             return [
                 .note(
-                    "No matching app is running",
-                    "Use Quit a Process to include background processes.", symbol: "app.dashed")
+                    tr("No matching app is running"),
+                    tr("Use Quit a Process to include background processes."), symbol: "app.dashed")
             ]
         }
         return matching.map { item in
@@ -59,7 +61,8 @@ extension ResultItem {
                 fromByteCount: Int64(clamping: item.memoryBytes), countStyle: .memory)
             return ResultItem(
                 id: item.id, title: item.name,
-                detail: item.isForegroundApp ? "PID \(item.pid)" : "Background process · PID \(item.pid)",
+                detail: item.isForegroundApp
+                    ? tr("PID %@", String(item.pid)) : tr("Background process · PID %@", String(item.pid)),
                 badge: memory, icon: icon, action: .process(item))
         }
     }
@@ -69,33 +72,35 @@ extension ResultItem {
     ) -> [ResultItem] {
         guard let history = preferences.history else {
             return [
-                .note("Clipboard history is unavailable", preferences.settingsMessage ?? "Open Air Settings.")
+                .note(
+                    tr("Clipboard history is unavailable"),
+                    preferences.settingsMessage ?? tr("Open Air Settings."))
             ]
         }
         var items = [ResultItem]()
         if !preferences.clipboardEnabled {
             items.append(
                 ResultItem(
-                    id: "enable", title: "Turn On Clipboard History",
+                    id: "enable", title: tr("Turn On Clipboard History"),
                     detail:
-                        "Save new copies on this Mac. Choose content types and retention in Settings.",
+                        tr("Save new copies on this Mac. Choose content types and retention in Settings."),
                     icon: .symbol("clipboard"), action: .enableHistory))
         } else if history.isPaused {
             items.append(
                 ResultItem(
-                    id: "resume", title: "Resume Clipboard History",
-                    detail: "Air isn’t saving new copies.", icon: .symbol("play"),
+                    id: "resume", title: tr("Resume Clipboard History"),
+                    detail: tr("Air isn’t saving new copies."), icon: .symbol("play"),
                     action: .resumeHistory))
         } else if !history.hasEnabledTypes {
             items.append(
                 ResultItem(
-                    id: "types", title: "Choose Clipboard Content",
-                    detail: "Turn on text, images or file links to save new items.",
+                    id: "types", title: tr("Choose Clipboard Content"),
+                    detail: tr("Turn on text, images or file links to save new items."),
                     icon: .symbol("clipboard"), action: .settings(.clipboard)))
         } else if let error = history.statusMessage {
             items.append(
                 ResultItem(
-                    id: "access", title: "Clipboard Settings", detail: error,
+                    id: "access", title: tr("Clipboard Settings"), detail: error,
                     icon: .symbol("exclamationmark.triangle"), action: .settings(.clipboard)))
         }
         let entries = supplied ?? history.search(term, limit: limit + 1)
@@ -108,27 +113,29 @@ extension ResultItem {
                 }
             return ResultItem(
                 id: "clip.\(entry.id)", title: entry.title, detail: entry.subtitle,
-                badge: entry.isPinned ? "Pinned" : "", icon: .symbol(name),
+                badge: entry.isPinned ? tr("Pinned") : "", icon: .symbol(name),
                 action: .clip(entry), preview: entry.text)
         }
         if entries.count > limit {
             items.append(
                 ResultItem(
-                    id: "more", title: "Show More History", icon: .symbol("ellipsis"),
+                    id: "more", title: tr("Show More History"), icon: .symbol("ellipsis"),
                     action: .moreHistory))
         }
         if items.isEmpty && history.count == 0 {
             let examples = ClipboardEntry.Kind.allCases.compactMap { kind -> String? in
                 guard history.captures(kind) else { return nil }
                 return switch kind {
-                case .text: "text"
-                case .image: "an image"
-                case .files: "a file"
+                case .text: tr("text")
+                case .image: tr("an image")
+                case .files: tr("a file")
                 }
             }
-            let content = examples.formatted(.list(type: .or).locale(Locale(identifier: "en")))
+            let content = examples.formatted(.list(type: .or).locale(AirL10n.locale))
             items.append(
-                .note("No copies yet", "Copy \(content) in another app to see it here.", symbol: "clipboard"))
+                .note(
+                    tr("No copies yet"), tr("Copy %@ in another app to see it here.", content),
+                    symbol: "clipboard"))
         }
         return items
     }
@@ -144,14 +151,18 @@ extension ResultItem {
         } else {
             return [
                 .note(
-                    "Enter a Unix timestamp or ISO date",
-                    "Use seconds, milliseconds or 2026-01-01T00:00:00Z.", symbol: "clock")
+                    tr("Enter a Unix timestamp or ISO date"),
+                    tr("Use seconds, milliseconds or 2026-01-01T00:00:00Z."), symbol: "clock")
             ]
         }
         let values = [
-            (date.formatted(date: .abbreviated, time: .standard), "Local time"),
-            (String(Int64(floor(date.timeIntervalSince1970))), "Unix seconds"),
-            (String(Int64((date.timeIntervalSince1970 * 1_000).rounded())), "Unix milliseconds"),
+            (
+                date.formatted(
+                    .dateTime.locale(AirL10n.locale).year().month().day().hour().minute().second()),
+                tr("Local time")
+            ),
+            (String(Int64(floor(date.timeIntervalSince1970))), tr("Unix seconds")),
+            (String(Int64((date.timeIntervalSince1970 * 1_000).rounded())), tr("Unix milliseconds")),
             (date.ISO8601Format(), "UTC"),
         ]
         return values.map { value, label in

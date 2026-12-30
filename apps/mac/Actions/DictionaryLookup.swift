@@ -19,7 +19,7 @@ enum DictionaryLookup {
 
     @MainActor static func open(_ term: String) async throws {
         guard let url = url(for: term) else {
-            throw MacActionFailure("Enter a word or a short phrase.")
+            throw MacActionFailure(tr("Enter a word or a short phrase."))
         }
         let app = URL(fileURLWithPath: "/System/Applications/Dictionary.app")
         let configuration = NSWorkspace.OpenConfiguration()

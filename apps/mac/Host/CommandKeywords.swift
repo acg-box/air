@@ -6,77 +6,84 @@ struct CommandKeywords: Equatable {
         guard let result = air_default_keywords() else { preconditionFailure("Missing command keywords.") }
         defer { air_free(result) }
         let data = Data(bytes: result, count: strlen(result))
-        guard let table = try? JSONDecoder().decode([String: [String]].self, from: data) else {
+        guard let table = try? JSONDecoder().decode([String: String].self, from: data) else {
             preconditionFailure("Invalid command keywords.")
         }
         return Self(table: table)
     }()
 
     private static let storageKey = "command.keywords"
-    private(set) var table: [String: [String]]
+    private(set) var table: [String: String]
 
-    private init(table: [String: [String]]) { self.table = table }
+    private init(table: [String: String]) { self.table = table }
 
     init(defaults: UserDefaults) {
         self = .defaults
-        guard let changed = defaults.object(forKey: Self.storageKey) as? [String: [String]] else { return }
-        // Resolve all edits together so moving an alias between commands survives a restart.
+        guard let saved = defaults.object(forKey: Self.storageKey) else { return }
         var next = table
-        for (id, words) in changed where next[id] != nil {
-            guard let valid = try? Self.validate(words, for: id) else { return }
-            next[id] = valid
+        if let changes = saved as? [String: String] {
+            for (id, word) in changes where next[id] != nil {
+                guard let valid = try? Self.validate(word, for: id) else { return }
+                next[id] = valid
+            }
+        } else if let legacy = saved as? [String: [String]] {
+            // Build 10 stored ordered lists. Keep the first usable keyword for each command.
+            for (id, words) in legacy where next[id] != nil {
+                next[id] = words.lazy.compactMap { try? Self.validate($0, for: id) }.first
+            }
+            // A disabled or non-English command may have given its default to another command.
+            // Reserve the user's assignments before filling gaps in a stable order.
+            for id in table.keys.sorted() where next[id] == nil {
+                let base = self[id]
+                var word = base
+                var suffix = 2
+                while next.values.contains(word) {
+                    word = base + String(suffix)
+                    suffix += 1
+                }
+                next[id] = word
+            }
+        } else {
+            return
         }
-        let words = next.values.flatMap { $0 }.map { $0.lowercased() }
-        if Set(words).count == words.count { table = next }
+        // Apply moves together so two commands can exchange keywords across a restart.
+        guard Set(next.values).count == next.count else { return }
+        table = next
+        if saved is [String: [String]] { save(to: defaults) }
     }
 
-    subscript(_ id: String) -> [String] { table[id] ?? [] }
+    subscript(_ id: String) -> String { table[id] ?? "" }
 
     func prefix(for id: String) -> String {
-        guard let word = self[id].first else { return "" }
-        return word == "=" ? word : word + " "
+        let word = self[id]
+        return word.isEmpty || word == "=" ? word : word + " "
     }
 
-    func replacing(_ id: String, with words: [String], actions: [ShortcutAction]) throws -> Self {
-        guard table[id] != nil else { throw MacActionFailure("Choose a command first.") }
-        let validated = try Self.validate(words, for: id)
-        for word in validated {
-            if let owner = actions.first(where: { action in
-                action.id != id && self[action.id].contains { $0.lowercased() == word.lowercased() }
-            }) {
-                throw MacActionFailure(
-                    "“\(word)” is in use by \(owner.title). Remove it there or choose another.")
+    func replacing(_ id: String, with word: String, actions: [ShortcutAction]) throws -> Self {
+        guard table[id] != nil else { throw MacActionFailure(tr("Choose a command first.")) }
+        let keyword = try Self.validate(word, for: id)
+        if let owner = table.first(where: { $0.key != id && $0.value == keyword }) {
+            guard let action = actions.first(where: { $0.id == owner.key }) else {
+                throw MacActionFailure(tr("This keyword is already in use."))
             }
+            throw MacActionFailure(tr("“%@” is in use by %@.", keyword, action.title))
         }
         var updated = self
-        updated.table[id] = validated
+        updated.table[id] = keyword
         return updated
     }
 
-    private static func validate(_ words: [String], for id: String) throws -> [String] {
-        if words.isEmpty {
-            if id == "=" { return ["="] }
-            if SystemAction(rawValue: id) != nil { return [] }
-            throw MacActionFailure("Enter at least one keyword to open this tool.")
+    private static func validate(_ word: String, for id: String) throws -> String {
+        let token = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty else { throw MacActionFailure(tr("Enter a keyword.")) }
+        if id == "=" && token == "=" { return token }
+        guard token.utf8.count <= 32, token.utf8.allSatisfy({ $0 < 128 }),
+            token.wholeMatch(of: /[A-Za-z][A-Za-z0-9_-]*/) != nil
+        else {
+            throw MacActionFailure(
+                tr("Start with an English letter. Use up to 32 letters, digits, hyphens or underscores."))
         }
-        var seen = Set<String>()
-        var result = [String]()
-        for word in words {
-            guard !word.isEmpty, word.count <= 64, !word.utf8.contains(0),
-                !word.contains(where: { $0.isWhitespace || ",，、".contains($0) })
-            else { throw MacActionFailure("Use a single word of up to 64 characters for each keyword.") }
-            let lower = word.lowercased()
-            if word != "=" || id != "=" {
-                if ["/", "~", "'", "file://"].contains(where: lower.hasPrefix) {
-                    throw MacActionFailure("“\(word)” starts a file search. Choose another keyword.")
-                }
-                if lower.hasPrefix("=") || lower.hasPrefix("＝") || word.allSatisfy(\.isNumber) {
-                    throw MacActionFailure("“\(word)” is reserved for calculations. Choose another keyword.")
-                }
-            }
-            if seen.insert(lower).inserted { result.append(word) }
-        }
-        return result
+        return token.lowercased()
     }
 
     func save(to defaults: UserDefaults) {

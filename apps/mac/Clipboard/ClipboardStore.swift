@@ -294,15 +294,64 @@ final class ClipboardStore {
         #endif
     }
 
+    // Translate type labels once per query. Only matching terms need an alternative
+    // to the literal search, so ordinary searches keep the same SQLite filter.
+    private func searchFilter(_ terms: [Substring], values: inout [Value]) -> String {
+        guard !terms.isEmpty else { return "" }
+        let query = terms.joined(separator: " ")
+        func words(_ labels: String...) -> Set<Substring> {
+            var result = Set<Substring>()
+            for label in labels {
+                let name = folded(label)
+                let parts = name.split(whereSeparator: \.isWhitespace)
+                // Avoid matching every file for an isolated preposition such as “des”.
+                if parts.count == 1 || query.contains(name) { result.formUnion(parts) }
+            }
+            return result
+        }
+        let image = tr("Image · %@ × %@", "", "").prefix(while: \.isLetter)
+        let images = words("image", "images", String(image), tr("Images"))
+        let files = words("file", "files", "file links", tr("Files"), tr("File links"))
+        let whitespace = words("whitespace", tr("Whitespace"))
+        let counters = Set(folded(tr("%@ files · %@", "", "")).split(whereSeparator: \.isWhitespace))
+        let includesFiles = terms.contains { files.contains($0) || (counters.contains($0) && $0 != "·") }
+        let clauses = terms.enumerated().map { index, term in
+            var matches = ["instr(searchable, ?\(index + 3)) > 0"]
+            if images.contains(term) { matches.append("format NOT IN (?1,?2)") }
+            if whitespace.contains(term) {
+                // A literal copy of “Whitespace” shares the fallback title.
+                matches.append(
+                    "format=?1 AND title='Whitespace' AND instr(substr(searchable,1,256),'whitespace')=0")
+            }
+            // Some languages attach a counter to the number or the file type.
+            if files.contains(term) {
+                matches.append("format=?2")
+            } else if counters.contains(term) {
+                matches.append("format=?2 AND title GLOB '[0-9]* files · *'")
+            } else if term.first?.isNumber == true {
+                let number = term.prefix(while: \.isNumber)
+                let unit = term.dropFirst(number.count)
+                if unit.isEmpty ? includesFiles : counters.contains(unit) {
+                    values.append(.string("\(number) files · "))
+                    matches.append("format=?2 AND instr(title, ?\(values.count))=1")
+                }
+            }
+            return "(" + matches.joined(separator: " OR ") + ")"
+        }
+        return "WHERE " + clauses.joined(separator: " AND ")
+    }
+
     func search(_ query: String, limit: Int, offset: Int) throws -> [ClipboardEntry] {
         let terms = folded(query).split(maxSplits: 15, whereSeparator: \.isWhitespace)
-        let clauses = terms.indices.map { "instr(searchable, ?\($0 + 2)) > 0" }
-        let filter = clauses.isEmpty ? "" : "WHERE " + clauses.joined(separator: " AND ")
-        var values = [Value.string(NSPasteboard.PasteboardType.string.rawValue)]
+        var values = [
+            Value.string(NSPasteboard.PasteboardType.string.rawValue),
+            .string(NSPasteboard.PasteboardType.fileURL.rawValue),
+        ]
         values.append(contentsOf: terms.map { Value.string(String($0)) })
+        let filter = searchFilter(terms, values: &values)
         // Keep a phrase together when possible. Leave enough room before the
         // trailing ellipsis to show the actual match, even in a narrow list.
-        var position = "instr(searchable, ?2)"
+        var position = "instr(searchable, ?3)"
         if terms.count > 1 {
             values.append(.string(terms.joined(separator: " ")))
             position = "coalesce(nullif(instr(searchable, ?\(values.count)), 0), \(position))"
@@ -319,7 +368,10 @@ final class ClipboardStore {
         try run(
             """
             SELECT id,format,title,source,copied,pinned,
-                CASE WHEN format=?1 THEN substr(payload,1,8192) END, \(context), length(payload)
+                CASE WHEN format=?1 THEN substr(payload,1,8192) END, \(context), length(payload),
+                CASE WHEN format=?2 AND title GLOB '[0-9]* files · *'
+                    THEN CASE WHEN json_valid(CAST(payload AS TEXT))
+                        THEN json_array_length(CAST(payload AS TEXT)) END END
             FROM clips \(filter) ORDER BY pinned DESC,copied DESC,id DESC LIMIT ? OFFSET ?
             """, values
         ) { row in
@@ -331,7 +383,8 @@ final class ClipboardStore {
             entries.append(
                 ClipboardEntry(
                     id: sqlite3_column_int64(row, 0), kind: kind,
-                    title: hit.isEmpty ? string(row, 2) : "… " + hit,
+                    storedTitle: hit.isEmpty ? string(row, 2) : "… " + hit,
+                    fileCount: Int(sqlite3_column_int(row, 9)),
                     text: preview,
                     isTruncated: kind == .text && (preview?.utf8.count ?? 0) < sqlite3_column_int(row, 8),
                     date: Date(timeIntervalSince1970: sqlite3_column_double(row, 4)),

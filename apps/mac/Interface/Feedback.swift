@@ -19,7 +19,7 @@ enum Feedback: Equatable, View {
 
     var announcement: String {
         switch self {
-        case .manualPaste: "Couldn’t paste. Press Command V."
+        case .manualPaste: tr("Couldn’t paste. Press Command V.")
         case .error(let message): message
         }
     }
@@ -29,7 +29,8 @@ enum Feedback: Equatable, View {
             Image(systemName: "exclamationmark.triangle").foregroundStyle(.secondary)
             switch self {
             case .error(let message): Text(message).fixedSize(horizontal: false, vertical: true)
-            case .manualPaste: Text("Couldn’t paste. Press ⌘V.").fixedSize()
+            case .manualPaste:
+                Text(tr("Couldn’t paste. Press %@.", "⌘V")).fixedSize(horizontal: false, vertical: true)
             }
         }
         .font(.system(size: 12))

@@ -2,23 +2,24 @@ import SwiftUI
 
 struct AppearanceSettings: View {
     @Bindable var preferences: Preferences
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Form {
             Section {
-                Picker("Mode", selection: $preferences.appearance) {
-                    Text("System").tag("system")
-                    Text("Light").tag("light")
-                    Text("Dark").tag("dark")
+                Picker(tr("Mode"), selection: $preferences.appearance) {
+                    Text(tr("System")).tag("system")
+                    Text(tr("Light")).tag("light")
+                    Text(tr("Dark")).tag("dark")
                 }
                 .pickerStyle(.segmented)
             }
             Section {
                 LauncherPreview(glass: preferences.glass)
                     .listRowInsets(EdgeInsets())
-                Picker("Theme", selection: $preferences.glass.theme) {
+                Picker(tr("Theme"), selection: $preferences.glass.theme) {
                     ForEach(LauncherTheme.allCases, id: \.self) { theme in
                         if let palette = theme.palette(dark: scheme == .dark) {
                             Label {
@@ -28,18 +29,18 @@ struct AppearanceSettings: View {
                             }
                             .tag(theme)
                         } else {
-                            Label("Auto", systemImage: "circle.lefthalf.filled").tag(theme)
+                            Label(tr("Auto"), systemImage: "circle.lefthalf.filled").tag(theme)
                         }
                     }
                 }
                 .pickerStyle(.menu)
-                Picker("Liquid Glass", selection: $preferences.glass.style) {
-                    Text("Regular").tag(LauncherGlass.Style.regular)
-                    Text("Clear").tag(LauncherGlass.Style.clear)
+                Picker(tr("Liquid Glass"), selection: $preferences.glass.style) {
+                    Text(tr("Regular")).tag(LauncherGlass.Style.regular)
+                    Text(tr("Clear")).tag(LauncherGlass.Style.clear)
                 }
                 .pickerStyle(.segmented)
                 .disabled(reduceTransparency)
-                LabeledContent("Window tint") {
+                LabeledContent(tr("Window tint")) {
                     HStack(spacing: 12) {
                         Slider(
                             value: Binding(
@@ -47,49 +48,52 @@ struct AppearanceSettings: View {
                                 set: { preferences.glass.tint = $0.rounded() }
                             ), in: 0...100
                         ) {
-                            Text("Window tint")
+                            Text(tr("Window tint"))
                         }
                         .labelsHidden()
                         .accessibilityValue(tintPercent)
                         .frame(maxWidth: 208)
                         Text(tintPercent).monospacedDigit()
-                            .frame(width: 40, alignment: .trailing)
+                            .fixedSize()
+                            .frame(minWidth: 44, alignment: .trailing)
                             .accessibilityHidden(true)
                     }
                 }
                 .disabled(reduceTransparency)
             } header: {
                 HStack {
-                    Text("Launcher")
+                    Text(tr("Launcher"))
                     Spacer()
-                    Button("Reset Glass") { preferences.glass = LauncherGlass() }
+                    Button(tr("Reset Glass")) { preferences.glass = LauncherGlass() }
                         .buttonStyle(.link)
                         .font(.callout)
                         .disabled(preferences.glass == LauncherGlass())
                 }
             } footer: {
                 if reduceTransparency {
-                    Text("Reduce transparency is on in System Settings → Accessibility → Display.")
+                    Text(tr("Reduce transparency is on in System Settings → Accessibility → Display."))
                 } else if preferences.glass.style == .clear {
                     Text(
-                        "Clear shows more behind Air. Increase the tint or choose Regular over busy backgrounds."
+                        tr(
+                            "Clear shows more behind Air. Increase the tint or choose Regular over busy backgrounds."
+                        )
                     )
                 } else {
                     Text(
                         preferences.glass.theme == .auto
-                            ? "Auto uses the Mac accent color and lets the glass reflect the background."
-                            : "Each theme has a light and a dark palette. App icons follow macOS."
+                            ? tr("Auto uses the Mac accent color and lets the glass reflect the background.")
+                            : tr("Each theme has a light and a dark palette. App icons follow macOS.")
                     )
                 }
             }
             let ids = [SystemAction.toggleTheme, .lightMode, .darkMode].map(\.rawValue)
             let system = preferences.actions.filter { ids.contains($0.id) }
-            Section("System shortcuts") {
+            Section(tr("System shortcuts")) {
                 ForEach(system) { action in
                     ShortcutRow(preferences: preferences, action: action)
                 }
             }
-            Section("System keywords") {
+            Section(tr("System keywords")) {
                 ForEach(system) { action in
                     KeywordRow(preferences: preferences, action: action)
                 }
@@ -97,7 +101,9 @@ struct AppearanceSettings: View {
         }
     }
 
-    private var tintPercent: String { "\(Int(preferences.glass.tint))%" }
+    private var tintPercent: String {
+        (preferences.glass.tint / 100).formatted(.percent.precision(.fractionLength(0)).locale(locale))
+    }
 }
 
 extension LauncherPalette {
@@ -132,7 +138,7 @@ private struct LauncherPreview: View {
                 Image(systemName: "magnifyingglass")
                     .fontWeight(.medium).foregroundStyle(Color(nsColor: ink.selectedIcon))
                     .frame(width: 18)
-                Text("Search")
+                Text(tr("Search"))
                 Spacer()
                 Image(systemName: "gearshape").font(.callout).foregroundStyle(Color(nsColor: ink.idleIcon))
                     .frame(width: 18)
@@ -142,9 +148,9 @@ private struct LauncherPreview: View {
             .padding(.horizontal, 13)
             .frame(height: 40)
             VStack(spacing: 1) {
-                row("Clipboard History", icon: "clipboard", key: "⌘1", tint: ink.selectedIcon)
+                row(tr("Clipboard History"), icon: "clipboard", key: "⌘1", tint: ink.selectedIcon)
                     .background(Color(nsColor: ink.selection), in: .rect(cornerRadius: 7))
-                row("Audio Input", icon: "mic", key: "⌘2", tint: ink.idleIcon)
+                row(tr("Audio Input"), icon: "mic", key: "⌘2", tint: ink.idleIcon)
             }
             .padding([.horizontal, .bottom], 5)
         }

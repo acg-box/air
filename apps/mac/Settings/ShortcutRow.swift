@@ -7,20 +7,19 @@ struct ShortcutRow: View {
     var body: some View {
         SettingsActionRow {
             if let preset = action.initial, preset != preferences.shortcut(action) {
-                Button("Use \(preset.displayString)") {
+                Button(tr("Use %@", preset.displayString)) {
                     do {
                         try set(preset)
-                        preferences.settingsMessage = nil
+                        preferences.settingsIssue = nil
                     } catch {
-                        preferences.settingsMessage =
-                            "\(preset.displayString) · \(error.localizedDescription)"
+                        preferences.settingsIssue = .shortcut(preset, error)
                     }
                 }
                 .buttonStyle(.link)
                 .foregroundStyle(Color.accentColor)
                 .fixedSize()
-                .accessibilityLabel("Use \(preset.displayString) for \(action.title)")
-                .help("Release this shortcut in other apps first.")
+                .accessibilityLabel(tr("Use %@ for %@", preset.displayString, action.title))
+                .help(tr("Release this shortcut in other apps first."))
             }
             HotkeyRecorder(
                 action.title, shortcut: preferences.shortcut(action), manager: preferences.keys
@@ -30,7 +29,7 @@ struct ShortcutRow: View {
         } label: {
             Label(action.title, systemImage: action.symbol)
             if let conflict = preferences.conflicts[action.id] {
-                Label(conflict, systemImage: "exclamationmark.triangle")
+                Label(conflict.localizedDescription, systemImage: "exclamationmark.triangle")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -47,7 +46,7 @@ struct ShortcutRow: View {
                 })
             else { throw HotkeyError.duplicate }
             throw MacActionFailure(
-                "“\(owner.title)” uses this shortcut. Clear it in Shortcuts or choose another.")
+                tr("“%@” uses this shortcut. Clear it in Shortcuts or choose another.", owner.title))
         }
     }
 }

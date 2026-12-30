@@ -7,13 +7,14 @@ enum HotkeyError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalid: "Use ⌃, ⌥ or ⌘ with a key, or press a function key."
-        case .standardCommand: "This is a standard Mac command. Add another modifier."
-        case .duplicate: "Another Air action uses this shortcut. Clear it first."
+        case .invalid: tr("Use ⌃, ⌥ or ⌘ with a key, or press a function key.")
+        case .standardCommand: tr("This is a standard Mac command. Add another modifier.")
+        case .duplicate: tr("Another Air action uses this shortcut. Clear it first.")
         case .reserved:
-            "macOS uses this shortcut. Choose another or change Keyboard Shortcuts in System Settings."
-        case .occupied: "Another app uses this shortcut. Clear it there or choose another."
-        case .registration(let code): "Air could not register this shortcut (\(code)). Try another."
+            tr("macOS uses this shortcut. Choose another or change Keyboard Shortcuts in System Settings.")
+        case .occupied: tr("Another app uses this shortcut. Clear it there or choose another.")
+        case .registration(let code):
+            tr("Air could not register this shortcut (%@). Try another.", String(code))
         }
     }
 }

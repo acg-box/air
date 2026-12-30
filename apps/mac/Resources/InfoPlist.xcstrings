@@ -1,0 +1,59 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air asks Finder to empty the Trash or System Events to change the system appearance when you request it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据你的操作，Air 会请求“访达”清倒废纸篓，或请求“系统事件”更改系统外观。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依照你的要求，Air 會請 Finder 清空垃圾桶，或請 System Events 更改系統外觀。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Airはユーザの指示に応じて、ゴミ箱を空にする操作をFinderに、システムの外観の変更をSystem Eventsに要求します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자가 요청하면 Air가 Finder에 휴지통 비우기를, System Events에 시스템 화면 모드 변경을 요청합니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A petición tuya, Air pide al Finder que vacíe la papelera o a Eventos del Sistema que cambie el aspecto de macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À votre demande, Air utilise le Finder pour vider la corbeille ou System Events pour changer l’apparence du système."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinen Wunsch nutzt Air den Finder zum Entleeren des Papierkorbs oder „System Events“ zum Ändern des Erscheinungsbilds."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
