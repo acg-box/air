@@ -5,61 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:34:48.126Z
-sources:
-  - id: openwiki-source-e05e3253cc972e8bd548b5cf
-    resource: repo://.github/workflows/check.yml
-  - id: openwiki-source-221fbcadfaee50736b8d2109
-    resource: repo://.github/workflows/dependencies.yml
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
-  - id: openwiki-source-6ea2c621089d34a78bbd0799
-    resource: repo://apps/mac/Tests/ActionTests.swift
-  - id: openwiki-source-98c200a3f169f1fce75cfbaf
-    resource: repo://apps/mac/Tests/AppearanceTests.swift
-  - id: openwiki-source-2493aadc502091410642e33c
-    resource: repo://apps/mac/Tests/ArtworkTests.swift
-  - id: openwiki-source-4538fad8e25558f5605921af
-    resource: repo://apps/mac/Tests/AudioTests.swift
-  - id: openwiki-source-63bd57d552ab25cab3f8a1cc
-    resource: repo://apps/mac/Tests/ClipboardTests.swift
-  - id: openwiki-source-55ada0936eea57145ae356be
-    resource: repo://apps/mac/Tests/HotkeyTests.swift
-  - id: openwiki-source-f936d5a5efc50890dbf84ef8
-    resource: repo://apps/mac/Tests/KeywordTests.swift
-  - id: openwiki-source-dcaf906f3939f383da0d2143
-    resource: repo://apps/mac/Tests/LocalizationTests.swift
-  - id: openwiki-source-64d51a77d627f4d89abc9113
-    resource: repo://apps/mac/Tests/NativeTests.swift
-  - id: openwiki-source-4a4fadb997d6b4575d8316f8
-    resource: repo://apps/mac/Tests/PasteTests.swift
-  - id: openwiki-source-694f7c575649c10f74c013b0
-    resource: repo://apps/mac/Tests/PositionTests.swift
-  - id: openwiki-source-97b30b563e4a46fdd32b0982
-    resource: repo://apps/mac/Tests/PreviewTests.swift
-  - id: openwiki-source-756176d6f05fe5b8e638e910
-    resource: repo://apps/mac/Tests/RecorderTests.swift
-  - id: openwiki-source-ffde97bae0814994d04a7bde
-    resource: repo://apps/mac/Tests/ResultClickTests.swift
-  - id: openwiki-source-45d647e44a68193badf25e04
-    resource: repo://apps/mac/Tests/SearchCursorTests.swift
-  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
-    resource: repo://apps/mac/Tests/SearchEditingTests.swift
-  - id: openwiki-source-4a7a549bc57f0e8bd1592616
-    resource: repo://apps/mac/Tests/SearchPreferenceTests.swift
-  - id: openwiki-source-8942323bf8a74fee992902cc
-    resource: repo://apps/mac/Tests/ShortcutFilterTests.swift
-  - id: openwiki-source-c8b1a2a9f2113ec43d4066da
-    resource: repo://Makefile.toml
-  - id: openwiki-source-add75925bd683ceccb29482b
-    resource: repo://packages/air-core/Cargo.toml
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
-  - id: openwiki-source-73648466f19505c9eee80e79
-    resource: repo://script/build_and_run.sh
-  - id: openwiki-source-78c8608ae940cae61b86fd47
-    resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
+    at: 2026-12-30T08:45:15.618Z
 ---
 
 # Build and test the Mac app
@@ -118,7 +64,8 @@ recording skips earlier clipboard data, and that a reset can transfer
 a live shortcut from another action. The clipboard tests cover per-type
 expiry, upgrades with an implicit limit, and unpinning at capacity.
 They also verify that enabling a type after all types were off skips
-the current pasteboard.
+the current pasteboard. All four pasteboard access states have tests for
+the instructions and the decision to read new content.
 
 The recorder test checks the size of an assigned key, the empty control,
 and the return from Listen after focus changes. Search tests save and
@@ -129,7 +76,9 @@ automation test maps consent and unavailable targets to distinct states.
 Appearance tests check palette selection and transparency. Artwork
 tests measure the margins of the Dock layers and the menu bar template.
 Offscreen editor tests check caret motion, marked text, editing
-shortcuts, and undo after the last history result is gone.
+shortcuts, and undo after the last history result is gone. A simulated
+shortcut driver checks that a global assignment cannot take over line
+or word navigation.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests
@@ -141,6 +90,9 @@ The click tests repeat a click after an identical redraw and reject it
 after a reorder. A simulated target checks that both a click and Return
 leave the original copy available. The suite also covers focus changes,
 permission loss and replacement of the clipboard before delivery.
+A preview test selects part of an item, moves focus to the footer and
+checks that **Copy** preserves that selection. It runs with direct paste
+off and with no destination app.
 
 For a manual check, use a disposable profile. Keep Spotlight assigned
 and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a

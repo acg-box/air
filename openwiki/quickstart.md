@@ -3,51 +3,6 @@ type: Reference
 title: Start using Air
 description: Open Air, choose a direct keyboard shortcut, and locate the guide for a specific task.
 tags: [quickstart, keyboard, macos]
-verified:
-  - by: openwiki/0.11.0
-    at: 2026-12-30T08:34:48.126Z
-sources:
-  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
-    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
-  - id: openwiki-source-01129ece1d3746b090d78d18
-    resource: repo://apps/mac/Host/App.swift
-  - id: openwiki-source-51a0c08d333cec5e33423622
-    resource: repo://apps/mac/Host/Commands.swift
-  - id: openwiki-source-fa90abeb90f0033d0291d50a
-    resource: repo://apps/mac/Host/Execution.swift
-  - id: openwiki-source-3b51620a19f0a1b5b4a44763
-    resource: repo://apps/mac/Host/Launcher.swift
-  - id: openwiki-source-115581aaa4071d19df6381f4
-    resource: repo://apps/mac/Host/Localization.swift
-  - id: openwiki-source-24547b275fdef62e7c5d52e8
-    resource: repo://apps/mac/Host/Preferences.swift
-  - id: openwiki-source-188c15faa7927a0c032a14ff
-    resource: repo://apps/mac/Interface/LauncherGlass.swift
-  - id: openwiki-source-e038c3999dcff0604f442879
-    resource: repo://apps/mac/Settings/AppearanceSettings.swift
-  - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
-    resource: repo://apps/mac/Settings/DirectPaste.swift
-  - id: openwiki-source-02c86059d7e93d5be1407a91
-    resource: repo://apps/mac/Settings/KeywordSettings.swift
-  - id: openwiki-source-d43491481d1ce065a0c892e2
-    resource: repo://apps/mac/Settings/PermissionSettings.swift
-  - id: openwiki-source-f83cec38e5df300860ec9f72
-    resource: repo://apps/mac/Settings/PositionSettings.swift
-  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
-    resource: repo://apps/mac/Settings/SettingsView.swift
-  - id: openwiki-source-7285f07747726346ebe473e3
-    resource: repo://apps/mac/Settings/ShortcutSetup.swift
-  - id: openwiki-source-4a4fadb997d6b4575d8316f8
-    resource: repo://apps/mac/Tests/PasteTests.swift
-  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
-    resource: repo://apps/mac/Tests/SearchEditingTests.swift
-  - id: openwiki-source-c8b1a2a9f2113ec43d4066da
-    resource: repo://Makefile.toml
-  - id: openwiki-source-bfae76c84b534365a67ab03e
-    resource: repo://packages/air-core/src/surface.rs
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # Start using Air
@@ -62,10 +17,14 @@ All three options start on. Choose **How permissions work** to see
 what access each feature needs. On macOS 27.3 or later, click **Choose Apps**.
 In **System & App Protection Override**, click **+**, add Air from
 Applications, then choose the apps you paste into. On earlier versions,
-click **Allow Direct Paste**. Click a [history item](features/clipboard-history.md)
+click **Allow Direct Paste**.
+
+After setup, copy text in another app. Choose **Always Allow** if macOS
+asks. Open Air and type `clip`. Click a [history item](features/clipboard-history.md)
 or press Return. Air copies the item first. With access to the previous
-app, Air also pastes it there. To copy only, press ⌘C. After a permission
-prompt, choose the item again or paste it yourself with ⌘V.
+app, Air also pastes it there. After a permission prompt, choose the item
+again or paste it yourself with ⌘V. To copy part of an item, select text
+in the preview and click **Copy** or press ⌘C.
 
 Type `permissions` or open **Settings → Permissions** to check access.
 If macOS blocks an action, the message links to the same page.
@@ -81,7 +40,8 @@ speed, or `df apple` to look up a word. For a calculation, press Tab to
 continue or Return to copy the displayed value.
 
 Use ⌘A, ⌘X, ⌘C, or ⌘V to edit text. Press ⌃A or ⌃E to jump to the
-start or end of the field. Press ⌘Z to undo a change.
+start or end of the field. Use ⌥← and ⌥→ to move by word. Hold Shift to
+select text as you move. Press ⌘Z to undo a change.
 
 ## Go directly to a task
 
@@ -98,6 +58,8 @@ to quit Air when the launcher or settings window has focus.
 
 In **Shortcuts**, click **+** to record a shortcut for an action.
 Click an assigned shortcut to change it. Click **×** to clear it.
+Air keeps editing keys available. If you try to assign a key such as ⌃A,
+your current shortcut stays active.
 Use ⌘F to search for an action. Choose **Listen** and press a shortcut
 to find its current assignment.
 If a key is unavailable, release it in the other app or choose a

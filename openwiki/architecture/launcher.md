@@ -5,77 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:34:48.126Z
-sources:
-  - id: openwiki-source-dac761adba5ff73245b6d290
-    resource: repo://apps/mac/Actions/ProcessManager.swift
-  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
-    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
-  - id: openwiki-source-01129ece1d3746b090d78d18
-    resource: repo://apps/mac/Host/App.swift
-  - id: openwiki-source-79d9a441ed36ebf8964bcf01
-    resource: repo://apps/mac/Host/CommandKeywords.swift
-  - id: openwiki-source-51a0c08d333cec5e33423622
-    resource: repo://apps/mac/Host/Commands.swift
-  - id: openwiki-source-fa90abeb90f0033d0291d50a
-    resource: repo://apps/mac/Host/Execution.swift
-  - id: openwiki-source-3b51620a19f0a1b5b4a44763
-    resource: repo://apps/mac/Host/Launcher.swift
-  - id: openwiki-source-115581aaa4071d19df6381f4
-    resource: repo://apps/mac/Host/Localization.swift
-  - id: openwiki-source-24547b275fdef62e7c5d52e8
-    resource: repo://apps/mac/Host/Preferences.swift
-  - id: openwiki-source-79cc134752d52102a0544d44
-    resource: repo://apps/mac/Hotkeys/Hotkey.swift
-  - id: openwiki-source-a2255a07467eb18de9569116
-    resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
-  - id: openwiki-source-eae10225334ccdb5d7afa255
-    resource: repo://apps/mac/Interface/AirScroller.swift
-  - id: openwiki-source-c8cd399b7563bed43ba759d1
-    resource: repo://apps/mac/Interface/LauncherPosition.swift
-  - id: openwiki-source-99041f0b0d12d0599efc48e1
-    resource: repo://apps/mac/Interface/Panel.swift
-  - id: openwiki-source-062694f6e70bc999720cd220
-    resource: repo://apps/mac/Interface/ResultList.swift
-  - id: openwiki-source-da93d2946b0aeffd632cbe29
-    resource: repo://apps/mac/Interface/SearchCursor.swift
-  - id: openwiki-source-2a3e57cbbb0a20258d35d77e
-    resource: repo://apps/mac/Resources/Air.icon/icon.json
-  - id: openwiki-source-4fcd447a65fc37ef4d03b500
-    resource: repo://apps/mac/Resources/AirMenuTemplate.svg
-  - id: openwiki-source-098d47a343bb6306d80233ca
-    resource: repo://apps/mac/Settings/ClipboardSettings.swift
-  - id: openwiki-source-c62c274d4f9772eaf2b8d35f
-    resource: repo://apps/mac/Settings/SettingsPage.swift
-  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
-    resource: repo://apps/mac/Settings/SettingsView.swift
-  - id: openwiki-source-11028ed507172fdfd3426157
-    resource: repo://apps/mac/Settings/ShortcutRow.swift
-  - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
-    resource: repo://apps/mac/Settings/ShortcutSettings.swift
-  - id: openwiki-source-2493aadc502091410642e33c
-    resource: repo://apps/mac/Tests/ArtworkTests.swift
-  - id: openwiki-source-55ada0936eea57145ae356be
-    resource: repo://apps/mac/Tests/HotkeyTests.swift
-  - id: openwiki-source-64d51a77d627f4d89abc9113
-    resource: repo://apps/mac/Tests/NativeTests.swift
-  - id: openwiki-source-ffde97bae0814994d04a7bde
-    resource: repo://apps/mac/Tests/ResultClickTests.swift
-  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
-    resource: repo://apps/mac/Tests/SearchEditingTests.swift
-  - id: openwiki-source-4a7a549bc57f0e8bd1592616
-    resource: repo://apps/mac/Tests/SearchPreferenceTests.swift
-  - id: openwiki-source-d5bf92c7f70da308dbe0a033
-    resource: repo://packages/air-core/src/calculator.rs
-  - id: openwiki-source-febbf5bdd4a2b2b621ff657e
-    resource: repo://packages/air-core/src/calculator/number.rs
-  - id: openwiki-source-122645cba3c770db7f28ad43
-    resource: repo://packages/air-core/src/search.rs
-  - id: openwiki-source-bfae76c84b534365a67ab03e
-    resource: repo://packages/air-core/src/surface.rs
-  - id: openwiki-source-0906720ef476c8fe4fd7e795
-    resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
+    at: 2026-12-30T08:45:15.618Z
 ---
 
 # From a shortcut to a result
@@ -96,9 +26,11 @@ The hotkey manager reserves the new key before it releases the old one.
 A failed replacement leaves the current shortcuts intact. A reset reuses
 the registration if another Air action already owns ⌘Space. Otherwise,
 Air must obtain that key before it can clear the other shortcuts.
-Air keeps editing and result shortcuts local. For example, ⌘1
-activates the first result. A conflicting saved assignment stays
-visible in Settings until you change or remove it.
+Air keeps editing and result shortcuts local. For example, ⌘1 activates
+the first result. ⌃A and ⌃E move to the start and end of the field.
+⌥← and ⌥→ move by word. Hold Shift to select text while moving.
+A conflicting saved assignment stays visible in Settings until you
+change or remove it.
 
 Use **Listen** to find an assignment by pressing its keys. Recording
 temporarily routes the registered combination to the search field.
@@ -182,10 +114,12 @@ The scroll bar follows the system visibility setting.
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.
 The default panel fits seven 36-point rows in 560 by 305 points.
-**Visible results** sets a limit of five to nine rows. Longer searches
-can scroll. App and command searches omit the footer and its separator. Contextual
-actions, warnings, and confirmations can add 31 points below the list
-without moving the search field. Each action and its key form one button.
+**Visible results** sets a limit of five to nine rows. Before Air learns
+any choices, it can fill nine rows with Finder, Safari, System Settings,
+Terminal and five tools. Longer searches can scroll. App and command
+searches omit the footer and its separator. Contextual actions, warnings
+and confirmations can add 31 points below the list without moving the
+search field. Each action and its key form one button.
 
 A single contour clips the glass and the tint. Auto uses the system
 accent. The host passes the active theme colors to the list. Increase Contrast uses system colors instead. App
