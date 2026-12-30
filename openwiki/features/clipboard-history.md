@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T09:05:49.668Z
+    at: 2026-12-30T10:18:58.552Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -57,7 +57,7 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
+generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
 ---
 
 # Manage local clipboard history
@@ -189,8 +189,9 @@ the restored item. Opening the launcher again cancels a pending paste.
 If the app lacks the standard command or you skipped permission,
 return to the intended field before you press ⌘V.
 
-When **Paste** appears next to ↩, Return sends the item to the other app.
-With direct paste off, Return copies the whole item. Both actions close
+When the footer shows **Paste ↩**, Return sends the item to the other
+app. If direct paste is off or Air has no destination, the footer
+shows **Copy ↩**. Return copies the whole item. Both actions close
 the launcher quietly on success. If a requested paste cannot start, Air
 can suggest ⌘V. When the other app takes too long to answer a paste
 request, check its window before you paste again.

@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T09:05:49.668Z
+    at: 2026-12-30T10:18:58.552Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -39,6 +39,8 @@ sources:
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
+  - id: openwiki-source-f936d5a5efc50890dbf84ef8
+    resource: repo://apps/mac/Tests/KeywordTests.swift
   - id: openwiki-source-4a4fadb997d6b4575d8316f8
     resource: repo://apps/mac/Tests/PasteTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
@@ -49,7 +51,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
+generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
 ---
 
 # Start using Air
@@ -127,8 +129,12 @@ If you hide both icons, open Air from Applications. The launcher starts
 at the center of the display that contains the pointer. Choose **Custom**
 under **Launcher position** to drag the preview or use the sliders.
 
-Open **Search** to show five to nine results at a time. Air shows seven
-by default. Turn off **Select on hover** if you use the keyboard and want
+Type `pas` for Passwords and `clip` for Clipboard History. To use
+`paste` instead of `clip`, edit the keyword in **Keywords**.
+
+Open **Search** to show 7 to 20 results at a time. The default is 7.
+Air fits the list to the screen. You can press Return while the
+highlight moves. Turn off **Select on hover** if you want
 the selected row to stay in place when you move the pointer. You can also
 pause learning or reset the saved ranking.
 

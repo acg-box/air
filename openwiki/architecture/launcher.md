@@ -5,10 +5,12 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T09:05:49.668Z
+    at: 2026-12-30T10:18:58.552Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
+  - id: openwiki-source-4d5d882f686845ceaef5c2c5
+    resource: repo://apps/mac/Catalog/AppCatalog.swift
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
@@ -31,6 +33,8 @@ sources:
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
   - id: openwiki-source-eae10225334ccdb5d7afa255
     resource: repo://apps/mac/Interface/AirScroller.swift
+  - id: openwiki-source-f8e782310c1c02869fd2f497
+    resource: repo://apps/mac/Interface/DisplayCadence.swift
   - id: openwiki-source-619ee850d5a78da734243379
     resource: repo://apps/mac/Interface/Footer.swift
   - id: openwiki-source-6712e7b3f9c1e2d0cd7401d8
@@ -63,6 +67,8 @@ sources:
     resource: repo://apps/mac/Tests/ArtworkTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
+  - id: openwiki-source-f936d5a5efc50890dbf84ef8
+    resource: repo://apps/mac/Tests/KeywordTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-ffde97bae0814994d04a7bde
@@ -81,7 +87,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
+generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
 ---
 
 # From a shortcut to a result
@@ -127,6 +133,13 @@ argument even if the phrase matches a search label. Rust first checks for
 an exact app name.
 For example, an installed Find My can match its full name. A query such
 as `find report` starts Finder search. The index also evaluates arithmetic.
+Start a loose abbreviation at a word boundary. Continuous fragments
+can match inside a name. Use prefixes for generated pinyin and its
+initials. App names in the current language and the original name
+have equal weight. Typing `pas` finds Passwords. Set the Clipboard
+History keyword to `paste` if you prefer that word to `clip`.
+
+
 Air learns how often and how recently you launch an app or choose an
 eligible command. Air excludes destructive actions from this learning.
 Turn off **Learn from selections** to stop updates and ignore the saved
@@ -185,13 +198,26 @@ accepts a queued click after a redraw only if the targets stayed in the
 same order. A reused row ID alone does not identify a target. Apps and
 files provide **Show in Finder** through a native menu and ⌘Return.
 
-By default, the pointer selects a result after 55 ms and updates its
-preview. A key press, click, exit, or new list cancels a pending change.
+The pointer selects a row on the next display frame. When the footer
+has action buttons, the pointer must stay over a row for 55 ms.
+This lets you reach a button without changing its target on the way.
+A key press, click, exit, or new list cancels a pending change.
 Turn off **Select on hover** in Search to keep the keyboard selection.
 A click still runs the action.
 Thumbnails load into the existing rows. Results, text previews, setup
 and settings use a four-point scroll thumb with a wider drag area.
 The scroll bar follows the system visibility setting.
+
+The selected action and its accessibility state change immediately.
+One highlight slides behind the rows. You can change direction or
+press Return before the slide ends. Keyboard scrolling reveals the
+selection at the nearest edge of the current viewport. Manual
+scrolling moves the highlight with the row.
+
+Air requests the maximum refresh rate of the current display for
+interactive motion. macOS controls the actual frame rate. Reduce
+Motion and VoiceOver disable these slides.
+
 
 Calculator answers use fixed-width digits. Only changed labels move.
 The host sets the list to the target row count before the bottom edge
@@ -199,13 +225,13 @@ of the window moves. A new edit can reverse the resize. If a different
 panel position would move the rows under the pointer, the window goes
 straight to its new position.
 
-
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.
 The default panel fits seven 36-point rows in 560 by 305 points.
-**Visible results** sets a limit of five to nine rows. Before Air learns
-any choices, it can fill nine rows with Finder, Safari, System Settings,
-Terminal and five tools. Longer searches can scroll. App and command
+Set **Visible results** to 7 through 20. Air fits the list to the screen.
+On a new profile, running apps, tools and settings fill any empty places.
+Use ⌘1 through ⌘9 for the first nine results. Longer searches can
+scroll. App and command
 searches omit the footer and its separator. Contextual actions, warnings
 and confirmations can add 31 points below the list without moving the
 search field. Each action and its key form one button.

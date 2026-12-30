@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T09:05:49.668Z
+    at: 2026-12-30T10:18:58.552Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -63,7 +63,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
+generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
 ---
 
 # Build and test the Mac app
@@ -145,6 +145,14 @@ keeps one full result row while the window shrinks. Native Shell tests
 check the animation commands for changed labels and verify that a
 disabled or replaced result cannot run an old action.
 
+The display tests check frame-rate requests and the reuse of the
+window display link. The list tests cover rapid changes, mouse
+movement, keyboard input after a manual scroll, and reduced motion.
+They do not measure the frame rate of a physical display.
+
+Search tests exercise each limit from 7 to 20. They cover the
+Passwords prefix in three languages, frequent clipboard use and
+a custom `paste` keyword.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests
