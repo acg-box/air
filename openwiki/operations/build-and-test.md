@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:12:26.960Z
+    at: 2026-12-30T04:19:10.581Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -31,7 +31,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
+generated: { by: "codex", at: "2026-12-30T04:19:10.581Z" }
 ---
 
 # Build and test the Mac app
@@ -69,6 +69,8 @@ They check that a rejected shortcut leaves capture off, that the first
 recording skips earlier clipboard data, and that a reset can transfer
 a live shortcut from another action. The clipboard tests cover per-type
 expiry, upgrades with an implicit limit, and unpinning at capacity.
+They also verify that enabling a type after all types were off skips
+the current pasteboard.
 
 For a manual check, use a disposable profile. Keep Spotlight assigned
 and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a

@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:16:53.476Z
+    at: 2026-12-30T04:19:10.581Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -21,6 +21,8 @@ sources:
     resource: repo://apps/mac/Host/Launcher.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-8e149a209e4c77d25b2ab544
+    resource: repo://apps/mac/Host/Providers.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
@@ -37,7 +39,7 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:16:53.476Z" }
+generated: { by: "codex", at: "2026-12-30T04:19:10.581Z" }
 ---
 
 # Manage local clipboard history
@@ -52,6 +54,11 @@ Open **Settings → Clipboard**. Set a switch and a retention period
 for each type. Assistive input can use the default action on each
 recording switch, the direct paste switch, and the setup switches.
 
+If you turn off every type, Air explains that it will save no new
+copies. Turn one type back on to capture future copies. To suspend
+all recording without changing the selected types, choose **Pause**.
+Use **Resume** at the top of Clipboard settings to start again.
+
 New profiles keep text for 30 days, images for 7 days,
 and file links for 7 days. Existing histories keep their old limit,
 including the previous 30-day default. **No time limit** removes age
@@ -64,8 +71,9 @@ The filter checks the URL and the pasteboard metadata without reading
 the file. It cannot identify every sensitive file.
 
 Air checks the copy for private and temporary markers. It skips known
-password apps and excluded sources. A secret in plain text can have no marker. Pause
-recording or exclude the source app before you copy sensitive data.
+password apps and excluded sources. A secret in plain text can have no
+marker. Pause recording or exclude the source app before you copy
+sensitive data.
 
 History stays in a local SQLite database under
 `~/Library/Application Support/Air/Clipboard`. Air restricts file

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9ee824f9aa2e841f3df35b1525fa9fead99ebafcaa85f33cf8f359fafd388580",
+  "pageVersion": "sha256:89de308771264dd305743421ee7dc20ad588941faedf5ef557686eeb46df7e67",
   "claims": [
     {
       "id": "claim_f9bdb41e468243ad8849cc3aa0dcfe81",
@@ -118,17 +118,17 @@
     },
     {
       "id": "claim_89a6b42d5e7948b2b64691fd1701bc72",
-      "statement": "The private clipboard suite checks per-kind expiry, legacy defaults, and unpin behavior under a reduced limit.",
+      "statement": "The private clipboard suite checks per-kind expiry, re-enabling capture after every type was disabled, legacy defaults, and unpin behavior under a reduced limit.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L122-L236",
-          "version": "repo-lines-v1:sha256:951ce255d34d91c65c5e9bc497280edf8aee101100991a2c614513884579312c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMmJhZGZiYmIxZDlmNzNjOGQ0NmIxODg3MGQ0NzdmNjJhNDM3MGM5MGJlN2VkNGUyYjhjNjFjN2UwODEyZGU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODVhNGQ3ZTQwYzM3MDM3NzQxZmU0ZGQ1YWQ3MTQwMmRlNjYxM2RlNDJlZDQ1OWJkZjdmNDAwNGZhNjJjY2ZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MzM5ZjFkMzlkZjc3MTc2YTYxNzAwNjY2MmZjMzJiMTk0MmJmNWRlZjM5ZjYxM2ZiZjE1ZDM0OWZhMmZlYzQ1In0"
+          "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L122-L244",
+          "version": "repo-lines-v1:sha256:9eb34715dae12c451ace91e131fced3b5f7dbb266e331c39a3707e52ccca1f45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMmJhZGZiYmIxZDlmNzNjOGQ0NmIxODg3MGQ0NzdmNjJhNDM3MGM5MGJlN2VkNGUyYjhjNjFjN2UwODEyZGU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODVhNGQ3ZTQwYzM3MDM3NzQxZmU0ZGQ1YWQ3MTQwMmRlNjYxM2RlNDJlZDQ1OWJkZjdmNDAwNGZhNjJjY2ZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MzM5ZjFkMzlkZjc3MTc2YTYxNzAwNjY2MmZjMzJiMTk0MmJmNWRlZjM5ZjYxM2ZiZjE1ZDM0OWZhMmZlYzQ1In0"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-30T04:12:26.960Z"
+    "at": "2026-12-30T04:19:10.581Z"
   }
 }
