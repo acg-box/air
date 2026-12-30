@@ -51,6 +51,19 @@ private struct SearchLoginItem: LoginItem {
 
     let (preferences, commands) = open()
     precondition(preferences.learnSearch && preferences.selectsOnHover && preferences.resultLimit == 7)
+    let stockApps = ["finder", "Safari", "systempreferences", "Terminal"].map { name in
+        CatalogApp(
+            id: name, name: name, aliases: [], url: directory.appending(path: name + ".app"),
+            bundleID: "com.apple." + name, isRunning: false)
+    }
+    commands.update(stockApps)
+    for limit in 5...9 {
+        preferences.resultLimit = limit
+        precondition(commands.results(for: .parse("")).count == limit)
+    }
+    precondition(commands.results(for: .parse("")).last?.id == "df")
+    preferences.resultLimit = 7
+    commands.update(apps)
     let original = commands.results(for: .parse("")).map(\.id)
     for app in apps {
         let row = commands.results(for: .parse(app.name)).first!

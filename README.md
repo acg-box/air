@@ -101,7 +101,9 @@ choices. **Reset Learning** deletes those choices.
 Use ⌘A, ⌘X, ⌘C, and ⌘V to select all, cut, copy, and paste. With no text
 selected, ⌘C copies the result if it supports copying. Use ⌃A or ⌃E to
 move to the start or end of the field. Use ⌥← or ⌥→ to move by word.
-Hold Shift to select text as you move. Use ⌘Z to undo and ⇧⌘Z to redo.
+Hold Shift to select text as you move. Use ⌃K to delete to the end of
+the field or ⌥Delete to delete the previous word. Air keeps these keys
+available when you record global shortcuts. Use ⌘Z to undo and ⇧⌘Z to redo.
 In clipboard history, ⌘Z first restores an item you just deleted.
 
 ## Change the launcher
@@ -171,7 +173,7 @@ replay a request that could change data.
   after setup. Air skips the current clipboard on start and resume.
 - Select an image to see a larger preview. Copying restores the original
   image. The buttons show which action each key performs. Successful
-  copies and pastes close the launcher without a notification.
+  copies of whole items and pastes close the launcher quietly.
 - In **Settings → Clipboard**, control each type separately. New profiles
   keep text for 30 days and images and file links for 7 days. Choose
   1, 7, 30, 90, or 365 days, or **No time limit**. Existing history
@@ -188,11 +190,14 @@ replay a request that could change data.
   If you need to grant access or the app has no standard command, the
   copy stays on the clipboard. Return to the correct field before you
   press ⌘V. Change access in **Air Settings → Clipboard**.
-- If macOS blocks recording, check **System Settings → Privacy & Security
-  → Paste from Other Apps**.
+- After setup, copy something in another app. If macOS asks, choose
+  **Always Allow**. If you selected **Ask** or **Always Deny**, change
+  Air to **Always Allow** in **System Settings → Privacy & Security →
+  Paste from Other Apps**. Air waits for this change before it saves
+  new copies.
 - Search for a phrase to see the matching passage in the preview.
   The highlight leaves the text unselected. Select part of a preview
-  and press ⌘C to copy only that part.
+  and press ⌘C or click **Copy** to copy only that part and stay in Air.
 - Press ⌘Z to undo recent deletions in reverse order. Air can hold up
   to 20 deleted items or 32 MiB in memory. Each expires after eight seconds.
   Editing the query or closing the panel ends undo for that search.

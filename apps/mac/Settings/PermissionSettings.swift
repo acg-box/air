@@ -25,7 +25,9 @@ struct PermissionSettings: View {
                     tr("Save clipboard history"), symbol: "clipboard",
                     status: clipboardStatus, detail: clipboardHelp
                 ) {
-                    if savesHistory {
+                    if savesHistory, let history = preferences.history, history.hasEnabledTypes,
+                        !history.isPaused, history.accessBehavior != .default
+                    {
                         privacyButton(tr("Paste from Other Apps"), identifier: "Privacy_Pasteboard")
                     }
                 }
@@ -109,24 +111,21 @@ struct PermissionSettings: View {
     }
 
     private var clipboardHelp: String {
-        if preferences.history == nil {
+        guard let history = preferences.history else {
             return tr("Clipboard storage is unavailable. Check Air Settings after setup.")
         }
         guard savesHistory else { return tr("Air won’t save new copies.") }
-        if preferences.history?.accessBehavior == .alwaysAllow {
-            return tr("History stays on this Mac. Turning off recording keeps saved items until they expire.")
-        }
-        return tr("In Paste from Other Apps, choose Always Allow for Air.")
+        if history.isPaused { return tr("Recording is paused. Resume from the menu bar.") }
+        if !history.hasEnabledTypes { return tr("Turn on text, images or file links to save new items.") }
+        return history.accessBehavior.historyGuidance
+            ?? tr("History stays on this Mac. Turning off recording keeps saved items until they expire.")
     }
 
     private var clipboardStatus: String {
         guard let history = preferences.history else { return tr("Clipboard History Unavailable") }
-        if !savesHistory { return tr("Off") }
-        switch history.accessBehavior {
-        case .alwaysAllow: return tr("Allowed")
-        case .alwaysDeny, .ask: return tr("Permission needed")
-        default: return tr("System default")
-        }
+        if !savesHistory || history.isPaused || !history.hasEnabledTypes { return tr("Off") }
+        if !history.accessBehavior.permitsHistoryPolling { return tr("Permission needed") }
+        return history.accessBehavior == .alwaysAllow ? tr("Allowed") : tr("Ask on first use")
     }
 
     private var loginStatus: String {
@@ -171,6 +170,16 @@ struct PermissionSettings: View {
         }
         .accessibilityLabel(tr("Open System Settings → Privacy & Security → %@.", title))
         .help(tr("Open System Settings → Privacy & Security → %@.", title))
+    }
+}
+
+extension NSPasteboard.AccessBehavior {
+    var historyGuidance: String? {
+        // macOS lists Air in Paste from Other Apps only after the initial request.
+        if self == .default {
+            return tr("On your first copy after setup, choose Always Allow if macOS asks.")
+        }
+        return permitsHistoryPolling ? nil : tr("In Paste from Other Apps, choose Always Allow for Air.")
     }
 }
 

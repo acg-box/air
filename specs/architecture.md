@@ -49,7 +49,8 @@ interrupt the user with setup. Show it on the next manual open.
 Use the same shortcut assignments on each feature page and in the
 searchable list. While Listen is active, divert registered combinations
 to the search field. Keep standard editing, window, and result shortcuts
-local. A global registration can intercept an action before the panel
+local, including line and word movement with and without Shift.
+A global registration can intercept an action before the panel
 receives it. Flag conflicting saved shortcuts and keep their values.
 Treat the Dock and menu bar as independent choices. Opening the app
 from Applications must work with both icons hidden and no global shortcut.
@@ -127,6 +128,11 @@ reading content. Check Apple Events access without requesting consent or
 starting Finder or System Events. An unavailable target has unknown
 access. Let the first requested action trigger the system prompt. Offer
 the Permissions page for recovery and recheck when Air becomes active.
+
+For clipboard history, macOS lists Air in Paste from Other Apps only
+after the first request. Explain that request for a new installation.
+If the policy is Ask or Always Deny, stop polling for content and show
+how to set Always Allow. Check the policy before reading new content.
 
 ## Keep the launcher legible
 
@@ -210,8 +216,11 @@ and storage limits when a type has no time limit.
 
 Copy the original item first on click, Return, or a numbered shortcut.
 With direct paste on, also paste into the app that was active when the
-launcher opened. Keep ⌘C independent. On macOS 27.3 and later, request
-access for the target app on the first explicit paste. Check the grant
+launcher opened. Make **Copy** and ⌘C copy only the selected text when
+there is a selection. Leave the panel open in this case.
+
+On macOS 27.3 and later, request access for the target app on the
+first explicit paste. Check the grant
 again at delivery. Verify the identifier and owner of the standard Paste
 menu item. A custom command can also use ⌘V. Use keyboard events only
 with permission to post them. Resolve V on the current Command layout.
@@ -219,7 +228,7 @@ with permission to post them. Resolve V on the current Command layout.
 Check focus and the change count from the original write before delivery.
 Cancel pending paste when the launcher opens again. If access or a
 standard command is unavailable, keep the copy for manual paste.
-Show the available Return action before the user selects it. Keep successful
+Show the paste action before the user selects it. Keep successful
 actions quiet. Suggest manual paste only when an expected paste could not
 start. If the target loses focus, direct the user back to the intended
 field. A menu request can take effect even when the reply times out.

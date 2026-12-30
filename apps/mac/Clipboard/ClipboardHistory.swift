@@ -1,6 +1,11 @@
 import AppKit
 import Observation
 
+extension NSPasteboard.AccessBehavior {
+    // Only the initial read can ask for consent. Repeated background reads must not prompt.
+    var permitsHistoryPolling: Bool { self == .default || self == .alwaysAllow }
+}
+
 extension ClipboardEntry.Kind {
     fileprivate var captureKey: String { "clipboard.capture.\(rawValue)" }
     fileprivate var daysKey: String { "clipboard.days.\(rawValue)" }
@@ -39,7 +44,7 @@ final class ClipboardHistory {
     private var issue: ClipboardError?
 
     var needsClipboardAccess: Bool {
-        isRunning && !isPaused && (accessBehavior == .ask || accessBehavior == .alwaysDeny)
+        isRunning && !isPaused && hasEnabledTypes && !accessBehavior.permitsHistoryPolling
     }
 
     var statusMessage: String? {
@@ -251,7 +256,7 @@ final class ClipboardHistory {
         awaitingContents = false
         lastChange = change
         refreshAccess()
-        guard accessBehavior == .alwaysAllow || accessBehavior == .default else { return }
+        guard accessBehavior.permitsHistoryPolling else { return }
         defer { refreshAccess() }
         let current = board.name == .general ? NSWorkspace.shared.frontmostApplication : nil
         let app = front ?? current

@@ -44,6 +44,7 @@ func testHotkeys() throws {
         try manager.set(invalid, for: "launcher")
         preconditionFailure("Plain typing must not become a global shortcut.")
     } catch HotkeyError.invalid {}
+    let arrows = [kVK_LeftArrow, kVK_RightArrow, kVK_DownArrow, kVK_UpArrow]
     let localCommands: [(NSEvent.ModifierFlags, [Int])] = [
         (
             .command,
@@ -54,9 +55,12 @@ func testHotkeys() throws {
                 kVK_ANSI_Keypad1, kVK_ANSI_Keypad9,
             ]
         ),
-        (.option, [kVK_Return, kVK_UpArrow, kVK_DownArrow]),
-        (.control, [kVK_ANSI_N, kVK_ANSI_P]),
-        ([.shift, .command], [kVK_ANSI_Z]),
+        (.command, arrows),
+        (.option, arrows + [kVK_Return, kVK_Delete, kVK_ForwardDelete]),
+        (.control, [kVK_ANSI_A, kVK_ANSI_E, kVK_ANSI_K, kVK_ANSI_N, kVK_ANSI_P]),
+        ([.shift, .control], [kVK_ANSI_A, kVK_ANSI_E]),
+        ([.shift, .command], arrows + [kVK_ANSI_Z]),
+        ([.shift, .option], arrows),
     ]
     for (modifiers, codes) in localCommands {
         for code in codes {
@@ -67,6 +71,8 @@ func testHotkeys() throws {
         }
     }
     precondition(driver.attempts == [launch, clip] && driver.keys == first)
+    precondition(!Hotkey(keyCode: UInt16(kVK_ANSI_A), modifiers: [.control, .option]).isStandardCommand)
+    precondition(!Hotkey(keyCode: UInt16(kVK_RightArrow), modifiers: [.option, .command]).isStandardCommand)
     do {
         try manager.set(clip, for: "launcher")
         preconditionFailure("Two actions cannot use one shortcut.")

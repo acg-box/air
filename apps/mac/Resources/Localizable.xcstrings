@@ -10495,59 +10495,6 @@
         }
       }
     },
-    "If macOS asks to paste from other apps, choose Always Allow to save new copies.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If macOS asks to paste from other apps, choose Always Allow to save new copies."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "如果 macOS 询问是否允许从其他 App 粘贴，选“始终允许”即可保存新内容。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "如果 macOS 詢問是否允許從其他 App 貼上，請選「永遠允許」以儲存新內容。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほかのアプリからのペーストを確認されたら、「常に許可」を選ぶと新しいコピーが保存されます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 앱에서 붙여넣을지 묻는 메시지가 나오면 ‘항상 허용’을 선택해야 새 복사 항목이 저장됩니다."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si macOS pide pegar desde otras apps, elige Permitir siempre para guardar las nuevas copias."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si macOS demande à coller depuis d’autres apps, choisissez Toujours autoriser pour enregistrer les nouvelles copies."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn macOS nach dem Einfügen aus anderen Apps fragt, wähle „Immer erlauben“, um neue Kopien zu speichern."
-          }
-        }
-      }
-    },
     "If needed, paste with %@.": {
       "extractionState": "manual",
       "localizations": {
@@ -13618,6 +13565,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf diesem Mac · Text 30 Tage · Bilder und Dateiverweise 7 Tage"
+          }
+        }
+      }
+    },
+    "On your first copy after setup, choose Always Allow if macOS asks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your first copy after setup, choose Always Allow if macOS asks."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置完成后，首次复制时若 macOS 询问，请选择“始终允许”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定完成後首次拷貝時，若 macOS 詢問，請選擇「永遠允許」。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定後の初回コピーで macOS が確認を求めたら、「常に許可」を選択します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 후 처음 복사할 때 macOS에서 권한을 요청하면 ‘항상 허용’을 선택하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS pide permiso al copiar por primera vez tras la configuración, elige «Permitir siempre»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si macOS demande une autorisation à la première copie après la configuration, choisissez « Toujours autoriser »."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn macOS beim ersten Kopieren nach der Einrichtung fragt, wähle „Immer erlauben“."
           }
         }
       }
@@ -20455,59 +20455,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "System Events wechselt das Erscheinungsbild des Mac zwischen Hell und Dunkel."
-          }
-        }
-      }
-    },
-    "System default": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "System default"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系统默认"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "系統預設"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "システムのデフォルト"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시스템 기본값"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Según el sistema"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglage système"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Systemstandard"
           }
         }
       }

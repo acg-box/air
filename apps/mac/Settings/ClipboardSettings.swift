@@ -24,7 +24,7 @@ struct ClipboardSettings: View {
                             )
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        } else if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
+                        } else if history.needsClipboardAccess {
                             SettingsActionRow {
                                 Button(tr("Permissions")) { preferences.settingsTab = .permissions }
                             } label: {

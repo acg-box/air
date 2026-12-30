@@ -154,11 +154,11 @@ private struct ShortcutSetup: View {
                     option(tr("Save clipboard history"), isOn: $saveHistory)
                         .disabled(preferences.history == nil)
                     Text(historySummary)
-                    if saveHistory && preferences.pasteboard.accessBehavior != .alwaysAllow {
-                        Text(
-                            tr(
-                                "If macOS asks to paste from other apps, choose Always Allow to save new copies."
-                            ))
+                    if saveHistory, let history = preferences.history, !history.isPaused,
+                        history.hasEnabledTypes,
+                        let guidance = history.accessBehavior.historyGuidance
+                    {
+                        Text(guidance)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -210,6 +210,7 @@ private struct ShortcutSetup: View {
         }
         if !saveHistory { return tr("Air won’t save new copies.") }
         if history.isPaused { return tr("Recording is paused. Resume from the menu bar.") }
+        if !history.hasEnabledTypes { return tr("Turn on text, images or file links to save new items.") }
         if ClipboardEntry.Kind.allCases.allSatisfy({ history.captures($0) }),
             history.retentionDays(for: .text) == 30,
             history.retentionDays(for: .image) == 7,
@@ -238,6 +239,7 @@ private struct ShortcutSetup: View {
 
     private func checkSystem() {
         reserved = HotkeyManager.isSystemShortcut(proposed)
+        preferences.history?.refreshAccess()
     }
 
     private func record(_ key: Hotkey?) {

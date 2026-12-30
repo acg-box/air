@@ -47,10 +47,19 @@ struct Hotkey: Codable, Hashable, Sendable {
             guard let label = layoutLabel else { return false }
             return labels.contains(label)
         }
-        if modifiers == .option {
-            return [kVK_Return, kVK_UpArrow, kVK_DownArrow].contains(Int(keyCode))
+        let navigation = modifiers.subtracting(.shift)
+        if navigation == .command || navigation == .option,
+            [kVK_LeftArrow, kVK_RightArrow, kVK_UpArrow, kVK_DownArrow].contains(Int(keyCode))
+        {
+            return true
         }
-        if modifiers == .control { return matches([kVK_ANSI_N, kVK_ANSI_P], ["N", "P"]) }
+        if modifiers == .option {
+            return [kVK_Return, kVK_Delete, kVK_ForwardDelete].contains(Int(keyCode))
+        }
+        if navigation == .control {
+            if matches([kVK_ANSI_A, kVK_ANSI_E], ["A", "E"]) { return true }
+            return modifiers == .control && matches([kVK_ANSI_K, kVK_ANSI_N, kVK_ANSI_P], ["K", "N", "P"])
+        }
         if modifiers == [.command, .shift] { return matches([kVK_ANSI_Z], ["Z"]) }
         guard modifiers == .command else { return false }
         return matches(

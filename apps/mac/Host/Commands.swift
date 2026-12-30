@@ -155,7 +155,7 @@ final class Commands {
                     icon: .symbol(symbol), action: action ?? .input(preferences.keywords.prefix(for: id))),
                 aliases, priority)
         }
-        let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15]
+        let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15, "df": 1]
         for tool in preferences.keywordActions {
             command(
                 tool.id, tool.launcherTitle, tool.symbol,

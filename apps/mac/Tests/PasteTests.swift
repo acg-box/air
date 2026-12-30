@@ -41,6 +41,23 @@ import AppKit
     }
 }
 
+@MainActor private func testPreviewCopy(_ launcher: Launcher, board: NSPasteboard) {
+    let panel = launcher.panel
+    panel.contentView?.layoutSubtreeIfNeeded()
+    guard let preview = panel.readingText, panel.makeFirstResponder(preview) else {
+        preconditionFailure("Missing clipboard preview")
+    }
+    precondition(preview.string == "second item")
+    preview.setSelectedRange(NSRange(location: 0, length: 6))
+    let footer = launcher.footer(launcher.rows[0])
+    guard let copy = footer.hints.first(where: { $0.title == "Copy" }) else { preconditionFailure() }
+    precondition(copy.command == .copy)
+    panel.prepareFooterAction()
+    precondition(panel.makeFirstResponder(nil))
+    footer.action(copy.command)
+    precondition(launcher.shown && board.string(forType: .string) == "second")
+}
+
 @MainActor func testDirectPaste(_ launcher: Launcher, board: NSPasteboard) throws {
     guard let history = launcher.preferences.history else { preconditionFailure() }
     precondition(board.name != .general && ApplicationPasteTarget.capture(for: board) == nil)
@@ -83,12 +100,14 @@ import AppKit
     precondition(!launcher.shown && board.string(forType: .string) == "second item")
     launcher.preferences.directPasteEnabled = false
     present(target)
-    precondition(hints().last?.title == "Copy")
+    testPreviewCopy(launcher, board: board)
     click()
+    precondition(board.string(forType: .string) == "second item")
     launcher.preferences.directPasteEnabled = true
     present(nil)
-    precondition(hints().last?.title == "Copy")
+    testPreviewCopy(launcher, board: board)
     click()
+    precondition(board.string(forType: .string) == "second item")
     precondition(target.requests == 1 && target.sent.isEmpty && notices.isEmpty)
 
     target.access = .selectedApps

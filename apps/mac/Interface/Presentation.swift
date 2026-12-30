@@ -160,12 +160,11 @@ extension Launcher {
                 hints = [
                     Hint(entry.isPinned ? tr("Unpin") : tr("Pin"), "⌘P", .pin),
                     Hint(tr("Delete"), "⌘⌫", .delete),
+                    Hint(tr("Copy"), "⌘C", .copy),
                 ]
                 if let pasteTarget {
                     let title = pasteTarget.access == .unavailable ? tr("Allow Paste…") : tr("Paste")
-                    hints += [Hint(tr("Copy"), "⌘C", .copy), Hint(title, "↩", .run)]
-                } else {
-                    hints.append(Hint(tr("Copy"), "↩", .run))
+                    hints.append(Hint(title, "↩", .run))
                 }
             case .enableHistory: hints = [Hint(tr("Turn On"), "↩", .run)]
             case .resumeHistory: hints = [Hint(tr("Resume"), "↩", .run)]

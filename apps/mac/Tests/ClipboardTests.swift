@@ -1,8 +1,24 @@
 import AppKit
 import ImageIO
 
+private func testClipboardConsent() {
+    precondition(
+        NSPasteboard.AccessBehavior.default.permitsHistoryPolling
+            && NSPasteboard.AccessBehavior.alwaysAllow.permitsHistoryPolling)
+    precondition(NSPasteboard.AccessBehavior.alwaysAllow.historyGuidance == nil)
+    precondition(
+        NSPasteboard.AccessBehavior.default.historyGuidance
+            == tr("On your first copy after setup, choose Always Allow if macOS asks.")
+    )
+    for access in [NSPasteboard.AccessBehavior.ask, .alwaysDeny] {
+        precondition(!access.permitsHistoryPolling)
+        precondition(access.historyGuidance == tr("In Paste from Other Apps, choose Always Allow for Air."))
+    }
+}
+
 @MainActor
 func testClipboard() throws {
+    testClipboardConsent()
     testPasteCommands()
     let temporary =
         ProcessInfo.processInfo.environment["TMPDIR"].map {
