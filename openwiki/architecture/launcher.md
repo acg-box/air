@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T16:01:43.345Z
+    at: 2026-12-30T16:25:25.961Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -91,7 +91,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T16:01:43.345Z" }
+generated: { by: "codex", at: "2026-12-30T16:25:25.961Z" }
 ---
 
 # From a shortcut to a result
@@ -252,9 +252,13 @@ Contextual actions, warnings and confirmations can add 31 points below
 the list without moving the search field. Each action and its key form
 one button.
 
-A single contour clips the glass and the tint. Auto uses the system
-accent. The host passes the active theme colors to the list. Increase Contrast uses system colors instead. App
-icons use the Mac appearance in every theme.
+A single contour clips the glass and the tint. Air applies the tint
+before it shows the panel. The search icon, previews and footer can
+fade independently so the top edge stays at the selected opacity.
+
+Auto uses the system accent. The host passes the active theme colors
+to the list. Increase Contrast uses system colors instead. App icons
+use the Mac appearance in every theme.
 
 The Dock and menu bar can be hidden independently. Opening Air from
 Applications brings up the launcher even if both icons are hidden.
