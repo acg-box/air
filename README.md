@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/air-dark.png">
+  <img align="right" width="96" height="96" src="docs/assets/air.png" alt="Air app icon">
+</picture>
+
 # Air
 
 [![Mac checks](https://github.com/acg-box/air/actions/workflows/check.yml/badge.svg)](https://github.com/acg-box/air/actions/workflows/check.yml)
@@ -35,8 +40,8 @@ login**. A local build has no Apple notarization.
    [**Choose Apps**](https://support.apple.com/en-us/149699) and allow
    only the apps you paste into. On earlier versions, click **Allow Direct
    Paste** and follow the system prompt.
-3. Choose **Continue** or **Skip Shortcut**. You can click the paper
-   plane in the menu bar to open Air. Right-click it for Settings.
+3. Choose **Continue** or **Skip Shortcut**. Click the Air icon in
+   the menu bar to open Air. Right-click it for Settings.
 
 Type an app name, initials, or a command. Use ↑ or ↓ to select a result,
 Return to act, and Esc to cancel. Use ⌘1 through ⌘9 for a numbered result.
@@ -47,6 +52,28 @@ action’s shortcut and press the new keys. Use Delete to clear it or Esc
 to cancel. Air keeps the old binding if the new one is unavailable.
 Use **Settings → General** to change startup and Dock options.
 
+## Edit a search
+
+Use ⌘A, ⌘X, ⌘C, and ⌘V to select all, cut, copy, and paste. With no text
+selected, ⌘C copies the result if it supports copying. Use ⌃A or ⌃E to
+move to the start or end of the field. Use ⌥← or ⌥→ to move by word.
+Hold Shift to select text as you move. Use ⌘Z to undo and ⇧⌘Z to redo.
+In clipboard history, ⌘Z first restores an item you just deleted.
+
+## Change the launcher
+
+Type `glass` or go to **Settings → Appearance**. Select **System**,
+**Light**, or **Dark** for Air. The preview shows the active palette.
+
+- **Auto** uses the Mac accent color and the background behind the glass.
+  The 12 preset themes each have a light and a dark palette.
+- **Regular** softens details behind the text. **Clear** shows more of
+  the background. Increase **Window tint** if text is hard to read.
+  The default is **Regular** at 35%. The slider changes the opacity of
+  the background only.
+- **Reset Glass** restores Auto, Regular, and 35%. It keeps the current
+  mode. App icons follow macOS in every theme.
+
 ## Commands
 
 | Type | Result |
@@ -55,7 +82,7 @@ Use **Settings → General** to change startup and Dock options.
 | `clip invoice` | Preview saved items. Use ⌥↑ or ⌥↓ to scroll, ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete. |
 | `df apple`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
-| `toggle`, `dark`, `light` | Change the macOS appearance. **Settings → General** controls the appearance of Air separately. |
+| `toggle`, `dark`, `light` | Change the macOS appearance. Use `glass` to change Air separately. |
 | `quit Safari` | Request a normal exit from a running app. |
 | `axe 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |

@@ -38,6 +38,18 @@ input methods and standard editing commands. Use the system glass material
 for the panel and system controls for preferences. Use an Icon Composer
 document to let macOS render the Dock icon for each appearance.
 
+Base both icons on the [symbol for air](https://www.unicode.org/Public/18.0.0/charts/nameslist/1f700/).
+A curved band crosses a hollow triangle. The Dock uses three glass
+layers so the band passes through the opening. Use a single monochrome
+template at 18 points in the menu bar. Let macOS choose its color.
+
+Keep the native field editor in charge of text, selection, and marked
+text. The nonactivating panel must handle editing shortcuts even when
+another app owns the main menu. Move only the visible caret between
+positions. Keep input immediate and use the standard caret during input
+composition, with Reduce Motion, or with VoiceOver. Clear the undo stack
+when the panel closes to keep old queries out of a new search.
+
 Keep AppKit objects, permissions, and device handles in the Mac host.
 Send the list only the text and image references it needs for display.
 Recheck the selected item before acting on a response from the view.
@@ -61,6 +73,28 @@ fits the display. Keep the symbol separate from the text that Air copies.
 Use a compact settings panel with a persistent sidebar and scrollable
 forms. Give each settings page a direct target. Keep the window size
 independent of the length of a list or the number of devices.
+
+## Keep the launcher legible
+
+Fit seven results in a 560 by 336 point panel. Native Shell provides the
+36-point row height to AppKit. Align the search icon and text with the
+result icons and titles. Clip the material and the tint to one continuous
+contour. Keep the labels opaque as the user changes the background opacity.
+
+Use system Liquid Glass for Auto so the background can affect the material
+without screen capture. Follow the Mac accent color for the selection.
+Use the same light or dark palette in the preview, the AppKit controls,
+and the Native Shell rows. Keep the original app icons from NSWorkspace.
+Use an opaque background for Reduce Transparency and system label colors
+for Increase Contrast.
+
+The presets pair background and accent colors from the following
+projects. Adjust foreground colors for contrast on glass.
+
+- [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Catppuccin](https://catppuccin.com/palette/), and [Dracula](https://draculatheme.com/spec)
+- [Everforest](https://github.com/sainnhe/everforest), [GitHub](https://github.com/primer/github-vscode-theme), and [Gruvbox](https://github.com/morhetz/gruvbox)
+- [Kanagawa](https://github.com/rebelot/kanagawa.nvim), [Nightfox](https://github.com/EdenEast/nightfox.nvim), and [Nord](https://www.nordtheme.com/docs/colors-and-palettes)
+- [One Light](https://github.com/atom/one-light-syntax) and [One Dark](https://github.com/atom/one-dark-syntax), [Rosé Pine](https://rosepinetheme.com/palette/), and [Solarized](https://ethanschoonover.com/solarized/)
 
 ## Keep the microphone connected
 

@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, shortcuts, audio, clipboard
+    case general, appearance, shortcuts, audio, clipboard
 }
 
 struct ShortcutAction: Identifiable {
@@ -78,6 +78,10 @@ final class Preferences {
         }
     }
 
+    var glass: LauncherGlass {
+        didSet { glass.save(to: defaults, replacing: oldValue) }
+    }
+
     var appearance: String {
         didSet {
             defaults.set(appearance, forKey: "appearance")
@@ -138,7 +142,9 @@ final class Preferences {
         clipboardEnabled = (savedHistory ?? newProfile) && history != nil
         directPasteEnabled = defaults.object(forKey: "clipboard.directPaste") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
-        appearance = defaults.string(forKey: "appearance") ?? "system"
+        glass = LauncherGlass(defaults: defaults)
+        let theme = defaults.string(forKey: "appearance") ?? "system"
+        appearance = ["light", "dark"].contains(theme) ? theme : "system"
         self.loginItem = loginItem
         loginStatus = loginItem.status
         if let data = defaults.data(forKey: "shortcuts"),

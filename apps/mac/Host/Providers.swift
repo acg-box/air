@@ -22,8 +22,7 @@ extension ResultItem {
                     let pin = device.priority.map { "Pinned · \($0)" } ?? ""
                     return ResultItem(
                         id: direction.rawValue + device.id, title: device.name, detail: mode,
-                        badge: pin,
-                        icon: .symbol(device.symbol, device.isCurrent ? .systemGreen : .systemBlue),
+                        badge: pin, icon: .symbol(device.symbol),
                         action: .route(direction, device))
                 }
             }
@@ -55,7 +54,7 @@ extension ResultItem {
             ]
         }
         return matching.map { item in
-            let icon: Artwork = item.appURL.map { .file($0) } ?? .symbol("terminal", .secondaryLabelColor)
+            let icon: Artwork = item.appURL.map { .file($0) } ?? .symbol("terminal")
             let memory = ByteCountFormatter.string(
                 fromByteCount: Int64(clamping: item.memoryBytes), countStyle: .memory)
             return ResultItem(
@@ -80,24 +79,24 @@ extension ResultItem {
                     id: "enable", title: "Turn On Clipboard History",
                     detail:
                         "Save new copies on this Mac. Choose content types and retention in Settings.",
-                    icon: .symbol("clipboard.fill", .systemIndigo), action: .enableHistory))
+                    icon: .symbol("clipboard"), action: .enableHistory))
         } else if history.isPaused {
             items.append(
                 ResultItem(
                     id: "resume", title: "Resume Clipboard History",
-                    detail: "Air isn’t saving new copies.", icon: .symbol("play.fill", .systemBlue),
+                    detail: "Air isn’t saving new copies.", icon: .symbol("play"),
                     action: .resumeHistory))
         } else if !history.hasEnabledTypes {
             items.append(
                 ResultItem(
                     id: "types", title: "Choose Clipboard Content",
                     detail: "Turn on text, images or file links to save new items.",
-                    icon: .symbol("clipboard", .systemIndigo), action: .settings(.clipboard)))
+                    icon: .symbol("clipboard"), action: .settings(.clipboard)))
         } else if let error = history.statusMessage {
             items.append(
                 ResultItem(
                     id: "access", title: "Clipboard Settings", detail: error,
-                    icon: .symbol("exclamationmark.triangle", .systemOrange), action: .settings(.clipboard)))
+                    icon: .symbol("exclamationmark.triangle"), action: .settings(.clipboard)))
         }
         let entries = supplied ?? history.search(term, limit: limit + 1)
         items += entries.prefix(limit).map { entry in
@@ -109,13 +108,13 @@ extension ResultItem {
                 }
             return ResultItem(
                 id: "clip.\(entry.id)", title: entry.title, detail: entry.subtitle,
-                badge: entry.isPinned ? "Pinned" : "", icon: .symbol(name, .systemIndigo),
+                badge: entry.isPinned ? "Pinned" : "", icon: .symbol(name),
                 action: .clip(entry), preview: entry.text)
         }
         if entries.count > limit {
             items.append(
                 ResultItem(
-                    id: "more", title: "Show More History", icon: .symbol("ellipsis", .systemBlue),
+                    id: "more", title: "Show More History", icon: .symbol("ellipsis"),
                     action: .moreHistory))
         }
         if items.isEmpty && history.count == 0 {
@@ -157,7 +156,7 @@ extension ResultItem {
         ]
         return values.map { value, label in
             ResultItem(
-                id: label, title: value, detail: label, icon: .symbol("clock", .systemPurple),
+                id: label, title: value, detail: label, icon: .symbol("clock"),
                 action: .copy(value))
         }
     }
@@ -184,7 +183,7 @@ extension ResultItem {
             guard term.isEmpty || name.localizedStandardContains(term) || ip.contains(term) else { continue }
             result.append(
                 ResultItem(
-                    id: name + ip, title: ip, detail: name, icon: .symbol("network", .systemTeal),
+                    id: name + ip, title: ip, detail: name, icon: .symbol("network"),
                     action: .copy(ip)))
         }
         return result

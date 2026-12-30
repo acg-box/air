@@ -7,27 +7,52 @@ extension Launcher {
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
         let text = event.charactersIgnoringModifiers?.lowercased()
         let key = Int(event.keyCode)
-        if event.isARepeat, flags == .command || flags == .option || key == kVK_Tab || key == kVK_Escape {
+        // Let AppKit repeat its text bindings, including Option-arrow and Option-delete.
+        if event.isARepeat {
+            if key == kVK_Tab || key == kVK_Escape || key == kVK_Return { return true }
+            if flags == .command,
+                event.specialKey == nil || (key == kVK_Delete && query.scope == "clipboard")
+            {
+                return true
+            }
+        }
+        if flags == [.command, .shift], text == "z" {
+            undoSearch(redo: true)
             return true
         }
         if flags == .command {
+            // A nonactivating panel can own the keyboard while another app owns the Edit menu.
+            let editor = panel.search.currentEditor() as? NSTextView
             switch text {
             case ",": settings()
             case "p": execute(.pin)
-            case "c":
-                if let text = panel.selectedText {
-                    do { try writeClipboard(text) } catch { notify?(error.localizedDescription) }
-                } else {
+            case "a": (panel.firstResponder as? NSTextView)?.selectAll(nil)
+            case "c", "x":
+                let cut = text == "x"
+                if cut && editor == nil { return true }
+                if let selection = panel.selectedText {
+                    do {
+                        try writeClipboard(selection)
+                        if cut { editor?.delete(nil) }
+                    } catch { notify?(error.localizedDescription) }
+                } else if !cut {
                     execute(.copy)
                 }
+            case "v": _ = editor?.readSelection(from: preferences.pasteboard)
             case "r": refreshSources()
             case "z" where query.scope == "clipboard" && preferences.history?.canUndoDelete == true:
                 execute(.undoDelete)
+            case "z": undoSearch(redo: false)
             default:
                 if key == kVK_Return {
                     execute(.reveal)
-                } else if key == kVK_Delete, query.scope == "clipboard" {
-                    execute(.delete)
+                } else if key == kVK_Delete, query.scope == "clipboard",
+                    (editor?.selectedRange.length ?? 0) == 0
+                {
+                    // Keep the query and its undo history when the last match disappears.
+                    if rows.indices.contains(selected), case .clip = rows[selected].action {
+                        execute(.delete)
+                    }
                 } else if let text, let n = Int(text), n > 0, rows.indices.contains(n - 1),
                     confirmation == nil
                 {
@@ -95,6 +120,15 @@ extension Launcher {
         return true
     }
 
+    private func undoSearch(redo: Bool) {
+        guard let editor = panel.search.currentEditor(), let manager = editor.undoManager else { return }
+        let revision = editNumber
+        let before = editor.string
+        if redo { manager.redo() } else { manager.undo() }
+        // The field editor can restore its value without sending controlTextDidChange.
+        if editNumber == revision && before != editor.string { edit(editor.string) }
+    }
+
     func activateRow(_ index: Int) {
         guard shown, confirmation == nil, rows.indices.contains(index) else { return }
         move(index - selected)
@@ -113,7 +147,7 @@ extension Launcher {
         rows = [
             ResultItem(
                 id: "confirm", title: title, detail: detail, key: "↩",
-                icon: .symbol("exclamationmark.triangle.fill", .systemOrange), action: .none)
+                icon: .symbol("exclamationmark.triangle"), action: .none)
         ]
         selected = 0
         first = 0

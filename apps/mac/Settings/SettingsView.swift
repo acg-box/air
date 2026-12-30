@@ -5,6 +5,7 @@ extension SettingsTab {
     fileprivate var title: String {
         switch self {
         case .general: "General"
+        case .appearance: "Appearance"
         case .shortcuts: "Shortcuts"
         case .audio: "Audio"
         case .clipboard: "Clipboard"
@@ -14,6 +15,7 @@ extension SettingsTab {
     fileprivate var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
         case .audio: "waveform"
         case .clipboard: "clipboard"
@@ -31,12 +33,14 @@ struct SettingsView: View {
                 Text(preferences.settingsTab.title)
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 22)
-                    .padding(.top, 24)
+                    .padding(.horizontal, 20)
+                    .frame(height: 20)
+                    .padding(.top, 16)
                     .padding(.bottom, 4)
                 Group {
                     switch preferences.settingsTab {
                     case .general: GeneralSettings(preferences: preferences)
+                    case .appearance: AppearanceSettings(preferences: preferences)
                     case .shortcuts: ShortcutSettings(preferences: preferences)
                     case .audio: AudioSettings(audio: preferences.audio)
                     case .clipboard: ClipboardSettings(preferences: preferences)
@@ -69,23 +73,6 @@ struct SettingsView: View {
 
     private var sidebar: some View {
         VStack(spacing: 3) {
-            HStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 42, height: 42)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Air").font(.title3.weight(.semibold))
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
-                        as? String
-                    {
-                        Text("Version \(version)").font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-            }
-            .padding(.leading, 5)
-            .padding(.bottom, 18)
-
             ForEach(SettingsTab.allCases, id: \.self) { tab in
                 let selected = preferences.settingsTab == tab
                 Button {
@@ -102,21 +89,37 @@ struct SettingsView: View {
                     }
                     .padding(.horizontal, 10)
                     .frame(height: 34)
-                    .foregroundStyle(selected ? Color.white : .primary)
-                    .background(selected ? Color.accentColor : .clear, in: .capsule)
+                    .foregroundStyle(.primary)
+                    .background(selected ? Color.primary.opacity(0.09) : .clear, in: .rect(cornerRadius: 8))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
             Spacer()
+            HStack(spacing: 7) {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable().frame(width: 34, height: 34)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Air").font(.body.weight(.semibold))
+                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+                        as? String
+                    {
+                        Text("Version \(version)").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 4)
+            .padding(.bottom, 12)
         }
-        .padding(.top, 46)
-        .padding(.horizontal, 10)
-        .frame(width: 182)
-        .glassEffect(.regular, in: .rect(cornerRadius: 14))
-        .padding(.vertical, 4)
-        .padding(.leading, 4)
+        .padding(.top, 56)
+        .padding(.horizontal, 8)
+        .frame(width: 180)
+        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        .padding(.vertical, 6)
+        .padding(.leading, 6)
     }
 }
 
@@ -126,15 +129,6 @@ private struct GeneralSettings: View {
 
     var body: some View {
         Form {
-            Section("Air appearance") {
-                HStack(spacing: 16) {
-                    appearance("System", value: "system")
-                    appearance("Light", value: "light")
-                    appearance("Dark", value: "dark")
-                }
-                .padding(.vertical, 6)
-            }
-
             Section {
                 Toggle("Open at login", isOn: $preferences.launchAtLogin)
                 if preferences.loginStatus == .requiresApproval {
@@ -144,7 +138,7 @@ private struct GeneralSettings: View {
                 }
                 Toggle("Show in Dock", isOn: $preferences.showInDock)
             } footer: {
-                Text("Click the paper plane in the menu bar to open Air. Right-click it for Settings.")
+                Text("Click the Air icon in the menu bar to search. Right-click it for Settings.")
             }
 
             Section {
@@ -168,61 +162,6 @@ private struct GeneralSettings: View {
             _ in
             preferences.refreshLoginStatus()
         }
-    }
-
-    private func appearance(_ title: String, value: String) -> some View {
-        let selected = preferences.appearance == value
-        return Button {
-            preferences.appearance = value
-        } label: {
-            VStack(spacing: 9) {
-                ZStack {
-                    if value != "dark" { sample(dark: false) }
-                    if value != "light" {
-                        sample(dark: true)
-                            .mask {
-                                HStack(spacing: 0) {
-                                    if value == "system" { Color.clear }
-                                    Color.black
-                                }
-                            }
-                    }
-                }
-                .frame(height: 74)
-                .clipShape(.rect(cornerRadius: 10))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12).inset(by: -3)
-                        .strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2)
-                }
-                Text(title).fontWeight(selected ? .semibold : .regular)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(title) appearance")
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-    }
-
-    private func sample(dark: Bool) -> some View {
-        ZStack {
-            LinearGradient(
-                colors: dark ? [.indigo.opacity(0.85), .black] : [.cyan.opacity(0.3), .blue.opacity(0.75)],
-                startPoint: .topTrailing, endPoint: .bottomLeading)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 5) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 8, weight: .semibold))
-                    Capsule().frame(width: 29, height: 3)
-                    Spacer(minLength: 0)
-                }
-                Capsule().fill(.blue).frame(height: 8)
-            }
-            .foregroundStyle(dark ? .white : .black.opacity(0.6))
-            .padding(7)
-            .background(dark ? .black.opacity(0.65) : .white.opacity(0.9), in: .rect(cornerRadius: 8))
-            .padding(.horizontal, 16)
-        }
-        .accessibilityHidden(true)
     }
 }
 

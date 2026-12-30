@@ -20,7 +20,7 @@ import AppKit
     var shown = false
     private var refreshing = false
     private var processes: [ProcessEntry]?
-    private var editNumber = 0
+    private(set) var editNumber = 0
 
     init(_ preferences: Preferences) {
         self.preferences = preferences
@@ -32,7 +32,7 @@ import AppKit
         panel.onAppearance = { [weak self] in
             Task { @MainActor in
                 guard let self, self.shown else { return }
-                self.render()
+                self.render(preserveScroll: true)
             }
         }
         panel.results.artwork = { [weak self] index in
@@ -58,6 +58,7 @@ import AppKit
 
     func refreshSources() {
         processes = nil
+        panel.results.invalidateFileIcons()
         preferences.audio.refresh()
         catalog.refresh()
         edit(panel.search.stringValue)
@@ -95,7 +96,7 @@ import AppKit
                 setRows([
                     ResultItem(
                         id: "history-loading", title: "Searching history…",
-                        icon: .symbol("clipboard", .secondaryLabelColor), action: .none)
+                        icon: .symbol("clipboard"), action: .none)
                 ])
             }
             let revision = editNumber
@@ -125,6 +126,7 @@ import AppKit
         }
         source = id
         shown = true
+        panel.applyGlass(preferences.glass)
         panel.locate()
         let prefix = id == "search" ? "" : id == "=" ? "=" : id + " "
         enter(prefix)
@@ -158,6 +160,7 @@ import AppKit
         files.cancel()
         processes = nil
         confirmation = nil
+        panel.search.currentEditor()?.undoManager?.removeAllActions()
         panel.orderOut(nil)
         panel.search.stringValue = ""
         query = Query.parse("")
@@ -241,7 +244,7 @@ import AppKit
             ])
             return
         }
-        let icon = Artwork.symbol("book.closed.fill", .systemRed)
+        let icon = Artwork.symbol("book")
         let fallback = ResultItem(
             id: "define", title: term, detail: "Open in Dictionary", icon: icon, action: .dictionary(term))
         setRows(spelling ? [.note("Checking spelling…", symbol: "textformat.abc")] : [fallback])

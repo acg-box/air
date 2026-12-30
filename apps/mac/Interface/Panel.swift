@@ -24,12 +24,9 @@ struct Footer: View {
     var action: (Operation) -> Void = { _ in }
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 9) {
             if warning {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-            } else {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().interpolation(.high).frame(width: 20, height: 20).accessibilityHidden(true)
+                Image(systemName: "exclamationmark.triangle").accessibilityLabel("Warning")
             }
             Text(status).lineLimit(1).truncationMode(.tail).foregroundStyle(.primary.opacity(0.76)).help(
                 status)
@@ -39,19 +36,19 @@ struct Footer: View {
                 Button {
                     action(hint.command)
                 } label: {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 4) {
                         Text(hint.title).lineLimit(1)
-                        Text(hint.key).font(.system(size: 12, weight: .medium))
-                            .padding(.horizontal, 5).frame(minWidth: 20, minHeight: 20)
-                            .background(.primary.opacity(0.085), in: .rect(cornerRadius: 5))
+                        Text(hint.key).font(.system(size: 11, weight: .medium))
+                            .padding(.horizontal, 4).frame(minWidth: 17, minHeight: 16)
+                            .background(.primary.opacity(0.07), in: .rect(cornerRadius: 4))
                     }
                     .padding(.vertical, 5).contentShape(.rect)
                 }
                 .accessibilityLabel(hint.title).buttonStyle(.plain).fixedSize()
             }
         }
-        .font(.system(size: 12.5, weight: .medium))
-        .padding(.horizontal, 18).frame(maxWidth: .infinity, maxHeight: .infinity)
+        .font(.system(size: 11))
+        .padding(.horizontal, 16).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -80,8 +77,8 @@ struct ReadingPane: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if !title.isEmpty { Text(title).lineLimit(2).font(.headline).foregroundStyle(.secondary) }
+        VStack(alignment: .leading, spacing: 8) {
+            if !title.isEmpty { Text(title).lineLimit(2).font(.callout).foregroundStyle(.secondary) }
             if let image {
                 Image(nsImage: image).resizable().scaledToFit().clipShape(.rect(cornerRadius: 8))
             } else if let bodyText {
@@ -92,7 +89,7 @@ struct ReadingPane: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(18).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: entryID) {
             fullText = nil
             guard let entryID, let load else { return }
@@ -130,7 +127,7 @@ private struct PreviewText: NSViewRepresentable {
             view.isRichText = false
             view.drawsBackground = false
             view.textContainer?.lineFragmentPadding = 0
-            view.font = .systemFont(ofSize: 15)
+            view.font = .systemFont(ofSize: 13)
             view.textColor = .labelColor
             view.setAccessibilityLabel("Preview")
             let style = NSMutableParagraphStyle()
@@ -189,6 +186,14 @@ private struct PreviewText: NSViewRepresentable {
 private final class Canvas: NSView {
     override var isFlipped: Bool { true }
     var changed: (() -> Void)?
+    var glass = LauncherGlass()
+
+    func refreshTint() {
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let reduced = NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency
+        layer?.backgroundColor = glass.background(dark: dark, reduceTransparency: reduced).cgColor
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         changed?()
@@ -196,28 +201,43 @@ private final class Canvas: NSView {
 }
 
 @MainActor final class Panel: NSPanel, NSTextFieldDelegate {
+    private enum Metrics {
+        static let width: CGFloat = 560
+        static let row = CGFloat(air_row_height())
+        static let header: CGFloat = 48
+        static let footer: CGFloat = 32
+        static let chrome = header + footer + 4
+        static let iconCenter: CGFloat = 26
+        static let maxRows = 7
+    }
+
     let results = ResultList()
-    let search = NSTextField()
+    let search = SearchField()
     private(set) weak var readingText: NSTextView?
     private let canvas = Canvas()
+    private let glass = NSGlassEffectView()
+    private var ink: LauncherInk?
     private let lens = NSImageView()
     private let gear = NSButton()
     private let footer = NSHostingView(rootView: Footer())
     private let preview = NSHostingView(rootView: ReadingPane())
-    private let separators = [NSBox(), NSBox(), NSBox()]
+    private let footerRule = NSBox()
+    private let previewRule = NSBox()
     var onEdit: ((String) -> Void)?
     var onKey: ((NSEvent) -> Bool)?
     var onSettings: (() -> Void)?
     var onDismiss: (() -> Void)?
     var onAppearance: (() -> Void)?
     private var anchor: NSScreen?
-    private(set) var capacity = 7
+    private(set) var capacity = Metrics.maxRows
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
     init() {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 680, height: 450),
+            contentRect: NSRect(
+                x: 0, y: 0, width: Metrics.width,
+                height: Metrics.chrome + CGFloat(Metrics.maxRows) * Metrics.row),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = "Air"
         isFloatingPanel = true
@@ -230,21 +250,36 @@ private final class Canvas: NSView {
         hasShadow = true
         animationBehavior = .none
 
-        let glass = NSGlassEffectView(frame: NSRect(origin: .zero, size: frame.size))
-        glass.cornerRadius = 28
-        glass.style = .regular
+        // Clip the material's own halo inside the window. The system draws
+        // the window shadow outside this continuous contour.
+        let clip = NSView(frame: NSRect(origin: .zero, size: frame.size))
+        clip.wantsLayer = true
+        clip.layer?.cornerCurve = .continuous
+        clip.layer?.cornerRadius = 18
+        clip.layer?.masksToBounds = true
+        contentView = clip
+        glass.frame = clip.bounds
+        glass.autoresizingMask = [.width, .height]
+        glass.cornerRadius = 18
         glass.contentView = canvas
-        contentView = glass
+        clip.addSubview(glass)
         canvas.frame = glass.bounds
         canvas.autoresizingMask = [.width, .height]
+        canvas.wantsLayer = true
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(displayOptionsChanged),
+            name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(displayOptionsChanged), name: NSColor.systemColorsDidChangeNotification,
+            object: nil)
 
         search.isBordered = false
         search.drawsBackground = false
         search.isEditable = true
         search.focusRingType = .none
         search.usesSingleLineMode = true
-        search.font = .systemFont(ofSize: 25, weight: .regular)
-        search.placeholderString = "Search apps and commands"
+        search.font = .systemFont(ofSize: 18)
+        search.placeholderString = "Search"
         search.setAccessibilityLabel("Search Air")
         search.delegate = self
         search.cell?.isScrollable = true
@@ -252,9 +287,11 @@ private final class Canvas: NSView {
 
         lens.contentTintColor = .secondaryLabelColor
         lens.setAccessibilityElement(false)
-        lens.symbolConfiguration = .init(pointSize: 22, weight: .medium)
+        lens.imageScaling = .scaleProportionallyDown
+        lens.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 16, weight: .medium)
+            .applying(.preferringMonochrome())
         gear.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: "Air Settings")
-        gear.symbolConfiguration = .init(pointSize: 16, weight: .medium)
+        gear.symbolConfiguration = .init(pointSize: 14, weight: .regular)
         gear.imagePosition = .imageOnly
         gear.isBordered = false
         gear.contentTintColor = .secondaryLabelColor
@@ -264,59 +301,92 @@ private final class Canvas: NSView {
         gear.action = #selector(configure)
         footer.sizingOptions = []
         preview.sizingOptions = []
-        for box in separators { box.boxType = .separator }
-        for view in [search, lens, gear, results.view, footer, preview] + separators {
+        footerRule.boxType = .separator
+        previewRule.boxType = .separator
+        for view in [search, lens, gear, results.view, footer, preview, footerRule, previewRule] {
             canvas.addSubview(view)
         }
-        canvas.changed = { [weak self] in self?.onAppearance?() }
+        canvas.changed = { [weak self] in self?.displayOptionsChanged() }
         initialFirstResponder = search
     }
 
     @objc private func configure() { onSettings?() }
 
+    func applyGlass(_ settings: LauncherGlass) {
+        glass.style = settings.style == .regular ? .regular : .clear
+        canvas.glass = settings
+        refreshColors()
+    }
+
+    private func refreshColors() {
+        canvas.refreshTint()
+        let dark = canvas.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let contrast = NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+        let ink = LauncherInk(theme: canvas.glass.theme, dark: dark, contrast: contrast)
+        self.ink = ink
+        results.refreshAppearance(ink)
+        search.textColor = ink.primary
+        lens.contentTintColor = ink.selectedIcon
+        gear.contentTintColor = ink.idleIcon
+        updateCaret()
+    }
+
+    private func updateCaret() {
+        (search.currentEditor() as? NSTextView)?.insertionPointColor =
+            ink?.selectedIcon ?? .controlAccentColor
+    }
+
+    @objc private func displayOptionsChanged() {
+        results.invalidateFileIcons()
+        refreshColors()
+        onAppearance?()
+    }
+
     func locate() {
         anchor = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
         let height = anchor?.visibleFrame.height ?? 800
-        capacity = min(7, max(2, Int((height - 156) / 50)))
+        capacity = min(Metrics.maxRows, max(2, Int((height - Metrics.chrome - 36) / Metrics.row)))
     }
 
     func layout(rows: Int, split: Bool, definition: String?, symbol: String) {
         let area = (anchor ?? .main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1_024, height: 768)
-        let wide = split && area.width > 710
-        let width = min(wide ? 868.0 : 680.0, area.width - 28)
+        let wide = split && area.width > 640
+        let width = min(wide ? 760 : Metrics.width, area.width - 28)
         let count = wide ? capacity : min(max(1, rows), capacity)
-        let listHeight = CGFloat(count * 50)
+        let listHeight = CGFloat(count) * Metrics.row
         let definitionHeight: CGFloat
         if let definition {
-            let maxHeight = CGFloat(capacity - 1) * 50
+            let maxHeight = CGFloat(capacity - 1) * Metrics.row
             let textBounds = (definition as NSString).boundingRect(
-                with: NSSize(width: width - 68, height: maxHeight),
+                with: NSSize(width: width - 44, height: maxHeight),
                 options: [.usesLineFragmentOrigin, .usesFontLeading],
-                attributes: [.font: NSFont.systemFont(ofSize: 15)])
-            definitionHeight = min(maxHeight, ceil(textBounds.height * 1.25) + 44)
+                attributes: [.font: NSFont.systemFont(ofSize: 13)])
+            definitionHeight = min(maxHeight, ceil(textBounds.height * 1.25) + 30)
         } else {
             definitionHeight = 0
         }
-        let height = listHeight + definitionHeight + 116
+        let height = listHeight + definitionHeight + Metrics.chrome
         let left = wide ? floor(width * 0.51) : width
         let top = min(area.maxY - 18, max(area.maxY - floor(area.height * 0.20), area.minY + height + 18))
         let rect = NSRect(x: round(area.midX - width / 2), y: top - height, width: width, height: height)
         if frame != rect { setFrame(rect, display: true, animate: false) }
         lens.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        lens.frame = NSRect(x: 18, y: 17, width: 32, height: 32)
-        search.frame = NSRect(x: 59, y: 16, width: width - 116, height: 36)
-        gear.frame = NSRect(x: width - 50, y: 17, width: 32, height: 32)
-        results.view.frame = NSRect(x: 0, y: 71, width: left, height: listHeight)
-        footer.frame = NSRect(x: 0, y: height - 40, width: width, height: 40)
-        separators[0].frame = NSRect(x: 18, y: 64, width: width - 36, height: 1)
-        separators[1].frame = NSRect(x: 18, y: height - 41, width: width - 36, height: 1)
-        separators[2].isHidden = !wide
+        let start = Metrics.header
+        let bottom = height - Metrics.footer
+        let middle = start / 2
+        lens.frame = NSRect(x: Metrics.iconCenter - 12, y: middle - 12, width: 24, height: 24)
+        search.frame = NSRect(x: 44, y: middle - 12, width: width - 88, height: 26)
+        gear.frame = NSRect(x: width - Metrics.iconCenter - 14, y: middle - 14, width: 28, height: 28)
+        results.view.frame = NSRect(x: 0, y: start, width: left, height: listHeight)
+        footer.frame = NSRect(x: 0, y: bottom, width: width, height: Metrics.footer)
+        footerRule.frame = NSRect(x: 16, y: bottom, width: width - 32, height: 1)
+        previewRule.isHidden = !wide
         preview.isHidden = !wide && definition == nil
         if wide {
-            separators[2].frame = NSRect(x: left, y: 72, width: 1, height: listHeight - 2)
-            preview.frame = NSRect(x: left + 1, y: 70, width: width - left - 1, height: listHeight)
+            previewRule.frame = NSRect(x: left, y: start, width: 1, height: listHeight)
+            preview.frame = NSRect(x: left + 1, y: start, width: width - left - 1, height: listHeight)
         } else if definition != nil {
-            preview.frame = NSRect(x: 6, y: 71 + listHeight, width: width - 12, height: definitionHeight)
+            preview.frame = NSRect(x: 6, y: start + listHeight, width: width - 12, height: definitionHeight)
         }
         invalidateShadow()
     }
@@ -332,11 +402,13 @@ private final class Canvas: NSView {
         search.stringValue = value
         makeFirstResponder(search)
         if let editor = search.currentEditor() as? NSTextView {
+            updateCaret()
             editor.isAutomaticQuoteSubstitutionEnabled = false
             editor.isAutomaticDashSubstitutionEnabled = false
             editor.isAutomaticTextReplacementEnabled = false
             editor.setSelectedRange(NSRange(location: value.utf16.count, length: 0))
         }
+        search.resetCursor()
     }
 
     var isComposing: Bool { (search.currentEditor() as? NSTextView)?.hasMarkedText() == true }

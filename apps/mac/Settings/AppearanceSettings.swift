@@ -1,0 +1,182 @@
+import SwiftUI
+
+struct AppearanceSettings: View {
+    @Bindable var preferences: Preferences
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Mode", selection: $preferences.appearance) {
+                    Text("System").tag("system")
+                    Text("Light").tag("light")
+                    Text("Dark").tag("dark")
+                }
+                .pickerStyle(.segmented)
+            }
+            Section {
+                LauncherPreview(glass: preferences.glass)
+                    .listRowInsets(EdgeInsets())
+                Picker("Theme", selection: $preferences.glass.theme) {
+                    ForEach(LauncherTheme.allCases, id: \.self) { theme in
+                        if let palette = theme.palette(dark: scheme == .dark) {
+                            Label {
+                                Text(theme.rawValue)
+                            } icon: {
+                                Image(nsImage: palette.swatch).renderingMode(.original)
+                            }
+                            .tag(theme)
+                        } else {
+                            Label("Auto", systemImage: "circle.lefthalf.filled").tag(theme)
+                        }
+                    }
+                }
+                .pickerStyle(.menu)
+                Picker("Liquid Glass", selection: $preferences.glass.style) {
+                    Text("Regular").tag(LauncherGlass.Style.regular)
+                    Text("Clear").tag(LauncherGlass.Style.clear)
+                }
+                .pickerStyle(.segmented)
+                .disabled(reduceTransparency)
+                LabeledContent("Window tint") {
+                    HStack(spacing: 12) {
+                        Slider(
+                            value: Binding(
+                                get: { preferences.glass.tint },
+                                set: { preferences.glass.tint = $0.rounded() }
+                            ), in: 0...100
+                        ) {
+                            Text("Window tint")
+                        }
+                        .labelsHidden()
+                        .accessibilityValue(tintPercent)
+                        .frame(maxWidth: 208)
+                        Text(tintPercent).monospacedDigit()
+                            .frame(width: 40, alignment: .trailing)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .disabled(reduceTransparency)
+            } header: {
+                HStack {
+                    Text("Launcher")
+                    Spacer()
+                    Button("Reset Glass") { preferences.glass = LauncherGlass() }
+                        .buttonStyle(.link)
+                        .font(.callout)
+                        .disabled(preferences.glass == LauncherGlass())
+                }
+            } footer: {
+                if reduceTransparency {
+                    Text("Reduce transparency is on in System Settings → Accessibility → Display.")
+                } else if preferences.glass.style == .clear {
+                    Text(
+                        "Clear shows more behind Air. Increase the tint or choose Regular over busy backgrounds."
+                    )
+                } else {
+                    Text(
+                        preferences.glass.theme == .auto
+                            ? "Auto uses the Mac accent color and lets the glass reflect the background."
+                            : "Each theme has a light and a dark palette. App icons follow macOS."
+                    )
+                }
+            }
+        }
+    }
+
+    private var tintPercent: String { "\(Int(preferences.glass.tint))%" }
+}
+
+extension LauncherPalette {
+    fileprivate var swatch: NSImage {
+        NSImage(size: NSSize(width: 26, height: 16), flipped: false) { rect in
+            let shape = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
+            self.fill.setFill()
+            shape.fill()
+            NSColor(white: 0.5, alpha: 0.3).setStroke()
+            shape.stroke()
+            self.highlight.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 4, y: 9, width: 10, height: 2), xRadius: 1, yRadius: 1).fill()
+            self.text.setFill()
+            NSBezierPath(roundedRect: NSRect(x: 4, y: 5, width: 16, height: 2), xRadius: 1, yRadius: 1).fill()
+            return true
+        }
+    }
+}
+
+private struct LauncherPreview: View {
+    let glass: LauncherGlass
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 14)
+        let ink = LauncherInk(theme: glass.theme, dark: scheme == .dark, contrast: contrast == .increased)
+        let tint = glass.background(dark: scheme == .dark, reduceTransparency: reduceTransparency)
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .fontWeight(.medium).foregroundStyle(Color(nsColor: ink.selectedIcon))
+                    .frame(width: 18)
+                Text("Search")
+                Spacer()
+                Image(systemName: "gearshape").font(.callout).foregroundStyle(Color(nsColor: ink.idleIcon))
+                    .frame(width: 18)
+            }
+            .font(.system(size: 15))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 13)
+            .frame(height: 40)
+            VStack(spacing: 1) {
+                row("Clipboard History", icon: "clipboard", key: "⌘1", tint: ink.selectedIcon)
+                    .background(Color(nsColor: ink.selection), in: .rect(cornerRadius: 7))
+                row("Audio Input", icon: "mic", key: "⌘2", tint: ink.idleIcon)
+            }
+            .padding([.horizontal, .bottom], 5)
+        }
+        .foregroundStyle(Color(nsColor: ink.primary))
+        .frame(maxWidth: 330)
+        .background(Color(nsColor: tint), in: shape)
+        .glassEffect(glass.style == .clear ? .clear : .regular, in: shape)
+        .clipShape(shape)
+        .padding(.horizontal, 28)
+        .frame(maxWidth: .infinity, minHeight: 144)
+        .background {
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.26, green: 0.43, blue: 0.49), Color(red: 0.70, green: 0.79, blue: 0.80),
+                    ],
+                    startPoint: .bottomLeading, endPoint: .topTrailing)
+                Ellipse()
+                    .fill(.white.opacity(0.26))
+                    .rotationEffect(.degrees(-21))
+                    .scaleEffect(x: 1.25, y: 0.69)
+                    .offset(x: -76, y: -48)
+                Ellipse()
+                    .fill(.black.opacity(0.22))
+                    .rotationEffect(.degrees(-21))
+                    .scaleEffect(x: 1.35, y: 1.12)
+                    .offset(x: 100, y: 104)
+            }
+            .clipped()
+        }
+        .clipShape(.rect(cornerRadius: 9))
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func row(_ title: String, icon: String, key: String, tint: NSColor) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).frame(width: 18).foregroundStyle(Color(nsColor: tint))
+            Text(title)
+            Spacer()
+            Text(key).font(.caption).foregroundStyle(.secondary)
+        }
+        .font(.callout)
+        .padding(.horizontal, 8)
+        .frame(height: 27)
+    }
+}

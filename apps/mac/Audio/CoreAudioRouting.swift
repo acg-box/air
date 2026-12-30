@@ -117,7 +117,7 @@ final class CoreAudioRouting: AudioRouting {
         case kAudioDeviceTransportTypeVirtual, kAudioDeviceTransportTypeAggregate:
             return "waveform.circle"
         default:
-            return direction == .input ? "mic.fill" : "speaker.wave.2.fill"
+            return direction == .input ? "mic" : "speaker.wave.2"
         }
     }
 }

@@ -20,7 +20,7 @@ enum Destination {
 
 enum Artwork {
     case file(URL)
-    case symbol(String, NSColor)
+    case symbol(String)
     case picture(NSImage)
 }
 
@@ -36,9 +36,7 @@ struct ResultItem: Identifiable {
 
     static func note(_ title: String, _ detail: String = "", symbol: String = "magnifyingglass") -> ResultItem
     {
-        ResultItem(
-            id: "note", title: title, detail: detail, icon: .symbol(symbol, .secondaryLabelColor),
-            action: .none)
+        ResultItem(id: "note", title: title, detail: detail, icon: .symbol(symbol), action: .none)
     }
 }
 
@@ -128,49 +126,43 @@ final class Commands {
         for app in apps where app.bundleID != Bundle.main.bundleIdentifier || app.bundleID == nil {
             add(
                 ResultItem(
-                    id: "app." + app.id, title: app.name, badge: app.isRunning ? "Running" : "Application",
+                    id: "app." + app.id, title: app.name, badge: app.isRunning ? "Running" : "",
                     icon: .file(app.url), action: .launch(app)), app.aliases,
                 favorites[app.bundleID ?? ""] ?? 0)
         }
         func command(
-            _ id: String, _ title: String, _ symbol: String, _ color: NSColor, _ aliases: [String],
+            _ id: String, _ title: String, _ symbol: String, _ aliases: [String],
             _ priority: Int = 0, action: Destination? = nil
         ) {
-            let key = preferences.label(id)
             add(
                 ResultItem(
-                    id: id, title: title, badge: key.isEmpty ? aliases.first ?? "" : key,
-                    icon: .symbol(symbol, color), action: action ?? .input(id == "=" ? "=" : id + " ")),
+                    id: id, title: title, badge: preferences.label(id),
+                    icon: .symbol(symbol), action: action ?? .input(id == "=" ? "=" : id + " ")),
                 [id] + aliases, priority)
         }
+        command("clip", "Clipboard History", "clipboard", ["clipboard", "history", "paste", "剪贴板"], 20)
+        command("in", "Audio Input", "mic", ["microphone", "mic", "sound input", "麦克风", "输入"], 18)
+        command("out", "Audio Output", "speaker.wave.2", ["speakers", "sound output", "耳机", "输出"], 15)
+        command("axe", "Quit a Process", "xmark.app", ["kill", "processes", "force quit", "结束进程"])
+        command("df", "Define a Word", "book", ["dictionary", "define", "查词", "词典"])
+        command("sp", "Check Spelling", "textformat.abc", ["spell", "拼写"])
+        command("=", "Calculate", "plus.forwardslash.minus", ["calculator", "math", "计算器"])
+        command("open", "Search Files", "folder", ["files", "find", "文件"])
+        command("ts", "Convert Timestamp", "clock", ["timestamp", "unix", "时间戳"])
+        command("ip", "Local IP Addresses", "network", ["address", "network", "ip地址"])
         command(
-            "clip", "Clipboard History", "clipboard.fill", .systemIndigo,
-            ["clipboard", "history", "paste", "剪贴板"], 20)
-        command(
-            "in", "Audio Input", "mic.fill", .systemPink, ["microphone", "mic", "sound input", "麦克风", "输入"],
-            18)
-        command(
-            "out", "Audio Output", "speaker.wave.2.fill", .systemBlue,
-            ["speakers", "sound output", "耳机", "输出"], 15)
-        command(
-            "axe", "Quit a Process", "xmark.app.fill", .systemRed,
-            ["kill", "processes", "force quit", "结束进程"])
-        command("df", "Define a Word", "book.closed.fill", .systemRed, ["dictionary", "define", "查词", "词典"])
-        command("sp", "Check Spelling", "textformat.abc", .systemMint, ["spell", "拼写"])
-        command("=", "Calculate", "plus.forwardslash.minus", .systemOrange, ["calculator", "math", "计算器"])
-        command("open", "Search Files", "folder.fill", .systemBlue, ["files", "find", "文件"])
-        command("ts", "Convert Timestamp", "clock.fill", .systemPurple, ["timestamp", "unix", "时间戳"])
-        command("ip", "Local IP Addresses", "network", .systemTeal, ["address", "network", "ip地址"])
-        command(
-            "settings", "Air Settings", "gearshape.fill", .secondaryLabelColor,
+            "settings", "Air Settings", "gearshape",
             ["settings", "preferences", "设置"], action: .settings(.general))
         command(
-            "shortcuts", "Global Shortcuts", "keyboard", .systemBlue,
+            "appearanceSettings", "Appearance Settings", "paintpalette",
+            ["glass", "liquid glass", "tint", "外观设置", "玻璃", "液态玻璃", "色调"], action: .settings(.appearance))
+        command(
+            "shortcuts", "Global Shortcuts", "keyboard",
             ["hotkeys", "keys", "快捷键"], action: .settings(.shortcuts))
         for action in SystemAction.allCases {
-            let (title, symbol, color, aliases) = action.description
+            let (title, symbol, aliases) = action.description
             command(
-                action.rawValue, title, symbol, color, aliases,
+                action.rawValue, title, symbol, aliases,
                 action == .toggleTheme ? 17 : 0, action: .system(action))
         }
         if let data = try? JSONEncoder().encode(candidates) {
@@ -178,17 +170,16 @@ final class Commands {
         }
     }
 
-    private static let approximation = NSImage(size: NSSize(width: 32, height: 32), flipped: false) { rect in
-        let mark = NSAttributedString(
-            string: "≈",
-            attributes: [
-                .font: NSFont.systemFont(ofSize: 27, weight: .medium),
-                .foregroundColor: NSColor.systemOrange,
-            ])
-        let size = mark.size()
-        mark.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
-        return true
-    }
+    private static let approximation: NSImage = {
+        let image = NSImage(size: NSSize(width: 24, height: 24), flipped: false) { rect in
+            let mark = NSAttributedString(string: "≈", attributes: [.font: NSFont.systemFont(ofSize: 20)])
+            let size = mark.size()
+            mark.draw(at: NSPoint(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2))
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }()
 
     func results(for query: Query) -> [ResultItem] {
         if let result = query.value {
@@ -196,7 +187,7 @@ final class Commands {
                 ResultItem(
                     id: "answer", title: result,
                     detail: query.rounded ? "Copy rounded result" : "Copy result",
-                    icon: query.rounded ? .picture(Self.approximation) : .symbol("equal", .systemOrange),
+                    icon: query.rounded ? .picture(Self.approximation) : .symbol("equal"),
                     action: .copy(result))
             ]
         }
@@ -224,14 +215,14 @@ final class Commands {
             results.insert(
                 ResultItem(
                     id: "url", title: query.term, detail: "Open in your default browser",
-                    icon: .symbol("globe", .systemBlue), action: .website(url)), at: 0)
+                    icon: .symbol("globe"), action: .website(url)), at: 0)
         }
         if !query.term.isEmpty, query.term.count < 2_048 {
             if DictionaryLookup.url(for: query.term) != nil {
                 results.append(
                     ResultItem(
                         id: "dictionary", title: "Define “\(query.term)”", badge: "Dictionary",
-                        icon: .symbol("book.closed", .systemRed), action: .input("df " + query.term)))
+                        icon: .symbol("book"), action: .input("df " + query.term)))
             }
             results += Self.web(query.term)
         }
@@ -265,32 +256,29 @@ final class Commands {
         return [
             ResultItem(
                 id: "web", title: "Search Google for “\(term)”", badge: "Web Search",
-                icon: .symbol("globe", .systemBlue), action: .website(url))
+                icon: .symbol("globe"), action: .website(url))
         ]
     }
 }
 
 extension SystemAction {
-    fileprivate var description: (String, String, NSColor, [String]) {
+    fileprivate var description: (String, String, [String]) {
         switch self {
-        case .lockScreen: ("Lock Screen", "lock.fill", .systemBlue, ["lock", "锁屏"])
-        case .sleep: ("Sleep Mac", "powersleep", .systemIndigo, ["sleep", "休眠", "睡眠"])
+        case .lockScreen: ("Lock Screen", "lock", ["lock", "锁屏"])
+        case .sleep: ("Sleep Mac", "powersleep", ["sleep", "休眠", "睡眠"])
         case .sleepDisplay:
-            ("Sleep Displays", "display", .systemIndigo, ["displaysleep", "screen off", "息屏"])
+            ("Sleep Displays", "display", ["displaysleep", "screen off", "息屏"])
         case .emptyTrash:
-            ("Empty Trash", "trash.fill", .systemRed, ["empty", "trash", "emptytrash", "清空回收站", "废纸篓"])
+            ("Empty Trash", "trash", ["empty", "trash", "emptytrash", "清空回收站", "废纸篓"])
         case .toggleTheme:
             (
-                "Toggle System Appearance", "circle.lefthalf.filled", .systemPurple,
+                "Toggle System Appearance", "circle.lefthalf.filled",
                 ["toggle", "theme", "appearance", "切换主题", "外观"]
             )
         case .lightMode:
-            (
-                "Switch macOS to Light Mode", "sun.max.fill", .systemOrange,
-                ["light", "light theme", "浅色", "亮色"]
-            )
+            ("Switch macOS to Light Mode", "sun.max", ["light", "light theme", "浅色", "亮色"])
         case .darkMode:
-            ("Switch macOS to Dark Mode", "moon.fill", .systemIndigo, ["dark", "dark theme", "深色", "暗色"])
+            ("Switch macOS to Dark Mode", "moon", ["dark", "dark theme", "深色", "暗色"])
         }
     }
 }

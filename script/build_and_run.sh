@@ -54,7 +54,7 @@ if [[ "$mode" != --build && "$mode" != --release ]]; then
 fi
 mkdir -p "$app/Contents/"{MacOS,Resources}
 cp "$src/Resources/Info.plist" "$app/Contents/Info.plist"
-cp "$src/Resources/Notices.txt" "$root/LICENSE" "$app/Contents/Resources/"
+cp "$src/Resources/"{AirMenuTemplate.svg,Notices.txt} "$root/LICENSE" "$app/Contents/Resources/"
 xcrun actool --compile "$app/Contents/Resources" --app-icon Air --platform macosx \
   --target-device mac --minimum-deployment-target "$MACOSX_DEPLOYMENT_TARGET" \
   --output-partial-info-plist "$build/icon.plist" "$src/Resources/Air.icon"

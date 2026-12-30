@@ -6,12 +6,9 @@ use std::{
 	rc::Rc,
 };
 
-use nsh_core::{
-	AccessibilityState,
-	prelude::{
-		self, ComponentBuilder as _, Element as _, FontWeight, IntoElement, ListLayout as _,
-		ParentElement as _, PointerEvents, Rgba, Signal, Styled as _, Text, component,
-	},
+use nsh_core::prelude::{
+	self, ComponentBuilder as _, Element as _, IntoElement, ListLayout as _, ParentElement as _,
+	PointerEvents, Rgba, Signal, Styled as _, Text, component,
 };
 use nsh_platform_macos::{
 	App, AppOptions, AppView, Appearance, NativeComponent, Root,
@@ -24,6 +21,8 @@ use serde_json::Value;
 type Action = extern "C" fn(u64, u32);
 
 type Image = extern "C" fn(*mut c_void, u64, u32);
+
+const ROW_HEIGHT: f32 = 36.;
 
 struct Icon(Retained<NSView>, Image);
 impl NativeComponent for Icon {
@@ -51,59 +50,97 @@ struct Row {
 }
 
 #[derive(PartialEq, Deserialize)]
+struct Palette {
+	foreground: u32,
+	accent: u32,
+}
+
+#[derive(PartialEq, Deserialize)]
 struct Frame {
 	generation: u64,
 	dark: bool,
 	contrast: bool,
+	palette: Option<Palette>,
 	selected: usize,
 	top: Option<usize>,
 	rows: Option<Vec<Row>>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct RowColors {
+	ink: Rgba,
+	muted: Rgba,
+	hover: Rgba,
+	highlight: Rgba,
+	pressed: Rgba,
+}
+impl RowColors {
+	fn new(dark: bool, contrast: bool, palette: Option<Palette>) -> Self {
+		if let Some(palette) = palette.filter(|_| !contrast) {
+			let ink = prelude::rgb(palette.foreground);
+			let accent = prelude::rgb(palette.accent);
+
+			return Self {
+				ink,
+				muted: ink.alpha(0.85),
+				hover: accent.alpha(0.06),
+				highlight: accent.alpha(0.20),
+				pressed: accent.alpha(0.26),
+			};
+		}
+
+		let ink = prelude::rgb(if dark { 0xfafafa } else { 0x141414 });
+		let muted =
+			if contrast { ink } else { prelude::rgb(if dark { 0xc8c8c8 } else { 0x484848 }) };
+
+		Self {
+			ink,
+			muted,
+			hover: ink.alpha(if contrast { 0.1 } else { 0.05 }),
+			highlight: ink.alpha(if contrast { 0.24 } else { 0.11 }),
+			pressed: ink.alpha(if contrast { 0.3 } else { 0.17 }),
+		}
+	}
+}
+
 #[derive(Default, PartialEq)]
 struct Results {
 	generation: u64,
-	dark: bool,
-	contrast: bool,
 	rows: Vec<Row>,
 }
 impl Results {
-	fn row(&self, index: usize, selected: Signal<usize>) -> Option<impl IntoElement + use<>> {
+	fn row(
+		&self,
+		index: usize,
+		selected: Signal<usize>,
+		colors: RowColors,
+	) -> Option<impl IntoElement + use<>> {
 		let row = self.rows.get(index)?;
 		let generation = self.generation;
-		let color = |dark, light| prelude::rgb(if self.dark { dark } else { light });
-		let ink = color(0xfafaff, 0x14151a);
-		let muted = if self.contrast { ink } else { color(0xbfc1ca, 0x50535d) };
-		let accent = color(0x8dc4ff, 0x005dc9);
-		let hover = Rgba { a: 0.075, ..ink };
-		let highlight = Rgba { a: if self.contrast { 0.32 } else { 0.19 }, ..accent };
+		let RowColors { ink, muted, hover, highlight, pressed } = colors;
 		let icon = prelude::native("AirImage")
 			.prop("item", serde_json::json!([generation, index]))
-			.size(prelude::px(34.))
+			.size(prelude::px(24.))
 			.pointer_events(PointerEvents::None)
 			.flex_shrink_0();
-		let title = label(&row.title, 15., ink).font_weight(FontWeight::MEDIUM);
-		let subtitle = (!row.detail.is_empty()).then(|| label(&row.detail, 12., muted));
+		let secondary =
+			|text: &str| (!text.is_empty()).then(|| label(text, 11., muted).flex_shrink_0());
 		let detail = prelude::view()
 			.flex_1()
 			.min_w(prelude::px(0.))
-			.gap(prelude::px(1.))
-			.child(title)
-			.child(subtitle);
-		let badge = (!row.badge.is_empty()).then(|| label(&row.badge, 12., muted).flex_shrink_0());
-		let key = (!row.key.is_empty())
-			.then(|| label(&row.key, 12., muted).font_weight(FontWeight::MEDIUM).flex_shrink_0());
+			.child(label(&row.title, 13., ink))
+			.child(secondary(&row.detail));
 		let content = prelude::view()
 			.flex_row()
 			.items_center()
-			.gap(prelude::px(12.))
+			.gap(prelude::px(8.))
 			.w_full()
 			.h_full()
-			.px(prelude::px(12.))
+			.px(prelude::px(8.))
 			.child(icon)
 			.child(detail)
-			.child(badge)
-			.child(key);
+			.child(secondary(&row.badge))
+			.child(secondary(&row.key));
 		let spoken = [&row.title, &row.detail, &row.badge, &row.key]
 			.into_iter()
 			.filter(|s| !s.is_empty())
@@ -113,26 +150,23 @@ impl Results {
 		let button = nsh_base::button()
 			.disabled(!row.enabled)
 			.accessibility_label(spoken)
-			.accessibility_state(move || AccessibilityState {
-				selected: selected.get() == index,
-				..Default::default()
-			})
+			.selected(move || selected.get() == index)
 			.on_press(move || {
 				prelude::host_post("air.open", serde_json::json!([generation, index]))
 			})
-			.rounded(prelude::px(13.))
+			.rounded(prelude::px(8.))
 			.cursor_pointer()
-			.bg(move || if selected.get() == index { highlight } else { Rgba { a: 0., ..ink } })
+			.bg(move || if selected.get() == index { highlight } else { ink.alpha(0.) })
 			.hover(move |s| s.bg(if selected.get() == index { highlight } else { hover }))
-			.active(move |s| s.bg(Rgba { a: 0.32, ..accent }))
+			.active(move |s| s.bg(pressed))
 			.flex_1()
 			.child(content);
 
 		Some(
 			prelude::view()
-				.h(prelude::px(50.))
+				.h(prelude::px(ROW_HEIGHT))
 				.py(prelude::px(1.))
-				.px(prelude::px(8.))
+				.px(prelude::px(6.))
 				.child(button),
 		)
 	}
@@ -141,6 +175,12 @@ impl Results {
 struct Surface {
 	app: Rc<AppView>,
 	dark: Option<bool>,
+}
+
+/// Height of one result in AppKit points, including its vertical insets.
+#[unsafe(no_mangle)]
+pub extern "C" fn air_row_height() -> f64 {
+	f64::from(ROW_HEIGHT)
 }
 
 /// Create a main-thread surface and return a borrowed AppKit view.
@@ -235,12 +275,17 @@ pub unsafe extern "C" fn air_destroy(raw: *mut c_void) {
 }
 
 fn label(text: &str, size: f32, ink: Rgba) -> Text {
-	prelude::text(text.to_owned()).text_size(prelude::px(size)).text_color(ink).truncate()
+	prelude::text(text.to_owned())
+		.text_size(prelude::px(size))
+		.line_height(prelude::px(size + 3.))
+		.text_color(ink)
+		.truncate()
 }
 
 #[component]
 fn Launcher() -> impl IntoElement {
-	let data = prelude::signal(Rc::new(Results::default()));
+	let data = prelude::signal(Results::default());
+	let appearance = prelude::signal(RowColors::new(false, false, None));
 	let selected = prelude::signal(0_usize);
 	let scroll = prelude::element_ref();
 
@@ -249,14 +294,10 @@ fn Launcher() -> impl IntoElement {
 		let Ok(frame) = serde_json::from_str::<Frame>(payload) else { return };
 
 		if let Some(rows) = frame.rows {
-			data.set(Rc::new(Results {
-				generation: frame.generation,
-				rows,
-				dark: frame.dark,
-				contrast: frame.contrast,
-			}));
+			data.set(Results { generation: frame.generation, rows });
 		}
 
+		appearance.set(RowColors::new(frame.dark, frame.contrast, frame.palette));
 		selected.set(frame.selected);
 
 		if let Some(top) = frame.top {
@@ -271,12 +312,56 @@ fn Launcher() -> impl IntoElement {
 			move || data.with(|results| results.rows.len()),
 			move |position| {
 				prelude::dynamic(move || {
-					data.with(|results| results.row(position.index(), selected))
+					data.with(|results| results.row(position.index(), selected, appearance.get()))
 				})
 			},
 		)
 		.element_ref(&scroll)
-		.estimated_item_size(prelude::px(50.))
+		.estimated_item_size(prelude::px(ROW_HEIGHT))
 		.flex_1(),
 	)
+}
+
+#[cfg(test)]
+mod tests {
+	use nsh_core::prelude;
+	use serde_json::Value;
+
+	use crate::surface::{Frame, RowColors};
+
+	fn colors(payload: &Value) -> RowColors {
+		let frame = serde_json::from_value::<Frame>(payload.clone()).unwrap();
+
+		RowColors::new(frame.dark, frame.contrast, frame.palette)
+	}
+
+	#[test]
+	fn selection_frames_accept_optional_palettes_and_respect_increased_contrast() {
+		let mut frame =
+			serde_json::json!({"generation": 1, "selected": 2, "dark": true, "contrast": false});
+
+		assert_eq!(colors(&frame).highlight, prelude::rgb(0xfafafa).alpha(0.11));
+
+		frame["palette"] =
+			serde_json::json!({"foreground": 0xf8f8f2, "accent": 0xbd93f9, "background": 0x282a36});
+
+		let themed = colors(&frame);
+
+		assert_eq!(themed.ink, prelude::rgb(0xf8f8f2));
+		assert_eq!(themed.muted, themed.ink.alpha(0.85));
+		assert_eq!(themed.hover, prelude::rgb(0xbd93f9).alpha(0.06));
+		assert_eq!(themed.highlight, prelude::rgb(0xbd93f9).alpha(0.20));
+		assert_eq!(themed.pressed, prelude::rgb(0xbd93f9).alpha(0.26));
+
+		frame["contrast"] = serde_json::json!(true);
+
+		for dark in [true, false] {
+			frame["dark"] = serde_json::json!(dark);
+
+			let accessible = colors(&frame);
+
+			assert_eq!(accessible, RowColors::new(dark, true, None));
+			assert_eq!(accessible.muted, accessible.ink);
+		}
+	}
 }

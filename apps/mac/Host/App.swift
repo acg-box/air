@@ -123,7 +123,16 @@ import SwiftUI
     private func installStatus() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let button = item.button
-        button?.image = NSImage(systemSymbolName: "paperplane.fill", accessibilityDescription: "Open Air")
+        if let url = Bundle.main.url(forResource: "AirMenuTemplate", withExtension: "svg"),
+            let mark = NSImage(contentsOf: url)
+        {
+            mark.isTemplate = true
+            mark.size = NSSize(width: 18, height: 18)
+            button?.image = mark
+        } else {
+            button?.image = NSImage(systemSymbolName: "wind", accessibilityDescription: "Open Air")
+        }
+        button?.setAccessibilityLabel("Open Air")
         button?.target = self
         button?.action = #selector(statusPressed)
         button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -208,10 +217,14 @@ import SwiftUI
             let size = NSSize(width: 736, height: 548)
             let window = NSPanel(
                 contentRect: NSRect(origin: .zero, size: size),
-                styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered,
+                styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                backing: .buffered,
                 defer: false)
             window.titleVisibility = .hidden
             window.titlebarAppearsTransparent = true
+            window.titlebarSeparatorStyle = .none
+            window.toolbarStyle = .unified
+            window.toolbar = NSToolbar(identifier: "AirSettings")
             window.isMovableByWindowBackground = true
             window.isRestorable = false
             window.minSize = NSSize(width: 680, height: 440)

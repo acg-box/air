@@ -23,15 +23,15 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         switch icon {
         case .file(let url):
             image.image = list.fileImage(url)
-        case .symbol(let name, let color):
-            let configuration = NSImage.SymbolConfiguration(pointSize: 21, weight: .medium)
-                .applying(.init(hierarchicalColor: color))
-            image.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-                .withSymbolConfiguration(configuration)
-            image.contentTintColor = color
+        case .symbol(let name):
+            image.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+                .applying(.preferringMonochrome())
+            image.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
             image.imageScaling = .scaleProportionallyDown
+            list.registerSymbol(image, row: Int(index))
         case .picture(let picture):
             image.image = picture
+            if picture.isTemplate { list.registerSymbol(image, row: Int(index)) }
             image.wantsLayer = true
             image.layer?.cornerRadius = 5
             image.layer?.masksToBounds = true
@@ -58,6 +58,7 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         let top: Int?
         let dark: Bool
         let contrast: Bool
+        let palette: LauncherPalette?
     }
 
     fileprivate static weak var live: ResultList?
@@ -66,6 +67,9 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
     private let icons = NSCache<NSURL, NSImage>()
     var artwork: ((Int) -> Artwork?)?
     var onOpen: ((Int) -> Void)?
+    private let symbols = NSHashTable<NSImageView>.weakObjects()
+    private var selected = 0
+    private var ink: LauncherInk?
     let view: NSView
 
     init() {
@@ -84,9 +88,35 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         return image
     }
 
+    func invalidateFileIcons() {
+        icons.removeAllObjects()
+    }
+
+    func refreshAppearance(_ ink: LauncherInk) {
+        self.ink = ink
+        for symbol in symbols.allObjects { tint(symbol) }
+    }
+
+    fileprivate func registerSymbol(_ view: NSImageView, row: Int) {
+        view.tag = row
+        symbols.add(view)
+        tint(view)
+    }
+
+    private func tint(_ symbol: NSImageView) {
+        symbol.contentTintColor = symbol.tag == selected ? ink?.selectedIcon : ink?.idleIcon
+    }
+
     func display(_ items: [ResultItem]?, selected: Int, top: Int?) {
         guard let owner else { return }
-        if items != nil { generation &+= 1 }
+        if items != nil {
+            generation &+= 1
+            symbols.removeAllObjects()
+        }
+        if self.selected != selected {
+            self.selected = selected
+            for symbol in symbols.allObjects { tint(symbol) }
+        }
         let dark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let lines = items?.enumerated().map { index, item in
             let enabled = if case .none = item.action { false } else { true }
@@ -97,7 +127,8 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         }
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,
-            dark: dark, contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast)
+            dark: dark, contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+            palette: ink?.palette)
         if let data = try? JSONEncoder().encode(frame) {
             _ = air_display(owner, String(decoding: data, as: UTF8.self), dark)
         }

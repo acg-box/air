@@ -10,9 +10,11 @@ enum NativeTests {
         try testCatalog()
         try testClipboard()
         try testHotkeys()
+        testAppearance()
+        testSearchCursor()
         testPreviewIdentity()
         try testCommands()
-        print("Passed audio, actions, catalog, clipboard, hotkeys and launcher integration.")
+        print("Passed audio, actions, catalog, clipboard, hotkeys, appearance and launcher integration.")
     }
 
     @MainActor static func testCommands() throws {
@@ -27,14 +29,16 @@ enum NativeTests {
         let apps = ["Google Chrome", "Find My", "Audio MIDI Setup", "zoom.us", "Safari"].map {
             CatalogApp(
                 id: $0, name: $0, aliases: [], url: URL(filePath: "/Applications/\($0).app"),
-                bundleID: "test.\($0)", isRunning: false)
+                bundleID: "test.\($0)", isRunning: $0 == "Safari")
         }
         commands.update(apps)
-        for name in apps.map(\.name) {
-            let item = commands.results(for: .parse(name)).first
-            precondition(item?.id == "app." + name)
+        for app in apps {
+            let item = commands.results(for: .parse(app.name)).first
+            precondition(item?.id == "app." + app.id)
+            precondition(item?.badge == (app.isRunning ? "Running" : ""))
         }
-        precondition(commands.results(for: .parse("")).first?.id == "clip")
+        let home = commands.results(for: .parse(""))
+        precondition(home.first?.id == "clip" && home.allSatisfy { $0.badge.isEmpty })
         let safari = commands.results(for: .parse("Safari.app"))[0]
         commands.remember(safari)
         commands.update(apps)
@@ -45,9 +49,15 @@ enum NativeTests {
 
         for (query, id) in [
             ("light", "lightMode"), ("dark", "darkMode"), ("toggle", "toggleTheme"),
+            ("appearance", "toggleTheme"), ("外观", "toggleTheme"),
             ("sleep", "sleep"), ("lock", "lockScreen"), ("emptytrash", "emptyTrash"),
         ] {
             precondition(commands.results(for: .parse(query)).first?.id == id)
+        }
+        for query in ["appearance settings", "glass", "liquid glass", "tint", "外观设置", "玻璃", "液态玻璃", "色调"] {
+            guard case .settings(.appearance)? = commands.results(for: .parse(query)).first?.action else {
+                preconditionFailure("Expected Appearance Settings for \(query)")
+            }
         }
         precondition(Query.parse("200+10%").value == "220")
         precondition(Query.parse("df 苹果").term == "苹果")
@@ -69,6 +79,7 @@ enum NativeTests {
         }
         launcher.shown = true
         testCalculations(launcher)
+        testSearchEditing(launcher, board: board)
         let sample = directory.appending(path: "Example File.command")
         launcher.setRows([
             ResultItem(
@@ -81,7 +92,7 @@ enum NativeTests {
         launcher.setRows([
             .note("Other row"),
             ResultItem(
-                id: "offline", title: offline.name, icon: .symbol("mic", .systemBlue),
+                id: "offline", title: offline.name, icon: .symbol("mic"),
                 action: .route(.input, offline)),
         ])
         launcher.activateRow(1)
