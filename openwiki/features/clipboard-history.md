@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:05:06.733Z
+    at: 2026-12-30T07:35:33.664Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -45,7 +45,7 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
+generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
 ---
 
 # Manage local clipboard history
@@ -91,10 +91,14 @@ recording is off. Use **Clear History** to remove items sooner.
 
 ## Find an item
 
-In **Settings → Clipboard**, you can change the shortcut and keywords
+In **Settings → Clipboard**, you can change the shortcut and keyword
 for this search. Point to a row or use the arrow keys to select it.
 The list uses small thumbnails. The selected image has a separate
 preview of up to 768 pixels. Copy restores the original image.
+
+Use the image label from the selected language. For example, in Simplified
+Chinese, `clip 图像 1536` and `clip Image 1536` find the same saved image
+by its dimensions. A language change leaves the original content intact.
 
 Search ignores case, diacritics, and character width. Each term must
 match. The list shows pinned items first, then recent copies. For large

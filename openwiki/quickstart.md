@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:05:06.733Z
+    at: 2026-12-30T07:35:33.664Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -15,6 +15,8 @@ sources:
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
     resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-115581aaa4071d19df6381f4
+    resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-188c15faa7927a0c032a14ff
@@ -23,6 +25,8 @@ sources:
     resource: repo://apps/mac/Settings/AppearanceSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-02c86059d7e93d5be1407a91
+    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-f83cec38e5df300860ec9f72
     resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
@@ -37,7 +41,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
+generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
 ---
 
 # Start using Air
@@ -87,9 +91,13 @@ to find its current assignment.
 If a key is unavailable, release it in the other app or choose a
 different key.
 
-Open **Keywords** to change the words in the table. To add a Dictionary
-keyword, enter `de, df, define`. Air uses the first keyword when you open
-that tool from a shortcut.
+In **Keywords**, set one English keyword for each action. For example,
+the default for Dictionary is `define`. Type `df` to find it. The letters
+match in order. Add a space and a word to look it up. If you change
+the keyword to `lookup`, the shortcut inserts `lookup` instead.
+
+In **General → Language**, follow macOS or select one of eight languages.
+Air updates immediately. The same command keywords still work.
 
 Use **General** to set startup, the menu bar icon, and the Dock icon.
 If you hide both icons, open Air from Applications. The launcher starts

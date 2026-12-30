@@ -5,7 +5,7 @@ description: Configure separate input and output priorities and diagnose a devic
 tags: [audio, microphone, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:12:26.960Z
+    at: 2026-12-30T07:35:33.664Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -15,11 +15,13 @@ sources:
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
+  - id: openwiki-source-02c86059d7e93d5be1407a91
+    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
+generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -29,6 +31,10 @@ choose **Pin** on the current microphone or **Use & Pin** on the USB
 microphone. You can also type `in` in Air, select a device, and press ⌘P.
 Check for **Default · Pinned** in Settings. With multiple pins, the
 number shows the priority.
+
+To open this list directly, set the shortcut for **Audio Input** on
+the Audio page. You can also replace `in` with your own keyword there.
+The global shortcut and keyword lists show the same assignments.
 
 Leave output unpinned if headphones should take over the speakers
 automatically. Air controls the Mac defaults. A conferencing app can choose its own microphone.

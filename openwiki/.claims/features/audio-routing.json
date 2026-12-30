@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6a58962b6243b328caa0d5474483151b6e8c3cc3d7532dcece44cb9ebacb27ea",
+  "pageVersion": "sha256:5e86a12fefee061362798979f11aa57e7c504226687bb258f4b39109773a3d48",
   "claims": [
     {
       "id": "claim_a905dd4270664e3383406b067e767ff5",
       "statement": "Input and output have independent saved preferences, and a program that selects its own device can bypass the Mac default.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L199-L225",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L204-L230",
           "version": "repo-lines-v1:sha256:9043072aae2c7939037876102969ad102ce06ca9a10dcddad6bdbd178dd53576:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWI2MmY1MWU4NTVhM2I5YjFmNzE2NGRiM2M4MTUxNTRiODZkMmFiY2ZhNjM5YzkwMGYwZDQ1MDk0NzY0YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyZDQ1OTNjZjIyYWUzM2QzYjFhZmI4MGU5MWFlMjQyMDlhYzA5MDdhODdiOTk0YTYxOTYwNjFlNGFmZTA5MWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1M2ZhYWQ1MzhlNmY4ZTZhODM1OTNlZDViMTI3OTdlMTA2YTBiYjViNzNlYTk4ZWNiNjQyMDhlOGRiNzBmYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjMjFlN2ZhZmE1NGY5Y2QyY2Y0ZTRhOTc3ZGNjMDI1ZmFiMTZmM2U0ZDdkMWRhNmQyNTRhZWE5N2NjZjdjNzEifQ"
         },
         {
-          "resource": "repo://specs/architecture.md#L67-L75",
+          "resource": "repo://specs/architecture.md#L148-L156",
           "version": "repo-lines-v1:sha256:07bd4250433e48b670f2bd00c4357fbdb8aa22c0f276dc0b29e90c1a9bd634e6:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTEzOTc5MzZmOWI4ZDE3NDMxMjdhMTRlMGRiYTA2ZTliYjU5NTQ0NWU3ZjMxZjBlY2ZkNTBmODFkYzEwODAzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmY0MmMxNGNlZDllYjJmMjgxMWNmZWMyMjAwMzdjMmNlYmQ5ZmYyZWI0NmYzNDY3Mjc4YTE4YzQ1MjdlNmMwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzJhOWUxODNlZTk4ODE1NDVkZjUyNTgwMjAwMDE5MmU5NjZiNGJlZmRjZmMyNGZjMDZhM2NmZmY4M2UwM2I4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTRlOTU4YWU0YjdhZWE1NjEyNDBjOTgyOTBlNDE2OWQ0ZjM1YWE2MTA2YzY0ZjhhYWIwM2ViMzYwZjEwZjY2NyJ9"
         }
       ]
@@ -21,12 +21,12 @@
       "statement": "New pins are appended and can be reordered from Audio settings.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L126-L149",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L131-L154",
           "version": "repo-lines-v1:sha256:5dcacc6b8b76928ec3c39bb2b62ff7120a58223968e489d67b73285a025b8809:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjYWQ3MTgwM2M1OWRmMmU3OTdlYTlhNzU1MGU2M2JhNjgxZGRmMTU3YjJiY2NjMGMwZTEwMWI4MDYzYWZjOTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI1MzE0ZTUxNjM0NDY5MDQwMDE3YmY2MDBhMmJkOGVmYmNkYTU4ZTIwNWE3Yzg4ODA5NWIzZTQzZjg3NjNhYWYifQ"
         },
         {
           "resource": "repo://apps/mac/Settings/AudioSettings.swift#L26-L64",
-          "version": "repo-lines-v1:sha256:8f6556cf5a0965600d163c58e953127d128cf4167599f62a6b5ba86111a9c128:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ4Y2JlNzgxOTI1YjllNGQ2YTQ1Y2YyOTAyN2I0ZWJkNmQ5YjA5NzJiZjdhMzlkYTRjMjI1YzA1NDk2YTc2ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjY2VmZDg5NmViYTc2MGFkMjUxYTQ4YTg0YzA1ODUwZWMxNWI5YWRhMTM2M2M3MzU3ZGJiNDA4MzZiOTYzNDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNjQ1MGRhNDdkMGUxNzlhM2Q4NjI3MzM5MzUzOGIwYzE1MTYwNjZjNzgyODkwYmRkOTliMmQ4MzIzYTllMDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4OGVmM2JlOTMyNzE0MDE1MDExNDU1YmM2ZTU4YWM1MzY2Nzg3Nzc5Y2Q5NWFiNmIwZjkxMjcxOGRlNWVhN2EifQ"
+          "version": "repo-lines-v1:sha256:b8cd891daa5a8d5a69cbd84a7cc83d9242121c6a4917fbe1b305aa1d4e00999a:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYjA1MGFjNGY1MmRmODRkYTEzMzFiNDMwZDZmNjQ3ZmIyYWRjNjk5ZWU5OGRkODI3MmZmNTRjMjc4ODE4NDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhM2RjOWY4ZjFmNzBkNDNhYjkwMDU2YjE5OTg2ODFjNGNiMGExMzg5ZWZhNjE0YTc5N2Y0NjQ3ODAxZDI5OWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2MDdiOTUyMDU1MjlhZjA5ODBlODU3N2RiYTkwNjc2YmY3MTZlMzhiZDk3Mjc5ZjQzOGU3ODYzMzczNjIyY2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjViNmMxNDVmODE3NzUyZDQ1MmU0ZWY4NWQ0ZTlmODQ2ZmFhOWIwZWViYWI0OTBmZjkxZmU1ODNlODFlMjgwM2IifQ"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "statement": "Air applies the first available pin and does not force a route without a connected preference.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L242-L283",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L247-L288",
           "version": "repo-lines-v1:sha256:baa520df9986bc3865147192cd7e659aab46606af6e062ffa00174b45203c668:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMGE3ODgyYjI5OTY3NTg0MWQwZjU2NWExYmY1NTUzYzY1NmMyYzA0YjJiMThiNDlmN2ZjMWFhYmY4MTg5MTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFiYzdlZWU4ZDM2OTNjZDAzOGRhMjIxMTc1YWJiYTliNGM3ZDAwM2EzMDI1ODg5YTIzMDhjMjY3ZmM1MDVhNjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwZmU2NGRiYWU0MGM1MTMyMGM4MzViMzE3YjEzNTM5NTRhMzM5YzM4NjgzNTgwMGViNzdjMTY5MWQ0MTc1YTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkYzgwOGFiNGNkMjY0YWQ4MDg4MjhkZjEyZGMzZTcwNDQyODZmMjkxZmVhNjg1ZTY0M2Y3NmNmNTg2Njk5ZTYifQ"
         },
         {
@@ -49,7 +49,7 @@
       "statement": "Air persists edits to the pin order even if the fallback is unavailable.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L150-L177",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L155-L182",
           "version": "repo-lines-v1:sha256:8b104c0fa058fd93db8026a348a13c226c92ae5dbea5735aead635f07bfc30c5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI4ZmQ2OGE5NzcxOWJmOTNkZTE4OTBmMzM4NTgyZWQ1ZTI2NDFiYjMyMDZkYzdmMDNhMmZkM2YwOGQwZWExZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI3ZjI3NWJmNGQyNGY2MmNiNGE1OWExZmUxYzgxM2QyOTYzNTc4MGI4ZGRkZGUzNzkwMDkzOTY2N2ExZjA5YjEifQ"
         },
         {
@@ -63,11 +63,11 @@
       "statement": "Only a confirmed manual selection with an active pin promotes the selected device ahead of the other preferences.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L106-L124",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L111-L129",
           "version": "repo-lines-v1:sha256:11aae9432caf125c73f0f410cac94b6f70199f1796f5c93cf66a494b1ecdd1bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJhNGIyMTM0MmUyNDBhNWU0ZjE1ZjBiNWEzZTM3NzFmMWQ5ZGRhZTQ5ZDBmY2E0NTA2ZTY2NWJjY2Q1YWFhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5MWI5ZmFhMDBlNmQxZDZmZWRhYjE4N2ExYzYyOGE2MTg5MTVkYjllOTU2NDk5YzU5MWQ5YjRmNjI1MzU3MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5YjBhMGU4YjY1ZTJlNTg1YjllMDJhZjY3NzM0MGZjODcyY2E5ZTJiMTY1NDc3NzM2MzA4MzBkN2M2NjA0M2IifQ"
         },
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L179-L196",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L184-L201",
           "version": "repo-lines-v1:sha256:353e68bc3078db78ec22f497541903788e1fb9afc1815b2ec42b3baa60238ac9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2MTcxNjFiMGE3MDUzMGMxMDRiNDBlZGE5NGQ2MDViYjU1OWVlYmFkY2JkYjc4NWM0MTEzYmZhMWYyZTkwYmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4M2JmMGZmNzA1YWRiYTEwMWM4ZmIyNDNiMDU3ZGU5YjA1M2Y1Y2JiYmU2NWE5Y2I1YzRhNmRiYWI0ZWIyYTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNzY5OTg5YTU4MDZjNjk5ZGFlYzE5ZTIyNTAzZWUwZDE0M2QwMTYxNDExZjlhZmQ4NjVmNmQ1NDIwYjEyNTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQyNDI4ZTIyMDQzZmU0ZGY5ZDBlZTg5ZGJkMDc2YWM5ZTc3NTMzNTU4OTNlN2Y2ODRhYzE1YjhiMDMyODVmNjMifQ"
         },
         {
@@ -91,11 +91,11 @@
       "statement": "The controller schedules bounded retries for competing writes and a settling check for device changes.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L306-L340",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L311-L345",
           "version": "repo-lines-v1:sha256:a8df856be062831bc8ccf6c14b06b0adace42d6eced98a057817db276624d8b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmN2EzZDZkNzY0NDQ1NzljZmIzZjI1OGRjNTA0MzhlNWUwNDY0M2NjNmRhOWE4ODI4ZGE0MjJlYzlmYTZjYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1M2ZhYWQ1MzhlNmY4ZTZhODM1OTNlZDViMTI3OTdlMTA2YTBiYjViNzNlYTk4ZWNiNjQyMDhlOGRiNzBmYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhYzljZTk2NTg0YWY4NmNiYWJhZjhlZmNmMDVhMGFjNzg0MmIwOTgyZTA3MjUwNjhkNDViNDI3YWM5ZmJjNWUifQ"
         },
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L352-L369",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L357-L374",
           "version": "repo-lines-v1:sha256:b448e6e17d26efffef934162e6b9e928a6035c972030c291aa730d1946c853f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMmI3NGQ1ZmI1YWQ5YzQzM2M5NGYwNWFhODFlZmMxNmEzYmIxOWM2NDIxNWYxNmVmOWVjNTliMzI2NmVhMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
         },
         {
@@ -109,12 +109,12 @@
       "statement": "The current device leads the unpinned choices, and the pin control identifies immediate changes to the default.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L218-L225",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L223-L230",
           "version": "repo-lines-v1:sha256:d90a785c9f131eeec73a7c4c0673faa844bf269910b0258acd31ff1b749858de:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDlmNDRlODc3MDgzMzIwN2FjM2VmYTQ2NzQxNTE4ZjQ2ZjMzNmQ5MWI5ZDE4NDY0OWIzZjg3YTgxOGIwZTE4ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTJkNDU5M2NmMjJhZTMzZDNiMWFmYjgwZTkxYWUyNDIwOWFjMDkwN2E4N2I5OTRhNjE5NjA2MWU0YWZlMDkxZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjNhY2I3YWY2ZWU4MjE3NjgxY2U4ZGEzOWUzYzc4ODcxNjYwOTAwZWQ5NDA5OWMwN2I5ODU2NGVhYjRkMmI4OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGMyMWU3ZmFmYTU0ZjljZDJjZjRlNGE5NzdkY2MwMjVmYWIxNmYzZTRkN2QxZGE2ZDI1NGFlYTk3Y2NmN2M3MSJ9"
         },
         {
-          "resource": "repo://apps/mac/Interface/Presentation.swift#L3-L21",
-          "version": "repo-lines-v1:sha256:90c561fb05b6ab12f47ae09e1896d20ba09fcb568be4bad81c09d8afc7dce05c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNTg2NTExNmIxYWU2YjU2OTUyNzk5OGJlZjUyYTRkOTljYmQ1YjMyNDc4NDI5NmJiYTZhNjBkMjUxNDRhMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NGQ4MGU4MmZjNWFiMTZmOTk4NmY5NDJjZmJlYzI0MDViMDc0NTYzODFkNjAyMDMwZmUwYTBjYTBmZTY0MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZWU4OWI0N2M2ZWQzZDNlOTllMTJhMzZkYWIzMjZiZTZiZjcyY2RjODk0NzQzODFkNjEwZGMxNzQwMWU5MWYifQ"
+          "resource": "repo://apps/mac/Interface/Presentation.swift#L3-L23",
+          "version": "repo-lines-v1:sha256:e72dc43a62183750704fe9c9cf1c08d15d63997ef59e65875490a3810c49f54e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkNTg2NTExNmIxYWU2YjU2OTUyNzk5OGJlZjUyYTRkOTljYmQ1YjMyNDc4NDI5NmJiYTZhNjBkMjUxNDRhMDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk1NGQ4MGU4MmZjNWFiMTZmOTk4NmY5NDJjZmJlYzI0MDViMDc0NTYzODFkNjAyMDMwZmUwYTBjYTBmZTY0MjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkZWU4OWI0N2M2ZWQzZDNlOTllMTJhMzZkYWIzMjZiZTZiZjcyY2RjODk0NzQzODFkNjEwZGMxNzQwMWU5MWYifQ"
         },
         {
           "resource": "repo://apps/mac/Tests/AudioTests.swift#L62-L106",
@@ -127,18 +127,32 @@
       "statement": "Air starts with no pins. Audio settings distinguish the system default, offline devices and the priority of each saved pin.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Audio/AudioController.swift#L199-L217",
+          "resource": "repo://apps/mac/Audio/AudioController.swift#L204-L222",
           "version": "repo-lines-v1:sha256:2bcb140bda11eeb24f3d01a6b0faa5ab7601ac4a6674bce5e492161665b0a56f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFlZWI2MmY1MWU4NTVhM2I5YjFmNzE2NGRiM2M4MTUxNTRiODZkMmFiY2ZhNjM5YzkwMGYwZDQ1MDk0NzY0YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI1M2ZhYWQ1MzhlNmY4ZTZhODM1OTNlZDViMTI3OTdlMTA2YTBiYjViNzNlYTk4ZWNiNjQyMDhlOGRiNzBmYjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzNzQ1OGU2Y2JhZGIzMjU3M2Y2MjAzN2JkNTE0MzRmY2M3NTkyNTNjMmFjYTE0NzFhYzU3YmI0MDU1YWU1YjMifQ"
         },
         {
-          "resource": "repo://apps/mac/Settings/AudioSettings.swift#L84-L111",
-          "version": "repo-lines-v1:sha256:dae4bd21cbd69119bc2a6af2c2c9844ce3ffdf05c896e21dc4d5c32e0786ee9a:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZWNhMmFkYzhlNzRiNmI1YTQ0NjRiODBkY2UyNDljNmMxZjljYzZlYTlkNTU3ZjQwNzE4MDIxOGY5NmFkYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3YjRlMWYxY2FjOWJmZDZmZDBiMzUwODY0ZjY1Yjc5ZTcxZmQ5M2YwZWEyMWUwOTFkNDdkNjNhMTg5MGU1NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MWNlZDBkZjYwOWE0MTc2YzEyYmZiMDM4ZWMxY2NkZTA0ZTJhNjIwYTI0NDMwOGQ2OTI5OGUyODY3Njg2ZTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZWZlZDY0NzQ3MjAwMWI5NTRhODhjZmJlMzdjZWM4MmNhYTczYzM5ZTFkZWUyZmJiNTViODk5MjNhNTE2NmYifQ"
+          "resource": "repo://apps/mac/Settings/AudioSettings.swift#L85-L120",
+          "version": "repo-lines-v1:sha256:c4fb9acf3d4751b039cf170442d249110291fd66af309a8fc0008010dfd13833:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM1MWQ5YzdiZTM3OTY3ZWZiYmZkYmRkYWJiNjc3MTBlNWIyZDg5MzFkMmQ5ZDZlYTc5OTA4YWM4Njc3YjY1YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiY2Q3YWM2OTU4YzQ3MzBmNmMxOWVmMWY2NDRkNDFkMzA3OGQwN2Y4YjliN2NiZjNlYmY3MmNhNjVhYzZiY2EiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1NGUwZDBkNTI0MmIyZTQ3N2NlNzEzOGUxNTA3N2ViOTk1MzAwNTk3YjczNmVlNTM5NzE5NmJjODE1ZDM3NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2NDdhNGE2NmY3ZGE0ZWJjYTVlODRmMWMzYTVkMzYxNjEzNTE4NzI4MTBkYzk4NWEwZGViMTU3OTVjZTk3NDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7fa0d204b3fc4aa7a6715362e71ff752",
+      "statement": "The Audio page has local controls for the same keywords and shortcuts as the global lists.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Settings/AudioSettings.swift#L22-L37",
+          "version": "repo-lines-v1:sha256:6ab29ebc0a9d0247773c8a69870a0ee8695a824bdb19bd5229126b6ff781b0fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYWU4MGMyNzJkYWYwOWI1YWQ3YzYzYjZlNzgxMjk0OGJlNTJiMWUwODMwNzhkMGYwMWRmMmUyNjNiMTAzNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVlOWNlM2U5MjNjZjIwYTQzZGZhMGYwNjYyNmExNDBkNzA2YTAzZDM4ZTliNGJjYTU5MGI2ZmZhMDdjYzVlZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkZGQ2MjExNzQ1NjAxMGMwZWRhNmE3OWUxOTUzMGRlMDYyMWIyYThhZjEyMmIxZTZkOTI5NzNkNjcxODU0NGMifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Settings/KeywordSettings.swift#L65-L97",
+          "version": "repo-lines-v1:sha256:4735b0d57ec80fa416ab9bb0443de363847de31c926def2e05cc10d8cb0dfe14:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkMWU0NGMwZDBmNzFjNGFmMjY2NGMyYmI3OWI2ZTUxMTMyZTBkOTBlNWNkMGZiYzMxMGE2OTlhZGVmNTQwMWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIxNjViNTgzYjg3NGM0YjUxNTMzNzNiYzBlYTIyZDliZmY4MzgyNmQ2YWNiMzYzMzJkMDdmMTBlNTg0YmUwZjIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-30T04:12:26.960Z"
+    "at": "2026-12-30T07:35:33.664Z"
   }
 }

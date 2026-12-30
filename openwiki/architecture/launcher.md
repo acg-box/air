@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:05:06.733Z
+    at: 2026-12-30T07:35:33.664Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -21,6 +21,8 @@ sources:
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
     resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-115581aaa4071d19df6381f4
+    resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-a2255a07467eb18de9569116
@@ -57,12 +59,12 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
+generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
 ---
 
 # From a shortcut to a result
 
-A shortcut can put a command such as `df ` in the same field that accepts
+A shortcut can put a command such as `define ` in the same field that accepts
 an app name. The Mac host keeps the field editable. The user can replace
 the prefix without leaving the panel.
 
@@ -86,12 +88,16 @@ on the related feature page.
 
 ## Choose a result
 
-Rust supplies the default keywords. Preferences save changes by stable
+Rust supplies one English keyword per action. Preferences save changes by stable
 action ID. The host checks for duplicate keywords and submits the whole
-table with the current app index. The first word in a group is the one
-that Air inserts for a shortcut.
+table with the current app index. A shortcut inserts the configured keyword.
+During an upgrade the host reserves each action’s first valid word before
+it fills gaps in older settings.
 
-Rust checks installed names and aliases before it selects a command.
+Typing `df` ranks `define` by letters in order. Adding a space can enter
+the tool when one abbreviation is strongest. A custom keyword keeps its
+argument even if the phrase matches a search label. Rust first checks for
+an exact app name.
 For example, an installed Find My can match its full name. A query such
 as `find report` starts Finder search. The index also evaluates arithmetic.
 Air learns how often and how recently you launch an app or choose an
@@ -117,6 +123,14 @@ Both parts of a fraction must fit in the decimal input range. If either
 part is too large, Air uses checked decimal arithmetic. When possible,
 Tab keeps the expression in parentheses so the next operation uses the
 same arithmetic.
+
+## Change languages
+
+Air follows the system unless the user selects a language. The Mac host
+loads that language’s strings from the app bundle. A change refreshes
+the settings view, menus, and command index. Stable command IDs keep the
+user’s shortcuts and ranking intact. The same keyword works in every
+language.
 
 ## Edit a search
 

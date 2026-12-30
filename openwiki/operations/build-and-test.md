@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:05:06.733Z
+    at: 2026-12-30T07:35:33.664Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
     resource: repo://apps/mac/Tests/KeywordTests.swift
+  - id: openwiki-source-dcaf906f3939f383da0d2143
+    resource: repo://apps/mac/Tests/LocalizationTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-694f7c575649c10f74c013b0
@@ -43,7 +45,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
+generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
 ---
 
 # Build and test the Mac app
@@ -64,6 +66,11 @@ The script builds the locked Rust core as a static library. Swift imports
 the C interface and links the library for the host architecture. The
 bundle includes the compiled Icon Composer assets, menu bar template,
 app license, and third-party notices. Update the notices when dependencies change.
+
+The script runs `xcstringstool` on the interface and permission text
+catalogs. The tests load their own compiled resources. They check that
+each language has the same keys, that substitutions work, and that a
+live language change leaves command keywords intact.
 
 The release command produces `build/release/Air.app`. The script strips
 local symbols, signs the bundle, and verifies the signature. Without
