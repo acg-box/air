@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T06:15:46.643Z
+    at: 2026-12-30T06:27:42.568Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -49,7 +49,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T06:15:46.643Z" }
+generated: { by: "codex", at: "2026-12-30T06:27:42.568Z" }
 ---
 
 # From a shortcut to a result
@@ -112,12 +112,17 @@ VoiceOver, and Reduce Motion use the standard caret.
 AppKit owns the window, input method, and system actions. Native Shell
 renders a virtual list. The host can send a selection change without
 resending row text. Each replacement list gets a generation number.
-A click from an earlier generation cannot activate the new occupant of
-the same index.
+A click or a menu action from an earlier generation cannot activate a
+different result at the same index. Apps and files provide **Show in
+Finder** through a native context menu and ⌘Return.
 
-The panel fits seven 36-point rows. A single contour clips the glass and
-the tint. Auto uses the system accent. The host passes the active theme
-colors to the list. Increase Contrast uses system colors instead. App
+The regular panel fits seven 36-point rows in 560 by 305 points. App
+and command searches omit the footer and its separator. Contextual
+actions, warnings, and confirmations can add 31 points below the list
+without moving the search field.
+
+A single contour clips the glass and the tint. Auto uses the system
+accent. The host passes the active theme colors to the list. Increase Contrast uses system colors instead. App
 icons use the Mac appearance in every theme.
 
 The Dock and menu bar use the same tilted flash. A gap keeps the lower

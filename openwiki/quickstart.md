@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T05:55:00.270Z
+    at: 2026-12-30T06:27:42.568Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -27,9 +27,11 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
+  - id: openwiki-source-bfae76c84b534365a67ab03e
+    resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T05:55:00.270Z" }
+generated: { by: "codex", at: "2026-12-30T06:27:42.568Z" }
 ---
 
 # Start using Air
@@ -48,8 +50,11 @@ item from [clipboard history](features/clipboard-history.md). Press ⌘V
 to paste it. You can change these options later in Settings.
 
 Open Air with your chosen shortcut or the Air icon in the menu bar.
-Type an app name and press Return to open it. You can
-also type `15% of 80` to see a result, `60 mph to km/h` to convert a
+Type an app name and press Return to open it. To locate an app or file,
+press ⌘Return. You can also right-click the result or use the VoiceOver
+**Show Menu** action, then choose **Show in Finder**.
+
+Try `15% of 80` to calculate a percentage, `60 mph to km/h` to convert a
 speed, or `df apple` to look up a word. For a calculation, press Tab to
 continue or Return to copy the displayed value.
 
