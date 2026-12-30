@@ -2,10 +2,10 @@ import AppKit
 
 // Native Shell delivers actions on its engine thread. Discard an old action if
 // the panel closed or a more recent query replaced the list.
-private func openResult(_ generation: UInt64, _ index: UInt32) {
+private func openResult(_ generation: UInt64, _ index: UInt32, _ reveal: Bool) {
     Task { @MainActor in
         guard let list = ResultList.live, list.generation == generation else { return }
-        list.onOpen?(Int(index))
+        list.onOpen?(Int(index), reveal ? .reveal : .run)
     }
 }
 
@@ -49,6 +49,7 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
         let badge: String
         let key: String
         let enabled: Bool
+        let canReveal: Bool
     }
 
     private struct Frame: Encodable {
@@ -66,7 +67,7 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
     private var owner: UnsafeMutableRawPointer?
     private let icons = NSCache<NSURL, NSImage>()
     var artwork: ((Int) -> Artwork?)?
-    var onOpen: ((Int) -> Void)?
+    var onOpen: ((Int, Operation) -> Void)?
     private let symbols = NSHashTable<NSImageView>.weakObjects()
     private var selected = 0
     private var ink: LauncherInk?
@@ -123,7 +124,8 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
             let shortcut = index < 9 && enabled ? "⌘\(index + 1)" : ""
             return Line(
                 title: String(item.title.prefix(220)), detail: String(item.detail.prefix(180)),
-                badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled)
+                badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled,
+                canReveal: item.canReveal)
         }
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,

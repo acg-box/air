@@ -45,7 +45,7 @@ import AppKit
             }
             return item.icon
         }
-        panel.results.onOpen = { [weak self] index in self?.activateRow(index) }
+        panel.results.onOpen = { [weak self] in self?.activateRow($0, operation: $1) }
         catalog.onChange = { [weak self] in self?.index() }
         preferences.onReset = { [weak self] in self?.index() }
         preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }

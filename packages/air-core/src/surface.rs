@@ -6,9 +6,12 @@ use std::{
 	rc::Rc,
 };
 
-use nsh_core::prelude::{
-	self, ComponentBuilder as _, Element as _, IntoElement, ListLayout as _, ParentElement as _,
-	PointerEvents, Rgba, Signal, Styled as _, Text, component,
+use nsh_core::{
+	element::{desktop, desktop::MenuItem},
+	prelude::{
+		self, ComponentBuilder as _, ContextMenuEvent, Element as _, IntoElement, ListLayout as _,
+		ParentElement as _, PointerEvents, Rgba, Signal, Styled as _, Text, component,
+	},
 };
 use nsh_platform_macos::{
 	App, AppOptions, AppView, Appearance, NativeComponent, Root,
@@ -18,7 +21,7 @@ use nsh_platform_macos::{
 use serde::Deserialize;
 use serde_json::Value;
 
-type Action = extern "C" fn(u64, u32);
+type Action = extern "C" fn(u64, u32, bool);
 
 type Image = extern "C" fn(*mut c_void, u64, u32);
 
@@ -47,6 +50,8 @@ struct Row {
 	badge: String,
 	key: String,
 	enabled: bool,
+	#[serde(rename = "canReveal")]
+	can_reveal: bool,
 }
 
 #[derive(PartialEq, Deserialize)]
@@ -147,13 +152,14 @@ impl Results {
 			.cloned()
 			.collect::<Vec<_>>()
 			.join(", ");
+		let activate = move |reveal: bool| {
+			prelude::host_post("air.open", serde_json::json!([generation, index, reveal]))
+		};
 		let button = nsh_base::button()
 			.disabled(!row.enabled)
 			.accessibility_label(spoken)
 			.selected(move || selected.get() == index)
-			.on_press(move || {
-				prelude::host_post("air.open", serde_json::json!([generation, index]))
-			})
+			.on_press(move || activate(false))
 			.rounded(prelude::px(8.))
 			.cursor_pointer()
 			.bg(move || if selected.get() == index { highlight } else { ink.alpha(0.) })
@@ -161,6 +167,20 @@ impl Results {
 			.active(move |s| s.bg(pressed))
 			.flex_1()
 			.child(content);
+		let button = if row.can_reveal {
+			button.on_context_menu(move |event: &ContextMenuEvent| {
+				drop(desktop::popup_menu_at(
+					vec![
+						MenuItem::new("Show in Finder")
+							.shortcut("mod+enter")
+							.on_select(move || activate(true)),
+					],
+					event.page_position,
+				));
+			})
+		} else {
+			button
+		};
 
 		Some(
 			prelude::view()
@@ -218,8 +238,12 @@ pub unsafe extern "C" fn air_create(
 	app.host().handle("air.open", move |request| {
 		let value = request.data();
 
-		if let (Some(version), Some(index)) = (value[0].as_u64(), value[1].as_u64()) {
-			event(version, index as u32);
+		if let (Some(version), Some(index), Some(reveal)) = (
+			value[0].as_u64(),
+			value[1].as_u64().and_then(|n| n.try_into().ok()),
+			value[2].as_bool(),
+		) {
+			event(version, index, reveal);
 		}
 	});
 

@@ -45,7 +45,9 @@ login**. A local build has no Apple notarization.
 
 Type an app name, initials, or a command. Use ↑ or ↓ to select a result,
 Return to act, and Esc to cancel. Use ⌘1 through ⌘9 for a numbered result.
-Press ⌘R to refresh and ⌘, to open Settings.
+Press ⌘R to refresh and ⌘, to open Settings. To locate an app or file,
+press ⌘Return or choose **Show in Finder** from the result's context
+menu. Right-click the result or use the VoiceOver **Show Menu** action.
 
 Assign optional global shortcuts in **Settings → Shortcuts**. Click an
 action’s shortcut and press the new keys. Use Delete to clear it or Esc
@@ -87,7 +89,7 @@ Type `glass` or go to **Settings → Appearance**. Select **System**,
 | `axe 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
 | `emptytrash` | Review the request. Confirmation permanently deletes the items in the Trash. |
-| `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. ⌘ Return reveals an app or file. |
+| `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. |
 | `ts`, `ts 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
 | `example.org`, `g swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
 

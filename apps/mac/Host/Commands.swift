@@ -34,6 +34,13 @@ struct ResultItem: Identifiable {
     let action: Destination
     var preview: String?
 
+    var canReveal: Bool {
+        switch action {
+        case .launch, .file: true
+        default: false
+        }
+    }
+
     static func note(_ title: String, _ detail: String = "", symbol: String = "magnifyingglass") -> ResultItem
     {
         ResultItem(id: "note", title: title, detail: detail, icon: .symbol(symbol), action: .none)

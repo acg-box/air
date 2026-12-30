@@ -76,10 +76,18 @@ independent of the length of a list or the number of devices.
 
 ## Keep the launcher legible
 
-Fit seven results in a 560 by 336 point panel. Native Shell provides the
-36-point row height to AppKit. Align the search icon and text with the
-result icons and titles. Clip the material and the tint to one continuous
-contour. Keep the labels opaque as the user changes the background opacity.
+Fit seven regular results in a panel 560 points wide and 305 points high.
+Native Shell provides the 36-point row height to AppKit. Align the search
+icon and text with the result icons and titles. Clip the material and the
+tint to one continuous contour. Keep the labels opaque as the user
+changes the background opacity.
+
+Omit the footer and its separator during app and command search. Reserve
+31 more points for specific actions, status, warnings, or confirmation.
+Keep the search field in place when the height changes. Provide **Show
+in Finder** through ⌘Return and the native context menu for apps and
+files. Check the generation and the result type before acting on a menu
+selection so that a later query cannot change the target.
 
 Use system Liquid Glass for Auto so the background can affect the material
 without screen capture. Follow the Mac accent color for the selection.

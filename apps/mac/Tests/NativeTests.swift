@@ -70,6 +70,7 @@ enum NativeTests {
         precondition(ResultItem.time("1700000000000")[1].title == "1700000000")
         precondition(ResultItem.time("inf").first?.id == "note")
 
+        let sampleRows = home + apps.compactMap { commands.results(for: .parse($0.name)).first }
         let launcher = Launcher(preferences)
         launcher.index()
         defer {
@@ -78,6 +79,7 @@ enum NativeTests {
             preferences.history?.stop()
         }
         launcher.shown = true
+        testContextualFooter(launcher, rows: sampleRows, app: safari)
         testCalculations(launcher)
         testSearchEditing(launcher, board: board)
         let sample = directory.appending(path: "Example File.command")
@@ -86,6 +88,7 @@ enum NativeTests {
                 id: sample.path, title: sample.lastPathComponent, icon: .file(sample),
                 action: .file(sample, reveal: true))
         ])
+        precondition(launcher.rows[0].canReveal)
         launcher.execute(.complete)
         precondition(launcher.query.scope == "reveal" && launcher.query.term == sample.path)
         let offline = AudioDevice(id: "usb", name: "USB", symbol: "mic", isConnected: false, priority: 1)
@@ -112,9 +115,50 @@ enum NativeTests {
         precondition(launcher.rows.first?.id == "emptyTrash")
         launcher.execute(.run)
         precondition(launcher.confirmation != nil)
+        let confirmation = launcher.footer(launcher.rows[0])
+        precondition(confirmation.warning && confirmation.hints.map(\.command) == [.cancel, .run])
         launcher.execute(.cancel)
         precondition(launcher.shown && launcher.confirmation == nil)
+        precondition(launcher.footer(launcher.rows[0]).isEmpty)
         testClipActions(launcher, board: board)
+    }
+
+    @MainActor private static func testContextualFooter(
+        _ launcher: Launcher, rows: [ResultItem], app: ResultItem
+    ) {
+        launcher.enter("")
+        launcher.setRows(rows)
+        let compact = launcher.panel.frame
+        precondition(compact.height == 305 && rows.count >= 8)
+        precondition(!rows[0].canReveal && app.canReveal)
+        for row in rows { precondition(launcher.footer(row).isEmpty) }
+        launcher.move(6)
+        precondition(launcher.panel.frame == compact)
+        launcher.activateRow(0, operation: .reveal)
+        precondition(launcher.selected == 6 && launcher.query.term.isEmpty && launcher.shown)
+        launcher.move(1)
+        precondition(launcher.first == 1 && launcher.panel.frame == compact)
+        launcher.move(-7)
+        precondition(launcher.first == 0 && launcher.panel.frame == compact)
+
+        launcher.preferences.conflicts["search"] = "Shortcut unavailable"
+        launcher.render()
+        let conflict = launcher.footer(launcher.rows[launcher.selected])
+        precondition(conflict.warning && conflict.hints.map(\.command) == [.configure])
+        precondition(launcher.panel.frame.height == 336 && launcher.panel.frame.maxY == compact.maxY)
+        launcher.preferences.conflicts.removeAll()
+        launcher.render()
+        precondition(launcher.panel.frame == compact)
+
+        launcher.enter("safari")
+        launcher.setRows([app])
+        let single = launcher.panel.frame
+        precondition(single.height == 89 && launcher.footer(app).isEmpty)
+        launcher.enter("21*2")
+        precondition(launcher.footer(launcher.rows[0]).hints.map(\.command) == [.complete, .run])
+        precondition(launcher.panel.frame.height == 120 && launcher.panel.frame.maxY == single.maxY)
+        launcher.enter("g query")
+        precondition(launcher.panel.frame == single && launcher.footer(launcher.rows[0]).isEmpty)
     }
 
     @MainActor private static func testCalculations(_ launcher: Launcher) {

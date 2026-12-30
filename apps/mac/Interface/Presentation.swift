@@ -42,9 +42,10 @@ extension Launcher {
             default: query.value == nil && query.error == nil ? "magnifyingglass" : "plus.forwardslash.minus"
             }
         let definition = query.scope == "dictionary" ? item.preview.map(DictionaryLookup.preview) : nil
+        let bar = footer(item)
         panel.layout(
             rows: rows.count, split: split, definition: definition,
-            symbol: symbol)
+            symbol: symbol, showsFooter: !bar.isEmpty)
         let visible = panel.capacity
         first = min(first, selected)
         first = max(first, selected + 1 - visible)
@@ -68,7 +69,7 @@ extension Launcher {
         } else if let definition {
             reading.bodyText = definition
         }
-        panel.describe(footer(item), reading)
+        panel.describe(bar, reading)
     }
 
     private var historyStatus: String {
@@ -95,12 +96,12 @@ extension Launcher {
             case "timestamp": "Timestamp"
             case "ip": "Local IPv4"
             default:
-                if item.id == "note", query.error != nil || query.term.hasPrefix("=") {
+                if item.id == "note",
+                    query.error != nil || query.term.hasPrefix("=") || query.term.hasPrefix("＝")
+                {
                     "Calculator"
-                } else if query.term.isEmpty {
-                    "Air  " + preferences.label("search")
                 } else {
-                    item.id == "note" ? "Air" : count
+                    ""
                 }
             }
         var warning = false
@@ -122,15 +123,12 @@ extension Launcher {
                 warning = true
             }
             switch item.action {
-            case .launch, .file(_, reveal: false):
-                hints += [Hint("Show in Finder", "⌘↩", .reveal), Hint("Open", "↩", .run)]
+            case .file(_, reveal: false):
+                hints = [Hint("Show in Finder", "⌘↩", .reveal), Hint("Open", "↩", .run)]
             case .file(_, reveal: true): hints = [Hint("Show in Finder", "↩", .run)]
-            case .input: hints.append(Hint("Open", "↩", .run))
-            case .settings, .website, .dictionary:
+            case .dictionary:
                 if item.preview != nil { hints.append(Hint("Copy", "⌘C", .copy)) }
                 hints.append(Hint("Open", "↩", .run))
-            case .system(let action):
-                hints.append(Hint(action == .emptyTrash ? "Review" : "Run", "↩", .run))
             case .copy:
                 if item.id == "answer" {
                     status = "Calculator"
@@ -163,7 +161,7 @@ extension Launcher {
                 }
             case .process:
                 hints = [Hint("Force Quit…", "⌥↩", .force), Hint("Quit…", "↩", .run)]
-            case .none: break
+            case .launch, .input, .settings, .website, .system, .none: break
             }
         }
         if query.scope == "clipboard", let history = preferences.history, history.canUndoDelete {

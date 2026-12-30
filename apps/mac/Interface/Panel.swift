@@ -23,6 +23,8 @@ struct Footer: View {
     var hints: [Hint] = []
     var action: (Operation) -> Void = { _ in }
 
+    var isEmpty: Bool { status.isEmpty && hints.isEmpty && !warning }
+
     var body: some View {
         HStack(spacing: 9) {
             if warning {
@@ -206,7 +208,9 @@ private final class Canvas: NSView {
         static let row = CGFloat(air_row_height())
         static let header: CGFloat = 48
         static let footer: CGFloat = 32
-        static let chrome = header + footer + 4
+        // Native Shell insets a row by one point. Leave six points around its highlight.
+        static let bottomInset: CGFloat = 5
+        static let footerArea = footer + 4
         static let iconCenter: CGFloat = 26
         static let maxRows = 7
     }
@@ -237,7 +241,7 @@ private final class Canvas: NSView {
         super.init(
             contentRect: NSRect(
                 x: 0, y: 0, width: Metrics.width,
-                height: Metrics.chrome + CGFloat(Metrics.maxRows) * Metrics.row),
+                height: Metrics.header + CGFloat(Metrics.maxRows) * Metrics.row + Metrics.bottomInset),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = "Air"
         isFloatingPanel = true
@@ -345,10 +349,11 @@ private final class Canvas: NSView {
     func locate() {
         anchor = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
         let height = anchor?.visibleFrame.height ?? 800
-        capacity = min(Metrics.maxRows, max(2, Int((height - Metrics.chrome - 36) / Metrics.row)))
+        let available = height - Metrics.header - Metrics.footerArea - 36
+        capacity = min(Metrics.maxRows, max(2, Int(available / Metrics.row)))
     }
 
-    func layout(rows: Int, split: Bool, definition: String?, symbol: String) {
+    func layout(rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool) {
         let area = (anchor ?? .main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1_024, height: 768)
         let wide = split && area.width > 640
         let width = min(wide ? 760 : Metrics.width, area.width - 28)
@@ -365,21 +370,27 @@ private final class Canvas: NSView {
         } else {
             definitionHeight = 0
         }
-        let height = listHeight + definitionHeight + Metrics.chrome
+        let height =
+            Metrics.header + listHeight + definitionHeight
+            + (showsFooter ? Metrics.footerArea : Metrics.bottomInset)
         let left = wide ? floor(width * 0.51) : width
         let top = min(area.maxY - 18, max(area.maxY - floor(area.height * 0.20), area.minY + height + 18))
         let rect = NSRect(x: round(area.midX - width / 2), y: top - height, width: width, height: height)
         if frame != rect { setFrame(rect, display: true, animate: false) }
         lens.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         let start = Metrics.header
-        let bottom = height - Metrics.footer
         let middle = start / 2
         lens.frame = NSRect(x: Metrics.iconCenter - 12, y: middle - 12, width: 24, height: 24)
         search.frame = NSRect(x: 44, y: middle - 12, width: width - 88, height: 26)
         gear.frame = NSRect(x: width - Metrics.iconCenter - 14, y: middle - 14, width: 28, height: 28)
         results.view.frame = NSRect(x: 0, y: start, width: left, height: listHeight)
-        footer.frame = NSRect(x: 0, y: bottom, width: width, height: Metrics.footer)
-        footerRule.frame = NSRect(x: 16, y: bottom, width: width - 32, height: 1)
+        footer.isHidden = !showsFooter
+        footerRule.isHidden = !showsFooter
+        if showsFooter {
+            let bottom = height - Metrics.footer
+            footer.frame = NSRect(x: 0, y: bottom, width: width, height: Metrics.footer)
+            footerRule.frame = NSRect(x: 16, y: bottom, width: width - 32, height: 1)
+        }
         previewRule.isHidden = !wide
         preview.isHidden = !wide && definition == nil
         if wide {

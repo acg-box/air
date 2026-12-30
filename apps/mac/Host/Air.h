@@ -6,7 +6,7 @@ char *air_search(const char *query);
 void air_free(char *value);
 
 // Use the surface on the main thread. The engine posts actions from its worker.
-typedef void (*AirEvent)(uint64_t generation, uint32_t index);
+typedef void (*AirEvent)(uint64_t generation, uint32_t index, bool reveal);
 typedef void (*AirImage)(void *view, uint64_t generation, uint32_t index);
 double air_row_height(void);
 void *air_create(AirEvent event, AirImage image, void **view);

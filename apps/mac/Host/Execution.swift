@@ -129,10 +129,11 @@ extension Launcher {
         if editNumber == revision && before != editor.string { edit(editor.string) }
     }
 
-    func activateRow(_ index: Int) {
+    func activateRow(_ index: Int, operation: Operation = .run) {
         guard shown, confirmation == nil, rows.indices.contains(index) else { return }
+        guard operation == .run || (operation == .reveal && rows[index].canReveal) else { return }
         move(index - selected)
-        execute(.run)
+        execute(operation)
     }
 
     func move(_ amount: Int) {
