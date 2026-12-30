@@ -6,6 +6,56 @@ tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
     at: 2026-12-30T08:45:15.618Z
+sources:
+  - id: openwiki-source-5bb4a4428f86fe9ef3422757
+    resource: repo://apps/mac/Clipboard/ClipboardContent.swift
+  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
+    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
+  - id: openwiki-source-c335d7c3b4865bbed20fcd30
+    resource: repo://apps/mac/Clipboard/ClipboardStore.swift
+  - id: openwiki-source-d80ea23455a8f9972d745ddb
+    resource: repo://apps/mac/Clipboard/PasteAccess.swift
+  - id: openwiki-source-01129ece1d3746b090d78d18
+    resource: repo://apps/mac/Host/App.swift
+  - id: openwiki-source-fa90abeb90f0033d0291d50a
+    resource: repo://apps/mac/Host/Execution.swift
+  - id: openwiki-source-3b51620a19f0a1b5b4a44763
+    resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-24547b275fdef62e7c5d52e8
+    resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-8e149a209e4c77d25b2ab544
+    resource: repo://apps/mac/Host/Providers.swift
+  - id: openwiki-source-9151de1d81ff031be31c4485
+    resource: repo://apps/mac/Interface/Feedback.swift
+  - id: openwiki-source-99041f0b0d12d0599efc48e1
+    resource: repo://apps/mac/Interface/Panel.swift
+  - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
+    resource: repo://apps/mac/Interface/Presentation.swift
+  - id: openwiki-source-098d47a343bb6306d80233ca
+    resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
+    resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-d43491481d1ce065a0c892e2
+    resource: repo://apps/mac/Settings/PermissionSettings.swift
+  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
+    resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-7285f07747726346ebe473e3
+    resource: repo://apps/mac/Settings/ShortcutSetup.swift
+  - id: openwiki-source-63bd57d552ab25cab3f8a1cc
+    resource: repo://apps/mac/Tests/ClipboardTests.swift
+  - id: openwiki-source-0a5c5fb9775a8ed22590580f
+    resource: repo://apps/mac/Tests/FeedbackTests.swift
+  - id: openwiki-source-64d51a77d627f4d89abc9113
+    resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-4a4fadb997d6b4575d8316f8
+    resource: repo://apps/mac/Tests/PasteTests.swift
+  - id: openwiki-source-97b30b563e4a46fdd32b0982
+    resource: repo://apps/mac/Tests/PreviewTests.swift
+  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
+    resource: repo://apps/mac/Tests/SearchEditingTests.swift
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
+generated: { by: "codex", at: "2026-12-30T08:45:15.618Z" }
 ---
 
 # Manage local clipboard history
