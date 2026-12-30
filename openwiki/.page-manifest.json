@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "pages": {
     "/openwiki/architecture/launcher.md": {
-      "pageVersion": "sha256:24154c9bfcfea689d8ac5882c4b65e09b2d2d2fbd36ee2110ca95388cba5a6b5",
+      "pageVersion": "sha256:06f5c594da8a494c88f8598677c61b481e24db515512ae8567e564421581eb11",
       "completedBy": "codex",
-      "completedRunId": "51c80beb-a439-4637-9911-967744bf0af7",
-      "gitHead": "c45a359d728281d5d2ba4ac70db9162b2d007673",
-      "sourceFingerprint": "sha256:9780c006ec531d627a4b1aae521d49d0c3f1ecd0fa01d69e8f26776d327cfbb3"
+      "completedRunId": "94f8be94-7098-42e9-9a09-c8014b56777a",
+      "gitHead": "046e0e39c724ae6e6397e46987982fd81c065ef4",
+      "sourceFingerprint": "sha256:11106b5c9e3e84f32da4aa35d4abde218f7dd688f08c1b21f9413b74ef218661"
     },
     "/openwiki/features/audio-routing.md": {
       "gitHead": "c504cbbd1dccded4d0a375c12c7c83f43e92d42d",

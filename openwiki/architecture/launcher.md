@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T06:02:40.898Z
+    at: 2026-12-30T06:15:46.643Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -49,7 +49,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T06:02:40.898Z" }
+generated: { by: "codex", at: "2026-12-30T06:15:46.643Z" }
 ---
 
 # From a shortcut to a result
@@ -120,9 +120,9 @@ the tint. Auto uses the system accent. The host passes the active theme
 colors to the list. Increase Contrast uses system colors instead. App
 icons use the Mac appearance in every theme.
 
-The Dock and the menu bar share one outline. Its forward lean suggests
-speed. Two slanted openings give Air a face. The Dock uses two glass
-layers. macOS colors the 18-point menu bar template.
+The Dock and menu bar use the same tilted flash. A gap keeps the lower
+ray distinct at 18 points. Three glass layers give the Dock icon depth.
+macOS sets the color of the menu bar template.
 
 Settings use a resizable panel with a persistent sidebar. Each page
 scrolls independently of the window size. The launcher can open the
