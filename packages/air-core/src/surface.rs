@@ -11,10 +11,11 @@ use nsh_base::{ScrollbarLook, ScrollbarMode, ScrollbarTheme};
 use nsh_core::{
 	element::{StyleRefinement, desktop, desktop::MenuItem},
 	prelude::{
-		self, AdaptiveColor, AnimatedNode, AnimatedValue, ComponentBuilder as _, ContextMenuEvent,
-		Easing, Element as _, FluentBuilder as _, Interactive as _, IntoElement, ListLayout as _,
-		MouseEvent, ParentElement as _, Point, PointerEvents, Points, Rgba, Signal, Spawned,
-		Stored, Styled as _, Text, component,
+		self, Accessible as _, AdaptiveColor, AnimatedNode, AnimatedValue, ComponentBuilder as _,
+		ContextMenuEvent, Easing, Element as _, ElementRef, Interactive as _, IntoElement,
+		ListLayout as _, ListViewport, MouseEvent, ParentElement as _, Point, PointerEvents,
+		Points, Rgba, Scrollable as _, Signal, Spawned, Stored, Styled as _, Text, WheelEvent,
+		component,
 	},
 };
 use nsh_platform_macos::{
@@ -39,7 +40,6 @@ const ROW_INSETS: prelude::EdgeInsets = prelude::EdgeInsets {
 	bottom: prelude::px(1.),
 	left: prelude::px(6.),
 };
-const HOVER_DELAY: Duration = Duration::from_millis(55);
 
 struct Icon(Retained<NSView>, Image);
 impl NativeComponent for Icon {
@@ -85,6 +85,8 @@ struct Frame {
 	#[serde(default)]
 	overflow: bool,
 	palette: Option<Palette>,
+	#[serde(default, rename = "hasActions")]
+	has_actions: bool,
 	selected: usize,
 	top: Option<usize>,
 	rows: Option<Vec<Row>>,
@@ -95,7 +97,6 @@ struct RowColors {
 	ink: Rgba,
 	muted: Rgba,
 	highlight: Rgba,
-	pressed: Rgba,
 }
 impl RowColors {
 	fn new(dark: bool, contrast: bool, palette: Option<Palette>) -> Self {
@@ -103,24 +104,14 @@ impl RowColors {
 			let ink = prelude::rgb(palette.foreground);
 			let accent = prelude::rgb(palette.accent);
 
-			return Self {
-				ink,
-				muted: ink.alpha(0.85),
-				highlight: accent.alpha(0.20),
-				pressed: accent.alpha(0.26),
-			};
+			return Self { ink, muted: ink.alpha(0.85), highlight: accent.alpha(0.20) };
 		}
 
 		let ink = prelude::rgb(if dark { 0xfafafa } else { 0x141414 });
 		let muted =
 			if contrast { ink } else { prelude::rgb(if dark { 0xc8c8c8 } else { 0x484848 }) };
 
-		Self {
-			ink,
-			muted,
-			highlight: ink.alpha(if contrast { 0.24 } else { 0.11 }),
-			pressed: ink.alpha(if contrast { 0.3 } else { 0.17 }),
-		}
+		Self { ink, muted, highlight: ink.alpha(if contrast { 0.24 } else { 0.11 }) }
 	}
 }
 
@@ -128,7 +119,8 @@ impl RowColors {
 struct Pointer {
 	position: Option<Point<Points>>,
 	row: Option<usize>,
-	delay: Option<Spawned<()>>,
+	pending: Option<Spawned<()>>,
+	has_actions: bool,
 	revision: u64,
 }
 impl Pointer {
@@ -151,8 +143,8 @@ impl Pointer {
 	fn cancel(&mut self) {
 		self.row = None;
 
-		if let Some(delay) = self.delay.take() {
-			delay.cancel();
+		if let Some(pending) = self.pending.take() {
+			pending.cancel();
 		}
 	}
 }
@@ -241,6 +233,17 @@ struct Results {
 	reserve_track: bool,
 }
 impl Results {
+	fn insets(&self) -> prelude::EdgeInsets {
+		let mut insets = ROW_INSETS;
+
+		if self.reserve_track {
+			// Leave a gap between the selection and the persistent thumb.
+			insets.right = prelude::px(11.);
+		}
+
+		insets
+	}
+
 	fn row(
 		&self,
 		index: usize,
@@ -250,16 +253,10 @@ impl Results {
 		motion: CalculationMotion,
 	) -> Option<impl IntoElement + use<>> {
 		let row = self.rows.get(index)?;
-		let mut insets = ROW_INSETS;
-
-		if self.reserve_track {
-			// Leave a gap between the selection and the persistent thumb.
-			insets.right = prelude::px(11.);
-		}
-
+		let insets = self.insets();
 		let generation = self.generation;
 		let enabled = row.enabled;
-		let RowColors { ink, muted, highlight, pressed } = colors;
+		let RowColors { ink, muted, .. } = colors;
 		let icon = prelude::native("AirImage")
 			.prop("item", serde_json::json!([generation, index]))
 			.size(prelude::px(24.))
@@ -309,9 +306,7 @@ impl Results {
 			.on_press(move || activate(false))
 			.rounded(prelude::px(8.))
 			.cursor_pointer()
-			.bg(move || if selected.get() == index { highlight } else { ink.alpha(0.) })
-			.when(motion_enabled(), |button| button.transition_colors().duration(78.).ease_out())
-			.active(move |s| s.bg(pressed).transition_none())
+			.active(|s| s.opacity(0.72))
 			.flex_1()
 			.child(content);
 		let button = if let Some(title) = row.reveal_title.clone() {
@@ -341,13 +336,20 @@ impl Results {
 					pointer.with(|p| {
 						if p.enter(event, index) && enabled {
 							let revision = p.revision;
-
-							p.delay = Some(prelude::set_timeout(HOVER_DELAY, move || {
+							let select = move || {
 								prelude::host_post(
 									"air.hover",
 									serde_json::json!([generation, index, revision]),
 								);
-							}));
+							};
+
+							// Crossing the list to press a footer action must not
+							// change its target on the way to the button.
+							p.pending = Some(if p.has_actions {
+								prelude::set_timeout(Duration::from_millis(55), select)
+							} else {
+								prelude::request_animation_frame(move |_| select())
+							});
 						}
 					});
 				})
@@ -366,6 +368,196 @@ impl Results {
 struct Surface {
 	app: Rc<AppView>,
 	dark: Option<bool>,
+}
+
+#[derive(Clone, Copy)]
+struct Selection {
+	index: Signal<usize>,
+	position: AnimatedValue,
+	scroll: AnimatedValue,
+	follow: AnimatedValue,
+	top: Stored<f32>,
+	input: Stored<ScrollMode>,
+	metrics: Stored<prelude::ScrollEvent>,
+}
+impl Selection {
+	fn new() -> Self {
+		Self {
+			index: prelude::signal(0),
+			position: prelude::animated_value(0.),
+			scroll: prelude::animated_value(0.),
+			follow: prelude::animated_value(0.),
+			top: prelude::stored(0.),
+			input: prelude::stored(ScrollMode::Idle),
+			metrics: prelude::stored(prelude::ScrollEvent::default()),
+		}
+	}
+
+	fn detach(self, input: ScrollMode) {
+		if self.input.replace(input) == ScrollMode::FollowViewport {
+			self.follow.set(0.);
+			self.position.set_offset(self.top.get());
+		}
+	}
+
+	fn target(self) -> f32 {
+		self.index.get_untracked() as f32 * ROW_HEIGHT - self.top.get()
+	}
+
+	fn rebase(self, origin: f32) {
+		// Convert a content-relative bar to the current viewport before
+		// the keyboard or pointer takes over an unfinished scroll.
+		if self.input.get() != ScrollMode::FollowViewport && self.top.get() != origin {
+			self.position.set_offset(self.top.get() - origin);
+			self.position.flatten_offset();
+		}
+	}
+
+	fn scroll_to(self, viewport: ElementRef, top: f32, motion: ScrollMode) {
+		let follow = motion == ScrollMode::FollowViewport;
+
+		self.top.replace(top);
+		self.input.replace(motion);
+		self.follow.set(if follow { 1. } else { 0. });
+		self.position.set_offset(if follow { 0. } else { top });
+		viewport.scroll_to(prelude::point(prelude::px(0.), prelude::px(top)), motion.animated());
+	}
+
+	fn update(self, frame: &Frame, viewport: ElementRef) {
+		let previous = self.index.get_untracked();
+		let index = frame.selected;
+		let prior = self.top.get();
+
+		if frame.top.is_none()
+			&& previous == index
+			&& frame.rows.as_ref().is_none_or(|r| !r.is_empty())
+		{
+			return;
+		}
+
+		let metrics = self.metrics.get();
+		let height = metrics.size.height.0.max(ROW_HEIGHT);
+		let y = index as f32 * ROW_HEIGHT;
+		let reveal = |origin: f32| origin.clamp((y + ROW_HEIGHT - height).max(0.), y);
+		let mut animate = frame.rows.is_none() && motion_enabled();
+
+		self.index.set(index);
+
+		if let Some(first) = frame.top {
+			let input = self.input.get();
+			let scrolling = input == ScrollMode::FollowViewport;
+			// Trackpad momentum can leave a partial row under the pointer.
+			// During key repeat use the last destination, not an intermediate frame.
+			let origin = if scrolling { prior } else { metrics.offset.y.0 };
+			let visible = |row: usize| {
+				let y = row as f32 * ROW_HEIGHT - origin;
+
+				y >= -0.5 && y + ROW_HEIGHT <= height + 0.5
+			};
+			// A wheel or trackpad can move both rows off screen. The host's
+			// first row then describes an old viewport. Move only far enough to
+			// reveal the destination, even when an instant jump is necessary.
+			let top = if frame.rows.is_none() { reveal(origin) } else { first as f32 * ROW_HEIGHT };
+			let offscreen = !visible(previous) && !visible(index);
+
+			if frame.rows.is_some()
+				|| top != origin
+				|| matches!(input, ScrollMode::Pointer | ScrollMode::FollowRow)
+				|| (!animate && scrolling)
+			{
+				let motion = if !animate || top == origin || (top - origin).abs() > height * 2. {
+					ScrollMode::Idle
+				} else if offscreen {
+					// Let the selected row carry its background into view.
+					ScrollMode::FollowRow
+				} else {
+					ScrollMode::FollowViewport
+				};
+
+				animate &= !offscreen;
+
+				if animate {
+					self.rebase(origin);
+				}
+
+				self.scroll_to(viewport, top, motion);
+			}
+		} else if frame.rows.is_none() && previous != index && self.input.get().animated() {
+			// A hover during key repeat should stop on the row under the pointer.
+			let current = metrics.offset.y.0;
+			let top = reveal(current);
+			let motion = if animate && top != current {
+				ScrollMode::FollowViewport
+			} else {
+				ScrollMode::Idle
+			};
+
+			if animate {
+				self.rebase(current);
+			}
+
+			self.scroll_to(viewport, top, motion);
+		}
+
+		let destination = self.target();
+
+		if !animate {
+			self.position.set(destination);
+		} else if previous != index || prior != self.top.get() {
+			let mut distance = previous.abs_diff(index).min(5) as f32;
+			let start = previous as f32 * ROW_HEIGHT - metrics.offset.y.0;
+
+			// A pointer can pick a visible row after a long manual scroll.
+			// Bring the highlight in from its previous direction without
+			// animating through hundreds of invisible rows.
+			if frame.top.is_none() && (start <= -ROW_HEIGHT || start >= height) {
+				let direction = if previous < index { -1. } else { 1. };
+
+				self.position.set(destination + direction * ROW_HEIGHT * 0.5);
+
+				distance = 1.;
+			}
+
+			drop(self.position.timing(
+				destination,
+				92. + distance * 10.,
+				Easing::Bezier(0.25, 0.45, 0.22, 1.),
+			));
+		}
+	}
+
+	fn background(self, data: Signal<Results>, appearance: Signal<RowColors>) -> impl IntoElement {
+		prelude::view()
+			.absolute()
+			.left(ROW_INSETS.left)
+			.right(move || data.with(|rows| rows.insets().right))
+			.top(ROW_INSETS.top)
+			.h(prelude::px(ROW_HEIGHT) - ROW_INSETS.top - ROW_INSETS.bottom)
+			.rounded(prelude::px(8.))
+			.bg(move || appearance.get().highlight)
+			.opacity(move || data.with(|rows| if rows.rows.is_empty() { 0_f32 } else { 1_f32 }))
+			.pointer_events(PointerEvents::None)
+			.accessibility_elements_hidden(true)
+			.bind_translate_y(&self.position.add(&self.scroll.mul(&self.follow)))
+	}
+}
+
+// The highlight lives in the same content as the rows. Keyboard scrolling
+// adds the native scroll offset while the list moves, then fixes the offset
+// so manual scrolling, including rubber-banding, carries the highlight away.
+#[derive(Clone, Copy, PartialEq)]
+enum ScrollMode {
+	Idle,
+	Pointer,
+	// Keep the bar in viewport coordinates during key repeat.
+	FollowViewport,
+	// Carry an offscreen highlight into view with its row.
+	FollowRow,
+}
+impl ScrollMode {
+	fn animated(self) -> bool {
+		matches!(self, Self::FollowViewport | Self::FollowRow)
+	}
 }
 
 /// Height of one result in AppKit points, including its vertical insets.
@@ -535,15 +727,25 @@ fn label(text: &str, size: f32, ink: Rgba) -> Text {
 fn Launcher() -> impl IntoElement {
 	let data = prelude::signal(Results::default());
 	let appearance = prelude::signal(RowColors::new(false, false, None));
-	let selected = prelude::signal(0_usize);
+	let selection = Selection::new();
 	let pointer = prelude::stored(Pointer::default());
 	let scroll = prelude::element_ref();
+
+	prelude::watch_scroll(
+		move || scroll.node(),
+		move |metrics| {
+			selection.metrics.replace(*metrics);
+		},
+	);
+
 	let scroller = prelude::signal((false, false));
 	let motion = CalculationMotion { title: TextMotion::new(), detail: TextMotion::new() };
 
 	prelude::effect(move || {
 		if !motion_enabled() {
 			motion.reset();
+			selection.detach(ScrollMode::Idle);
+			selection.position.set(selection.target());
 		}
 	});
 
@@ -565,6 +767,10 @@ fn Launcher() -> impl IntoElement {
 		let Some(payload) = message.as_str() else { return };
 		let Ok(frame) = serde_json::from_str::<Frame>(payload) else { return };
 
+		selection.update(&frame, scroll);
+
+		pointer.with(|p| p.has_actions = frame.has_actions);
+
 		if let Some(rows) = frame.rows {
 			pointer.with(Pointer::cancel);
 			data.with_untracked(|results| motion.update(&results.rows, &rows));
@@ -577,37 +783,43 @@ fn Launcher() -> impl IntoElement {
 
 		scroller.set((frame.always_show_scroller, frame.contrast));
 		appearance.set(RowColors::new(frame.dark, frame.contrast, frame.palette));
-		selected.set(frame.selected);
-
-		if let Some(top) = frame.top {
-			prelude::request_animation_frame(move |_| {
-				scroll.scroll_to_index(top as u32, prelude::percentage(0.), prelude::px(0.), false);
-			});
-		}
 	});
 
-	prelude::view().size_full().child(
-		prelude::list(
-			move || data.with(|results| results.rows.len()),
-			move |position| {
-				prelude::dynamic(move || {
-					data.with(|results| {
-						results.row(position.index(), selected, pointer, appearance.get(), motion)
-					})
+	let results = prelude::list(
+		move || data.with(|results| results.rows.len()),
+		move |position| {
+			prelude::dynamic(move || {
+				data.with(|results| {
+					results.row(
+						position.index(),
+						selection.index,
+						pointer,
+						appearance.get(),
+						motion,
+					)
 				})
-			},
-		)
-		.element_ref(&scroll)
-		.estimated_item_size(prelude::px(ROW_HEIGHT))
-		.flex_1(),
+			})
+		},
 	)
+	.estimated_item_size(prelude::px(ROW_HEIGHT))
+	.viewport(ListViewport::Parent);
+
+	prelude::scroll()
+		.element_ref(&scroll)
+		.scroll_value(&selection.scroll)
+		.on_scroll_drag_start(move |_: &Point<Points>| selection.detach(ScrollMode::Pointer))
+		.on_wheel(move |_: &WheelEvent| selection.detach(ScrollMode::Pointer))
+		.on_scroll_end(move |_: &Point<Points>| selection.detach(ScrollMode::Idle))
+		.smooth_wheel(motion_enabled)
+		.size_full()
+		.child(prelude::view().child(selection.background(data, appearance)).child(results))
 }
 
 #[cfg(test)]
 mod tests {
 	use nsh_core::{
 		ApproxTextEngine, Core, EventKind, EventPayload, FontVariant, MountBatch, MountItem,
-		PointerEvents, TransitionProps,
+		PointerEvents,
 		access::Access,
 		animation::{AnimationOp, AnimationProp, Driver},
 		element::Environment,
@@ -674,6 +886,217 @@ mod tests {
 				_ => None,
 			})
 			.collect()
+	}
+
+	fn choices() -> Value {
+		serde_json::json!(
+			(0..12)
+				.map(|index| serde_json::json!({
+					"title": format!("Result {index}"), "detail": "", "badge": "", "key": "", "enabled": true
+				}))
+				.collect::<Vec<_>>()
+		)
+	}
+
+	fn choose(
+		core: &mut Core<ApproxTextEngine>,
+		selected: usize,
+		top: Option<usize>,
+	) -> MountBatch {
+		let frame = serde_json::json!({
+			"generation": 1, "selected": selected, "top": top, "dark": false, "contrast": false,
+		});
+
+		core.host_event("air.display", &Value::String(frame.to_string()));
+
+		core.commit().unwrap_or_default()
+	}
+
+	#[test]
+	fn one_highlight_retargets_without_moving_the_hit_areas() {
+		let mut core = result_list(380.);
+		let first = core.commit().unwrap();
+
+		display(&mut core, 1, choices());
+
+		let highlights = first
+			.items
+			.iter()
+			.filter_map(|item| match item {
+				MountItem::Frame { id, frame }
+					if frame.origin == prelude::point(prelude::px(6.), prelude::px(1.))
+						&& frame.size == prelude::size(prelude::px(368.), prelude::px(34.)) =>
+					Some(*id),
+				_ => None,
+			})
+			.collect::<Vec<_>>();
+
+		assert_eq!(highlights.len(), 1);
+
+		let highlight = highlights[0];
+
+		assert!(first.items.iter().any(|item| matches!(item, MountItem::AnimationBindings { id, bindings }
+            if *id == highlight && matches!(bindings.as_slice(),[(AnimationProp::Transform(_),_)]))));
+		assert!(first.items.iter().any(|item| matches!(item, MountItem::ViewProps {id,props}
+            if *id == highlight && props.pointer_events == PointerEvents::None)));
+		assert!(timings(&first).is_empty());
+
+		core.commit();
+
+		let arrow = choose(&mut core, 1, Some(0));
+		let hover = choose(&mut core, 0, None);
+
+		for (batch, title) in [(&arrow, "Result 1"), (&hover, "Result 0")] {
+			assert_eq!(timings(batch), [102.]);
+			assert!(batch.items.iter().any(|item| matches!(item, MountItem::ViewProps {props,..}
+                if props.accessibility.label.as_deref() == Some(title) && props.accessibility.state.selected)));
+			assert!(!batch.items.iter().any(|item| matches!(
+				item,
+				MountItem::Animation(AnimationOp::Set { .. })
+					| MountItem::Command { .. }
+					| MountItem::Frame { .. }
+			)));
+		}
+
+		assert!(timings(&choose(&mut core, 0, None)).is_empty());
+		assert!(timings(&display(&mut core, 2, choices())).is_empty());
+	}
+
+	fn scrollable_results() -> (Core<ApproxTextEngine>, nsh_core::NodeId) {
+		let mut core = result_list(380.);
+		let mount = core.commit().unwrap();
+		let parent = mount
+			.items
+			.iter()
+			.find_map(|item| match item {
+				MountItem::ScrollConfig { id, replaced: true, .. } => Some(*id),
+				_ => None,
+			})
+			.unwrap();
+
+		display(&mut core, 1, choices());
+
+		core.commit();
+
+		(core, parent)
+	}
+
+	fn manual_scroll(core: &mut Core<ApproxTextEngine>, parent: nsh_core::NodeId, rows: f32) {
+		let offset = prelude::point(prelude::px(0.), prelude::px(rows * ROW_HEIGHT));
+
+		core.set_scroll_offset(parent, offset, 2);
+		core.component_event(parent, EventKind::ScrollEnd, &EventPayload::Scroll(offset));
+		core.commit();
+	}
+
+	#[test]
+	fn keyboard_reveals_the_target_after_manual_scrolling() {
+		let (mut core, parent) = scrollable_results();
+
+		choose(&mut core, 1, Some(0));
+
+		let edge = choose(&mut core, 2, Some(1));
+
+		assert!(edge.items.iter().any(|item| matches!(item,
+            MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:true,..}}
+                if *id == parent && *y == prelude::px(ROW_HEIGHT))));
+
+		let next = choose(&mut core, 3, Some(2));
+
+		assert!(next.items.iter().any(|item| matches!(item,
+            MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:true,..}}
+                if *id == parent && *y == prelude::px(2.*ROW_HEIGHT))));
+
+		manual_scroll(&mut core, parent, 8.);
+
+		let back = choose(&mut core, 2, Some(1));
+
+		assert!(back.items.iter().any(|item| matches!(item,
+            MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:false,..}}
+                if *id == parent && *y == prelude::px(2.*ROW_HEIGHT))));
+		assert!(timings(&back).is_empty());
+	}
+
+	#[test]
+	fn hover_reenters_locally_when_the_old_row_has_scrolled_away() {
+		let (mut core, parent) = scrollable_results();
+
+		manual_scroll(&mut core, parent, 8.);
+
+		let hover = choose(&mut core, 9, None);
+
+		assert_eq!(timings(&hover), [102.]);
+		assert!(hover.items.iter().any(|item| matches!(item,
+			MountItem::Animation(AnimationOp::Set { value, .. }) if *value == 8.5 * ROW_HEIGHT)));
+		assert!(!hover.items.iter().any(|item| matches!(item, MountItem::Command { .. })));
+	}
+
+	#[test]
+	fn arrows_recover_at_the_nearest_edge_after_a_wheel_scroll() {
+		// The host still knows the last keyboard page. The list has moved one
+		// row beyond the target in either direction.
+		for (previous, origin, target, first) in [(1, 3., 2, 1), (4, 1., 3, 3)] {
+			let (mut core, parent) = scrollable_results();
+
+			choose(&mut core, previous, None);
+			manual_scroll(&mut core, parent, origin);
+
+			let back = choose(&mut core, target, Some(first));
+
+			assert!(back.items.iter().any(|item| matches!(item,
+				MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:true,..}}
+					if *id == parent && *y == prelude::px(2.*ROW_HEIGHT))));
+			assert!(timings(&back).is_empty());
+
+			// Reverse before the first animation advances. The highlight is
+			// still offscreen and should remain attached to its row.
+			let reverse = choose(&mut core, previous, Some(first));
+
+			assert!(timings(&reverse).is_empty());
+			assert!(reverse.items.iter().any(|item| matches!(item,
+				MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:true,..}}
+					if *id == parent && *y == prelude::px(first as f32 * ROW_HEIGHT))));
+		}
+	}
+
+	#[test]
+	fn reduced_motion_and_voiceover_end_selection_motion() {
+		for (reduce_motion, screen_reader) in [(true, false), (false, true)] {
+			let mut core = result_list(380.);
+
+			display(&mut core, 1, choices());
+
+			assert_eq!(timings(&choose(&mut core, 1, None)), [102.]);
+
+			core.set_environment(Environment {
+				window: prelude::size(prelude::px(380.), prelude::px(ROW_HEIGHT * 2.)),
+				os: Os::MacOs,
+				idiom: Idiom::Desktop,
+				reduce_motion,
+				screen_reader,
+				..Default::default()
+			});
+
+			let settled = core.commit().unwrap();
+
+			assert!(
+				settled.items.iter().any(
+					|item| matches!(item, MountItem::Animation(AnimationOp::Set { value, .. })
+                if *value == ROW_HEIGHT)
+				)
+			);
+
+			let edge = choose(&mut core, 2, Some(1));
+
+			assert!(timings(&edge).is_empty());
+			assert!(edge.items.iter().any(|item| matches!(
+				item,
+				MountItem::Command {
+					command: nsh_core::Command::ScrollTo { animated: false, .. },
+					..
+				}
+			)));
+		}
 	}
 
 	#[test]
@@ -910,9 +1333,6 @@ mod tests {
 			})
 			.unwrap();
 
-		assert!(batch.items.iter().any(|item| matches!(item,
-			MountItem::ViewStyle { id, style } if *id == button && style.transition
-				.is_some_and(|t| t.duration == 78. && t.properties.0 == TransitionProps::COLORS))));
 		assert!(timings(&batch).is_empty());
 
 		let hits = |x, y| {
@@ -988,7 +1408,7 @@ mod tests {
 	}
 
 	#[test]
-	fn dwell_restarts_only_when_the_pointer_changes_rows() {
+	fn hover_restarts_only_when_the_pointer_changes_rows() {
 		let mut pointer = Pointer::default();
 		let mut event = prelude::MouseEvent::default();
 
@@ -1023,7 +1443,6 @@ mod tests {
 		assert_eq!(themed.ink, prelude::rgb(0xf8f8f2));
 		assert_eq!(themed.muted, themed.ink.alpha(0.85));
 		assert_eq!(themed.highlight, prelude::rgb(0xbd93f9).alpha(0.20));
-		assert_eq!(themed.pressed, prelude::rgb(0xbd93f9).alpha(0.26));
 
 		frame["contrast"] = serde_json::json!(true);
 

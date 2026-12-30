@@ -121,6 +121,7 @@ final class SearchField: NSTextField {
         move.toValue = 0
         move.duration = abs(previous.x - target.x) <= 18 ? 0.045 : 0.09
         move.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        DisplayCadence.apply(move, in: field.window)
         layer.add(move, forKey: SearchField.cursorAnimationKey)
     }
 }

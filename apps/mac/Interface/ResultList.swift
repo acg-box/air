@@ -98,6 +98,7 @@ extension NSImageView {
         let top: Int?
         let dark: Bool
         let contrast: Bool
+        let hasActions: Bool
         let alwaysShowScroller: Bool
         let overflow: Bool
         let palette: LauncherPalette?
@@ -114,7 +115,7 @@ extension NSImageView {
     var onOpen: ((Int, Operation) -> Void)?
     var onHover: ((Int) -> Void)?
     private let symbols = NSHashTable<NSImageView>.weakObjects()
-    private var selected = 0
+    private(set) var selected = 0
     private var ink: LauncherInk?
     let view: NSView
 
@@ -178,7 +179,9 @@ extension NSImageView {
         symbol.contentTintColor = symbol.tag == selected ? ink?.selectedIcon : ink?.idleIcon
     }
 
-    func display(_ items: [ResultItem]?, selected: Int, top: Int?, calculation: Bool = false) {
+    func display(
+        _ items: [ResultItem]?, selected: Int, top: Int?, calculation: Bool = false, hasActions: Bool = false
+    ) {
         guard let owner else { return }
         if let items {
             generation &+= 1
@@ -191,8 +194,11 @@ extension NSImageView {
             symbols.removeAllObjects()
         }
         if self.selected != selected {
+            let previous = self.selected
             self.selected = selected
-            for symbol in symbols.allObjects { tint(symbol) }
+            for symbol in symbols.allObjects where symbol.tag == previous || symbol.tag == selected {
+                tint(symbol)
+            }
         }
         let dark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let revealTitle = items == nil ? nil : tr("Show in Finder")
@@ -208,7 +214,7 @@ extension NSImageView {
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,
             dark: dark, contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
-            alwaysShowScroller: NSScroller.preferredScrollerStyle == .legacy,
+            hasActions: hasActions, alwaysShowScroller: NSScroller.preferredScrollerStyle == .legacy,
             overflow: CGFloat(displayed.count) * air_row_height() > view.bounds.height,
             palette: ink?.palette)
         if let data = try? JSONEncoder().encode(frame) {

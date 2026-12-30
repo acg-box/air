@@ -48,7 +48,8 @@ func testCatalog() throws {
     precondition(Set(apps.map(\.id)) == ["test.wechat", "test.link", "test.outside", "test.alias"])
     guard let chat = apps.first(where: { $0.id == "test.wechat" }) else { preconditionFailure() }
     precondition(chat.url.standardizedFileURL.path == original.path && !chat.isRunning)
-    precondition(chat.name == "微信" && Set(chat.aliases).isSuperset(of: ["WeChat", "weixin", "wx"]))
+    precondition(chat.name == "微信" && chat.aliases.contains("WeChat"))
+    precondition(Set(chat.pinyin) == ["weixin", "wx"])
     precondition(apps.filter(\.isRunning).count == 2)
     let alias = apps.first { $0.id == "test.alias" }
     precondition(alias?.aliases.contains("App Alias") == true)

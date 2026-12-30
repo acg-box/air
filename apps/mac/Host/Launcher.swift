@@ -357,6 +357,7 @@ import AppKit
             updated.isEmpty
             ? [.note(tr("No matches"), tr("Try a shorter search or a different name."))] : updated
         let match = prior.flatMap { id in rows.firstIndex { $0.id == id } }
+        let preserveScroll = match == selected
         selected = match ?? (keep ? min(selected, rows.count - 1) : 0)
         if match == nil, case .route(_, let firstDevice) = rows[selected].action, !firstDevice.isConnected,
             let online = rows.firstIndex(where: {
@@ -367,6 +368,6 @@ import AppKit
             selected = online
         }
         first = max(0, min(first, selected, rows.count - panel.capacity))
-        render()
+        render(preserveScroll: preserveScroll)
     }
 }

@@ -47,13 +47,13 @@ extension Launcher {
         let bar = footer(item)
         panel.layout(
             rows: rows.count, split: split, definition: definition,
-            symbol: symbol, showsFooter: !bar.isEmpty)
+            symbol: symbol, showsFooter: !bar.isEmpty, selectionOnly: selectionOnly)
         let visible = panel.capacity
         first = min(first, selected)
         first = max(first, selected + 1 - visible)
         panel.results.display(
             selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first,
-            calculation: calculation)
+            calculation: calculation, hasActions: !bar.hints.isEmpty)
         var reading = ReadingPane()
         if case .clip(let entry) = item.action {
             reading.entryID = entry.id
@@ -161,7 +161,7 @@ extension Launcher {
                 hints = [
                     Hint(entry.isPinned ? tr("Unpin") : tr("Pin"), "⌘P", .pin),
                     Hint(tr("Delete"), "⌘⌫", .delete),
-                    Hint(tr("Copy"), "⌘C", .copy),
+                    Hint(tr("Copy"), pasteTarget == nil ? "↩" : "⌘C", .copy),
                 ]
                 if let pasteTarget {
                     let title = pasteTarget.access == .unavailable ? tr("Allow Paste…") : tr("Paste")

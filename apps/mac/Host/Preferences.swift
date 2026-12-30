@@ -118,11 +118,16 @@ final class Preferences {
         didSet { defaults.set(selectsOnHover, forKey: "search.selectsOnHover") }
     }
 
+    static let resultLimits = 7...20
+    private static func boundedResultLimit(_ value: Int) -> Int {
+        min(max(resultLimits.lowerBound, value), resultLimits.upperBound)
+    }
+
     private var visibleRows: Int
     var resultLimit: Int {
         get { visibleRows }
         set {
-            visibleRows = min(max(5, newValue), 9)
+            visibleRows = Self.boundedResultLimit(newValue)
             defaults.set(visibleRows, forKey: "search.resultLimit")
         }
     }
@@ -223,8 +228,8 @@ final class Preferences {
         language = InterfaceLanguage(defaults: defaults)
         learnSearch = defaults.object(forKey: "search.learn") as? Bool ?? true
         selectsOnHover = defaults.object(forKey: "search.selectsOnHover") as? Bool ?? true
-        let limit = defaults.object(forKey: "search.resultLimit") as? Int ?? 7
-        visibleRows = min(max(5, limit), 9)
+        let limit = defaults.object(forKey: "search.resultLimit") as? Int ?? Self.resultLimits.lowerBound
+        visibleRows = Self.boundedResultLimit(limit)
         self.pasteboard = pasteboard
         audio = AudioController(defaults: defaults, routing: routing)
         do {

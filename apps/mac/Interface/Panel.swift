@@ -210,6 +210,7 @@ private final class Canvas: NSView {
     private let gear = NSButton()
     private let footer = NSHostingView(rootView: Footer())
     private var footerSelection: String?
+    private var footerPress: (generation: UInt64, row: Int)?
     private let preview = NSHostingView(rootView: ReadingPane())
     private let footerRule = NSBox()
     private let previewRule = NSBox()
@@ -219,9 +220,11 @@ private final class Canvas: NSView {
     var onDismiss: (() -> Void)?
     var onAppearance: (() -> Void)?
     private var anchor: NSScreen?
+    private var anchorArea: CGRect?
     private var position = LauncherPosition()
     private var openingHeight: CGFloat?
     private var reserveRows = false
+    private var rowLimit = Metrics.initialRows
     private(set) var capacity = Metrics.initialRows
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -268,6 +271,9 @@ private final class Canvas: NSView {
         NotificationCenter.default.addObserver(
             self, selector: #selector(displayOptionsChanged),
             name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(screenLayoutChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
 
         search.wantsLayer = true
         search.isBordered = false
@@ -368,14 +374,37 @@ private final class Canvas: NSView {
     func locate(_ position: LauncherPosition, reserveRows: Bool = false, limit: Int = 7) {
         self.position = position
         self.reserveRows = reserveRows
-        openingHeight = nil
-        anchor = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
-        let height = anchor?.visibleFrame.height ?? 800
-        let available = height - Metrics.header - Metrics.footerArea - 36
-        capacity = min(limit, max(1, Int(available / Metrics.row)))
+        rowLimit = limit
+        locate(on: NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main)
     }
 
-    func layout(rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool) {
+    @objc private func screenLayoutChanged() {
+        guard isVisible, (screen ?? .main)?.visibleFrame != anchorArea else { return }
+        resize.stop()
+        locate(on: screen ?? .main)
+        onAppearance?()
+    }
+
+    private func locate(on screen: NSScreen?) {
+        openingHeight = nil
+        anchor = screen
+        anchorArea = screen?.visibleFrame
+        let height = anchorArea?.height ?? 800
+        let available = height - Metrics.header - Metrics.footerArea - 36
+        capacity = min(rowLimit, max(1, Int(available / Metrics.row)))
+    }
+
+    func layout(
+        rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool,
+        selectionOnly: Bool = false
+    ) {
+        // A move can add a footer or change a definition. Otherwise the existing
+        // frames, shadow and any in-flight resize are still correct.
+        if selectionOnly, currentSymbol == symbol, footer.isHidden == !showsFooter,
+            definition == nil, split || preview.isHidden
+        {
+            return
+        }
         let area = (anchor ?? .main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1_024, height: 768)
         let wide = split && area.width > 640
         let width = min(wide ? 760 : Metrics.width, area.width - 28)
@@ -442,8 +471,22 @@ private final class Canvas: NSView {
             readingText?.setSelectedRange(NSRange(location: 0, length: 0))
             LauncherMotion.reveal(preview)
         }
-        if !bar.warning && footer.rootView.hints != bar.hints { LauncherMotion.reveal(footer) }
-        footer.rootView = bar
+        let current = footer.rootView
+        if !bar.warning && current.hints != bar.hints { LauncherMotion.reveal(footer) }
+        if current.status != bar.status || current.warning != bar.warning || current.hints != bar.hints
+            || current.actionsEnabled != bar.actionsEnabled
+        {
+            var content = bar
+            content.action = { [weak self] operation in
+                guard self?.footerTargetIsCurrent == true else { return }
+                bar.action(operation)
+            }
+            footer.rootView = content
+        }
+        guard
+            previous.entryID != nil || reading.entryID != nil || previous.bodyText != nil
+                || reading.bodyText != nil
+        else { return }
         var reading = reading
         reading.mounted = { [weak self] in self?.readingText = $0 }
         preview.rootView = reading
@@ -474,6 +517,13 @@ private final class Canvas: NSView {
         // Pressing a button can move focus away from the selection before its action runs.
         results.cancelHover()
         footerSelection = selectedText
+        footerPress = (results.generation, results.selected)
+    }
+
+    // A held button must never delete or pin a different item after a refresh.
+    var footerTargetIsCurrent: Bool {
+        guard let footerPress else { return true }
+        return footerPress == (results.generation, results.selected)
     }
 
     func selectionForCopy() -> String? {
@@ -496,13 +546,21 @@ private final class Canvas: NSView {
     }
 
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .leftMouseDown { search.cancelCompletionMotion() }
+        if event.type == .leftMouseDown {
+            footerPress = nil
+            search.cancelCompletionMotion()
+        }
         if event.type == .leftMouseDown, !footer.isHidden,
             footer.bounds.contains(footer.convert(event.locationInWindow, from: nil))
         {
             prepareFooterAction()
         }
-        defer { if event.type == .leftMouseUp { footerSelection = nil } }
+        defer {
+            if event.type == .leftMouseUp {
+                footerPress = nil
+                footerSelection = nil
+            }
+        }
         if event.type == .keyDown, onKey?(event) == true { return }
         super.sendEvent(event)
     }

@@ -90,9 +90,19 @@ which tools appear in the menu. Open Air, Settings, and Quit Air stay
 available. If you hide both icons, use the shortcut or open Air from
 Applications.
 
-Open **Settings → Search** to change the number of visible results
-from 5 to 9. The default is 7. Turn off **Select on hover** to keep the
-keyboard selection when the pointer crosses the list. Clicks still work.
+Open **Settings → Search** to choose **7 to 20 visible results**.
+The default is 7. Air fits the list to the available screen height.
+Use ⌘1 through ⌘9 for the first nine results. Use the arrow keys,
+Page Up, Page Down, or the mouse to reach other results.
+
+The highlight follows the arrow keys and the pointer. Air adapts
+its motion to the current display. You can press Return during the slide.
+Turn off **Select on hover** to keep the keyboard selection when the
+pointer crosses the list. Clicks still work.
+
+Type `pas` for Passwords or `clip` for Clipboard History. Air uses your
+choices to rank close matches. To use `paste` for Clipboard History,
+replace `clip` in **Settings → Keywords**.
 Turn off **Learn from selections** to pause learning and ignore previous
 choices. **Reset Learning** deletes those choices.
 

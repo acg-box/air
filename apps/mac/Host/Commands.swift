@@ -79,6 +79,7 @@ final class Commands {
         let id: String
         let name: String
         let aliases: [String]
+        let pinyin: [String]
         let app: Bool
         let priority: Int
         let uses: UInt32
@@ -91,6 +92,7 @@ final class Commands {
     }
 
     private var items = [String: ResultItem]()
+    private var suggestions = [String]()
     private var usage = [String: Usage]()
     private let preferences: Preferences
 
@@ -123,13 +125,13 @@ final class Commands {
         var candidates = [Candidate]()
         items.removeAll(keepingCapacity: true)
 
-        func add(_ item: ResultItem, _ aliases: [String], _ priority: Int = 0) {
+        func add(_ item: ResultItem, _ aliases: [String], _ priority: Int = 0, pinyin: [String] = []) {
             guard items[item.id] == nil else { return }
             items[item.id] = item
             let record = usage[item.id, default: Usage()]
             candidates.append(
                 Candidate(
-                    id: item.id, name: item.title, aliases: aliases,
+                    id: item.id, name: item.title, aliases: aliases, pinyin: pinyin,
                     app: item.id.hasPrefix("app."), priority: priority, uses: record.uses,
                     recent: record.recent))
         }
@@ -143,7 +145,7 @@ final class Commands {
                 ResultItem(
                     id: "app." + app.id, title: app.name, badge: app.isRunning ? tr("Running") : "",
                     icon: .file(app.url), action: .launch(app)), app.aliases,
-                favorites[app.bundleID ?? ""] ?? 0)
+                favorites[app.bundleID ?? ""] ?? 0, pinyin: app.pinyin)
         }
         func command(
             _ id: String, _ title: String, _ symbol: String, _ aliases: [String],
@@ -181,6 +183,13 @@ final class Commands {
         command(
             "searchSettings", tr("Search Settings"), "magnifyingglass",
             ["search settings", "ranking", "results"], action: .settings(.search))
+        // Keep the first screen useful before Air has learned enough choices.
+        // Prefer running apps, then tools and settings. Skip direct system actions.
+        suggestions = apps.filter(\.isRunning).map { "app." + $0.id }
+        suggestions += [
+            "=", "open", "sp", "ts", "find", "audio", "ip", "google", "quit", "axe",
+            "settings", "shortcuts", "keywords", "appearanceSettings", "searchSettings", "permissions",
+        ]
         let catalog = Catalog(items: candidates, keywords: preferences.keywords.table)
         guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
         else {
@@ -230,7 +239,15 @@ final class Commands {
             ]
         }
         var results = query.matches.compactMap { items[$0] }
-        if query.term.isEmpty { return Array(results.prefix(preferences.resultLimit)) }
+        if query.term.isEmpty {
+            let limit = preferences.resultLimit
+            var seen = Set(query.matches)
+            for id in suggestions {
+                if results.count >= limit { break }
+                if seen.insert(id).inserted, let item = items[id] { results.append(item) }
+            }
+            return Array(results.prefix(limit))
+        }
         let assigned =
             results.first.map { first in
                 preferences.keywords[first.id] == query.term.lowercased()

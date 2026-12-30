@@ -89,6 +89,7 @@ import AppKit
     target.access = .unavailable
     present(target)
     precondition(hints().suffix(2).map(\.title) == ["Copy", "Allow Paste…"])
+    precondition(hints().suffix(2).map(\.key) == ["⌘C", "↩"])
     precondition(target.requests == 0)
     click(1)
     precondition(target.requests == 1 && target.sent.isEmpty)
@@ -100,11 +101,13 @@ import AppKit
     precondition(!launcher.shown && board.string(forType: .string) == "second item")
     launcher.preferences.directPasteEnabled = false
     present(target)
+    precondition(hints().last?.key == "↩" && hints().last?.title == "Copy")
     testPreviewCopy(launcher, board: board)
     click()
     precondition(board.string(forType: .string) == "second item")
     launcher.preferences.directPasteEnabled = true
     present(nil)
+    precondition(hints().last?.key == "↩" && hints().last?.title == "Copy")
     testPreviewCopy(launcher, board: board)
     click()
     precondition(board.string(forType: .string) == "second item")

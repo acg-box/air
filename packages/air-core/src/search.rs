@@ -34,6 +34,11 @@ pub(crate) const DEFAULT_KEYWORDS: &str = r#"{
 	"darkMode": "dark"
 }"#;
 
+// Leave room between match classes for frequency and recency to order peers.
+// A title or word prefix outranks initials, followed by a substring or loose subsequence.
+const NAME_PREFIX: i32 = 1_500;
+const WORD_PREFIX: i32 = 1_280;
+
 static DEFAULTS: LazyLock<HashMap<String, String>> =
 	LazyLock::new(|| serde_json::from_str(DEFAULT_KEYWORDS).expect("Valid default keywords"));
 
@@ -70,6 +75,9 @@ impl Index {
 			}
 		}
 		for item in &mut items {
+			for word in &mut item.pinyin {
+				word.make_ascii_lowercase();
+			}
 			for name in iter::once(&mut item.name).chain(&mut item.aliases) {
 				if let Some(initials) = initials(name) {
 					item.initials.push(initials);
@@ -101,10 +109,8 @@ impl Index {
 				.then_with(|| l.id.cmp(&r.id))
 		});
 
-		hits.into_iter()
-			.take(if query.is_empty() { 9 } else { 80 })
-			.map(|(_, c)| c.id.as_str())
-			.collect()
+		// The host applies the user's row limit to the empty query.
+		hits.into_iter().take(80).map(|(_, c)| c.id.as_str()).collect()
 	}
 
 	pub(crate) fn query<'a>(&'a self, raw: &'a str) -> Response<'a> {
@@ -314,6 +320,8 @@ struct Candidate {
 	id: String,
 	name: String,
 	aliases: Vec<String>,
+	#[serde(default)]
+	pinyin: Vec<String>,
 	#[serde(skip)]
 	initials: Vec<String>,
 	#[serde(default)]
@@ -335,9 +343,19 @@ impl Candidate {
 			});
 		}
 
-		let primary = score(&self.name, query, self.app);
-		let alias =
-			self.aliases.iter().filter_map(|a| score(a, query, false)).max().map(|n| n - 28);
+		// An app's alternate names include the original bundle name. A
+		// command synonym gets a small penalty that learning can overcome.
+		let title = if self.app { NAME_PREFIX + 4 } else { NAME_PREFIX };
+		let primary = score(&self.name, query, title);
+		let alias = self
+			.aliases
+			.iter()
+			// Pinyin spellings and their initials are generated search aids.
+			// Scattered letters in them can match unrelated app names.
+			.chain(self.pinyin.iter().filter(|word| word.starts_with(query)))
+			.filter_map(|a| score(a, query, title))
+			.max()
+			.map(|n| if self.app { n } else { n - 28 });
 		let letters = self
 			.initials
 			.iter()
@@ -346,17 +364,21 @@ impl Candidate {
 			.max();
 		let command = keyword.and_then(|word| {
 			if query.len() >= 2 && word.starts_with(query) {
-				score(word, query, false).map(|n| n + 12)
+				score(word, query, NAME_PREFIX).map(|n| n + 12)
 			} else if shorthand(word, query) == 2 {
 				Some(810 - i32::try_from(word.len()).ok()?)
 			} else {
-				score(word, query, false)
+				score(word, query, NAME_PREFIX)
 			}
 		});
-		let quality = primary.max(alias).max(letters).max(command)?;
+		// A built-in's default priority does not count as a learned preference
+		// for its synonyms.
+		let direct =
+			primary.max(letters).max(command).map(|n| n + i32::from(self.priority.min(20)));
+		let quality = direct.max(alias)?;
 		let frequency = self.uses.saturating_add(1).ilog2().min(6) as i32;
 
-		Some(quality + frequency * 20 + i32::from(self.priority.min(20)))
+		Some(quality + frequency * 20)
 	}
 }
 
@@ -444,26 +466,23 @@ fn word_prefixes(label: &str, query: &str) -> bool {
 	query.split_whitespace().all(|part| words.next().is_some_and(|word| word.starts_with(part)))
 }
 
-// Leave room between match classes for frequency and recency to order peers.
-// A title or word prefix outranks initials, followed by a substring or loose subsequence.
-fn score(label: &str, needle: &str, app_name: bool) -> Option<i32> {
+fn score(label: &str, needle: &str, prefix: i32) -> Option<i32> {
 	let penalty = i32::try_from(label.len().saturating_sub(needle.len()).min(25)).ok()?;
 
 	if label == needle {
 		return Some(1_800);
 	}
 	if label.starts_with(needle) {
-		// Let a close app prefix beat a slightly shorter command before either is used.
-		return Some(1_500 - penalty + if app_name { 4 } else { 0 });
+		return Some(prefix - penalty);
 	}
 	if word_prefixes(label, needle) {
-		return Some(1_280 - penalty);
+		return Some(WORD_PREFIX - penalty);
 	}
 
 	if let Some(at) = label.find(needle) {
 		let boundary = label[..at].ends_with(|c: char| !c.is_alphanumeric());
 
-		return Some(if boundary { 1_280 } else { 570 } - penalty);
+		return Some(if boundary { WORD_PREFIX } else { 570 } - penalty);
 	}
 
 	let mut chars = needle.chars().peekable();
@@ -471,9 +490,14 @@ fn score(label: &str, needle: &str, app_name: bool) -> Option<i32> {
 	let mut run = 0;
 	let mut value = 240;
 	let mut boundary = true;
+	let mut started = false;
 
 	for c in label.chars() {
-		if chars.next_if_eq(&c).is_some() {
+		// Start a loose abbreviation at a word boundary. A continuous
+		// substring is still allowed anywhere by the check above.
+		if (started || boundary) && chars.next_if_eq(&c).is_some() {
+			started = true;
+
 			if boundary {
 				value += 60;
 			}
@@ -508,6 +532,7 @@ mod tests {
 			id: id.into(),
 			name: id.into(),
 			aliases: aliases.iter().map(|a| (*a).into()).collect(),
+			pinyin: Vec::new(),
 			initials: Vec::new(),
 			uses: count,
 			recent: 0,
@@ -823,6 +848,77 @@ mod tests {
 		assert_eq!(index.query("saf").matches[0], "Safari");
 		assert_eq!(index.query("sfr").matches[0], "Safari");
 		assert_eq!(index.query("stp").matches[0], "Safari Technology Preview");
+	}
+
+	#[test]
+	fn weak_interior_matches_do_not_pollute_app_prefixes() {
+		for title in ["Passwords", "密码", "密碼"] {
+			let mut clip = command("clip", "Clipboard History", &[]);
+
+			clip.uses = 1_000_000;
+			clip.priority = 20;
+
+			let index = Index::with_defaults(vec![clip, entry(title, &["Passwords"], 0)]);
+
+			for prefix in ["pa", "PAS", "pas", "pass"] {
+				assert_eq!(index.query(prefix).matches, [title]);
+			}
+
+			assert_eq!(index.query("ch").matches[0], "clip");
+			assert_eq!(index.query("clp").matches[0], "clip");
+			assert_eq!(index.query("ipb").matches[0], "clip");
+			assert_eq!(index.query("clip").scope, "clipboard");
+		}
+
+		let edited = custom(
+			vec![command("clip", "Clipboard History", &[]), entry("Passwords", &[], 0)],
+			r#"{"clip":"paste"}"#,
+		);
+
+		assert_eq!(edited.query("pas").matches[0], "clip");
+		assert_eq!(edited.query("paste hello").scope, "clipboard");
+	}
+
+	#[test]
+	fn sparse_queries_start_at_words_and_do_not_guess_through_pinyin() {
+		let mut voice = entry("VoiceOver Utility", &[], 0);
+
+		voice.pinyin = vec!["pangbaishiyonggongju".into(), "pbsygj".into()];
+
+		let index = Index::with_defaults(vec![
+			voice,
+			entry("Passwords", &[], 0),
+			command("emptyTrash", "Empty Trash", &["trash"]),
+			entry("Apple Pay Service", &[], 0),
+			entry("Local IP Addresses", &[], 0),
+		]);
+
+		assert_eq!(index.query("pas").matches, ["Passwords", "Apple Pay Service"]);
+		assert_eq!(index.query("pang").matches, ["VoiceOver Utility"]);
+		assert_eq!(index.query("pbsygj").matches, ["VoiceOver Utility"]);
+		assert_eq!(index.query("trs").matches, ["emptyTrash"]);
+		assert_eq!(index.query("rash").matches, ["emptyTrash"]);
+	}
+
+	#[test]
+	fn learning_can_promote_a_close_synonym_but_not_displace_an_exact_app() {
+		for (uses, launches, first) in
+			[(0, 0, "Monitor"), (1, 0, "Monitor"), (10, 0, "in"), (10, 10, "Monitor")]
+		{
+			let mut sound = command("in", "Audio Input", &["microphone"]);
+
+			sound.uses = uses;
+			sound.priority = 18;
+
+			let index = Index::with_defaults(vec![
+				sound,
+				entry("Monitor", &["Microphone Monitor"], launches),
+			]);
+
+			assert_eq!(index.query("mic").matches[0], first);
+			assert_eq!(index.query("microphone").matches[0], "in");
+			assert_eq!(index.query("Microphone Monitor").matches[0], "Monitor");
+		}
 	}
 
 	#[test]

@@ -44,6 +44,7 @@ import AppKit
     precondition((motion() != nil) == animate)
     if let move = motion() {
         precondition(move.isAdditive && move.keyPath == "position.x")
+        precondition(move.preferredFrameRateRange == DisplayCadence.range(for: panel))
         precondition(abs((move.fromValue as? NSNumber)?.doubleValue ?? 0) > 0)
     }
     editor.selectAll(nil)
@@ -83,6 +84,7 @@ import AppKit
     precondition(completed === field.currentEditor() && completed.string == "iii")
     precondition((motion() != nil) == animate)
     if let move = motion(), let start, let target = field.insertionIndicator?.layer?.position.x {
+        precondition(move.preferredFrameRateRange == DisplayCadence.range(for: panel))
         let offset = (move.fromValue as? NSNumber)?.doubleValue ?? 0
         precondition(abs(target + offset - start) < 0.01)
     }

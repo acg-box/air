@@ -31,11 +31,10 @@ extension SettingsTab {
 
 struct SettingsView: View {
     @Bindable var preferences: Preferences
-    @State private var hover: SettingsTab?
 
     var body: some View {
         HStack(spacing: 0) {
-            sidebar
+            SettingsSidebar(preferences: preferences)
             VStack(alignment: .leading, spacing: 0) {
                 Text(preferences.settingsTab.title)
                     .font(.system(size: 16, weight: .semibold))
@@ -74,13 +73,28 @@ struct SettingsView: View {
                     .padding(.vertical, 10)
                 }
             }
+            .keyframeAnimator(initialValue: 1.0, trigger: preferences.settingsTab) { page, opacity in
+                page.opacity(opacity)
+            } keyframes: { _ in
+                if LauncherMotion.allowed {
+                    MoveKeyframe(0.72)
+                    LinearKeyframe(1, duration: 0.1, timingCurve: .easeOut)
+                } else {
+                    MoveKeyframe(1)
+                }
+            }
         }
         .id(preferences.language)
         .environment(\.locale, AirL10n.locale)
         .ignoresSafeArea(.container, edges: .top)
     }
+}
 
-    private var sidebar: some View {
+private struct SettingsSidebar: View {
+    let preferences: Preferences
+    @State private var hover: SettingsTab?
+
+    var body: some View {
         VStack(spacing: 2) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
                 if tab == .shortcuts || tab == .audio || tab == .permissions {
@@ -108,14 +122,17 @@ struct SettingsView: View {
                     .frame(height: 29)
                     .foregroundStyle(.primary)
                     .background(
-                        Color.primary.opacity(selected ? 0.095 : hover == tab ? 0.045 : 0),
+                        Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
                         in: .rect(cornerRadius: 7)
                     )
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .anchorPreference(key: SettingsSelection.Bounds.self, value: .bounds) { selected ? $0 : nil }
                 .onHover { inside in
-                    if inside { hover = tab } else if hover == tab { hover = nil }
+                    withAnimation(LauncherMotion.allowed ? .easeOut(duration: 0.08) : nil) {
+                        if inside { hover = tab } else if hover == tab { hover = nil }
+                    }
                 }
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
@@ -136,6 +153,15 @@ struct SettingsView: View {
             }
             .padding(.horizontal, 5)
             .padding(.bottom, 10)
+        }
+        .backgroundPreferenceValue(SettingsSelection.Bounds.self) { anchor in
+            GeometryReader { proxy in
+                if let anchor {
+                    SettingsSelection(row: proxy[anchor])
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         .padding(.top, 45)
         .padding(.horizontal, 7)
@@ -202,10 +228,21 @@ private struct SearchSettings: View {
         SettingsPage {
             Section(tr("Results")) {
                 SettingsActionRow {
-                    Picker(tr("Visible results"), selection: $preferences.resultLimit) {
-                        ForEach(5...9, id: \.self) { count in Text(String(count)).tag(count) }
+                    let limits = Preferences.resultLimits
+                    HStack(spacing: 8) {
+                        Slider(
+                            value: Binding(
+                                get: { Double(preferences.resultLimit) },
+                                set: { preferences.resultLimit = Int($0.rounded()) }),
+                            in: Double(limits.lowerBound)...Double(limits.upperBound), step: 1
+                        ) { Text(tr("Visible results")) }
+                        .labelsHidden()
+                        .accessibilityValue(String(preferences.resultLimit))
+                        Text(preferences.resultLimit, format: .number).monospacedDigit()
+                            .frame(width: 22, alignment: .trailing)
+                            .accessibilityHidden(true)
                     }
-                    .labelsHidden().pickerStyle(.segmented).frame(width: 168)
+                    .frame(width: 212)
                 } label: {
                     Text(tr("Visible results"))
                 }

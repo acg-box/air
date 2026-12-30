@@ -303,7 +303,7 @@ import SwiftUI
             ])
         expiry = Task { @MainActor in
             do { try await Task.sleep(for: feedback.duration) } catch { return }
-            if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            if LauncherMotion.allowed {
                 await NSAnimationContext.runAnimationGroup { context in
                     context.duration = 0.12
                     panel.animator().alphaValue = 0

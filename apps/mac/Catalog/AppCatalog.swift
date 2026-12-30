@@ -7,6 +7,7 @@ struct CatalogApp: Identifiable, Hashable, Sendable {
     let url: URL
     let bundleID: String?
     let isRunning: Bool
+    var pinyin: [String] = []
 }
 
 @MainActor
@@ -126,8 +127,9 @@ enum AppInventory {
             let name = display.flatMap { $0.isEmpty ? nil : $0 } ?? stem
             let labels = aliases(for: bundle, name: name, stem: stem, links: links[path] ?? [])
             apps[id] = CatalogApp(
-                id: id, name: name, aliases: labels,
-                url: url, bundleID: identifier, isRunning: runningIDs.contains(id) || active.contains(path))
+                id: id, name: name, aliases: labels.names,
+                url: url, bundleID: identifier, isRunning: runningIDs.contains(id) || active.contains(path),
+                pinyin: labels.pinyin)
         }
         return apps.values.sorted {
             if $0.name == $1.name { return $0.id < $1.id }
@@ -188,7 +190,7 @@ enum AppInventory {
 
     private static func aliases(
         for bundle: Bundle, name: String, stem: String, links: Set<String>
-    ) -> [String] {
+    ) -> (names: [String], pinyin: [String]) {
         var names = links.union([name, stem])
         if let short = bundle.object(forInfoDictionaryKey: "CFBundleName") as? String,
             !short.isEmpty
@@ -203,6 +205,7 @@ enum AppInventory {
                 if label != key, !label.isEmpty { names.insert(label) }
             }
         }
+        var pinyin = Set<String>()
         for label in names where label.unicodeScalars.contains(where: { $0.properties.isIdeographic }) {
             // ICU reads 乐 as lè even in the name of the Music app.
             let pronunciation = label == "音乐" || label == "音樂" ? "yin yue" : label
@@ -212,10 +215,11 @@ enum AppInventory {
                 options: [.diacriticInsensitive, .caseInsensitive],
                 locale: Locale(identifier: "en_US_POSIX")
             ).split(whereSeparator: \.isWhitespace)
-            if !words.isEmpty { names.insert(words.joined()) }
-            if words.count > 1 { names.insert(String(words.compactMap(\.first))) }
+            if !words.isEmpty { pinyin.insert(words.joined()) }
+            if words.count > 1 { pinyin.insert(String(words.compactMap(\.first))) }
         }
+        pinyin.subtract(names)
         names.remove(name)
-        return names.sorted()
+        return (names.sorted(), pinyin.sorted())
     }
 }

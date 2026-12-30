@@ -10,7 +10,8 @@ import Carbon.HIToolbox
     let letter = Hotkey(keyCode: v, modifiers: []).displayString
     let paste = Hotkey(keyCode: v, modifiers: [.option, .shift])
 
-    for name in ["clip", "History clip", clip.title, "Paste"] {
+    precondition(!clip.synonyms.contains("paste"))
+    for name in ["clip", "History clip", clip.title, "Paste", tr("Paste")] {
         precondition(ShortcutFilter(text: name).matches(clip, shortcut: nil))
     }
     for name in ["  AUDIO  ", "Microphone", "in", "mic", mic.title] {

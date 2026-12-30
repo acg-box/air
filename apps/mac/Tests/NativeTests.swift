@@ -54,7 +54,8 @@ enum NativeTests {
             precondition(item?.badge == (app.isRunning ? "Running" : ""))
         }
         let home = commands.results(for: .parse(""))
-        precondition(home.first?.id == "clip" && home.allSatisfy { $0.badge.isEmpty })
+        precondition(home.first?.id == "clip" && home.count == 7)
+        precondition(home.filter { !$0.badge.isEmpty }.map(\.id) == ["app.Safari"])
         let safari = commands.results(for: .parse("Safari.app"))[0]
         commands.remember(safari)
         commands.update(apps)
@@ -65,7 +66,11 @@ enum NativeTests {
 
         testCommandRoutes(commands)
 
-        let sampleRows = home + apps.compactMap { commands.results(for: .parse($0.name)).first }
+        let sampleRows =
+            home
+            + apps.filter { !$0.isRunning }.compactMap {
+                commands.results(for: .parse($0.name)).first
+            }
         let launcher = Launcher(preferences)
         launcher.index()
         defer {

@@ -16,6 +16,7 @@ import AppKit
         fade.toValue = 1
         fade.duration = 0.09
         fade.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        DisplayCadence.apply(fade, in: view.window)
         layer.add(fade, forKey: revealKey)
     }
 }
@@ -60,6 +61,7 @@ extension SearchField {
         fade.duration = group.duration
         group.animations = [move, fade]
         group.timingFunction = CAMediaTimingFunction(name: .easeOut)
+        DisplayCadence.apply(group, in: window)
         layer.add(group, forKey: Self.completionAnimationKey)
     }
 }
@@ -72,7 +74,11 @@ extension SearchField {
         let to: CGRect
 
         var keepsRowsInPlace: Bool {
-            from.maxY == to.maxY && from.minX == to.minX && from.width == to.width
+            matchesAnchor(from)
+        }
+
+        func matchesAnchor(_ rect: CGRect) -> Bool {
+            rect.maxY == to.maxY && rect.minX == to.minX && rect.width == to.width
         }
 
         func frame(at progress: Double) -> CGRect {
@@ -102,15 +108,21 @@ extension SearchField {
             if current != target { window.setFrame(target, display: true) }
             return
         }
-        if path?.to == target { return }
+        if self.window !== window { stop() }
+        if let link {
+            DisplayCadence.apply(link, in: window)
+            if path?.to == target { return }
+        }
         self.window = window
         path = route
         start = CACurrentMediaTime()
         let delta = abs(current.height - target.height)
         duration = min(0.135, 0.08 + delta * 0.00025)
         if link == nil {
-            link = screen.displayLink(target: self, selector: #selector(step))
-            link?.add(to: .main, forMode: .common)
+            let link = window.displayLink(target: self, selector: #selector(step))
+            DisplayCadence.apply(link, in: window)
+            self.link = link
+            link.add(to: .main, forMode: .common)
         }
     }
 
@@ -122,10 +134,12 @@ extension SearchField {
     }
 
     @objc private func step(_ sender: CADisplayLink) {
-        guard let window, window.isVisible, let path else {
+        guard sender === link else { return }
+        guard let window, window.isVisible, let path, path.matchesAnchor(window.frame) else {
             stop()
             return
         }
+        DisplayCadence.apply(sender, in: window)
         let t = LauncherMotion.allowed ? (sender.targetTimestamp - start) / duration : 1
         let next = path.frame(at: t)
         if next == path.to { stop() }

@@ -232,7 +232,9 @@ import Carbon.HIToolbox
         panel.prepareFooterAction()
         var next = item
         next.preview = "The next definition."
+        precondition(panel.footerTargetIsCurrent)
         launcher.setRows([next])
+        precondition(!panel.footerTargetIsCurrent)
         launcher.footer(next).action(.copy)
         precondition(!launcher.shown && board.string(forType: .string) == next.preview)
         launcher.shown = true

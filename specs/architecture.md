@@ -17,6 +17,16 @@ action before filling any gaps. Reject duplicates before saving. Replace
 the search index and keyword table together.
 
 Rank exact names, word prefixes, initials, and ordered letter matches.
+Give the localized and original names of an app the same prefix weight.
+Start a loose abbreviation at a word boundary. Accept a continuous
+substring anywhere in the name. Match generated pinyin spellings and
+their initials by prefix only. Otherwise a few scattered letters can
+suggest an app with no visible connection to the query.
+Let frequency change the order of close matches. Apply the default priority
+to direct matches. Keep the term `paste` in the shortcut settings search.
+It describes an operation inside the clipboard, so the launcher only
+uses it for Clipboard History if the user assigns that keyword. Thus
+`pas` can find Passwords without also suggesting Clipboard History.
 Use short forms such as `df` for `define` without storing extra aliases.
 Only enter a tool for a strong, unambiguous abbreviation followed by a
 space. An exact installed app name takes priority. An explicit custom
@@ -100,8 +110,11 @@ Recheck the selected item before acting on a response from the view.
 Record launches and appearance changes only after they succeed. Keep
 usage counts on the Mac. Do not store queries in the ranking model.
 With learning off, ignore saved counts and do not record new ones.
-Keep saved counts until the user resets them. Limit the empty query to
-the selected panel capacity. A search can return more results to scroll.
+Keep saved counts until the user resets them. Apply the empty query limit
+in the Mac host. If there are too few learned and default results, add
+running apps, then tools and settings, without duplicates. Do not add
+direct system actions as fallbacks. A search can return more results
+to scroll.
 
 Keep a partial expression in the calculator while the user types.
 Show and copy a short decimal result. Keep a reduced fraction across
@@ -148,7 +161,8 @@ how to set Always Allow. Check the policy before reading new content.
 ## Keep the launcher legible
 
 By default, fit seven regular results in a panel 560 points wide and
-305 points high. Allow five to nine rows within the available screen.
+305 points high. Let users choose 7 to 20 rows. Use fewer if necessary
+to fit the visible screen. Keep number shortcuts on the first nine.
 Native Shell provides the 36-point row height to AppKit. Align the search
 icon and text with the result icons and titles. Clip the material and the
 tint to one continuous contour. Keep the labels opaque as the user
@@ -171,10 +185,28 @@ of the panel moves. Start a new resize at the current height. Stop at
 the target or when the panel closes. If a resize would move a row under
 the pointer, place the panel immediately and fade in the new preview.
 
-Keep each action and its shortcut in one button. Select a result after
-the pointer stays on its row for 55 ms. This lets the pointer cross rows
-on the way to an action. Cancel pending selection on key presses, clicks,
-exit, or a list change. Refresh thumbnails in place to preserve input.
+Move one highlight behind the results. Change the selected action and
+its accessibility state immediately. On a second move, start at the
+current position. Use the scroll view's live offset as the keyboard
+crosses an edge. Let manual scrolling move the highlight with its row.
+When a key interrupts a manual scroll, use the actual viewport. Reveal
+an offscreen selection at the nearest edge and move its background
+with the row. Skip the glide for distances greater than two pages.
+If the old selection is offscreen when the pointer picks a new row,
+start the highlight half a row from its destination.
+
+For interactive motion, request the maximum refresh rate of the screen
+that contains the window. Let macOS adjust the rate. Stop the panel
+display link when the resize ends or the panel closes. Skip slides with
+Reduce Motion or VoiceOver. Keep the settings buttons in place as their
+highlight moves.
+
+Keep each action and its shortcut in one button. Coalesce pointer moves
+until the next display frame. With footer actions, wait for the pointer
+to stay on a row for 55 ms so it can cross rows on the way to a button.
+Cancel the click if the target changes while the button is down.
+Cancel pending selection on key presses, clicks, exit, or a list change.
+Refresh thumbnails in place to preserve input.
 When hover selection is off, ignore pointer movement but keep clicks.
 Use the full row for clicks, including the space around its highlight.
 Accept a queued click across a redraw only if the ordered targets are

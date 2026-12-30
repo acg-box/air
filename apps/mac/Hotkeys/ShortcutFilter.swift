@@ -25,7 +25,9 @@ struct ShortcutFilter: Equatable {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty { return true }
         let word = (keyword ?? CommandKeywords.defaults[action.id]).lowercased()
-        let titles = [action.title, action.englishTitle, action.launcherTitle, action.englishLauncherTitle]
+        var titles = [action.title, action.englishTitle, action.launcherTitle, action.englishLauncherTitle]
+        // Keep searches for the Paste setting local to shortcut configuration.
+        if action.id == "clip" { titles += [tr("Paste"), "Paste"] }
         let names = (titles + action.synonyms + [word]).joined(separator: " ")
         if query.split(whereSeparator: \.isWhitespace).allSatisfy({
             names.localizedStandardContains($0) || Self.isAbbreviation($0, of: word)
@@ -107,7 +109,6 @@ extension ShortcutAction {
         let terms =
             switch id {
             case "search": ["launcher"]
-            case "clip": ["paste"]
             case "in": ["microphone", "sound input"]
             case "out": ["speakers", "sound output"]
             case "audio": ["sound"]
