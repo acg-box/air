@@ -3,10 +3,37 @@ import AppKit
 final class SearchField: NSTextField {
     static let cursorAnimationKey = "Air.cursor"
     private var cursor: SearchCursor?
+    fileprivate var isCompleting = false
 
     func resetCursor() {
         cursor?.stop()
         cursor = (currentEditor() as? NSTextView).map { SearchCursor(field: self, editor: $0) }
+    }
+
+    func replaceForCompletion(_ value: String) -> Bool {
+        guard let editor = currentEditor() as? NSTextView, editor.isEditable, !editor.hasMarkedText(),
+            !isCompleting
+        else { return false }
+        if cursor == nil { resetCursor() }
+
+        // A replacement can send intermediate selection changes before AppKit scrolls to the end.
+        let start = cursor?.visibleX
+        isCompleting = true
+        defer { isCompleting = false }
+        let old = editor.string
+        if old != value {
+            let range = NSRange(location: 0, length: old.utf16.count)
+            editor.breakUndoCoalescing()
+            guard editor.performValidatedReplacement(in: range, with: NSAttributedString(string: value))
+            else { return false }
+            editor.breakUndoCoalescing()
+        }
+        let end = NSRange(location: editor.string.utf16.count, length: 0)
+        if editor.selectedRange() != end { editor.setSelectedRange(end) }
+        editor.scrollRangeToVisible(end)
+        layoutSubtreeIfNeeded()
+        cursor?.update(editor, from: start)
+        return true
     }
 
     var insertionIndicator: NSTextInsertionIndicator? {
@@ -45,14 +72,22 @@ final class SearchField: NSTextField {
     }
 
     @objc private func selectionChanged(_ note: Notification) {
-        guard let editor = note.object as? NSTextView, editor === field.currentEditor() else { return }
+        guard !field.isCompleting, let editor = note.object as? NSTextView, editor === field.currentEditor()
+        else { return }
         update(editor)
     }
 
-    private func update(_ editor: NSTextView) {
+    // A second edit can arrive while the previous glide is still in flight.
+    var visibleX: CGFloat? {
+        guard let previous, let layer = indicator?.layer else { return nil }
+        guard layer.animation(forKey: SearchField.cursorAnimationKey) != nil else { return previous.x }
+        return layer.presentation()?.position.x ?? previous.x
+    }
+
+    func update(_ editor: NSTextView, from completionX: CGFloat? = nil) {
         let selection = editor.selectedRange()
         guard field.window?.isKeyWindow == true, selection.length == 0, !editor.hasMarkedText(),
-            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, !NSWorkspace.shared.isVoiceOverEnabled
+            LauncherMotion.allowed
         else {
             stop()
             return
@@ -71,15 +106,15 @@ final class SearchField: NSTextField {
         let target = (location: selection.location, x: layer.position.x, viewport: editor.visibleRect)
         defer { previous = target }
         guard let previous, previous != target else { return }
-        guard previous.viewport == target.viewport, previous.location != target.location else {
+        // A completion can change the text width without changing its UTF-16 length.
+        guard previous.viewport == target.viewport, previous.location != target.location || completionX != nil
+        else {
             stop()
             return
         }
         guard previous.x != target.x else { return }
 
-        // An interrupted glide must continue from the visible position.
-        let moving = layer.animation(forKey: SearchField.cursorAnimationKey) != nil
-        let start = moving ? layer.presentation()?.position.x ?? previous.x : previous.x
+        let start = completionX ?? visibleX ?? previous.x
         let move = CABasicAnimation(keyPath: "position.x")
         move.isAdditive = true
         move.fromValue = start - target.x

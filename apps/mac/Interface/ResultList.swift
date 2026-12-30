@@ -43,10 +43,9 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
     guard let raw else { return }
     let slot = Unmanaged<NSView>.fromOpaque(raw).takeUnretainedValue()
     MainActor.assumeIsolated {
+        guard let list = ResultList.live, list.generation == generation else { return }
         for child in slot.subviews { child.removeFromSuperview() }
-        guard let list = ResultList.live, list.generation == generation,
-            let icon = list.artwork?(Int(index))
-        else { return }
+        guard let icon = list.artwork?(Int(index)) else { return }
         let image = NSImageView()
         image.setAccessibilityElement(false)
         image.imageScaling = .scaleProportionallyUpOrDown
@@ -88,6 +87,7 @@ extension NSImageView {
         let badge: String
         let key: String
         let enabled: Bool
+        let calculation: Bool
         let revealTitle: String?
     }
 
@@ -178,7 +178,7 @@ extension NSImageView {
         symbol.contentTintColor = symbol.tag == selected ? ink?.selectedIcon : ink?.idleIcon
     }
 
-    func display(_ items: [ResultItem]?, selected: Int, top: Int?) {
+    func display(_ items: [ResultItem]?, selected: Int, top: Int?, calculation: Bool = false) {
         guard let owner else { return }
         if let items {
             generation &+= 1
@@ -203,7 +203,7 @@ extension NSImageView {
             return Line(
                 title: String(item.title.prefix(220)), detail: String(item.detail.prefix(180)),
                 badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled,
-                revealTitle: item.canReveal ? revealTitle : nil)
+                calculation: calculation, revealTitle: item.canReveal ? revealTitle : nil)
         }
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,

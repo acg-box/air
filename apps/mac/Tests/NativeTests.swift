@@ -22,6 +22,7 @@ enum NativeTests {
         testPosition()
         try testKeywords()
         testSearchCursor()
+        testLauncherMotion()
         testPreviewIdentity()
         testPreviewGeometry()
         try testCommands()
@@ -224,6 +225,7 @@ enum NativeTests {
         launcher.enter("21*2")
         precondition(launcher.footer(launcher.rows[0]).hints.map(\.command) == [.complete, .run])
         precondition(launcher.panel.frame.height == 120 && launcher.panel.frame.maxY == single.maxY)
+        testResultViewport(launcher.panel, expanded: compact)
         launcher.enter("g query")
         precondition(launcher.panel.frame == single && launcher.footer(launcher.rows[0]).isEmpty)
     }

@@ -106,12 +106,18 @@ the field or ⌥Delete to delete the previous word. Air keeps these keys
 available when you record global shortcuts. Use ⌘Z to undo and ⇧⌘Z to redo.
 In clipboard history, ⌘Z first restores an item you just deleted.
 
+Press Tab to complete an app name, command, or file path. In the
+calculator, press Tab or click **Continue** to put the result in the
+search field. You can type the next operator immediately. For example,
+type `21*2`, press Tab, then type `+1` to get `43`.
+
 ## Change the launcher
 
 Air opens in the center of the display that contains the pointer.
 To change this, go to **Settings → General → Launcher position**.
 Choose **Upper Center** or **Custom**. Drag the preview or adjust the
 two sliders. The search field stays in place as the list gets shorter.
+Air follows the macOS **Reduce Motion** setting.
 
 Type `glass` or go to **Settings → Appearance**. Select **System**,
 **Light**, or **Dark** for Air. Choose a theme by name or click a swatch.

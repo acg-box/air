@@ -20,6 +20,10 @@ extension Launcher {
         guard shown else { return false }
         panel.results.cancelHover()
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        let key = Int(event.keyCode)
+        if key != kVK_Tab, event.specialKey != nil || !flags.isDisjoint(with: [.command, .control]) {
+            panel.search.cancelCompletionMotion()
+        }
         let text =
             flags.contains(.command) ? event.commandKey : event.charactersIgnoringModifiers?.lowercased()
         if flags == .command, !event.modifierFlags.contains(.function) {
@@ -37,7 +41,6 @@ extension Launcher {
             }
         }
         guard !panel.isComposing else { return false }
-        let key = Int(event.keyCode)
         // Let AppKit repeat its text bindings, including Option-arrow and Option-delete.
         if event.isARepeat {
             if key == kVK_Tab || key == kVK_Escape || key == kVK_Return { return true }
@@ -212,18 +215,33 @@ extension Launcher {
         }
         if operation == .complete {
             switch item.action {
-            case .input(let text): enter(text)
+            case .input(let text): complete(text, retry: item.id == "fileRetry")
             case .copy(let result) where item.id == "answer":
-                enter("=" + (query.continuation ?? String(result.prefix(while: { !$0.isWhitespace }))))
-            case .launch: enter(item.title)
+                guard let value = query.continuation else { return }
+                complete("=" + value, motion: value == result ? .answer : .expression)
+            case .launch: complete(item.title)
             case .file(let url, let reveal):
                 let path = url.path + (url.hasDirectoryPath && !url.path.hasSuffix("/") ? "/" : "")
-                enter((reveal ? preferences.keywords.prefix(for: "find") : "") + path)
+                complete((reveal ? preferences.keywords.prefix(for: "find") : "") + path)
             default: break
             }
             return
         }
         do { try apply(item, operation) } catch { notify?(.error(error.localizedDescription)) }
+    }
+
+    private func complete(_ value: String, motion: CompletionMotion = .suggestion, retry: Bool = false) {
+        guard !panel.isComposing else { return }
+        let revision = editNumber
+        let field = panel.search
+        let changed = field.stringValue != value
+        // A footer press can end field editing. Reopen the original text so
+        // the replacement is still one validated, undoable edit.
+        if field.currentEditor() == nil { panel.focus(field.stringValue) }
+        guard field.replaceForCompletion(value) else { return }
+        // Validated replacement normally delivers the edit synchronously.
+        if editNumber == revision && (changed || retry) { edit(value) }
+        if changed { field.showCompletion(motion) }
     }
 
     func confirmEmptyTrash() {
@@ -264,7 +282,7 @@ extension Launcher {
             }
         case .input(let prefix) where operation == .run:
             remember(item)
-            enter(prefix)
+            complete(prefix, retry: item.id == "fileRetry")
         case .system(let command) where operation == .run:
             if command == .emptyTrash {
                 confirmEmptyTrash()

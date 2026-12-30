@@ -83,6 +83,17 @@ positions. Keep input immediate and use the standard caret during input
 composition, with Reduce Motion, or with VoiceOver. Clear the undo stack
 when the panel closes to keep old queries out of a new search.
 
+Use one validated field edit for Tab and the corresponding button.
+Keep the editor, selection, and undo history. Do not replace marked
+text. A second Tab on the same value moves the caret to the end without
+adding an edit. Keep an explicit retry available for a failed search.
+
+Apply the result and its action before the animation starts. Use
+fixed-width digits for answers and move only the labels that changed.
+Keep the calculator buttons in place and disable them between operands.
+Animate the live field without storing a copy of the previous text.
+Skip these transitions with Reduce Motion or VoiceOver.
+
 Keep AppKit objects, permissions, and device handles in the Mac host.
 Send the list only the text and image references it needs for display.
 Recheck the selected item before acting on a response from the view.
@@ -154,6 +165,11 @@ Keep the search field in place when the height changes. Provide **Show
 in Finder** through ⌘Return and the native context menu for apps and
 files. Check the generation and the result type before acting on a menu
 selection so that a later query cannot change the target.
+
+Set the result viewport to the final row count before the bottom edge
+of the panel moves. Start a new resize at the current height. Stop at
+the target or when the panel closes. If a resize would move a row under
+the pointer, place the panel immediately and fade in the new preview.
 
 Keep each action and its shortcut in one button. Select a result after
 the pointer stays on its row for 55 ms. This lets the pointer cross rows

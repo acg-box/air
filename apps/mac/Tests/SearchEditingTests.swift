@@ -3,6 +3,7 @@ import Carbon.HIToolbox
 
 @MainActor func testSearchEditing(_ launcher: Launcher, board: NSPasteboard) {
     let fixture = EditingFixture(launcher: launcher)
+    fixture.testCompletions(on: board)
     fixture.testTextEditing(on: board)
     fixture.testCopyActions(on: board)
     fixture.testMissingFinderTarget()
@@ -32,6 +33,75 @@ import Carbon.HIToolbox
         _ code: Int, _ chars: String, _ flags: NSEvent.ModifierFlags = .command, repeating: Bool = false
     ) {
         panel.sendEvent(key(code, chars, flags, repeating: repeating))
+    }
+
+    func testCompletions(on board: NSPasteboard) {
+        precondition(board.name != .general)
+        let unchanged = board.changeCount
+        launcher.enter("21*2")
+        guard let editor = panel.search.currentEditor() as? NSTextView, let undo = editor.undoManager else {
+            preconditionFailure("Missing search editor")
+        }
+        undo.removeAllActions()
+        let revision = launcher.editNumber
+        press(kVK_Tab, "\t", [])
+        precondition(editor === panel.search.currentEditor() && editor.string == "=42")
+        precondition(editor.selectedRange() == NSRange(location: 3, length: 0))
+        precondition(launcher.editNumber == revision + 1 && launcher.query.value == "42")
+        let generation = panel.results.generation
+        editor.moveToBeginningOfLine(nil)
+        press(kVK_Tab, "\t", [])
+        precondition(editor.selectedRange().location == 3 && launcher.editNumber == revision + 1)
+        precondition(panel.results.generation == generation)
+        press(kVK_ANSI_Z, "z")
+        precondition(editor.string == "21*2" && launcher.query.value == "42" && !undo.canUndo)
+        press(kVK_ANSI_Z, "Z", [.command, .shift])
+        precondition(editor.string == "=42" && launcher.query.value == "42")
+        editor.insertText("+1", replacementRange: editor.selectedRange())
+        precondition(editor.string == "=42+1" && launcher.query.value == "43")
+
+        launcher.enter("1/3")
+        undo.removeAllActions()
+        precondition(panel.makeFirstResponder(nil))
+        launcher.footer(launcher.rows[0]).action(.complete)
+        precondition(editor.string == "=(1/3)")
+        press(kVK_ANSI_Z, "z")
+        precondition(editor.string == "1/3" && !undo.canUndo)
+        press(kVK_ANSI_Z, "Z", [.command, .shift])
+        editor.insertText("*3-1", replacementRange: editor.selectedRange())
+        precondition(launcher.query.value == "0")
+        launcher.enter("255 to hex")
+        for expected in ["=0xff", "=255", "=255"] {
+            press(kVK_Tab, "\t", [])
+            precondition(editor.string == expected && launcher.query.value == "255")
+        }
+        let bar = launcher.footer(launcher.rows[0])
+        precondition(bar.actionsEnabled)
+        for unfinished in ["=1/0", "23*"] {
+            launcher.enter(unfinished)
+            let disabled = launcher.footer(launcher.rows[0])
+            precondition(!disabled.actionsEnabled && disabled.hints == bar.hints)
+            let revision = launcher.editNumber
+            press(kVK_Tab, "\t", [])
+            press(kVK_Return, "\r", [])
+            precondition(editor.string == unfinished && launcher.editNumber == revision)
+        }
+        launcher.enter("２１＊２")
+        press(kVK_Tab, "\t", [], repeating: true)
+        precondition(editor.string == "２１＊２")
+        press(kVK_Tab, "\t", [])
+        precondition(editor.string == "=42")
+        editor.setMarkedText(
+            "拼", selectedRange: NSRange(location: 1, length: 0), replacementRange: editor.selectedRange())
+        precondition(!launcher.handle(key(kVK_Tab, "\t", [])))
+        launcher.execute(.complete)
+        precondition(editor.hasMarkedText() && editor.string == "=42拼" && board.changeCount == unchanged)
+        editor.unmarkText()
+        undo.removeAllActions()
+        launcher.enter("clip =no-match")
+        let empty = launcher.footer(launcher.rows[0])
+        precondition(launcher.query.scope == "clipboard" && !empty.hints.contains { $0.command == .complete })
+        launcher.enter("")
     }
 
     func testTextEditing(on board: NSPasteboard) {
@@ -195,6 +265,10 @@ import Carbon.HIToolbox
         let revision = launcher.editNumber
         launcher.activateRow(0)
         precondition(launcher.editNumber > revision && panel.search.stringValue == missing.path + "/child")
+        waitFor { launcher.rows.first?.id == "fileRetry" }
+        let retry = launcher.editNumber
+        press(kVK_Tab, "\t", [])
+        precondition(launcher.editNumber == retry + 1)
         waitFor { launcher.rows.first?.id == "fileRetry" }
         precondition(launcher.footer(launcher.rows[0]).status == "Files")
     }

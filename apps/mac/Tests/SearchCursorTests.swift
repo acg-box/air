@@ -5,6 +5,12 @@ import AppKit
     final class TestPanel: NSPanel {
         override var isKeyWindow: Bool { true }
     }
+    final class EditingDelegate: NSObject, NSTextFieldDelegate {
+        var accepts = false
+        var changes = 0
+        func control(_ control: NSControl, textShouldBeginEditing fieldEditor: NSText) -> Bool { accepts }
+        func controlTextDidChange(_ obj: Notification) { changes += 1 }
+    }
     let frame = NSRect(x: 0, y: 0, width: 240, height: 26)
     let panel = TestPanel(
         contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -45,6 +51,10 @@ import AppKit
     editor.setMarkedText(
         "ha", selectedRange: NSRange(location: 2, length: 0), replacementRange: editor.selectedRange())
     precondition(editor.hasMarkedText() && motion() == nil)
+    let marked = editor.markedRange()
+    let composing = editor.string
+    precondition(!field.replaceForCompletion("=2"))
+    precondition(editor.string == composing && editor.markedRange() == marked)
     editor.unmarkText()
 
     let next = focus("search")
@@ -57,9 +67,50 @@ import AppKit
     precondition(motion() == nil)
     next.moveToBeginningOfLine(nil)
     precondition(motion() == nil)
+
+    // A replacement can move the caret without changing the length of the text.
+    let completed = focus("WWW")
+    guard let undo = completed.undoManager else { preconditionFailure() }
+    undo.removeAllActions()
+    let delegate = EditingDelegate()
+    field.delegate = delegate
+    precondition(!field.replaceForCompletion("iii"))
+    precondition(completed.string == "WWW" && delegate.changes == 0 && !undo.canUndo)
+    delegate.accepts = true
+    let start = field.insertionIndicator?.layer?.position.x
+    precondition(field.replaceForCompletion("iii") && delegate.changes == 1)
+    field.delegate = nil
+    precondition(completed === field.currentEditor() && completed.string == "iii")
+    precondition((motion() != nil) == animate)
+    if let move = motion(), let start, let target = field.insertionIndicator?.layer?.position.x {
+        let offset = (move.fromValue as? NSNumber)?.doubleValue ?? 0
+        precondition(abs(target + offset - start) < 0.01)
+    }
+    undo.undo()
+    precondition(completed.string == "WWW" && !undo.canUndo)
+    undo.redo()
+    precondition(completed.string == "iii")
+    undo.removeAllActions()
+    precondition(field.replaceForCompletion("iii") && !undo.canUndo)
+
+    let expression = focus("1/3")
+    precondition(field.replaceForCompletion("=(1/3)"))
+    expression.insertText("*3", replacementRange: expression.selectedRange())
+    precondition(expression.string == "=(1/3)*3")
+    expression.selectAll(nil)
+    let path = "find /文件/🍐"
+    precondition(field.replaceForCompletion(path) && motion() == nil)
+    precondition(expression.selectedRange() == NSRange(location: path.utf16.count, length: 0))
+    let origin = expression.visibleRect.minX
+    precondition(field.replaceForCompletion(path + String(repeating: "/folder", count: 20)))
+    precondition(expression.visibleRect.minX > origin && motion() == nil)
+    precondition(field.replaceForCompletion("=2"))
+    precondition(expression.visibleRect.minX == origin && motion() == nil)
+
     let last = focus("abc")
     last.moveToBeginningOfLine(nil)
     let layer = field.insertionIndicator?.layer
     panel.makeFirstResponder(nil)
+    precondition(!field.replaceForCompletion("no editor"))
     precondition(layer?.animation(forKey: SearchField.cursorAnimationKey) == nil)
 }

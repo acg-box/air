@@ -129,7 +129,8 @@ import AppKit
             hide()
             return
         }
-        if !shown {
+        let opening = !shown
+        if opening {
             previousApp = ApplicationPasteTarget.capture(for: preferences.pasteboard)
         }
         source = id
@@ -144,6 +145,7 @@ import AppKit
         enter(prefix)
         panel.makeKeyAndOrderFront(nil)
         panel.focus(prefix)
+        if opening { panel.revealContent() }
     }
 
     func enter(_ text: String) {
@@ -200,6 +202,7 @@ import AppKit
         processes = nil
         confirmation = nil
         panel.search.currentEditor()?.undoManager?.removeAllActions()
+        panel.cancelMotion()
         panel.orderOut(nil)
         panel.search.stringValue = ""
         query = Query.parse("")

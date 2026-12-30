@@ -26,6 +26,7 @@ extension Launcher {
     func render(selectionOnly: Bool = false, preserveScroll: Bool = false) {
         guard shown, rows.indices.contains(selected) else { return }
         let item = rows[selected]
+        let calculation = rows.count == 1 && isCalculation(item)
         let split =
             (query.scope == "clipboard"
                 && rows.contains { if case .clip = $0.action { true } else { false } })
@@ -40,8 +41,7 @@ extension Launcher {
             case "files", "reveal": "folder"
             case "timestamp": "clock"
             case "ip": "network"
-            case "calculator": "plus.forwardslash.minus"
-            default: query.value == nil && query.error == nil ? "magnifyingglass" : "plus.forwardslash.minus"
+            default: calculation ? "plus.forwardslash.minus" : "magnifyingglass"
             }
         let definition = query.scope == "dictionary" ? item.preview.map(DictionaryLookup.preview) : nil
         let bar = footer(item)
@@ -52,7 +52,8 @@ extension Launcher {
         first = min(first, selected)
         first = max(first, selected + 1 - visible)
         panel.results.display(
-            selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first)
+            selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first,
+            calculation: calculation)
         var reading = ReadingPane()
         if case .clip(let entry) = item.action {
             reading.entryID = entry.id
@@ -84,6 +85,14 @@ extension Launcher {
         panel.describe(bar, reading)
     }
 
+    private func isCalculation(_ item: ResultItem) -> Bool {
+        guard query.scope == "all" || query.scope == "calculator" else { return false }
+        if item.id == "answer" { return true }
+        guard item.id == "note" else { return false }
+        return query.scope == "calculator" || query.error != nil || query.term.hasPrefix("=")
+            || query.term.hasPrefix("＝")
+    }
+
     private var historyStatus: String {
         if rows.first?.id == "history-loading" { return tr("Clipboard") }
         guard !query.term.isEmpty else {
@@ -113,20 +122,13 @@ extension Launcher {
                 item.preview == nil ? tr("Dictionary") : tr("%@ · %@ Scroll", tr("Dictionary"), "↑↓")
             case "spelling": tr("Spelling")
             case "files", "reveal": position(tr("Files"))
-            case "calculator": tr("Calculator")
             case "timestamp": tr("Timestamp")
             case "ip": tr("Local IPv4")
-            default:
-                if item.id == "note",
-                    query.error != nil || query.term.hasPrefix("=") || query.term.hasPrefix("＝")
-                {
-                    tr("Calculator")
-                } else {
-                    ""
-                }
+            default: isCalculation(item) ? tr("Calculator") : ""
             }
         var warning = false
         var hints = [Hint]()
+        var actionsEnabled = true
         if let confirmation {
             status = tr("Confirm action")
             warning = true
@@ -137,6 +139,10 @@ extension Launcher {
                 action = confirmation.item.title
             }
             hints = [Hint(tr("Cancel"), "esc", .cancel), Hint(action, "↩", .run)]
+        } else if isCalculation(item) {
+            // A trailing operator changes availability, not the button positions.
+            actionsEnabled = item.id == "answer"
+            hints = [Hint(tr("Continue"), "⇥", .complete), Hint(tr("Copy"), "↩", .run)]
         } else {
             if query.scope == "all", query.term.isEmpty, !preferences.conflicts.isEmpty {
                 status = tr("Shortcut unavailable")
@@ -150,12 +156,7 @@ extension Launcher {
             case .dictionary:
                 if item.preview != nil { hints.append(Hint(tr("Copy"), "⌘C", .copy)) }
                 hints.append(Hint(tr("Open"), "↩", .run))
-            case .copy:
-                if item.id == "answer" {
-                    status = tr("Calculator")
-                    hints.append(Hint(tr("Continue"), "⇥", .complete))
-                }
-                hints.append(Hint(tr("Copy"), "↩", .run))
+            case .copy: hints.append(Hint(tr("Copy"), "↩", .run))
             case .clip(let entry):
                 hints = [
                     Hint(entry.isPinned ? tr("Unpin") : tr("Pin"), "⌘P", .pin),
@@ -195,6 +196,7 @@ extension Launcher {
             hints.insert(Hint(tr("Undo"), "⌘Z", .undoDelete), at: 0)
         }
         return Footer(
-            status: status, warning: warning, hints: hints, action: { [weak self] in self?.execute($0) })
+            status: status, warning: warning, hints: hints, actionsEnabled: actionsEnabled,
+            action: { [weak self] in self?.execute($0) })
     }
 }

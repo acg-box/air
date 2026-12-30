@@ -11,9 +11,10 @@ use nsh_base::{ScrollbarLook, ScrollbarMode, ScrollbarTheme};
 use nsh_core::{
 	element::{StyleRefinement, desktop, desktop::MenuItem},
 	prelude::{
-		self, AdaptiveColor, ComponentBuilder as _, ContextMenuEvent, Element as _,
-		Interactive as _, IntoElement, ListLayout as _, MouseEvent, ParentElement as _, Point,
-		PointerEvents, Points, Rgba, Signal, Spawned, Stored, Styled as _, Text, component,
+		self, AdaptiveColor, AnimatedNode, AnimatedValue, ComponentBuilder as _, ContextMenuEvent,
+		Easing, Element as _, FluentBuilder as _, Interactive as _, IntoElement, ListLayout as _,
+		MouseEvent, ParentElement as _, Point, PointerEvents, Points, Rgba, Signal, Spawned,
+		Stored, Styled as _, Text, component,
 	},
 };
 use nsh_platform_macos::{
@@ -62,6 +63,8 @@ struct Row {
 	badge: String,
 	key: String,
 	enabled: bool,
+	#[serde(default)]
+	calculation: bool,
 	#[serde(rename = "revealTitle")]
 	reveal_title: Option<String>,
 }
@@ -154,6 +157,83 @@ impl Pointer {
 	}
 }
 
+// Keep the native animation nodes across list updates. Only the label moves,
+// so a press always targets the current row and its full hit area.
+#[derive(Clone, Copy)]
+struct TextMotion {
+	progress: AnimatedValue,
+	opacity: AnimatedNode,
+	offset: AnimatedNode,
+}
+impl TextMotion {
+	fn new() -> Self {
+		let progress = prelude::animated_value(1.);
+
+		Self {
+			progress,
+			opacity: progress.interpolate(&[0., 1.], &[0.6, 1.]),
+			offset: progress.interpolate(&[0., 1.], &[3., 0.]),
+		}
+	}
+
+	fn bind(self, label: Text) -> Text {
+		label
+			.pointer_events(PointerEvents::None)
+			.bind_opacity(&self.opacity)
+			.bind_translate_y(&self.offset)
+	}
+
+	fn reveal(self, start: f32, ms: f32) {
+		self.progress.set(start);
+
+		drop(self.progress.timing(1., ms, Easing::EaseOut));
+	}
+}
+
+#[derive(Clone, Copy)]
+struct CalculationMotion {
+	title: TextMotion,
+	detail: TextMotion,
+}
+impl CalculationMotion {
+	fn reset(self) {
+		self.title.progress.set(1.);
+		self.detail.progress.set(1.);
+	}
+
+	fn update(self, before: &[Row], after: &[Row]) {
+		let previous = before.first().filter(|row| row.calculation);
+		let Some(row) = after.first().filter(|row| row.calculation) else {
+			if previous.is_some() {
+				self.reset();
+			}
+
+			return;
+		};
+
+		if !motion_enabled() {
+			return;
+		}
+
+		let same_state = previous.filter(|old| old.enabled == row.enabled);
+		// Keep successive digits within one point of their final baseline.
+		let (start, ms) = if same_state.is_some() {
+			(0.7, 78.)
+		} else if previous.is_some() && !row.enabled {
+			(0.4, 115.)
+		} else {
+			(0., 100.)
+		};
+
+		if same_state.is_none_or(|old| old.title != row.title) {
+			self.title.reveal(start, ms);
+		}
+		if !row.detail.is_empty() && same_state.is_none_or(|old| old.detail != row.detail) {
+			self.detail.reveal(start, ms);
+		}
+	}
+}
+
 #[derive(Default, PartialEq)]
 struct Results {
 	generation: u64,
@@ -167,6 +247,7 @@ impl Results {
 		selected: Signal<usize>,
 		pointer: Stored<Pointer>,
 		colors: RowColors,
+		motion: CalculationMotion,
 	) -> Option<impl IntoElement + use<>> {
 		let row = self.rows.get(index)?;
 		let mut insets = ROW_INSETS;
@@ -186,11 +267,19 @@ impl Results {
 			.flex_shrink_0();
 		let secondary =
 			|text: &str| (!text.is_empty()).then(|| label(text, 11., muted).flex_shrink_0());
-		let detail = prelude::view()
-			.flex_1()
-			.min_w(prelude::px(0.))
-			.child(label(&row.title, 13., ink))
-			.child(secondary(&row.detail));
+		let mut title = label(&row.title, 13., ink);
+		let mut subtitle = secondary(&row.detail);
+
+		if row.calculation {
+			if enabled {
+				title = title.tabular_nums();
+			}
+
+			title = motion.title.bind(title);
+			subtitle = subtitle.map(|text| motion.detail.bind(text));
+		}
+
+		let detail = prelude::view().flex_1().min_w(prelude::px(0.)).child(title).child(subtitle);
 		let content = prelude::view()
 			.flex_row()
 			.items_center()
@@ -221,7 +310,8 @@ impl Results {
 			.rounded(prelude::px(8.))
 			.cursor_pointer()
 			.bg(move || if selected.get() == index { highlight } else { ink.alpha(0.) })
-			.active(move |s| s.bg(pressed))
+			.when(motion_enabled(), |button| button.transition_colors().duration(78.).ease_out())
+			.active(move |s| s.bg(pressed).transition_none())
 			.flex_1()
 			.child(content);
 		let button = if let Some(title) = row.reveal_title.clone() {
@@ -394,6 +484,10 @@ pub unsafe extern "C" fn air_destroy(raw: *mut c_void) {
 	}
 }
 
+fn motion_enabled() -> bool {
+	!prelude::reduce_motion() && !prelude::screen_reader()
+}
+
 fn row_id(value: &Value) -> Option<(u64, u32)> {
 	Some((value[0].as_u64()?, value[1].as_u64()?.try_into().ok()?))
 }
@@ -445,6 +539,13 @@ fn Launcher() -> impl IntoElement {
 	let pointer = prelude::stored(Pointer::default());
 	let scroll = prelude::element_ref();
 	let scroller = prelude::signal((false, false));
+	let motion = CalculationMotion { title: TextMotion::new(), detail: TextMotion::new() };
+
+	prelude::effect(move || {
+		if !motion_enabled() {
+			motion.reset();
+		}
+	});
 
 	prelude::effect(move || {
 		let (always, contrast) = scroller.get();
@@ -466,6 +567,7 @@ fn Launcher() -> impl IntoElement {
 
 		if let Some(rows) = frame.rows {
 			pointer.with(Pointer::cancel);
+			data.with_untracked(|results| motion.update(&results.rows, &rows));
 			data.set(Results {
 				generation: frame.generation,
 				rows,
@@ -490,7 +592,7 @@ fn Launcher() -> impl IntoElement {
 			move |position| {
 				prelude::dynamic(move || {
 					data.with(|results| {
-						results.row(position.index(), selected, pointer, appearance.get())
+						results.row(position.index(), selected, pointer, appearance.get(), motion)
 					})
 				})
 			},
@@ -504,8 +606,10 @@ fn Launcher() -> impl IntoElement {
 #[cfg(test)]
 mod tests {
 	use nsh_core::{
-		ApproxTextEngine, Core, EventKind, EventPayload, MountBatch, MountItem, PointerEvents,
+		ApproxTextEngine, Core, EventKind, EventPayload, FontVariant, MountBatch, MountItem,
+		PointerEvents, TransitionProps,
 		access::Access,
+		animation::{AnimationOp, AnimationProp, Driver},
 		element::Environment,
 		host_channel::HostRequest,
 		input,
@@ -539,6 +643,168 @@ mod tests {
 		core.mount_root(&root);
 
 		core
+	}
+
+	fn display(core: &mut Core<ApproxTextEngine>, generation: u64, rows: Value) -> MountBatch {
+		let frame = serde_json::json!({
+			"generation": generation, "selected": 0, "dark": false, "contrast": false, "rows": rows
+		});
+
+		core.host_event("air.display", &Value::String(frame.to_string()));
+
+		core.commit().unwrap_or_default()
+	}
+
+	fn calculation(title: &str, enabled: bool) -> Value {
+		serde_json::json!([{
+			"title": title, "detail": if enabled { "Copy result" } else { "Keep typing" },
+			"badge": "", "key": "", "enabled": enabled, "calculation": true
+		}])
+	}
+
+	fn timings(batch: &MountBatch) -> Vec<f32> {
+		batch
+			.items
+			.iter()
+			.filter_map(|item| match item {
+				MountItem::Animation(AnimationOp::Start {
+					driver: Driver::Timing { duration_ms, .. },
+					..
+				}) => Some(*duration_ms),
+				_ => None,
+			})
+			.collect()
+	}
+
+	#[test]
+	fn calculation_motion_keeps_the_current_answer_actionable() {
+		let mut core = result_list(380.);
+
+		core.commit();
+
+		let first = display(&mut core, 1, calculation("3", true));
+
+		assert_eq!(timings(&first), [100., 100.]);
+
+		let number = first
+			.items
+			.iter()
+			.find_map(|item| match item {
+				MountItem::Text { id, text, .. } if text.text == "3" => {
+					assert!(text.spans[0].style.font_variant.has(FontVariant::TABULAR_NUMS));
+
+					Some(*id)
+				},
+				_ => None,
+			})
+			.unwrap();
+
+		assert!(first.items.iter().any(|item| matches!(item,
+		MountItem::AnimationBindings { id, bindings } if *id == number && matches!(
+			bindings.as_slice(), [(AnimationProp::Opacity, _), (AnimationProp::Transform(_), _)]
+		))));
+
+		// Updating the number leaves the copy hint still. Tab can produce the same answer.
+		let update = display(&mut core, 2, calculation("42", true));
+
+		assert_eq!(timings(&update), [78.]);
+		assert!(
+			update.items.iter().any(|item| matches!(
+				item,
+				MountItem::Animation(AnimationOp::Set { value: 0.7, .. })
+			))
+		);
+
+		let repeated = display(&mut core, 3, calculation("42", true));
+
+		assert!(timings(&repeated).is_empty());
+
+		let button = repeated
+			.items
+			.iter()
+			.find_map(|item| match item {
+				MountItem::ViewProps { id, props }
+					if props.accessibility.label.as_deref() == Some("42, Copy result") =>
+					Some(*id),
+				_ => None,
+			})
+			.unwrap();
+
+		assert!(core.component_event(button, EventKind::Press, &EventPayload::None));
+
+		core.commit();
+
+		let mut requests = Vec::new();
+
+		core.take_host_requests(&mut requests);
+
+		assert!(matches!(requests.as_slice(), [HostRequest::Post { name, args }]
+			if name == "air.open" && args == &serde_json::json!([3, 0, false])));
+
+		let hint = display(&mut core, 4, calculation("Complete the expression", false));
+
+		assert_eq!(timings(&hint), [115., 115.]);
+		assert!(!core.component_event(button, EventKind::Press, &EventPayload::None));
+		assert!(hint.items.iter().any(|item| matches!(item, MountItem::ViewProps { props, .. }
+			if props.accessibility.label.as_deref() == Some("Complete the expression, Keep typing")
+				&& props.accessibility.state.disabled)));
+		assert!(
+			timings(&display(&mut core, 5, calculation("Complete the expression", false)))
+				.is_empty()
+		);
+		assert_eq!(timings(&display(&mut core, 6, calculation("42", true))), [100., 100.]);
+
+		let refresh = serde_json::json!({
+			"generation": 6, "selected": 0, "top": 0, "dark": true, "contrast": false
+		});
+
+		core.host_event("air.display", &Value::String(refresh.to_string()));
+
+		assert!(timings(&core.commit().unwrap()).is_empty());
+
+		let hidden = display(&mut core, 7, serde_json::json!([]));
+
+		assert!(timings(&hidden).is_empty());
+		assert!(
+			hidden.items.iter().any(|item| matches!(
+				item,
+				MountItem::Animation(AnimationOp::Set { value: 1., .. })
+			))
+		);
+		assert_eq!(timings(&display(&mut core, 8, calculation("42", true))), [100., 100.]);
+	}
+
+	#[test]
+	fn accessibility_preferences_stop_motion_and_keep_results_current() {
+		for (reduce_motion, screen_reader) in [(true, false), (false, true)] {
+			let mut core = result_list(380.);
+
+			core.commit();
+
+			display(&mut core, 1, calculation("3", true));
+
+			core.set_environment(Environment {
+				window: prelude::size(prelude::px(380.), prelude::px(ROW_HEIGHT * 2.)),
+				os: Os::MacOs,
+				idiom: Idiom::Desktop,
+				reduce_motion,
+				screen_reader,
+				..Default::default()
+			});
+
+			let stopped = core.commit().unwrap();
+
+			assert!(stopped.items.iter().any(|item| matches!(
+				item,
+				MountItem::Animation(AnimationOp::Set { value: 1., .. })
+			)));
+
+			let answer = display(&mut core, 2, calculation("4", true));
+
+			assert!(timings(&answer).is_empty());
+			assert!(answer.items.iter().any(|item| matches!(item,
+				MountItem::Text { text, .. } if text.text == "4")));
+		}
 	}
 
 	#[test]
@@ -643,6 +909,12 @@ mod tests {
 				_ => None,
 			})
 			.unwrap();
+
+		assert!(batch.items.iter().any(|item| matches!(item,
+			MountItem::ViewStyle { id, style } if *id == button && style.transition
+				.is_some_and(|t| t.duration == 78. && t.properties.0 == TransitionProps::COLORS))));
+		assert!(timings(&batch).is_empty());
+
 		let hits = |x, y| {
 			let local = prelude::point(prelude::px(x), prelude::px(y)) - frame.origin;
 
@@ -658,6 +930,11 @@ mod tests {
 
 		assert!(!hits(-0.5, 18.));
 		assert!(!hits(width, 18.));
+
+		core.set_states(button, nsh_core::tailwind::state::PRESSED);
+
+		assert!(core.commit().unwrap().items.iter().any(|item| matches!(item,
+			MountItem::ViewStyle { id, style } if *id == button && style.transition.is_none())));
 		assert!(core.component_event(button, EventKind::Press, &EventPayload::None));
 
 		core.commit();

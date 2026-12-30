@@ -1,97 +1,6 @@
 import AppKit
 import SwiftUI
 
-enum Operation {
-    case run, copy, pin, delete, undoDelete, reveal, force, cancel, configure, complete
-}
-
-struct Hint {
-    let title: String
-    let key: String
-    let command: Operation
-
-    init(_ title: String, _ key: String, _ command: Operation) {
-        self.title = title
-        self.key = key
-        self.command = command
-    }
-}
-
-struct Footer: View {
-    var status = ""
-    var warning = false
-    var hints: [Hint] = []
-    var action: (Operation) -> Void = { _ in }
-
-    var isEmpty: Bool { status.isEmpty && hints.isEmpty && !warning }
-
-    var body: some View {
-        HStack(spacing: 6) {
-            if warning {
-                Image(systemName: "exclamationmark.triangle").accessibilityLabel(tr("Warning"))
-            }
-            Text(status).lineLimit(1).truncationMode(.tail).foregroundStyle(.primary.opacity(0.76))
-                .frame(minWidth: status.isEmpty ? 0 : 68, alignment: .leading).help(status)
-            Spacer(minLength: 8)
-            ViewThatFits(in: .horizontal) {
-                actions(showKeys: true)
-                actions(showKeys: false)
-            }
-            .layoutPriority(1)
-        }
-        .font(.system(size: 11))
-        .padding(.horizontal, 16).frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func actions(showKeys: Bool) -> some View {
-        HStack(spacing: 6) {
-            ForEach(hints.indices, id: \.self) { index in
-                let hint = hints[index]
-                Button {
-                    action(hint.command)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(hint.title).minimumScaleFactor(0.9)
-                        if showKeys {
-                            HStack(spacing: 0) {
-                                if hint.key.hasSuffix("↩") {
-                                    if hint.key.count > 1 { Text(hint.key.dropLast()) }
-                                    Image(systemName: "return").imageScale(.small)
-                                } else {
-                                    Text(hint.key)
-                                }
-                            }
-                            .foregroundStyle(.primary.opacity(0.7))
-                        }
-                    }
-                    .font(.system(size: 11, weight: .medium))
-                    .lineLimit(1)
-                }
-                .accessibilityLabel(hint.title)
-                .accessibilityValue(hint.key)
-                .help(hint.title + "  " + hint.key)
-                .buttonStyle(FooterActionStyle()).fixedSize(horizontal: showKeys, vertical: true)
-            }
-        }
-    }
-}
-
-private struct FooterActionStyle: ButtonStyle {
-    @State private var hovered = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
-        configuration.label
-            .padding(.horizontal, 8)
-            .frame(height: 22)
-            .background(.primary.opacity(configuration.isPressed ? 0.20 : hovered ? 0.14 : 0.08), in: shape)
-            .overlay { shape.strokeBorder(.primary.opacity(0.08), lineWidth: 0.5) }
-            .frame(height: 28)
-            .contentShape(.rect)
-            .onHover { hovered = $0 }
-    }
-}
-
 struct ReadingPane: View {
     enum Preview {
         case text(String)
@@ -294,6 +203,8 @@ private final class Canvas: NSView {
     private(set) weak var readingText: NSTextView?
     private let canvas = Canvas()
     private let glass = NSGlassEffectView()
+    private let resize = PanelResize()
+    private var currentSymbol: String?
     private var ink: LauncherInk?
     private let lens = NSImageView()
     private let gear = NSButton()
@@ -358,6 +269,7 @@ private final class Canvas: NSView {
             self, selector: #selector(displayOptionsChanged),
             name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
 
+        search.wantsLayer = true
         search.isBordered = false
         search.drawsBackground = false
         search.isEditable = true
@@ -368,6 +280,7 @@ private final class Canvas: NSView {
         search.cell?.isScrollable = true
         search.lineBreakMode = .byClipping
 
+        lens.wantsLayer = true
         lens.contentTintColor = .secondaryLabelColor
         lens.setAccessibilityElement(false)
         lens.imageScaling = .scaleProportionallyDown
@@ -380,6 +293,9 @@ private final class Canvas: NSView {
         gear.target = self
         gear.action = #selector(configure)
         refreshLocalization()
+        // Native Shell defaults to filling its parent. Its viewport must
+        // keep the final row count while the glass changes size around it.
+        results.view.autoresizingMask = []
         footer.sizingOptions = []
         preview.sizingOptions = []
         footerRule.boxType = .separator
@@ -428,9 +344,25 @@ private final class Canvas: NSView {
     }
 
     @objc private func displayOptionsChanged() {
+        if !LauncherMotion.allowed {
+            cancelMotion()
+            search.resetCursor()
+        }
         results.invalidateFileIcons()
         refreshColors()
         onAppearance?()
+    }
+
+    func revealContent() {
+        LauncherMotion.reveal(canvas)
+    }
+
+    func cancelMotion() {
+        resize.stop()
+        search.cancelCompletionMotion()
+        for view in [canvas, lens, footer, preview] as [NSView] {
+            view.layer?.removeAnimation(forKey: LauncherMotion.revealKey)
+        }
     }
 
     func locate(_ position: LauncherPosition, reserveRows: Bool = false, limit: Int = 7) {
@@ -465,14 +397,19 @@ private final class Canvas: NSView {
             + (showsFooter ? Metrics.footerArea : Metrics.bottomInset)
         let left = wide ? floor(width * 0.51) : width
         // Anchor the field at its opening height while results shrink or grow.
+        let transition = openingHeight != nil && !isComposing
         if openingHeight == nil {
             openingHeight = height + (reserveRows ? CGFloat(capacity - count) * Metrics.row : 0)
         }
         let rect = position.frame(
             in: area.insetBy(dx: 14, dy: 18), size: NSSize(width: width, height: height),
             openingHeight: openingHeight ?? height)
-        if frame != rect { setFrame(rect, display: true, animate: false) }
-        lens.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        resize.update(self, to: rect, animated: transition)
+        if currentSymbol != symbol {
+            currentSymbol = symbol
+            lens.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            LauncherMotion.reveal(lens)
+        }
         let start = Metrics.header
         let middle = start / 2
         lens.frame = NSRect(x: Metrics.iconCenter - 12, y: middle - 12, width: 24, height: 24)
@@ -503,7 +440,9 @@ private final class Canvas: NSView {
         if previous.entryID != reading.entryID || previous.bodyText != reading.bodyText {
             // A new preview can arrive before SwiftUI detaches the old text view.
             readingText?.setSelectedRange(NSRange(location: 0, length: 0))
+            LauncherMotion.reveal(preview)
         }
+        if !bar.warning && footer.rootView.hints != bar.hints { LauncherMotion.reveal(footer) }
         footer.rootView = bar
         var reading = reading
         reading.mounted = { [weak self] in self?.readingText = $0 }
@@ -511,6 +450,7 @@ private final class Canvas: NSView {
     }
 
     func focus(_ value: String) {
+        search.cancelCompletionMotion()
         search.stringValue = value
         makeFirstResponder(search)
         if let editor = search.currentEditor() as? NSTextView {
@@ -542,7 +482,7 @@ private final class Canvas: NSView {
     }
 
     func controlTextDidChange(_ obj: Notification) {
-        if !isComposing { onEdit?(search.stringValue) }
+        if isComposing { search.cancelCompletionMotion() } else { onEdit?(search.stringValue) }
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
@@ -556,6 +496,7 @@ private final class Canvas: NSView {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown { search.cancelCompletionMotion() }
         if event.type == .leftMouseDown, !footer.isHidden,
             footer.bounds.contains(footer.convert(event.locationInWindow, from: nil))
         {
