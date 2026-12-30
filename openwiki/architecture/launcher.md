@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:07:23.076Z
+    at: 2026-12-30T14:55:52.854Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -53,6 +53,8 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-f83cec38e5df300860ec9f72
+    resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-c62c274d4f9772eaf2b8d35f
     resource: repo://apps/mac/Settings/SettingsPage.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
@@ -85,7 +87,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
+generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
 ---
 
 # From a shortcut to a result
@@ -235,6 +237,8 @@ straight to its new position.
 
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.
+In **Settings → General**, choose a preview. Drag the search bar in
+**Custom** or adjust its two position sliders.
 The default panel fits seven 36-point rows in 560 by 305 points.
 Set **Visible results** to 7 through 20. Air fits the list to the screen.
 On a new profile, running apps, tools and settings fill any empty places.
@@ -259,8 +263,9 @@ source leaves 224 units on all sides of a 1024-unit square. The
 sets its color.
 
 Settings has eight pages in a resizable window. The sidebar stays in
-place when you scroll. The pages share a section layout. A single-line
-row needs 32 points and can grow to fit a longer translation.
+place when you scroll. All pages use the same margins and flat sections.
+Rows can grow to fit longer translations. The title bar holds the mode
+switch on Appearance and the list selector on Devices.
 Open settings from an audio or clipboard search to see that tool’s page.
 Type `Appearance Settings`, `Search Settings`, `Device Settings`, or
 `Permissions` to open those pages directly.

@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:07:23.076Z
+    at: 2026-12-30T14:55:52.854Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Tests/ClipboardTests.swift
   - id: openwiki-source-112da77e18ca80b5f113021e
     resource: repo://apps/mac/Tests/CommandSwitchTests.swift
+  - id: openwiki-source-58ec78408baa6d7e1bb64a2b
+    resource: repo://apps/mac/Tests/DeviceHistoryTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
@@ -65,7 +67,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
+generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
 ---
 
 # Build and test the Mac app
@@ -164,6 +166,9 @@ conflicts. They change Dictionary from `define` to `df` and check which
 prefix accepts an argument. Simulated device tests remove and restore
 headphones, a display, and a phone. The microphone priority stays
 independent of the output and camera orders.
+The history tests pin a device while it is offline, restart the
+controller, and check the result after reconnection. They also check
+expiry, renaming, reset, and changes to the list during confirmation.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests

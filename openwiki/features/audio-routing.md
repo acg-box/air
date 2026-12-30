@@ -5,7 +5,7 @@ description: Set independent priorities for microphones, speakers, and cameras a
 tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:07:23.076Z
+    at: 2026-12-30T14:55:52.854Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -13,10 +13,14 @@ sources:
     resource: repo://apps/mac/Audio/CameraRouting.swift
   - id: openwiki-source-a7e31887b2d16b0d621e993e
     resource: repo://apps/mac/Audio/CoreAudioRouting.swift
+  - id: openwiki-source-260aaa016a8669f4fc08f426
+    resource: repo://apps/mac/Audio/DeviceHistory.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
+  - id: openwiki-source-11c50f7fc4c6644f4b1918fc
+    resource: repo://apps/mac/Settings/DeviceHistorySettings.swift
   - id: openwiki-source-11028ed507172fdfd3426157
     resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f1180e536be95d117d82ff58
@@ -25,7 +29,7 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
+generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -68,6 +72,26 @@ made outside Air cannot reorder the pins.
 If you select USB and immediately return to the built-in microphone,
 the USB change can arrive late. Air watches for one second and corrects
 each superseded choice once. This check does not create a pin.
+
+## Manage offline devices
+
+Air remembers devices it observes on this Mac. Expand **Unpinned offline
+devices** to check the last known date. A previously saved pin can lack
+a date until Air sees it again. Pin a device while it is offline to
+reserve a place in the order. Use the trash button to forget a device
+in the selected list.
+
+Choose **Manage** to review unpinned offline devices across all three
+lists. Select an age or **Any time** and check the names before you
+clear them. Air checks the preview again at confirmation. Connected
+devices and pins stay in place. Auto-cleanup defaults to 180 days.
+Choose 30 or 90 days to shorten the period, or **No time limit** to
+turn off automatic cleanup.
+
+**Reset Device Preferences** clears all three orders and their history,
+restores the 180-day period and leaves device selection to macOS.
+Connected devices reappear. All changes stay in Air. The Bluetooth
+pairings on the Mac stay intact.
 
 ## Choose a camera
 

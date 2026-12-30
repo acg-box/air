@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:07:23.076Z
+    at: 2026-12-30T14:55:52.854Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -53,7 +53,7 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
+generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
 ---
 
 # Start using Air
@@ -103,6 +103,7 @@ select text as you move. Press ⌘Z to undo a change.
 | Choose the system microphone | `in` | [Set the input priority](features/audio-routing.md) |
 | Choose the system speakers | `out` | [Keep output independent](features/audio-routing.md) |
 | Set camera priorities | `Device Settings` | [Choose a camera](features/audio-routing.md) |
+| Review or forget offline devices | `Device Settings` | [Manage device history](features/audio-routing.md#manage-offline-devices) |
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
