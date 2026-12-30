@@ -48,7 +48,7 @@ extension NativeTests {
     @MainActor private static func testSearchNames(_ preferences: Preferences) {
         let removed = [
             "in": ["microphone", "sound input"], "out": ["speakers", "sound output"],
-            "audio": ["sound"], "axe": ["processes", "force quit"], "quit": ["running apps"],
+            "audio": ["sound"], "axe": ["axe", "processes", "force quit"], "quit": ["running apps"],
             "=": ["math"], "find": ["show in finder"], "google": ["web search"],
             "ts": ["unix"], "ip": ["network"], "sleepDisplay": ["screen off"],
             "toggleTheme": ["theme"], "lightMode": ["light theme"], "darkMode": ["dark theme"],

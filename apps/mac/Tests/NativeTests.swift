@@ -80,6 +80,7 @@ enum NativeTests {
             launcher.panel.results.stop()
             preferences.history?.stop()
         }
+        testPreparedHome(launcher)
         launcher.shown = true
         testResultClicks(launcher)
         testContextualFooter(launcher, rows: sampleRows, app: safari)
@@ -156,7 +157,8 @@ enum NativeTests {
         }
         precondition(Query.parse("200+10%").value == "220")
         precondition(Query.parse("define 苹果").term == "苹果")
-        precondition(Query.parse("axe 203").scope == "processes")
+        precondition(Query.parse("kill 203").scope == "processes")
+        precondition(Query.parse("axe 203").scope == "all")
         precondition(Query.parse("in desk").term == "desk")
         precondition(Query.parse("out").scope == "output")
         precondition(Commands.link("javascript:alert(1)") == nil)

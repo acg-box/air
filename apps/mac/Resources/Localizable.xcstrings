@@ -1750,6 +1750,59 @@
         }
       }
     },
+    "Air sends the request to Finder immediately. Items are permanently deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air sends the request to Finder immediately. Items are permanently deleted."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air 会立即请求访达清倒废纸篓，里面的项目将被永久删除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air 會立即要求 Finder 清空垃圾桶，裡面的項目將永久刪除。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air は Finder に直ちにゴミ箱を空にするよう要求します。項目は完全に削除されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air가 Finder에 즉시 요청을 보냅니다. 항목이 영구적으로 삭제됩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air envía la solicitud al Finder de inmediato. Los ítems se eliminan permanentemente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air envoie immédiatement la demande au Finder. Les éléments sont supprimés définitivement."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air sendet die Anfrage sofort an den Finder. Die Objekte werden endgültig gelöscht."
+          }
+        }
+      }
+    },
     "Air skipped a large copy. The limit is %@ of text or %@ per image.": {
       "extractionState": "manual",
       "localizations": {
@@ -6357,6 +6410,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktion bestätigen"
+          }
+        }
+      }
+    },
+    "Confirm before emptying the Trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm before emptying the Trash"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清倒废纸篓前确认"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清空垃圾桶前先確認"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゴミ箱を空にする前に確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴지통을 비우기 전에 확인"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirmar antes de vaciar la papelera"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander confirmation avant de vider la corbeille"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Entleeren des Papierkorbs nachfragen"
           }
         }
       }

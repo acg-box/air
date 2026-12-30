@@ -13,8 +13,10 @@ and permission boundaries without improving these tasks.
 Use stable command IDs for shortcuts and ranking. Give each action one
 English keyword. Rust supplies the defaults. Save only changed values.
 When migrating older lists, reserve the first valid English keyword per
-action before filling any gaps. Reject duplicates before saving. Replace
-the search index and keyword table together.
+action before filling any gaps. If another active command already uses
+`kill`, keep its assignment. Give Quit a Process the first available
+keyword in the sequence `kill2`, `kill3`, and so on. Reject duplicates
+before saving. Replace the search index and keyword table together.
 
 Rank exact names, word prefixes, initials, and ordered letter matches.
 Give the localized and original names of an app the same prefix weight.
@@ -33,6 +35,11 @@ route an argument. Dictionary starts with `define`. Only an explicit
 change to `df` routes `df apple` to Dictionary. Give an exact installed
 app name priority. Require confirmation for partial matches to commands
 that interrupt the session.
+
+Ask before emptying the Trash by default. Use one preference for
+search results and the global shortcut. If the user turns it off,
+send the request directly to Finder. Keep the command enable switch
+and process termination confirmations independent of this preference.
 
 Store disabled command IDs separately. Only active commands own a keyword
 or global shortcut. Retain assignments across restarts and check for
@@ -124,6 +131,12 @@ in the Mac host. If there are too few learned and default results, add
 running apps, then tools and settings, without duplicates. Do not add
 direct system actions as fallbacks. A search can return more results
 to scroll.
+
+Prepare the empty search in the hidden panel so that the field and
+suggestions can appear together. Clear old results on dismissal before
+preparing the next list. Never wait for rows before accepting input.
+Reuse the prepared rows only when their content and targets still
+match. Keep them hidden if a shortcut opens another tool.
 
 Keep a partial expression in the calculator while the user types.
 Show and copy a short decimal result. Keep a reduced fraction across

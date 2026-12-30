@@ -27,27 +27,20 @@ struct CommandKeywords: Equatable {
         self = .defaults
         guard let saved = defaults.object(forKey: Self.storageKey) else { return }
         var next = table
+        // Another command may already use the new default for Quit a Process.
+        // Reserve saved assignments before assigning that default.
+        next["axe"] = nil
+        var migrate = false
         if let changes = saved as? [String: String] {
-            for (id, word) in changes where next[id] != nil {
+            for (id, word) in changes where table[id] != nil {
                 guard let valid = try? Self.validate(word, for: id) else { return }
                 next[id] = valid
             }
         } else if let legacy = saved as? [String: [String]] {
             // Build 10 stored ordered lists. Keep the first usable keyword for each command.
-            for (id, words) in legacy where next[id] != nil {
+            migrate = true
+            for (id, words) in legacy where table[id] != nil {
                 next[id] = words.lazy.compactMap { try? Self.validate($0, for: id) }.first
-            }
-            // A disabled or non-English command may have given its default to another command.
-            // Reserve the user's assignments before filling gaps in a stable order.
-            for id in table.keys.sorted() where next[id] == nil {
-                let base = self[id]
-                var word = base
-                var suffix = 2
-                while next.values.contains(word) {
-                    word = base + String(suffix)
-                    suffix += 1
-                }
-                next[id] = word
             }
         } else {
             return
@@ -55,9 +48,21 @@ struct CommandKeywords: Equatable {
         // Apply moves together so two commands can exchange keywords across a restart.
         let disabled = Self.disabledIDs(in: defaults)
         let active = next.filter { !disabled.contains($0.key) }
-        guard Set(active.values).count == active.count else { return }
+        var reserved = Set(active.values)
+        guard reserved.count == active.count else { return }
+        for id in table.keys.sorted() where next[id] == nil {
+            let base = self[id]
+            var word = base
+            var suffix = 2
+            while !disabled.contains(id) && !reserved.insert(word).inserted {
+                word = base + String(suffix)
+                suffix += 1
+                migrate = true
+            }
+            next[id] = word
+        }
         table = next
-        if saved is [String: [String]] { save(to: defaults) }
+        if migrate { save(to: defaults) }
     }
 
     subscript(_ id: String) -> String { table[id] ?? "" }

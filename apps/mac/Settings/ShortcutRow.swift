@@ -41,6 +41,30 @@ struct ShortcutRow: View {
     }
 
     var body: some View {
+        if action.id == SystemAction.emptyTrash.rawValue {
+            @Bindable var settings = preferences
+            VStack(alignment: .leading, spacing: 4) {
+                actionRow
+                Toggle(tr("Confirm before emptying the Trash"), isOn: $settings.confirmEmptyTrash)
+                    .toggleStyle(.checkbox)
+                    .controlSize(.small)
+                    .font(.settingsNote)
+                    .disabled(!enabled.wrappedValue)
+                    .padding(.leading, 26)
+                if enabled.wrappedValue && !preferences.confirmEmptyTrash {
+                    Text(tr("Air sends the request to Finder immediately. Items are permanently deleted."))
+                        .font(.settingsNote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 26)
+                }
+            }
+        } else {
+            actionRow
+        }
+    }
+
+    private var actionRow: some View {
         SettingsActionRow {
             if let preset = action.initial, preset != preferences.shortcut(action) {
                 Button(tr("Use %@", preset.displayString)) {

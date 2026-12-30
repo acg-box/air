@@ -78,6 +78,7 @@ final class Preferences {
     var conflicts = [String: Error]()
     @ObservationIgnored var onReset: (() -> Void)?
     @ObservationIgnored var onUpdate: (() -> Void)?
+    @ObservationIgnored var onHomeChange: (() -> Void)?
     @ObservationIgnored var onLanguageChange: (() -> Void)?
     @ObservationIgnored var onMenuBarChange: (() -> Void)?
     private var shortcuts: [String: Hotkey] = [:]
@@ -155,6 +156,10 @@ final class Preferences {
         didSet { defaults.set(selectsOnHover, forKey: "search.selectsOnHover") }
     }
 
+    var confirmEmptyTrash: Bool {
+        didSet { defaults.set(confirmEmptyTrash, forKey: "commands.confirmEmptyTrash") }
+    }
+
     static let resultLimits = 7...20
     private static func boundedResultLimit(_ value: Int) -> Int {
         min(max(resultLimits.lowerBound, value), resultLimits.upperBound)
@@ -164,8 +169,11 @@ final class Preferences {
     var resultLimit: Int {
         get { visibleRows }
         set {
-            visibleRows = Self.boundedResultLimit(newValue)
+            let count = Self.boundedResultLimit(newValue)
+            guard count != visibleRows else { return }
+            visibleRows = count
             defaults.set(visibleRows, forKey: "search.resultLimit")
+            onHomeChange?()
         }
     }
 
@@ -183,7 +191,10 @@ final class Preferences {
     }
 
     var glass: LauncherGlass {
-        didSet { glass.save(to: defaults, replacing: oldValue) }
+        didSet {
+            glass.save(to: defaults, replacing: oldValue)
+            if glass.theme != oldValue.theme { onHomeChange?() }
+        }
     }
 
     var position: LauncherPosition {
@@ -249,6 +260,7 @@ final class Preferences {
         language = InterfaceLanguage(defaults: defaults)
         learnSearch = defaults.object(forKey: "search.learn") as? Bool ?? true
         selectsOnHover = defaults.object(forKey: "search.selectsOnHover") as? Bool ?? true
+        confirmEmptyTrash = defaults.object(forKey: "commands.confirmEmptyTrash") as? Bool ?? true
         let limit = defaults.object(forKey: "search.resultLimit") as? Int ?? Self.resultLimits.lowerBound
         visibleRows = Self.boundedResultLimit(limit)
         self.pasteboard = pasteboard

@@ -67,7 +67,7 @@ struct PermissionSettings: View {
                         symbol: isFinder ? "trash" : "circle.lefthalf.filled",
                         status: enabled ? access.label : tr("Off"),
                         detail: isFinder
-                            ? tr("Finder empties the Trash after you confirm.")
+                            ? trashDetail
                             : tr("System Events changes the Mac’s light or dark appearance.")
                     ) {
                         EmptyView()
@@ -118,6 +118,12 @@ struct PermissionSettings: View {
             _ in
             refresh &+= 1
         }
+    }
+
+    private var trashDetail: String {
+        preferences.confirmEmptyTrash
+            ? tr("Finder empties the Trash after you confirm.")
+            : tr("Air sends the request to Finder immediately. Items are permanently deleted.")
     }
 
     private var clipboardHelp: String {

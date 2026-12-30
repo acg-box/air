@@ -15,7 +15,7 @@ pub(crate) const DEFAULT_KEYWORDS: &str = r#"{
 	"in": "in",
 	"out": "out",
 	"audio": "audio",
-	"axe": "axe",
+	"axe": "kill",
 	"quit": "quit",
 	"df": "define",
 	"sp": "spell",
@@ -646,6 +646,7 @@ mod tests {
 	#[test]
 	fn only_the_active_keyword_accepts_arguments() {
 		for (id, short, default, scope) in [
+			("axe", "axe", "kill", "processes"),
 			("df", "df", "define", "dictionary"),
 			("google", "g", "google", "google"),
 			("sp", "sp", "spell", "spelling"),
@@ -830,7 +831,7 @@ mod tests {
 			("out", "output", ""),
 			("define", "dictionary", ""),
 			("Define a Word", "dictionary", "a Word"),
-			("axe Safari", "processes", "Safari"),
+			("kill Safari", "processes", "Safari"),
 			("quit Safari", "applications", "Safari"),
 			("audio input ", "audio", "input"),
 			("google ", "google", ""),

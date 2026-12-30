@@ -8,6 +8,7 @@ import AppKit
     let commands: Commands
     var openSettings: ((SettingsTab) -> Void)?
     var quit: () -> Void = { NSApp.terminate(nil) }
+    var performSystem: (SystemAction) async throws -> Void = SystemActions.perform
     var notify: ((Feedback) -> Void)?
     var previousApp: (any PasteTarget)?
     var pasteTarget: (any PasteTarget)? { preferences.directPasteEnabled ? previousApp : nil }
@@ -39,20 +40,12 @@ import AppKit
                 self.render(preserveScroll: true)
             }
         }
-        panel.results.artwork = { [weak self] index in
-            guard let self, self.shown, self.rows.indices.contains(index) else { return nil }
-            let item = self.rows[index]
-            if case .clip(let entry) = item.action, entry.kind == .image,
-                let image = preferences.history?.thumbnail(entry.id)
-            {
-                return .picture(image)
-            }
-            return item.icon
-        }
+        panel.results.thumbnail = { [weak preferences] id in preferences?.history?.thumbnail(id) }
         panel.results.onOpen = { [weak self] in self?.activateRow($0, operation: $1) }
         panel.results.onSelect = { [weak self] in self?.selectRow($0, afterScroll: $1) }
         catalog.onChange = { [weak self] in self?.index() }
         preferences.onUpdate = { [weak self] in self?.index() }
+        preferences.onHomeChange = { [weak self] in self?.prepareHome() }
         preferences.onReset = { [weak self] in self?.index() }
         preferences.history?.onPasteFallback = { [weak self] in self?.notify?(.pasteFailure($0)) }
         preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }
@@ -78,14 +71,15 @@ import AppKit
 
     func index() {
         commands.update(catalog.applications)
-        if disabledCommands != preferences.disabledCommands {
-            disabledCommands = preferences.disabledCommands
+        let changed = disabledCommands != preferences.disabledCommands
+        disabledCommands = preferences.disabledCommands
+        guard shown else { return prepareHome() }
+        if changed {
             // Drop pending provider results and confirmations from the old command set.
-            guard shown else { return }
             if panel.isComposing { hide() } else { edit(panel.search.stringValue) }
             return
         }
-        guard shown, confirmation == nil, !panel.isComposing else { return }
+        guard confirmation == nil, !panel.isComposing else { return }
         let text = panel.search.stringValue
         let updated = Query.parse(text)
         // An app discovered after the first keystroke can replace a keyword, or vice versa.
@@ -95,6 +89,21 @@ import AppKit
             query = updated
             setRows(commands.results(for: query), keep: selected > 0)
         }
+    }
+
+    // Native Shell mounts rows asynchronously. Prepare only empty-search suggestions
+    // while the panel is offscreen, never the last query or clipboard preview.
+    func prepareHome() {
+        guard !shown else { return }
+        query = .parse("")
+        let home = commands.results(for: query)
+        let warning = !preferences.conflicts.isEmpty
+        panel.applyGlass(preferences.glass)
+        panel.locate(preferences.position, limit: preferences.resultLimit)
+        let viewport = panel.layout(
+            rows: home.count, split: false, definition: nil, symbol: "magnifyingglass", showsFooter: warning)
+        panel.results.display(
+            home, selected: 0, top: 0, hasActions: warning, viewport: viewport, preparing: true)
     }
 
     func changed(_ kind: String) {
@@ -151,8 +160,10 @@ import AppKit
             (id == "search" && catalog.applications.isEmpty) || id == "axe" || id == "quit"
             || (id == "clip" && preferences.history?.prefersBackgroundSearch == true)
         panel.locate(preferences.position, reserveRows: loading, limit: preferences.resultLimit)
-        let prefix = preferences.keywords.prefix(for: id)
-        enter(prefix)
+        let trash = id == SystemAction.emptyTrash.rawValue
+        let prefix = trash ? "" : preferences.keywords.prefix(for: id)
+        panel.focus(prefix)
+        edit(prefix, confirmingTrash: trash)
         panel.makeKeyAndOrderFront(nil)
         panel.focus(prefix)
     }
@@ -218,9 +229,11 @@ import AppKit
         rows = []
         panel.describe(Footer(), ReadingPane())
         panel.results.display([], selected: 0, top: nil)
+        // Do not resize Native Shell on the path to launching an app or pasting.
+        DispatchQueue.main.async { [weak self] in self?.prepareHome() }
     }
 
-    func edit(_ text: String) {
+    func edit(_ text: String, confirmingTrash: Bool = false) {
         pending?.cancel()
         files.cancel()
         preferences.history?.discardDeletion()
@@ -234,6 +247,7 @@ import AppKit
         query = Query.parse(text)
         let term = query.term
         if !["processes", "applications"].contains(query.scope) { processes = nil }
+        if confirmingTrash { return confirmEmptyTrash() }
         switch query.scope {
         case "audio", "input", "output":
             setRows(ResultItem.devices(preferences.audio, query: query))

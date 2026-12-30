@@ -45,7 +45,7 @@ extension Launcher {
             }
         let definition = query.scope == "dictionary" ? item.preview.map(DictionaryLookup.preview) : nil
         let bar = footer(item)
-        panel.layout(
+        let viewport = panel.layout(
             rows: rows.count, split: split, definition: definition,
             symbol: symbol, showsFooter: !bar.isEmpty, selectionOnly: selectionOnly)
         let visible = panel.capacity
@@ -53,7 +53,7 @@ extension Launcher {
         first = max(first, selected + 1 - visible)
         panel.results.display(
             selectionOnly ? nil : rows, selected: selected, top: preserveScroll ? nil : first,
-            calculation: calculation, hasActions: !bar.hints.isEmpty)
+            calculation: calculation, hasActions: !bar.hints.isEmpty, viewport: viewport)
         var reading = ReadingPane()
         if case .clip(let entry) = item.action {
             reading.entryID = entry.id

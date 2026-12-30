@@ -59,6 +59,7 @@ import SwiftUI
         NotificationCenter.default.addObserver(
             self, selector: #selector(refreshDevices), name: .NSCalendarDayChanged, object: nil)
         preferences.registerShortcuts()
+        if preferences.needsShortcutSetup { launcher.index() }
         installStatus()
         launcher.catalog.start()
         if !preferences.needsShortcutSetup && preferences.clipboardEnabled { preferences.history?.start() }
@@ -129,12 +130,7 @@ import SwiftUI
         dismissFeedback()
         if preferences.needsShortcutSetup { return openAir() }
         if let command = SystemAction(rawValue: id) {
-            if command == .emptyTrash {
-                launcher.present()
-                launcher.confirmEmptyTrash()
-            } else {
-                launcher.perform { try await SystemActions.perform(command) }
-            }
+            launcher.runSystemAction(command)
         } else {
             launcher.present(id, toggle: true)
         }

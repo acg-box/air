@@ -45,7 +45,9 @@ private func setImage(_ raw: UnsafeMutableRawPointer?, _ generation: UInt64, _ i
     MainActor.assumeIsolated {
         guard let list = ResultList.live, list.generation == generation else { return }
         for child in slot.subviews { child.removeFromSuperview() }
-        guard let icon = list.artwork?(Int(index)) else { return }
+        guard let icon = list.artwork(Int(index)) else { return }
+        // The first icon arrives in the same mount batch as the row labels.
+        if list.view.isHidden { list.view.isHidden = false }
         let image = NSImageView()
         image.setAccessibilityElement(false)
         image.imageScaling = .scaleProportionallyUpOrDown
@@ -81,7 +83,7 @@ extension NSImageView {
 }
 
 @MainActor final class ResultList {
-    private struct Line: Encodable {
+    private struct Line: Encodable, Equatable {
         let title: String
         let detail: String
         let badge: String
@@ -91,8 +93,8 @@ extension NSImageView {
         let revealTitle: String?
     }
 
-    private struct Frame: Encodable {
-        let generation: UInt64
+    private struct Frame: Encodable, Equatable {
+        var generation: UInt64
         let rows: [Line]?
         let selected: Int
         let top: Int?
@@ -108,10 +110,11 @@ extension NSImageView {
     private(set) var generation: UInt64 = 0
     private var firstMatchingGeneration: UInt64 = 0
     private var displayed: [ResultItem] = []
+    private var prepared: Frame?
     fileprivate private(set) var hoverRevision: UInt64 = 0
     private var owner: UnsafeMutableRawPointer?
     private let icons = NSCache<NSURL, NSImage>()
-    var artwork: ((Int) -> Artwork?)?
+    var thumbnail: ((Int64) -> NSImage?)?
     var onOpen: ((Int, Operation) -> Void)?
     var onSelect: ((Int, Bool) -> Void)?
     private let symbols = NSHashTable<NSImageView>.weakObjects()
@@ -155,10 +158,19 @@ extension NSImageView {
         icons.removeAllObjects()
     }
 
+    fileprivate func artwork(_ index: Int) -> Artwork? {
+        guard displayed.indices.contains(index) else { return nil }
+        let item = displayed[index]
+        if case .clip(let entry) = item.action, entry.kind == .image, let image = thumbnail?(entry.id) {
+            return .picture(image)
+        }
+        return item.icon
+    }
+
     // A decoded thumbnail replaces its placeholder without invalidating pending row actions.
     func refreshThumbnails() {
         for symbol in symbols.allObjects where symbol.superview != nil {
-            guard case .picture(let picture)? = artwork?(symbol.tag), !picture.isTemplate else { continue }
+            guard case .picture(let picture)? = artwork(symbol.tag), !picture.isTemplate else { continue }
             symbols.remove(symbol)
             symbol.showPicture(picture)
         }
@@ -180,25 +192,13 @@ extension NSImageView {
     }
 
     func display(
-        _ items: [ResultItem]?, selected: Int, top: Int?, calculation: Bool = false, hasActions: Bool = false
+        _ items: [ResultItem]?, selected: Int, top: Int?, calculation: Bool = false, hasActions: Bool = false,
+        viewport: NSRect? = nil, preparing: Bool = false
     ) {
         guard let owner else { return }
-        if let items {
-            generation &+= 1
-            // Artwork belongs to a single frame. A queued press stays valid
-            // through redraws only while the same targets remain in order.
-            if !displayed.elementsEqual(items, by: sameTarget) {
-                firstMatchingGeneration = generation
-            }
-            displayed = items
-            symbols.removeAllObjects()
-        }
-        if self.selected != selected {
-            let previous = self.selected
-            self.selected = selected
-            for symbol in symbols.allObjects where symbol.tag == previous || symbol.tag == selected {
-                tint(symbol)
-            }
+        // Submit rows before resizing so Native Shell can mount both in the same layout pass.
+        defer {
+            if let viewport, viewport != view.frame { view.frame = viewport }
         }
         let dark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let revealTitle = items == nil ? nil : tr("Show in Finder")
@@ -211,12 +211,37 @@ extension NSImageView {
                 badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled,
                 calculation: calculation, revealTitle: item.canReveal ? revealTitle : nil)
         }
-        let frame = Frame(
+        let overflow =
+            CGFloat(items?.count ?? displayed.count) * air_row_height() > (viewport ?? view.frame).height
+        var frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,
             dark: dark, contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
-            hasActions: hasActions, alwaysShowScroller: NSScroller.preferredScrollerStyle == .legacy,
-            overflow: CGFloat(displayed.count) * air_row_height() > view.bounds.height,
+            hasActions: hasActions,
+            alwaysShowScroller: overflow && NSScroller.preferredScrollerStyle == .legacy,
+            overflow: overflow,
             palette: ink?.palette)
+        if let items {
+            let sameTargets = displayed.elementsEqual(items, by: sameTarget)
+            if let prepared, sameTargets, prepared == frame {
+                if !preparing { self.prepared = nil }
+                return
+            }
+            // A different shortcut must not expose the prepared suggestions.
+            if items.isEmpty || preparing || prepared != nil { view.isHidden = true }
+            generation &+= 1
+            frame.generation = generation
+            if preparing || !sameTargets { firstMatchingGeneration = generation }
+            displayed = items
+            symbols.removeAllObjects()
+        }
+        prepared = preparing ? frame : nil
+        if self.selected != selected {
+            let previous = self.selected
+            self.selected = selected
+            for symbol in symbols.allObjects where symbol.tag == previous || symbol.tag == selected {
+                tint(symbol)
+            }
+        }
         if let data = try? JSONEncoder().encode(frame) {
             _ = air_display(owner, String(decoding: data, as: UTF8.self), dark)
         }

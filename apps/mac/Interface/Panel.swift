@@ -393,13 +393,13 @@ private final class Canvas: NSView {
     func layout(
         rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool,
         selectionOnly: Bool = false
-    ) {
+    ) -> NSRect {
         // A move can add a footer or change a definition. Otherwise the existing
         // frames, shadow and any in-flight resize are still correct.
         if selectionOnly, currentSymbol == symbol, footer.isHidden == !showsFooter,
             definition == nil, split || preview.isHidden
         {
-            return
+            return results.view.frame
         }
         let area = (anchor ?? .main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1_024, height: 768)
         let wide = split && area.width > 640
@@ -440,7 +440,6 @@ private final class Canvas: NSView {
         lens.frame = NSRect(x: Metrics.iconCenter - 12, y: middle - 12, width: 24, height: 24)
         search.frame = NSRect(x: 44, y: middle - 12, width: width - 88, height: 26)
         gear.frame = NSRect(x: width - Metrics.iconCenter - 14, y: middle - 14, width: 28, height: 28)
-        results.view.frame = NSRect(x: 0, y: start, width: left, height: listHeight)
         footer.isHidden = !showsFooter
         footerRule.isHidden = !showsFooter
         if showsFooter {
@@ -457,6 +456,7 @@ private final class Canvas: NSView {
             preview.frame = NSRect(x: 6, y: start + listHeight, width: width - 12, height: definitionHeight)
         }
         invalidateShadow()
+        return NSRect(x: 0, y: start, width: left, height: listHeight)
     }
 
     func describe(_ bar: Footer, _ reading: ReadingPane) {

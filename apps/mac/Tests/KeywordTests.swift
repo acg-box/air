@@ -27,6 +27,7 @@ extension NativeTests {
         precondition(Set(defaults.table.keys) == Set(preferences.keywordActions.map(\.id)))
         precondition(preferences.keywords == defaults && defaults.prefix(for: "search").isEmpty)
         precondition(defaults.prefix(for: "df") == "define " && defaults.prefix(for: "=") == "=")
+        precondition(defaults.prefix(for: "axe") == "kill ")
         precondition(defaults["sp"] == "spell" && defaults["ts"] == "timestamp")
         precondition(defaults["clip"] == "clip" && defaults["google"] == "google")
         precondition(defaults["emptyTrash"] == "empty" && defaults["search"].isEmpty)
@@ -104,21 +105,52 @@ extension NativeTests {
         precondition(!SystemAction.sleep.isExplicit("lock") && !SystemAction.lockScreen.isExplicit("sl"))
         precondition(SystemAction.lockScreen.isExplicit(SystemAction.lockScreen.title))
         precondition(SystemAction.sleep.isExplicit("sleep"))
+        testTrashChoice(launcher)
+        preferences.resetKeywords()
+        precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
+        precondition(storage.object(forKey: "command.keywords") == nil)
+        precondition(Query.parse("df air").scope == "all")
+        precondition(Query.parse("define air").scope == "dictionary")
+    }
+
+    @MainActor private static func testTrashChoice(_ launcher: Launcher) {
+        let preferences = launcher.preferences
+        let original = launcher.performSystem
+        defer { launcher.performSystem = original }
+        var sent: [SystemAction] = []
+        launcher.performSystem = { sent.append($0) }
+        precondition(preferences.confirmEmptyTrash)
         launcher.shown = true
         launcher.enter("em")
         launcher.execute(.run)
         precondition(launcher.confirmation?.item.id == "emptyTrash")
         launcher.execute(.cancel)
         launcher.enter("1+1")
-        launcher.confirmEmptyTrash()
-        precondition(launcher.confirmation?.item.id == "emptyTrash")
+        launcher.runSystemAction(.emptyTrash)
+        precondition(launcher.confirmation?.item.id == "emptyTrash" && sent.isEmpty)
         launcher.execute(.cancel)
-        precondition(launcher.confirmation == nil)
-        preferences.resetKeywords()
-        precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
-        precondition(storage.object(forKey: "command.keywords") == nil)
-        precondition(Query.parse("df air").scope == "all")
-        precondition(Query.parse("define air").scope == "dictionary")
+        precondition(launcher.confirmation == nil && sent.isEmpty)
+
+        preferences.confirmEmptyTrash = false
+        precondition(preferences.defaults.object(forKey: "commands.confirmEmptyTrash") as? Bool == false)
+        launcher.enter("em")
+        launcher.activateRow(0)
+        precondition(!launcher.shown && launcher.confirmation == nil)
+        waitFor { sent == [.emptyTrash] }
+        launcher.runSystemAction(.emptyTrash)
+        waitFor { sent == [.emptyTrash, .emptyTrash] }
+        precondition(!launcher.shown && launcher.confirmation == nil)
+        preferences.setCommandEnabled(false, for: "emptyTrash")
+        launcher.runSystemAction(.emptyTrash)
+        preferences.setCommandEnabled(true, for: "emptyTrash")
+        preferences.confirmEmptyTrash = true
+        launcher.shown = true
+        launcher.enter("em")
+        launcher.execute(.run)
+        precondition(launcher.confirmation != nil)
+        launcher.execute(.run)
+        waitFor { sent.count >= 3 }
+        precondition(sent == [.emptyTrash, .emptyTrash, .emptyTrash] && !launcher.shown)
     }
 
     @MainActor private static func testClipboardKeyword(_ preferences: Preferences) throws {
@@ -181,5 +213,23 @@ extension NativeTests {
         precondition(storage.object(forKey: key) as? [String: [String]] == conflict)
         storage.set(["df": "lookup", "in": "out"], forKey: key)
         precondition(CommandKeywords(defaults: storage) == .defaults)
+
+        // Keep existing owners when the new process keyword is already in use.
+        let taken = ["quit": "kill", "in": "kill2", "df": "lookup"]
+        storage.set(taken, forKey: key)
+        let numbered = CommandKeywords(defaults: storage)
+        precondition(numbered["axe"] == "kill3" && numbered["quit"] == "kill")
+        precondition(numbered["in"] == "kill2" && numbered["df"] == "lookup")
+        precondition(CommandKeywords(defaults: storage) == numbered)
+
+        storage.set(["axe": "axe", "quit": "kill"], forKey: key)
+        precondition(CommandKeywords(defaults: storage)["axe"] == "axe")
+        for id in ["axe", "quit"] {
+            storage.set([id], forKey: CommandKeywords.disabledKey)
+            storage.set(taken, forKey: key)
+            let disabled = CommandKeywords(defaults: storage)
+            precondition(disabled["axe"] == "kill" && disabled["quit"] == "kill")
+            precondition(storage.object(forKey: key) as? [String: String] == taken)
+        }
     }
 }

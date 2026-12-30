@@ -1,5 +1,51 @@
 import AppKit
 
+@MainActor func testPreparedHome(_ launcher: Launcher) {
+    let list = launcher.panel.results
+    let original = list.onOpen
+    var opened: [Int] = []
+    list.onOpen = { index, _ in opened.append(index) }
+    defer { list.onOpen = original }
+
+    func openHome() {
+        waitFor { !list.view.isHidden }
+        let ready = list.generation
+        precondition(ready > 0 && !launcher.shown && launcher.rows.isEmpty)
+        launcher.shown = true
+        launcher.enter("")
+        precondition(list.generation == ready && !list.view.isHidden)
+        precondition(launcher.selected == 0 && launcher.first == 0 && list.selected == 0)
+    }
+
+    openHome()
+    let previous = list.generation
+    launcher.move(2)
+    launcher.hide()
+    precondition(list.view.isHidden)
+    openHome()
+    list.open(0, generation: previous, reveal: false)
+    precondition(opened.isEmpty)
+    list.open(0, generation: list.generation, reveal: false)
+    precondition(opened == [0])
+
+    launcher.enter("6*7")
+    launcher.hide()
+    launcher.preferences.conflicts["search"] = HotkeyError.occupied
+    openHome()
+    precondition(launcher.rows.first?.id != "answer")
+    launcher.preferences.conflicts.removeAll()
+    launcher.hide()
+    waitFor { !list.view.isHidden }
+    let ready = list.generation
+    launcher.shown = true
+    launcher.enter(launcher.preferences.keywords.prefix(for: "df"))
+    precondition(list.generation > ready && launcher.query.scope == "dictionary")
+    list.open(0, generation: ready, reveal: false)
+    precondition(opened == [0])
+    waitFor { !list.view.isHidden }
+    launcher.hide()
+}
+
 @MainActor func testResultClicks(_ launcher: Launcher) {
     let list = launcher.panel.results
     let original = list.onOpen

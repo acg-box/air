@@ -210,7 +210,7 @@ extension Launcher {
                 let force = confirmed.operation == .force
                 perform { try await ProcessManager.terminate(process, force: force) }
             case .system(let command) where preferences.isCommandEnabled(command.rawValue):
-                perform { try await SystemActions.perform(command) }
+                perform { [performSystem] in try await performSystem(command) }
             default: break
             }
             return
@@ -247,7 +247,7 @@ extension Launcher {
     }
 
     func confirmEmptyTrash() {
-        // Always ask about this exact action, independent of the user's keywords and ranking.
+        // Confirm this exact action, independent of the user's keywords and ranking.
         let trash = SystemAction.emptyTrash
         guard preferences.isCommandEnabled(trash.rawValue) else { return }
         ask(
@@ -255,6 +255,22 @@ extension Launcher {
                 id: trash.rawValue, title: trash.title, icon: .symbol("trash"), action: .system(trash)),
             operation: .run, title: tr("Empty the Trash?"),
             detail: tr("Finder will permanently delete the items in the Trash."))
+    }
+
+    // Global shortcuts and launcher results share the same confirmation policy.
+    func runSystemAction(_ command: SystemAction, item: ResultItem? = nil) {
+        guard preferences.isCommandEnabled(command.rawValue) else { return }
+        if command == .emptyTrash && preferences.confirmEmptyTrash {
+            if shown { confirmEmptyTrash() } else { present(command.rawValue) }
+        } else if let item, [.sleep, .lockScreen, .sleepDisplay].contains(command),
+            !command.isExplicit(query.term, keywords: preferences.keywords)
+        {
+            ask(
+                item, operation: .run, title: tr("%@?", item.title),
+                detail: tr("This will interrupt your current session."))
+        } else {
+            perform(remembering: item) { [performSystem] in try await performSystem(command) }
+        }
     }
 
     private func apply(_ item: ResultItem, _ operation: Operation) throws {
@@ -287,18 +303,7 @@ extension Launcher {
             remember(item)
             complete(prefix, retry: item.id == "fileRetry")
         case .system(let command) where operation == .run:
-            guard preferences.isCommandEnabled(command.rawValue) else { return }
-            if command == .emptyTrash {
-                confirmEmptyTrash()
-            } else if [.sleep, .lockScreen, .sleepDisplay].contains(command),
-                !command.isExplicit(query.term, keywords: preferences.keywords)
-            {
-                ask(
-                    item, operation: operation, title: tr("%@?", item.title),
-                    detail: tr("This will interrupt your current session."))
-            } else {
-                perform(remembering: item) { try await SystemActions.perform(command) }
-            }
+            runSystemAction(command, item: item)
         case .settings(let tab) where operation == .run: settings(tab)
         case .route(let direction, let device):
             if operation == .pin {
@@ -357,7 +362,10 @@ extension Launcher {
     }
 
     private func remember(_ item: ResultItem) {
-        if commands.remember(item) { commands.update(catalog.applications) }
+        if commands.remember(item) {
+            commands.update(catalog.applications)
+            prepareHome()
+        }
     }
 
     func perform(

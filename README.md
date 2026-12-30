@@ -75,6 +75,12 @@ their keywords and shortcuts. It keeps your assignments. If another
 command now uses one, resolve the conflict before you turn the command
 back on. Clipboard recording and device priorities have separate controls.
 
+Air asks for confirmation before it empties the Trash. You can turn off
+**Confirm before emptying the Trash** under **Empty Trash** in Commands
+or Shortcuts. This setting applies to search results and the global
+shortcut. When it is off, Air asks Finder to delete the items permanently
+as soon as you run the command.
+
 Each command has one keyword. Click the word, enter a new one, and press
 Return. Press Esc to cancel or click the reset arrow to restore the default.
 Start with an English letter. You can also use digits, hyphens, and
@@ -160,9 +166,9 @@ The examples use the default keywords.
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
 | `toggle`, `dark`, `light` | Change the macOS appearance. Use `Appearance Settings` to change Air separately. |
 | `quit Safari` | Request a normal exit from a running app. |
-| `axe 1234`, `axe helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
+| `kill 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
-| `empty` | Review the request. Confirmation permanently deletes the items in the Trash. |
+| `empty` | Empty the Trash. Air asks for confirmation by default. |
 | `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. |
 | `timestamp`, `timestamp 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
 | `example.org`, `google swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
