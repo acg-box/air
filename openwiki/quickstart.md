@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:55:52.854Z
+    at: 2026-12-30T16:01:43.345Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift

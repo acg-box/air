@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:55:52.854Z
+    at: 2026-12-30T16:01:43.345Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -53,12 +53,16 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-02c86059d7e93d5be1407a91
+    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-f83cec38e5df300860ec9f72
     resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-c62c274d4f9772eaf2b8d35f
     resource: repo://apps/mac/Settings/SettingsPage.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-11028ed507172fdfd3426157
+    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
     resource: repo://apps/mac/Settings/ShortcutSettings.swift
   - id: openwiki-source-2493aadc502091410642e33c
@@ -87,7 +91,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
+generated: { by: "codex", at: "2026-12-30T16:01:43.345Z" }
 ---
 
 # From a shortcut to a result
@@ -262,10 +266,17 @@ source leaves 224 units on all sides of a 1024-unit square. The
 18-point menu bar template leaves one point on each side. macOS
 sets its color.
 
-Settings has eight pages in a resizable window. The sidebar stays in
-place when you scroll. All pages use the same margins and flat sections.
-Rows can grow to fit longer translations. The title bar holds the mode
-switch on Appearance and the list selector on Devices.
+The eight settings pages share a resizable window. Air starts at
+840 × 628 points and remembers the frame. The sidebar stays in place
+when you scroll. The title bar holds the mode switch on Appearance
+and the list selector on Devices.
+
+The pages share section margins and text styles. Section headings
+use a heavier weight than labels. Values and controls use the same
+size as their labels. Supporting text uses a smaller style. The
+keyword column uses the saved keywords and available space to set
+its width. Long labels can wrap when you narrow the window.
+
 Open settings from an audio or clipboard search to see that tool’s page.
 Type `Appearance Settings`, `Search Settings`, `Device Settings`, or
 `Permissions` to open those pages directly.

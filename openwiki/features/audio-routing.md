@@ -5,7 +5,7 @@ description: Set independent priorities for microphones, speakers, and cameras a
 tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:55:52.854Z
+    at: 2026-12-30T16:01:43.345Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
