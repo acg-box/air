@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:12:26.960Z
+    at: 2026-12-30T04:16:53.476Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
+  - id: openwiki-source-098d47a343bb6306d80233ca
+    resource: repo://apps/mac/Settings/ClipboardSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-7285f07747726346ebe473e3
@@ -35,7 +37,7 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
+generated: { by: "codex", at: "2026-12-30T04:16:53.476Z" }
 ---
 
 # Manage local clipboard history
@@ -47,7 +49,10 @@ app name. Starting or resuming recording skips the current clipboard.
 ## Decide what to keep
 
 Open **Settings → Clipboard**. Set a switch and a retention period
-for each type. New profiles keep text for 30 days, images for 7 days,
+for each type. Assistive input can use the default action on each
+recording switch, the direct paste switch, and the setup switches.
+
+New profiles keep text for 30 days, images for 7 days,
 and file links for 7 days. Existing histories keep their old limit,
 including the previous 30-day default. **No time limit** removes age
 expiry for that type. Count and storage limits still apply.
@@ -58,9 +63,8 @@ or a recognized credential filename. Moving a file can break its link.
 The filter checks the URL and the pasteboard metadata without reading
 the file. It cannot identify every sensitive file.
 
-Air checks the copy
-for private or temporary markers and skips known password apps and
-excluded sources. A secret in plain text can have no marker. Pause
+Air checks the copy for private and temporary markers. It skips known
+password apps and excluded sources. A secret in plain text can have no marker. Pause
 recording or exclude the source app before you copy sensitive data.
 
 History stays in a local SQLite database under
@@ -101,7 +105,8 @@ the query, closing the panel, or clearing history ends this recovery.
 Return restores the item to the clipboard. **Paste directly** starts on.
 Click **Allow Direct Paste** in setup or **Settings → Clipboard**.
 Allow Air under **System Settings → Privacy & Security → Accessibility**.
-The status changes to **Ready** when Air can post the paste keystroke.
+The status changes from **Permission needed** to **Ready** when Air can
+post the paste keystroke.
 
 Air checks the foreground app and verifies that the clipboard has not
 changed before it sends the keystroke. If direct paste is off or Air
