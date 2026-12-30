@@ -2,6 +2,7 @@ import AppKit
 
 @MainActor
 func testClipboard() throws {
+    testPasteCommands()
     let temporary =
         ProcessInfo.processInfo.environment["TMPDIR"].map {
             URL(fileURLWithPath: $0, isDirectory: true)
@@ -64,10 +65,7 @@ func testClipboard() throws {
     try history.togglePin(first.id)
     copy("third")
     precondition(history.search("")[0].isPinned)
-    let result = try history.restore(first.id)
-    precondition(result == .copied && board.string(forType: .string) == code)
-    history.poll()
-    precondition(history.count == 3)
+    try testRestore(first, from: history, on: board)
     try history.clear()
     precondition(history.count == 1)
     history.isPaused = true
@@ -117,6 +115,32 @@ func testClipboard() throws {
     try testBackgroundSearch(history, board: board, folder: folder)
     try testDeletionHistory(history, board: board)
     try testOverlappingWrites(in: folder.appending(path: "concurrent"))
+}
+
+@MainActor private func testRestore(
+    _ entry: ClipboardEntry, from history: ClipboardHistory, on board: NSPasteboard
+) throws {
+    let count = history.count
+    let result = try history.restore(entry.id)
+    precondition(result == .copied && board.string(forType: .string) == entry.text)
+    history.poll()
+    precondition(history.count == count)
+    let restoredChange = board.changeCount
+    board.clearContents()
+    precondition(board.setString("new owner", forType: .string))
+    history.poll()
+    precondition(board.changeCount != restoredChange && history.search("new owner").count == 1)
+}
+
+private func testPasteCommands() {
+    if #available(macOS 27.3, *) { precondition(air_ax_target_key() != nil) }
+    precondition(PasteMenu.matches(identifier: "paste:", role: kAXMenuItemRole))
+    for id in ["pasteAsPlainText:", "delete:", "customAction", "", nil] {
+        precondition(!PasteMenu.matches(identifier: id, role: kAXMenuItemRole))
+    }
+    for role in [kAXButtonRole, kAXMenuRole, kAXMenuBarItemRole, nil] {
+        precondition(!PasteMenu.matches(identifier: "paste:", role: role))
+    }
 }
 
 @MainActor private func testClipboardPolicies(on board: NSPasteboard, folder: URL) throws {

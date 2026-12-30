@@ -247,8 +247,8 @@ extension Launcher {
                 hide()
                 let result = try preferences.history?.restore(entry.id, pasteTo: target)
                 if result == .copied { notify?("Copied. Press ⌘V to paste.") }
-                if result == .needsAccessibility {
-                    notify?("Copied. Press ⌘V to paste. Allow Accessibility for direct paste.")
+                if result == .needsPermission {
+                    notify?("Copied. Press ⌘V to paste. Set up direct paste in Air Settings → Clipboard.")
                 }
             }
         case .enableHistory where operation == .run:

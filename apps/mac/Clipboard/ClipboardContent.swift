@@ -232,7 +232,7 @@ struct ClipboardContent: Sendable {
     }
 
     @MainActor
-    func write(to board: NSPasteboard, source: String) throws {
+    func write(to board: NSPasteboard, source: String) throws -> Int {
         let items: [NSPasteboardItem]
         switch Self.kind(for: type) {
         case .files:
@@ -251,7 +251,8 @@ struct ClipboardContent: Sendable {
             items = [item]
         }
         items.first?.setString(source, forType: Self.sourceType)
-        board.prepareForNewContents(with: .currentHostOnly)
-        guard board.writeObjects(items) else { throw ClipboardError.write }
+        let change = board.prepareForNewContents(with: .currentHostOnly)
+        guard board.writeObjects(items), board.changeCount == change else { throw ClipboardError.write }
+        return change
     }
 }

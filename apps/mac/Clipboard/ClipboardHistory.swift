@@ -10,7 +10,7 @@ extension ClipboardEntry.Kind {
 
 @MainActor @Observable
 final class ClipboardHistory {
-    enum RestoreResult { case copied, pasting, needsAccessibility }
+    enum RestoreResult { case copied, pasting, needsPermission }
 
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onThumbnails: (() -> Void)?
@@ -31,6 +31,7 @@ final class ClipboardHistory {
     @ObservationIgnored private var retention: Timer?
     @ObservationIgnored private var appSwitch: NotificationCenter.ObservationToken?
     @ObservationIgnored private var lastChange = 0
+    @ObservationIgnored private var pasteTask: Task<Void, Never>?
     @ObservationIgnored private var awaitingContents = false
     @ObservationIgnored private var nextTrim = Date.distantPast
     private(set) var isRunning = false
@@ -143,6 +144,7 @@ final class ClipboardHistory {
     }
 
     isolated deinit {
+        pasteTask?.cancel()
         timer?.invalidate()
         retention?.invalidate()
     }
@@ -180,6 +182,7 @@ final class ClipboardHistory {
     }
 
     func stop() {
+        cancelPaste()
         guard isRunning else { return }
         timer?.invalidate()
         timer = nil
@@ -404,41 +407,62 @@ final class ClipboardHistory {
         try refresh()
     }
 
-    /// Dismiss the panel first. Only send a keystroke to the intended active process,
+    func cancelPaste() {
+        pasteTask?.cancel()
+        pasteTask = nil
+    }
+
+    /// Dismiss the panel first. Send the paste command only to the intended active process,
     /// and only if the item still owns the pasteboard at delivery time.
     @discardableResult
     func restore(_ id: Int64, pasteTo target: NSRunningApplication? = nil) throws -> RestoreResult {
+        cancelPaste()
         let (content, bundle) = try store.read(id)
-        try content.write(to: board, source: bundle)
-        skipCurrent()
+        let change = try content.write(to: board, source: bundle)
+        lastChange = change
+        awaitingContents = false
         guard board.name == .general, let target, !target.isTerminated,
             target != .current
         else { return .copied }
-        guard CGPreflightPostEventAccess() else { return .needsAccessibility }
+        guard PasteAccess.forTarget(target) != .unavailable else { return .needsPermission }
         if !target.isActive {
             guard NSRunningApplication.current.isActive, target.activate(options: [])
             else { return .copied }
         }
-        let change = lastChange
-        Task { @MainActor [weak self] in
+        pasteTask = Task { @MainActor [weak self] in
             var sent = false
             defer {
-                if !sent, let self, self.board.changeCount == change { self.onPasteFallback?() }
+                if !Task.isCancelled, let self {
+                    self.pasteTask = nil
+                    if !sent, self.board.changeCount == change { self.onPasteFallback?() }
+                }
             }
             for _ in 0..<12 {
                 try? await Task.sleep(for: .milliseconds(25))
-                guard let self, self.board.changeCount == change, !target.isTerminated
+                guard !Task.isCancelled, let self, self.board.changeCount == change, !target.isTerminated
                 else { return }
                 let active = NSWorkspace.shared.frontmostApplication
                 if active == .current || active == nil { continue }
-                guard active == target, target.isActive,
+                guard active == target, target.isActive else { return }
+                let access = PasteAccess.forTarget(target)
+                if access == .selectedApps {
+                    sent = await PasteMenu.press(in: target.processIdentifier) {
+                        self.board.changeCount == change && !target.isTerminated && target.isActive
+                            && NSWorkspace.shared.frontmostApplication == target
+                            && PasteAccess.forTarget(target) == .selectedApps
+                    }
+                    return
+                }
+                guard access == .keyboard,
                     let source = CGEventSource(stateID: .privateState),
                     let down = CGEvent(
                         keyboardEventSource: source,
                         virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
                     let up = CGEvent(
                         keyboardEventSource: source,
-                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false)
+                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false),
+                    self.board.changeCount == change, target.isActive,
+                    NSWorkspace.shared.frontmostApplication == target
                 else { return }
                 down.flags = .maskCommand
                 up.flags = .maskCommand

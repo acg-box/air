@@ -114,6 +114,7 @@ import AppKit
     }
 
     func present(_ id: String = "search", toggle: Bool = false) {
+        preferences.history?.cancelPaste()
         if toggle && shown && source == id {
             hide()
             return

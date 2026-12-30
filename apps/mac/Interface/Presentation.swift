@@ -139,7 +139,9 @@ extension Launcher {
                 hints.append(Hint("Copy", "↩", .run))
             case .clip(let entry):
                 hints = [Hint(entry.isPinned ? "Unpin" : "Pin", "⌘P", .pin), Hint("Delete", "⌘⌫", .delete)]
-                if preferences.directPasteEnabled && previousApp != nil && CGPreflightPostEventAccess() {
+                if preferences.directPasteEnabled, let previousApp,
+                    PasteAccess.forTarget(previousApp) != .unavailable
+                {
                     hints += [Hint("Copy", "⌘C", .copy), Hint("Paste", "↩", .run)]
                 } else {
                     hints.append(Hint("Copy", "↩", .run))

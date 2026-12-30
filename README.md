@@ -29,9 +29,12 @@ login**. A local build has no Apple notarization.
    Keyboard → Keyboard Shortcuts → Spotlight**. Also release the shortcut
    in other launchers.
 2. Review **Save clipboard history**, **Paste directly**, and **Open at
-   login**. All three start on for new users. Click **Allow Direct Paste**
-   to give Air permission in **System Settings → Privacy & Security →
-   Accessibility**.
+   login**. All three start on for new users. To enable direct paste on
+   macOS 27.3 or later, click **Choose Apps**. In **System & App Protection
+   Override**, click **+** and add Air from Applications. Select
+   [**Choose Apps**](https://support.apple.com/en-us/149699) and allow
+   only the apps you paste into. On earlier versions, click **Allow Direct
+   Paste** and follow the system prompt.
 3. Choose **Continue** or **Skip Shortcut**. You can click the paper
    plane in the menu bar to open Air. Right-click it for Settings.
 
@@ -88,10 +91,13 @@ system defaults. A call app can choose a device of its own.
 - File links point to original local files. Moving or deleting a file can
   break the link. Air skips selections with hidden paths, common temporary
   paths, or known credential filenames. It does not read the files.
-- Return pastes into the previous app when **Paste directly** is on and
-  Air has Accessibility access. Otherwise Air copies the item. Press ⌘V
-  to paste it. If macOS blocks recording, check **Privacy & Security →
-  Paste from Other Apps**.
+- Return pastes into the previous app when **Paste directly** is on
+  and the app allows it. With access to selected apps, Air uses the
+  standard **Paste** menu command. If the app lacks that command or you
+  skipped permission, Return copies the item. Press ⌘V to paste it.
+  Change access in **Air Settings → Clipboard**.
+- If macOS blocks recording, check **System Settings → Privacy & Security
+  → Paste from Other Apps**.
 - Search for a phrase to see the matching passage in the preview.
   The highlight leaves the text unselected. Select part of a preview
   and press ⌘C to copy only that part.

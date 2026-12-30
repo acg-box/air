@@ -44,7 +44,9 @@ import SwiftUI
         launcher.openSettings = { [weak self] in self?.showSettings($0) }
         launcher.notify = { [weak self] in self?.notify($0) }
         preferences.audio.onSelectionFailure = { [weak self] in self?.notify($0) }
-        preferences.history?.onPasteFallback = { [weak self] in self?.notify("Copied. Press ⌘V to paste.") }
+        preferences.history?.onPasteFallback = { [weak self] in
+            self?.notify("Copied. If nothing pasted, press ⌘V.")
+        }
         preferences.onUpdate = { [weak self] in self?.launcher.index() }
         preferences.keys.onPress = { [weak self] in self?.shortcut($0) }
         preferences.registerShortcuts()

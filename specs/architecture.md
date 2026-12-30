@@ -90,9 +90,16 @@ histories. Restart the retention period on unpin. Expire unpinned
 items at startup and hourly, even with capture off. Respect the item count
 and storage limits when a type has no time limit.
 
-Ask for event posting permission only on a user action. Send a paste
-command only when direct paste is on, permission is available, and the
-target app has focus. Keep the copied item available for manual paste.
+On macOS 27.3 and later, guide the user to choose individual apps for
+direct paste. Check permission for the target bundle before using its
+standard Paste menu item. A custom command can also use ⌘V, so check
+the selector and the process that owns the item. Use keyboard events
+only with permission to post them. Ask for access only on a user action.
+
+Check focus and the change count from the original write before delivery.
+Cancel pending paste when the launcher opens again. If access or a
+standard command is unavailable, keep the copy for manual paste.
+
 Keep recent deletions in memory for eight seconds each. Bound the undo
 history by count and size. Discard it when the query changes or the
 panel closes.

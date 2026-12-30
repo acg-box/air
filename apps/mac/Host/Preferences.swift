@@ -72,7 +72,10 @@ final class Preferences {
         }
     }
     var directPasteEnabled: Bool {
-        didSet { defaults.set(directPasteEnabled, forKey: "clipboard.directPaste") }
+        didSet {
+            if !directPasteEnabled { history?.cancelPaste() }
+            defaults.set(directPasteEnabled, forKey: "clipboard.directPaste")
+        }
     }
 
     var appearance: String {
