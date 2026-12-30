@@ -5,23 +5,31 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:33:11.225Z
+    at: 2026-12-30T05:55:00.270Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
+  - id: openwiki-source-51a0c08d333cec5e33423622
+    resource: repo://apps/mac/Host/Commands.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-188c15faa7927a0c032a14ff
+    resource: repo://apps/mac/Interface/LauncherGlass.swift
+  - id: openwiki-source-e038c3999dcff0604f442879
+    resource: repo://apps/mac/Settings/AppearanceSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
+  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
+    resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
+generated: { by: "codex", at: "2026-12-30T05:55:00.270Z" }
 ---
 
 # Start using Air
@@ -39,11 +47,14 @@ click **Allow Direct Paste**. Until you grant access, Return copies an
 item from [clipboard history](features/clipboard-history.md). Press ⌘V
 to paste it. You can change these options later in Settings.
 
-Open Air with your chosen shortcut or the paper plane in the menu bar.
+Open Air with your chosen shortcut or the Air icon in the menu bar.
 Type an app name and press Return to open it. You can
 also type `15% of 80` to see a result, `60 mph to km/h` to convert a
 speed, or `df apple` to look up a word. For a calculation, press Tab to
 continue or Return to copy the displayed value.
+
+Use ⌘A, ⌘X, ⌘C, or ⌘V to edit text. Press ⌃A or ⌃E to jump to the
+start or end of the field. Press ⌘Z to undo a change.
 
 ## Go directly to a task
 
@@ -55,10 +66,18 @@ continue or Return to copy the displayed value.
 | Look up a word | `df apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
 
-Press ⌘, or right-click the paper plane to open Settings. Under
+Press ⌘, or right-click the Air icon to open Settings. Under
 **Shortcuts**, assign keys for any action you want to start directly.
 If a key is unavailable, release it in the other app or choose a
 different key. Use **General** to change the login setting.
+
+## Change the appearance
+
+Type `glass` and press Return. In **Appearance**, use **Auto** for
+the Mac accent and adaptive background, or select one of 12 themes.
+Choose **Regular** or **Clear** and adjust **Window tint**. Use
+**Reset Glass** to restore Auto, Regular, and 35% tint. This keeps the
+current light, dark, or system mode.
 
 ## Work on Air
 

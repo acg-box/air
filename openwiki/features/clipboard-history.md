@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:33:11.225Z
+    at: 2026-12-30T05:55:00.270Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -39,9 +39,11 @@ sources:
     resource: repo://apps/mac/Tests/ClipboardTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
+    resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
+generated: { by: "codex", at: "2026-12-30T05:48:56.459Z" }
 ---
 
 # Manage local clipboard history
@@ -106,11 +108,16 @@ Air also limits content and search data to 256 MiB. It removes old
 unpinned items first. If pins alone exceed a reduced item limit, Air
 keeps the selected item pinned. Increase **Maximum items** to free space.
 
-Use ⌘⌫ to delete one entry. The row disappears immediately, even during
-a long search. The footer counts the entries you can still recover.
-Press ⌘Z to restore recent deletions in reverse order. Air keeps up to 20 deleted
-items or 32 MiB in memory. Each item expires after eight seconds. Editing
-the query, closing the panel, or clearing history ends this recovery.
+If text is selected in the search field, ⌘⌫ deletes that text. With
+no text selected, ⌘⌫ deletes one history entry. The row disappears
+immediately, even during a long search. After the last match disappears,
+another press leaves the query intact.
+
+The footer counts entries you can still recover. Press ⌘Z to restore
+recent deletions in reverse order before you undo a query edit. Air keeps
+up to 20 deleted items or 32 MiB in memory. Each item expires after eight
+seconds. Editing the query, closing the panel, or clearing history ends
+this recovery.
 
 ## Paste into the original app
 

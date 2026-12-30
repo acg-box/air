@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:89de308771264dd305743421ee7dc20ad588941faedf5ef557686eeb46df7e67",
+  "pageVersion": "sha256:ecc9472b4cc4f43f4a90fc8abcb62b4dce980184302333c2a82656ee58b9b8eb",
   "claims": [
     {
       "id": "claim_f9bdb41e468243ad8849cc3aa0dcfe81",
@@ -18,7 +18,7 @@
     },
     {
       "id": "claim_aba77f4ff8ad43a2a7a10c5168d50ac9",
-      "statement": "The bundle includes compiled Icon Composer resources and the license and notices.",
+      "statement": "The bundle includes the compiled Icon Composer assets, menu bar template, app license, and third-party notices.",
       "evidence": [
         {
           "resource": "repo://AGENTS.md#L6-L13",
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://script/build_and_run.sh#L55-L60",
-          "version": "repo-lines-v1:sha256:b57dec8f5eef29849e71091c8b739568ac76c75e7871e349704e621bee95b5a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM4MjZhODdkZjZmNzY4ZDE2MDA2NzUxZjZmYTkzMWNhOGViNzA3NWRlMTVmYWYwMTk5NTdlMTM0OWVhZjIzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJhZDA1MGFiY2RlMjYxYWJhMmI1YmVhZGQ1OTY4ZTc3YzljYTY3ZGJkN2YxNTYxODI3NjBlNWYyN2ZkZmIwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE4OGYxZjU5ZDUxNDAzZDFiMTNjM2M0NjQwN2U5MGZmZmQ4Y2M1OTRmZmNlM2YwNjYxMmQ1ZTFjNzY5MTZlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RiZmYxMWMyYTZlNzBmZWNhNjQ1NzBlNTZkNGJlM2NjZDc1NTA4NDM2NGJkMWZkNjA2NzJkYjY0NjQxOTYzNSJ9"
+          "version": "repo-lines-v1:sha256:69ff27e2d2d8be71e2157436d2f2499c101d263c079cc6a4700005aca5f996e7:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGM4MjZhODdkZjZmNzY4ZDE2MDA2NzUxZjZmYTkzMWNhOGViNzA3NWRlMTVmYWYwMTk5NTdlMTM0OWVhZjIzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJhZDA1MGFiY2RlMjYxYWJhMmI1YmVhZGQ1OTY4ZTc3YzljYTY3ZGJkN2YxNTYxODI3NjBlNWYyN2ZkZmIwMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTE4OGYxZjU5ZDUxNDAzZDFiMTNjM2M0NjQwN2U5MGZmZmQ4Y2M1OTRmZmNlM2YwNjYxMmQ1ZTFjNzY5MTZlZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RiZmYxMWMyYTZlNzBmZWNhNjQ1NzBlNTZkNGJlM2NjZDc1NTA4NDM2NGJkMWZkNjA2NzJkYjY0NjQxOTYzNSJ9"
         }
       ]
     },
@@ -35,7 +35,7 @@
       "statement": "The release build strips local symbols, defaults to ad hoc signing and verifies the local signature without notarization.",
       "evidence": [
         {
-          "resource": "repo://README.md#L13-L22",
+          "resource": "repo://README.md#L18-L27",
           "version": "repo-lines-v1:sha256:55fee80e9c208e718d7c635f67fe35943a7c4fea3746c7c6ea8e08c7130e1003:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNDNmYjg5ZGQ3MTM5MTcwNmJiNjU1MzM3MTM5YWU2NmFjMTBmYWNjNDI2MmJjZDI0OGMyMjljZjBlMjVkMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3MTE5ZWMyODc3M2U4YmNlMWNmZDY1NzQ1M2I1MjIzMmRhNDVmOTg4ZGY3NjE4ZWM0ZDFhY2QwYTljOWVkNTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4YWI4ZmMwODc4ZjA3YWVkZWM1YjhmOTk5ZTViMDgxZTFlMWY1ODliY2UxMGE2NjM1NDczNTJmM2M1OTVhNGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhmNjc4ZTViN2M4MjI5ZGY0NmRlMzhmYzI3ZDUxYzliMjJmODE4YTUzODllMjI3ODMzMTExMjMyNDdkMmUyM2EifQ"
         },
         {
@@ -61,8 +61,8 @@
           "version": "repo-lines-v1:sha256:36142fd833b32e3125e11b11fa257cee1660060ab34d49b4cae613ada64de88b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NzUxNDBlMjZlOWM1YTE3MTFkNjQ0NWExOGI3ZjRhZTIwMjJmOTkzZWY2Mjg0MDc1NTQzMDFiOTZlMGRjMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjoyLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExOGJmY2MwNWRhNWVkOWI1NWRjNTcyNWE0ZmNkYWVjNWMyNTc1ZmRmNGNlMjJhMTk5MDliMWIzZjRkZTgxZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NjM4MGMwYzViYzgwZTY4ZjJiMWFjZDEyNGE3ODlkMjk3MjhjZjhlYmZlNThjODdhODk3ZGIyYzM3MzUxODIifQ"
         },
         {
-          "resource": "repo://apps/mac/Tests/NativeTests.swift#L4-L25",
-          "version": "repo-lines-v1:sha256:61056e65bc7c44c40c52c33dbfd976b773692b1f34cc6a909cadcc977eb4c5f8:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmJkYmI1MDE2YWM3ZGVlYTU2ZTg5MGFlOTNhZDc3MzY1Y2I0ZDhhMGQ4NjhiMmU2YzliZTNjYzExYzQ2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NTQ2NGUyNWVlMzI4MTVjYTViNTU0NGYwY2Y3NzU2Y2Q1NGZhYzc5MmQzMzdmMWRmN2QxN2E5NmQ2N2M0ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYzUyYWU2YzU4ODgyNTkyMmNlMGI5ZTQ3NzU5Y2QxMDg5NTI1MzJiYmZmNGU1NDM0OWU1NjQyNDYyMmQxYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYzE4NmRhNzBiYmNjMDZkYTNjODk3OGM4MDM1MTliZGE2ZWNmZDk1ZjBiYTkxMDgwMzMyOTNhM2VhYmJjODUifQ"
+          "resource": "repo://apps/mac/Tests/NativeTests.swift#L4-L27",
+          "version": "repo-lines-v1:sha256:bbaccccae0b45b9ab0f20396d055da22a75c267d40d4bdba5de7323319ce9377:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjZmJkYmI1MDE2YWM3ZGVlYTU2ZTg5MGFlOTNhZDc3MzY1Y2I0ZDhhMGQ4NjhiMmU2YzliZTNjYzExYzQ2NGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NTQ2NGUyNWVlMzI4MTVjYTViNTU0NGYwY2Y3NzU2Y2Q1NGZhYzc5MmQzMzdmMWRmN2QxN2E5NmQ2N2M0ZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhYzUyYWU2YzU4ODgyNTkyMmNlMGI5ZTQ3NzU5Y2QxMDg5NTI1MzJiYmZmNGU1NDM0OWU1NjQyNDYyMmQxYzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFjYzE4NmRhNzBiYmNjMDZkYTNjODk3OGM4MDM1MTliZGE2ZWNmZDk1ZjBiYTkxMDgwMzMyOTNhM2VhYmJjODUifQ"
         }
       ]
     },
@@ -79,7 +79,7 @@
           "version": "repo-lines-v1:sha256:b846e2366005f21bb55007052c23aad3192d31fefc2191a406ed250f941fccd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNzBkOTYzZmQyYmQyYzNmMzExYTU0YTZmMDVkZTFlYmVlNmQwNmYxY2Y2MTY2NzA4Mzc1YzRjZGI1NjdmZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0YTIwZGEyNThkODIwYzExZGRkYzBkNzA5MzA1MDNmMGIxNWNiZTMyOGViNWZhMmM1MTU5YzU1NjQzY2RiZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYmExMGFhNDkzODRkYjZlNmUwMmU3NzIyM2Y1M2UwZTAyMzZjYzNiZjc3MmY2MGNmMTcyZDY1YzIwYWRkNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzZjg2NWNhYmYwYzZhYjkyMjFiNTJmYWU1ODEwNmZmYmRkMmI4NTRjMDgxNDg2NDJmMWNiZGY0NzEzMWNkZWEifQ"
         },
         {
-          "resource": "repo://README.md#L129-L132",
+          "resource": "repo://README.md#L162-L165",
           "version": "repo-lines-v1:sha256:274b2c54ccb128e2ba830dc09df60ace6c9c77f3148cacb6a5394635bcb3e61c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1NjVmN2ZlZGQ3NWQ2MTg1NWJiNTU5NDU1M2IzZWY2YTY4MmU3ZWQ0ZTczYjBiZjQ1Njg4MzhmMzk0MWMwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQzZTlmZTRhZjUwOWQ4ZGEyOWVmMWU2MDkyOWEwOWZiMzJlYTZlOThkZjYzOGE4MmIwMTUxMmQzZGFlNWI2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGYwYmJkYTcyODVjN2RmMmM2MWU5YTc3YjcwMjZhZmQ0MTlhNTU1MjMxNWE5ODU1M2RmZmY1NWJiYWMzMmUxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjNhY2MzZTg3NWUxNGFmZTFlNDg2YTFjNWM4NGNkN2ExNmIxOTY5NDA0ZWE2YmRhNmMzN2RmYWE4ODdkYTk1YyJ9"
         }
       ]
@@ -121,14 +121,32 @@
       "statement": "The private clipboard suite checks per-kind expiry, re-enabling capture after every type was disabled, legacy defaults, and unpin behavior under a reduced limit.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L122-L244",
+          "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L146-L268",
           "version": "repo-lines-v1:sha256:9eb34715dae12c451ace91e131fced3b5f7dbb266e331c39a3707e52ccca1f45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJiMmJhZGZiYmIxZDlmNzNjOGQ0NmIxODg3MGQ0NzdmNjJhNDM3MGM5MGJlN2VkNGUyYjhjNjFjN2UwODEyZGU3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiODVhNGQ3ZTQwYzM3MDM3NzQxZmU0ZGQ1YWQ3MTQwMmRlNjYxM2RlNDJlZDQ1OWJkZjdmNDAwNGZhNjJjY2ZmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MzM5ZjFkMzlkZjc3MTc2YTYxNzAwNjY2MmZjMzJiMTk0MmJmNWRlZjM5ZjYxM2ZiZjE1ZDM0OWZhMmZlYzQ1In0"
+        }
+      ]
+    },
+    {
+      "id": "claim_a3583e07f1674cb6b51e6f3fa8811db6",
+      "statement": "The native suite checks accessibility options for theme colors, caret motion and marked text, and deletion undo in the search field.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Tests/AppearanceTests.swift#L16-L45",
+          "version": "repo-lines-v1:sha256:9849cd3c6a4ea4765822219aee2580025fa2c9928ec912c8e8d3ea9243eb72a9:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NDNkM2U2YTAwNzUwMmI1ODg5YjQxYjJjMDRiMGNjYTA2M2ZjNWVkZWU0YTdkMDNjMjY5ZDUxNDE1YTc5MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyMzkwM2I0ZWUwNzQ0NjkzOTFhZjM2NjVjOTA0NDMyN2JhOTgxNTZjZTQ2MWU3YWFhMDE1YWFiOGVjYjhiNTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiOTE4ZTM2ZTU1MmNlODdlMmI4Y2VkODAxYThiMTYyYWNhZjk2NTFlMDNiMjZjY2IyNDY2ZTdlODkwNDBhOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Tests/SearchCursorTests.swift#L28-L64",
+          "version": "repo-lines-v1:sha256:247a3ec5b1b7eb8e769107fd2e7dc5f7c40e6100ac210b0811adaea5b7ff88e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkNDM3NWE4NWM4YTllNjc5MjcyNDFiYmFjNTFiZTY1MGIyZTUzMzFmZTQ0YTJmMGE0M2M3ZjU5YWM3ZjU0MzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4MmM1YzZkOTMzNzg1NDIzNmI2MzJlYTAwMWYxYmE5YWNkNDhjMWI4YjYxMDgzM2RhMWU0YWFjOTdkMDJhN2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZWI5ZmExNWQ3ODFiZTUyMzhmZjQwZWM4ZThmODk3NjBlOWQ2OTc1ZTBkMWIyMTZmNWZmNTM3MTQ5MWViY2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Tests/SearchEditingTests.swift#L87-L107",
+          "version": "repo-lines-v1:sha256:911479078d3e2f6a1cdbf2b39ff82b65850a023394941dc87709fda291e45bc7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNDEwMTk4N2YyMTI2ODEyYTlkMmQzZWNhZTU2NTY3N2FiZTRkM2MzMDgzY2FmZGM0MGNjZDYwODM0ZjdlMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhNzEyMjFkNzYzY2NmZWVmNzgzMDlmZmE0MDI5NzFkZjM4ZTcyMDNjZWNjOTllN2QwYzEwY2IxNjgzODg0MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNjllMDc4NmQyOGIyZTk3ZGIwNWZkZGM2ODhkYmEzZTlkMzVmYzA4ZDFiZGExNDIyZWQzMmU5NWIyYTcyYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-30T04:19:10.581Z"
+    "at": "2026-12-30T05:55:00.270Z"
   }
 }

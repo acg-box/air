@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:33:11.225Z
+    at: 2026-12-30T05:55:00.270Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -23,8 +23,14 @@ sources:
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-a2255a07467eb18de9569116
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
+  - id: openwiki-source-99041f0b0d12d0599efc48e1
+    resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-062694f6e70bc999720cd220
     resource: repo://apps/mac/Interface/ResultList.swift
+  - id: openwiki-source-da93d2946b0aeffd632cbe29
+    resource: repo://apps/mac/Interface/SearchCursor.swift
+  - id: openwiki-source-2a3e57cbbb0a20258d35d77e
+    resource: repo://apps/mac/Resources/Air.icon/icon.json
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-55ada0936eea57145ae356be
@@ -41,7 +47,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
+generated: { by: "codex", at: "2026-12-30T05:55:00.270Z" }
 ---
 
 # From a shortcut to a result
@@ -92,6 +98,13 @@ part is too large, Air uses checked decimal arithmetic. When possible,
 Tab keeps the expression in parentheses so the next operation uses the
 same arithmetic.
 
+## Edit a search
+
+AppKit handles text input and selection. The launcher routes editing
+shortcuts to the field even when another app owns the main menu. Only
+the caret moves between frames. Text changes immediately. Composition,
+VoiceOver, and Reduce Motion use the standard caret.
+
 ## Update the panel
 
 AppKit owns the window, input method, and system actions. Native Shell
@@ -100,9 +113,19 @@ resending row text. Each replacement list gets a generation number.
 A click from an earlier generation cannot activate the new occupant of
 the same index.
 
+The panel fits seven 36-point rows. A single contour clips the glass and
+the tint. Auto uses the system accent. The host passes the active theme
+colors to the list. Increase Contrast uses system colors instead. App
+icons use the Mac appearance in every theme.
+
+Both icons use the symbol for air. A curved band passes through a hollow
+triangle. Icon Composer supplies the three layers in the Dock. macOS
+colors the 18-point menu bar template.
+
 Settings use a resizable panel with a persistent sidebar. Each page
 scrolls independently of the window size. The launcher can open the
-Audio or Clipboard page directly from the current search.
+Audio or Clipboard page directly from the current search. The `glass`
+command opens Appearance.
 
 ## Check the effect
 
