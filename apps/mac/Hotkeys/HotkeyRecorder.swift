@@ -77,7 +77,7 @@ enum HotkeyInput: Equatable {
     }
 }
 
-private struct CaptureButton: NSViewRepresentable {
+struct CaptureButton: NSViewRepresentable {
     let label: String
     let shortcut: Hotkey?
     let manager: HotkeyManager

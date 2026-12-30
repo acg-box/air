@@ -1,5 +1,4 @@
 import AppKit
-import ApplicationServices
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -25,9 +24,10 @@ struct ClipboardSettings: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    DirectPaste(enabled: $preferences.directPasteEnabled)
                 } footer: {
                     Text(
-                        "Air saves copied text, images and file references on this Mac. Turning this off keeps your saved items."
+                        "History stays on this Mac. Turning off recording keeps saved items until they expire."
                     )
                 }
 
@@ -35,7 +35,6 @@ struct ClipboardSettings: View {
                     preferences.settingsMessage = $0
                 }
                 ExcludedApps(history: history) { preferences.settingsMessage = $0 }
-                PastePermission { openPrivacy(accessibility: true) }
             } else {
                 ContentUnavailableView(
                     "Clipboard History Unavailable", systemImage: "clipboard",
@@ -53,11 +52,28 @@ struct ClipboardSettings: View {
         if preferences.clipboardEnabled { preferences.history?.refreshAccess() }
     }
 
-    private func openPrivacy(accessibility: Bool = false) {
+    private func openPrivacy() {
         let pane = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
-        let address = accessibility ? pane + "?Privacy_Accessibility" : pane
-        if let url = URL(string: address), NSWorkspace.shared.open(url) { return }
+        if let url = URL(string: pane), NSWorkspace.shared.open(url) { return }
         preferences.settingsMessage = "Open System Settings and choose Privacy & Security."
+    }
+}
+
+extension ClipboardEntry.Kind {
+    fileprivate var name: String {
+        switch self {
+        case .text: "Text"
+        case .image: "Images"
+        case .files: "File links"
+        }
+    }
+
+    fileprivate var symbol: String {
+        switch self {
+        case .text: "text.alignleft"
+        case .image: "photo"
+        case .files: "doc.on.doc"
+        }
     }
 }
 
@@ -70,11 +86,23 @@ private struct HistoryLimits: View {
     @State private var reduction: Reduction?
 
     private enum Reduction {
-        case age(Int)
+        case age(ClipboardEntry.Kind, Int)
         case count(Int)
     }
 
     var body: some View {
+        Section {
+            ForEach(ClipboardEntry.Kind.allCases, id: \.self) { kind in
+                contentRow(kind)
+            }
+        } header: {
+            Text("Content and retention")
+        } footer: {
+            Text(
+                "Air saves local file links only. It skips hidden paths, temporary folders and common credential filenames."
+            )
+        }
+
         Section {
             LabeledContent {
                 if enabled {
@@ -97,27 +125,6 @@ private struct HistoryLimits: View {
                 Text(history.count, format: .number).monospacedDigit()
             }
             Picker(
-                "Keep unpinned items for",
-                selection: Binding(
-                    get: { history.retentionDays },
-                    set: { days in
-                        if days != 0 && (history.retentionDays == 0 || days < history.retentionDays)
-                            && history.count > 0
-                        {
-                            reduction = .age(days)
-                        } else {
-                            history.retentionDays = days
-                        }
-                    }
-                )
-            ) {
-                let days = Set([1, 7, 30, 90, 365, history.retentionDays]).filter { $0 > 0 }
-                ForEach(days.sorted(), id: \.self) { days in
-                    Text(days == 1 ? "1 day" : "\(days) days").tag(days)
-                }
-                Text("No time limit").tag(0)
-            }
-            Picker(
                 "Maximum items",
                 selection: Binding(
                     get: { history.maxItems },
@@ -136,7 +143,9 @@ private struct HistoryLimits: View {
                 }
             }
         } footer: {
-            Text("Air removes the oldest unpinned items first. Pinned items count toward the limit.")
+            Text(
+                "Air removes the oldest unpinned items first. Pinned items never expire and count toward the limit."
+            )
         }
         .alert(
             "Reduce clipboard history?",
@@ -147,22 +156,53 @@ private struct HistoryLimits: View {
         ) { change in
             Button("Reduce History", role: .destructive) {
                 switch change {
-                case .age(let days): history.retentionDays = days
+                case .age(let kind, let days): history.setRetentionDays(days, for: kind)
                 case .count(let count): history.maxItems = count
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: { change in
             switch change {
-            case .age(let days):
+            case .age(let kind, let days):
                 Text(
-                    "Air will permanently remove unpinned items older than \(days == 1 ? "1 day" : "\(days) days")."
+                    "Air will permanently remove unpinned \(kind.name.lowercased()) older than \(days == 1 ? "1 day" : "\(days) days")."
                 )
             case .count(let count):
                 Text(
                     "Air will permanently remove the oldest unpinned items to keep up to \(count.formatted()) items."
                 )
             }
+        }
+    }
+
+    private func contentRow(_ kind: ClipboardEntry.Kind) -> some View {
+        let capture = Binding(
+            get: { history.captures(kind) },
+            set: { history.setCapture($0, for: kind) })
+        let current = history.retentionDays(for: kind)
+        let retention = Binding(
+            get: { history.retentionDays(for: kind) },
+            set: { days in
+                if days > 0 && (current == 0 || days < current) && history.count > 0 {
+                    reduction = .age(kind, days)
+                } else {
+                    history.setRetentionDays(days, for: kind)
+                }
+            })
+        return HStack(spacing: 12) {
+            Label(kind.name, systemImage: kind.symbol)
+            Spacer()
+            Picker("Keep \(kind.name.lowercased()) for", selection: retention) {
+                let choices = Set([1, 7, 30, 90, 365, current]).filter { $0 > 0 }
+                ForEach(choices.sorted(), id: \.self) { days in
+                    Text(days == 1 ? "1 day" : "\(days) days").tag(days)
+                }
+                Text("No time limit").tag(0)
+            }
+            .labelsHidden()
+            .fixedSize()
+            Toggle("Save \(kind.name.lowercased())", isOn: capture)
+                .labelsHidden()
         }
     }
 
@@ -233,33 +273,5 @@ private struct ExcludedApp: View {
                 .help("Remove \(name) from exclusions")
         }
         .onAppear { url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) }
-    }
-}
-
-private struct PastePermission: View {
-    let open: () -> Void
-    @State private var trusted = false
-
-    var body: some View {
-        Section {
-            LabeledContent {
-                if trusted {
-                    Label("Allowed", systemImage: "checkmark")
-                } else {
-                    Button("Accessibility…", action: open)
-                }
-            } label: {
-                Text("Direct paste")
-            }
-        } footer: {
-            Text(
-                "Allow Air in Accessibility to paste directly into the last app. Otherwise, use ⌘V after you select an item."
-            )
-        }
-        .onAppear { trusted = AXIsProcessTrusted() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
-            _ in
-            trusted = AXIsProcessTrusted()
-        }
     }
 }

@@ -10,6 +10,25 @@ destructive action on the keystroke that opens its confirmation.
 Use the built-in commands first. A plug-in runtime would add distribution
 and permission boundaries without improving these tasks.
 
+## Choose the first shortcut
+
+Suggest ⌘Space for Open Air. Leave every other global shortcut empty.
+Ask the user before registration because Spotlight or another launcher
+can already use the key. Offer a different key or access from the menu
+bar. Do not change system shortcuts or another app’s settings.
+
+Keep the first choice in the existing shortcut map. An empty map means
+that the user chose the menu bar. A missing map means setup is pending.
+Keep existing assignments, including cleared shortcuts. A failed attempt
+must leave the old binding or the pending setup intact. Login must not
+interrupt the user with setup. Show it on the next manual open.
+
+Offer clipboard history, direct paste, and launch at login by default.
+Wait for the first choice before starting capture or changing the login
+item. Use the main app service to register for login. Show the service
+status, including any pending macOS approval. Read the status again when
+the user returns from System Settings. Keep a later opt-out across launches.
+
 ## Separate search from system access
 
 Use Rust for query interpretation, ranking, calculations, and the
@@ -39,13 +58,14 @@ Keep a square or cube root with its argument until a matching power
 can cancel it. Use `≈` for a rounded preview and `=` for a result that
 fits the display. Keep the symbol separate from the text that Air copies.
 
-Use a compact settings panel with scrollable forms. A resizable document
-window can take over a large tile in a window manager.
+Use a compact settings panel with a persistent sidebar and scrollable
+forms. Give each settings page a direct target. Keep the window size
+independent of the length of a list or the number of devices.
 
 ## Keep the microphone connected
 
-Treat the input and output as independent ordered lists of stable device
-IDs. Restore the first available preference after a change. Leave the
+Start with no pinned device. Treat the input and output as independent
+ordered lists of stable device IDs. Restore the first available preference after a change. Leave the
 system choice alone when all preferences are offline. Show the current
 device first among unpinned devices. Indicate when a pin action will
 switch the default device. Append new pins as fallbacks. Promote a manual
@@ -56,9 +76,23 @@ individual device instead of the default.
 
 ## Keep clipboard data local
 
-Start capture only after the user turns it on. Limit retention and size.
-Exclude concealed and temporary data and let users exclude applications.
-A copied item remains usable when Accessibility permission is unavailable.
+Skip the current pasteboard on start, resume, and changes to capture
+filters. Exclude concealed and temporary data and let users exclude apps.
+Store file URLs only. Reject a selection if a URL is remote, hidden,
+temporary, or matches a known credential path. Use the URL and pasteboard
+metadata to avoid opening files or contacting a file provider.
+
+Keep text for 30 days and images and file links for 7 days by default.
+Shorter retention limits the lifetime of large images and stale file
+references. Give each type a separate capture switch and expiry period.
+Keep prior settings, including the old implicit 30-day period, for existing
+histories. Restart the retention period on unpin. Expire unpinned
+items at startup and hourly, even with capture off. Respect the item count
+and storage limits when a type has no time limit.
+
+Ask for event posting permission only on a user action. Send a paste
+command only when direct paste is on, permission is available, and the
+target app has focus. Keep the copied item available for manual paste.
 Keep recent deletions in memory for eight seconds each. Bound the undo
 history by count and size. Discard it when the query changes or the
 panel closes.

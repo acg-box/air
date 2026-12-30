@@ -55,6 +55,7 @@ final class ClipboardStore {
                 searchable TEXT NOT NULL, payload BLOB NOT NULL
             );
             CREATE INDEX IF NOT EXISTS recent ON clips(pinned DESC, copied DESC, id DESC, bytes);
+            CREATE INDEX IF NOT EXISTS expiry ON clips(format, copied) WHERE pinned=0;
             """
         guard sqlite3_exec(db, setup, nil, nil, nil) == SQLITE_OK else {
             throw ClipboardError.storage
@@ -131,7 +132,7 @@ final class ClipboardStore {
     }
 
     struct Limits {
-        let cutoff: Date?
+        var cutoffs: [ClipboardEntry.Kind: Date] = [:]
         let maxItems: Int
         var maxBytes = 256 << 20
     }
@@ -176,16 +177,19 @@ final class ClipboardStore {
     }
 
     func trim(to limits: Limits) throws {
-        try reader.write { try applyLimits(limits) }
+        try transaction { try applyLimits(limits) }
     }
 
     private func applyLimits(_ limits: Limits) throws {
         let changes = sqlite3_total_changes64(db)
         defer { if sqlite3_total_changes64(db) != changes { trimRevision &+= 1 } }
-        if let cutoff = limits.cutoff {
-            try run(
-                "DELETE FROM clips WHERE pinned=0 AND copied<=?",
-                [.number(cutoff.timeIntervalSince1970)])
+        for (kind, cutoff) in limits.cutoffs {
+            // Keep the range scan within one format even when other types never expire.
+            for format in ClipboardContent.formats(for: kind) {
+                try run(
+                    "DELETE FROM clips INDEXED BY expiry WHERE pinned=0 AND format=? AND copied<=?",
+                    [.string(format.rawValue), .number(cutoff.timeIntervalSince1970)])
+            }
         }
         let totals = try statistics()
         let extraItems = totals.count - limits.maxItems
@@ -348,11 +352,20 @@ final class ClipboardStore {
         return result
     }
 
-    func togglePin(_ id: Int64, limits: Limits) throws {
+    func togglePin(_ id: Int64, limits: Limits, at date: Date = .now) throws {
         try transaction {
-            try run("UPDATE clips SET pinned=1-pinned WHERE id=?", [.integer(id)])
+            // Start a full retention interval when an item leaves the pinned list.
+            try run(
+                """
+                UPDATE clips SET copied=CASE WHEN pinned=1 THEN ? ELSE copied END,
+                    pinned=1-pinned WHERE id=?
+                """, [.number(date.timeIntervalSince1970), .integer(id)])
             guard sqlite3_changes(db) > 0 else { throw ClipboardError.missing }
             try applyLimits(limits)
+            // A user can lower the count limit below the number of existing pins.
+            var kept = false
+            try run("SELECT 1 FROM clips WHERE id=?", [.integer(id)]) { _ in kept = true }
+            guard kept else { throw ClipboardError.pinLimit }
         }
     }
 

@@ -15,13 +15,20 @@ import SwiftUI
 #endif
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let preferences = Preferences()
+    private let preferences: Preferences
     private lazy var launcher = Launcher(preferences)
     private var settings: NSWindow?
+    private var setup: ShortcutSetupWindow?
     private var status: NSStatusItem?
     private var toast: NSPanel?
     private var expiry: Task<Void, Never>?
     private var loggedIn = false
+    private var openAfterSetup = false
+
+    init(preferences: Preferences = Preferences()) {
+        self.preferences = preferences
+        super.init()
+    }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         let event = NSAppleEventManager.shared().currentAppleEvent
@@ -43,14 +50,20 @@ import SwiftUI
         preferences.registerShortcuts()
         installStatus()
         launcher.catalog.start()
-        if preferences.clipboardEnabled { preferences.history?.start() }
-        if !loggedIn { launcher.present() }
+        if !preferences.needsShortcutSetup && preferences.clipboardEnabled { preferences.history?.start() }
+        if !loggedIn { openAir() }
         Task { @MainActor in self.preferences.audio.start() }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if settings?.isVisible != true { launcher.present() }
+        if settings?.isVisible != true { openAir() }
         return true
+    }
+
+    func applicationDidResignActive(_ notification: Notification) {
+        guard openAfterSetup else { return }
+        openAfterSetup = false
+        launcher.present()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -62,7 +75,36 @@ import SwiftUI
         launcher.panel.results.stop()
     }
 
+    private func openAir(toggle: Bool = false) {
+        guard preferences.needsShortcutSetup else {
+            launcher.present(toggle: toggle)
+            return
+        }
+        if setup == nil {
+            setup = ShortcutSetupWindow(preferences: preferences) { [weak self] in
+                guard let self else { return }
+                self.setup?.orderOut(nil)
+                self.setup = nil
+                if self.preferences.settingsMessage != nil
+                    || self.preferences.loginStatus == .requiresApproval
+                {
+                    self.showSettings(.general)
+                } else if NSApp.isActive {
+                    // Closing the welcome window returns activation to the previous app.
+                    // Wait for that handoff before giving the nonactivating panel focus.
+                    self.openAfterSetup = true
+                    NSApp.deactivate()
+                } else {
+                    self.launcher.present()
+                }
+            }
+        }
+        NSApp.activate()
+        setup?.makeKeyAndOrderFront(nil)
+    }
+
     private func shortcut(_ id: String) {
+        if preferences.needsShortcutSetup { return openAir() }
         if let command = SystemAction(rawValue: id) {
             if command == .emptyTrash {
                 launcher.present()
@@ -94,7 +136,7 @@ import SwiftUI
         {
             launcher.hide()
             let menu = NSMenu()
-            for action in preferences.actions.prefix(9) {
+            for action in preferences.actions.prefix(preferences.needsShortcutSetup ? 1 : 9) {
                 let key = preferences.label(action.id)
                 let name = key.isEmpty ? action.title : action.title + "    " + key
                 let item = menu.addItem(withTitle: name, action: #selector(openItem(_:)), keyEquivalent: "")
@@ -103,7 +145,9 @@ import SwiftUI
                 item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
             }
             menu.addItem(.separator())
-            if preferences.clipboardEnabled, let history = preferences.history {
+            if !preferences.needsShortcutSetup, preferences.clipboardEnabled,
+                let history = preferences.history
+            {
                 let label = history.isPaused ? "Resume Clipboard History" : "Pause Clipboard History"
                 menu.addItem(withTitle: label, action: #selector(pause), keyEquivalent: "").target = self
             }
@@ -113,7 +157,7 @@ import SwiftUI
                 withTitle: "Quit Air", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.minY - 5), in: button)
         } else {
-            launcher.present(toggle: true)
+            openAir(toggle: true)
         }
     }
 
@@ -151,21 +195,31 @@ import SwiftUI
         NSApp.mainMenu = bar
     }
 
-    @objc private func configure() { launcher.settings() }
+    @objc private func configure() {
+        if preferences.needsShortcutSetup { return openAir() }
+        launcher.settings()
+    }
 
     private func showSettings(_ tab: SettingsTab) {
         preferences.settingsTab = tab
         if settings == nil {
+            let size = NSSize(width: 736, height: 548)
             let window = NSPanel(
-                contentRect: NSRect(x: 0, y: 0, width: 590, height: 500),
-                styleMask: [.titled, .closable], backing: .buffered, defer: false)
+                contentRect: NSRect(origin: .zero, size: size),
+                styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered,
+                defer: false)
+            window.titleVisibility = .hidden
+            window.titlebarAppearsTransparent = true
+            window.isMovableByWindowBackground = true
+            window.isRestorable = false
+            window.minSize = NSSize(width: 680, height: 440)
             window.hidesOnDeactivate = false
             window.isReleasedWhenClosed = false
             window.title = "Air Settings"
             let content = NSHostingView(rootView: SettingsView(preferences: preferences))
             content.sizingOptions = []
             window.contentView = content
-            window.setContentSize(NSSize(width: 590, height: 500))
+            window.setContentSize(size)
             window.center()
             settings = window
         }

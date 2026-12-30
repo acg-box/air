@@ -49,6 +49,10 @@ final class HotkeyManager {
         }
     }
 
+    static func isSystemShortcut(_ key: Hotkey) -> Bool {
+        CarbonHotkeyDriver.isReserved(key)
+    }
+
     func set(_ shortcut: Hotkey?, for action: String) throws {
         guard bindings[action]?.shortcut != shortcut else { return }
         if let shortcut {
@@ -65,6 +69,16 @@ final class HotkeyManager {
             driver.unregister(old.id)
         }
         if let shortcut { bindings[action] = (shortcut, nextID) }
+    }
+
+    func replaceAll(with shortcut: Hotkey, for action: String) throws {
+        // Reuse a registration held by another Air action. Otherwise reserve it before clearing anything.
+        let owner = bindings.first(where: { $0.value.shortcut == shortcut })?.key ?? action
+        try set(shortcut, for: owner)
+        let retained = bindings[owner]
+        for (name, binding) in bindings where name != owner { driver.unregister(binding.id) }
+        bindings.removeAll()
+        bindings[action] = retained
     }
 
     func stop() {
@@ -84,7 +98,7 @@ private final class CarbonHotkeyDriver: HotkeyDriver {
     private nonisolated static let signature: OSType = 0x4149_5221  // AIR!
 
     func register(_ shortcut: Hotkey, id: UInt32) throws {
-        guard !isReserved(shortcut) else { throw HotkeyError.reserved }
+        guard !Self.isReserved(shortcut) else { throw HotkeyError.reserved }
         if handler == nil { try installHandler() }
         let identifier = EventHotKeyID(signature: Self.signature, id: id)
         var ref: EventHotKeyRef?
@@ -108,7 +122,7 @@ private final class CarbonHotkeyDriver: HotkeyDriver {
         handler = nil
     }
 
-    private func isReserved(_ key: Hotkey) -> Bool {
+    static func isReserved(_ key: Hotkey) -> Bool {
         var entries: Unmanaged<CFArray>?
         guard CopySymbolicHotKeys(&entries) == noErr,
             let shortcuts = entries?.takeRetainedValue() as? [[String: Any]]

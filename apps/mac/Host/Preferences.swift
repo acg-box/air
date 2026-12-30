@@ -1,9 +1,17 @@
 import AppKit
-import Carbon.HIToolbox
 import Observation
 import ServiceManagement
 
-enum SettingsTab: Hashable {
+@MainActor
+protocol LoginItem {
+    var status: SMAppService.Status { get }
+    func register() throws
+    func unregister() throws
+}
+
+extension SMAppService: LoginItem {}
+
+enum SettingsTab: CaseIterable, Hashable {
     case general, shortcuts, audio, clipboard
 }
 
@@ -13,14 +21,13 @@ struct ShortcutAction: Identifiable {
     let symbol: String
     let initial: Hotkey?
 
-    init(
-        _ id: String, _ title: String, _ symbol: String, _ key: Int? = nil,
-        _ modifiers: NSEvent.ModifierFlags = [.control, .option]
-    ) {
+    static let openAir = Self("search", "Open Air", "magnifyingglass", .commandSpace)
+
+    init(_ id: String, _ title: String, _ symbol: String, _ initial: Hotkey? = nil) {
         self.id = id
         self.title = title
         self.symbol = symbol
-        initial = key.map { Hotkey(keyCode: UInt16($0), modifiers: modifiers) }
+        self.initial = initial
     }
 }
 
@@ -30,14 +37,15 @@ final class Preferences {
     let pasteboard: NSPasteboard
     let audio: AudioController
     let history: ClipboardHistory?
-    let keys = HotkeyManager()
+    let keys: HotkeyManager
+    private(set) var needsShortcutSetup = true
     let actions = [
-        ShortcutAction("search", "Open Air", "magnifyingglass", kVK_Space, .option),
-        ShortcutAction("clip", "Clipboard History", "clipboard", kVK_ANSI_V),
-        ShortcutAction("in", "Audio Input", "mic", kVK_ANSI_I),
-        ShortcutAction("out", "Audio Output", "speaker.wave.2", kVK_ANSI_O),
-        ShortcutAction("df", "Dictionary", "book", kVK_ANSI_D),
-        ShortcutAction("axe", "Quit a Process", "xmark.app", kVK_ANSI_K),
+        ShortcutAction.openAir,
+        ShortcutAction("clip", "Clipboard History", "clipboard"),
+        ShortcutAction("in", "Audio Input", "mic"),
+        ShortcutAction("out", "Audio Output", "speaker.wave.2"),
+        ShortcutAction("df", "Dictionary", "book"),
+        ShortcutAction("axe", "Quit a Process", "xmark.app"),
         ShortcutAction("=", "Calculator", "plus.forwardslash.minus"),
         ShortcutAction("open", "File Search", "folder"),
         ShortcutAction("sp", "Spelling", "textformat.abc"),
@@ -49,13 +57,6 @@ final class Preferences {
         ShortcutAction("sleepDisplay", "Sleep Displays", "display"),
         ShortcutAction("emptyTrash", "Empty Trash", "trash"),
     ]
-    func alternate(for action: ShortcutAction) -> Hotkey? {
-        switch action.id {
-        case "search": Hotkey(keyCode: UInt16(kVK_Space), modifiers: .command)
-        case "clip": Hotkey(keyCode: UInt16(kVK_ANSI_C), modifiers: [.shift, .command])
-        default: nil
-        }
-    }
 
     var settingsTab = SettingsTab.general
     var settingsMessage: String?
@@ -70,6 +71,10 @@ final class Preferences {
             if clipboardEnabled { history?.start() } else { history?.stop() }
         }
     }
+    var directPasteEnabled: Bool {
+        didSet { defaults.set(directPasteEnabled, forKey: "clipboard.directPaste") }
+    }
+
     var appearance: String {
         didSet {
             defaults.set(appearance, forKey: "appearance")
@@ -82,43 +87,63 @@ final class Preferences {
             NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
         }
     }
-    private var loginEnabled: Bool
+    private let loginItem: any LoginItem
+    private(set) var loginStatus: SMAppService.Status
     var launchAtLogin: Bool {
-        get { loginEnabled }
+        get { loginStatus == .enabled || loginStatus == .requiresApproval }
         set {
-            let service = SMAppService.mainApp
+            guard newValue != launchAtLogin else { return }
             do {
-                if newValue { try service.register() } else { try service.unregister() }
-                settingsMessage =
-                    service.status == .requiresApproval
-                    ? "Allow Air in System Settings → General → Login Items & Extensions." : nil
+                if newValue { try loginItem.register() } else { try loginItem.unregister() }
             } catch {
                 settingsMessage =
                     "Couldn’t change login items. Move Air to Applications and try again. \(error.localizedDescription)"
             }
-            loginEnabled = service.status == .enabled || service.status == .requiresApproval
+            refreshLoginStatus()
         }
     }
 
-    init(defaults: UserDefaults = .standard, directory: URL? = nil, pasteboard: NSPasteboard = .general) {
+    func refreshLoginStatus() {
+        loginStatus = loginItem.status
+    }
+
+    func finishSetup(shortcut: Hotkey?, saveHistory: Bool, directPaste: Bool, atLogin: Bool) throws {
+        // A failed registration leaves all first-run choices pending.
+        try set(shortcut, for: .openAir)
+        clipboardEnabled = saveHistory && history != nil
+        directPasteEnabled = directPaste
+        launchAtLogin = atLogin
+    }
+
+    init(
+        defaults: UserDefaults = .standard, directory: URL? = nil,
+        pasteboard: NSPasteboard = .general, keys: HotkeyManager = HotkeyManager(),
+        loginItem: any LoginItem = SMAppService.mainApp, routing: any AudioRouting = CoreAudioRouting()
+    ) {
+        self.keys = keys
         self.defaults = defaults
         self.pasteboard = pasteboard
-        audio = AudioController(defaults: defaults)
+        audio = AudioController(defaults: defaults, routing: routing)
         do {
             history = try ClipboardHistory(directory: directory, defaults: defaults, pasteboard: pasteboard)
         } catch {
             history = nil
             settingsMessage = "Can’t open clipboard history. \(error.localizedDescription)"
         }
-        clipboardEnabled = defaults.bool(forKey: "clipboard.enabled") && history != nil
+        let savedHistory = defaults.object(forKey: "clipboard.enabled") as? Bool
+        let newProfile = defaults.data(forKey: "shortcuts") == nil
+        clipboardEnabled = (savedHistory ?? newProfile) && history != nil
+        directPasteEnabled = defaults.object(forKey: "clipboard.directPaste") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         appearance = defaults.string(forKey: "appearance") ?? "system"
-        let status = SMAppService.mainApp.status
-        loginEnabled = status == .enabled || status == .requiresApproval
+        self.loginItem = loginItem
+        loginStatus = loginItem.status
         if let data = defaults.data(forKey: "shortcuts"),
             let custom = try? JSONDecoder().decode([String: Hotkey].self, from: data)
         {
+            // An empty map is a saved choice to use the menu bar only.
             shortcuts = custom
+            needsShortcutSetup = false
         } else {
             for action in actions { shortcuts[action.id] = action.initial }
         }
@@ -134,6 +159,7 @@ final class Preferences {
     }
 
     func registerShortcuts() {
+        guard !needsShortcutSetup else { return }
         conflicts = [:]
         for action in actions {
             do { try keys.set(shortcuts[action.id], for: action.id) } catch {
@@ -146,7 +172,7 @@ final class Preferences {
     func shortcut(_ action: ShortcutAction) -> Hotkey? { shortcuts[action.id] }
 
     func label(_ id: String) -> String {
-        conflicts[id] == nil ? shortcuts[id]?.displayString ?? "" : ""
+        !needsShortcutSetup && conflicts[id] == nil ? shortcuts[id]?.displayString ?? "" : ""
     }
 
     func set(_ key: Hotkey?, for action: ShortcutAction) throws {
@@ -158,16 +184,27 @@ final class Preferences {
     }
 
     func resetShortcuts() {
-        for action in actions {
-            try? keys.set(nil, for: action.id)
-            shortcuts[action.id] = action.initial
+        let launch = ShortcutAction.openAir
+        guard let preset = launch.initial else { return }
+        do {
+            try keys.replaceAll(with: preset, for: launch.id)
+        } catch {
+            settingsMessage =
+                "Shortcuts unchanged. Couldn’t use \(preset.displayString). \(error.localizedDescription)"
+            return
         }
+        shortcuts = [launch.id: preset]
+        conflicts.removeAll()
+        settingsMessage = nil
         save()
-        registerShortcuts()
+        onUpdate?()
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(shortcuts) { defaults.set(data, forKey: "shortcuts") }
+        if let data = try? JSONEncoder().encode(shortcuts) {
+            defaults.set(data, forKey: "shortcuts")
+            needsShortcutSetup = false
+        }
     }
 
     func resetLearning() {

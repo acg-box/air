@@ -3,6 +3,9 @@ import Carbon.HIToolbox
 
 /// Save the physical key, independent of the current input language.
 struct Hotkey: Codable, Hashable, Sendable {
+    static let commandSpace = Self(keyCode: UInt16(kVK_Space), modifiers: .command)
+    static let optionSpace = Self(keyCode: UInt16(kVK_Space), modifiers: .option)
+
     let keyCode: UInt16
     private let flags: UInt
     private static let supported: NSEvent.ModifierFlags = [.control, .option, .shift, .command]

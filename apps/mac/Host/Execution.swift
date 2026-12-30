@@ -243,7 +243,7 @@ extension Launcher {
                 }
             }
             if operation == .run {
-                let target = previousApp
+                let target = preferences.directPasteEnabled ? previousApp : nil
                 hide()
                 let result = try preferences.history?.restore(entry.id, pasteTo: target)
                 if result == .copied { notify?("Copied. Press ⌘V to paste.") }

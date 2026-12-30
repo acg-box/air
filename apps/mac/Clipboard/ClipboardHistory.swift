@@ -2,6 +2,12 @@ import AppKit
 import Carbon.HIToolbox
 import Observation
 
+extension ClipboardEntry.Kind {
+    fileprivate var captureKey: String { "clipboard.capture.\(rawValue)" }
+    fileprivate var daysKey: String { "clipboard.days.\(rawValue)" }
+    fileprivate var defaultDays: Int { self == .text ? 30 : 7 }
+}
+
 @MainActor @Observable
 final class ClipboardHistory {
     enum RestoreResult { case copied, pasting, needsAccessibility }
@@ -56,14 +62,31 @@ final class ClipboardHistory {
         }
     }
 
-    private var days: Int
-    var retentionDays: Int {
-        get { days }
-        set {
-            days = min(max(0, newValue), 3_650)
-            defaults.set(days, forKey: "clipboard.days")
-            prune()
-        }
+    private var enabledKinds: Set<ClipboardEntry.Kind> = []
+    private var days: [ClipboardEntry.Kind: Int] = [:]
+
+    func captures(_ kind: ClipboardEntry.Kind) -> Bool {
+        enabledKinds.contains(kind)
+    }
+
+    func setCapture(_ enabled: Bool, for kind: ClipboardEntry.Kind) {
+        guard captures(kind) != enabled else { return }
+        if enabled { enabledKinds.insert(kind) } else { enabledKinds.remove(kind) }
+        defaults.set(enabled, forKey: kind.captureKey)
+        if isRunning { skipCurrent() }
+        onChange?()
+    }
+
+    func retentionDays(for kind: ClipboardEntry.Kind) -> Int {
+        days[kind] ?? kind.defaultDays
+    }
+
+    func setRetentionDays(_ value: Int, for kind: ClipboardEntry.Kind) {
+        let limit = min(max(0, value), 3_650)
+        guard limit != retentionDays(for: kind) else { return }
+        days[kind] = limit
+        defaults.set(limit, forKey: kind.daysKey)
+        prune()
     }
 
     private var itemLimit: Int
@@ -86,9 +109,24 @@ final class ClipboardHistory {
         store = try ClipboardStore(directory: folder)
         isPaused = defaults.bool(forKey: "clipboard.paused")
         excludedBundleIDs = Set(defaults.stringArray(forKey: "clipboard.excluded") ?? [])
-        days = min(max(0, defaults.object(forKey: "clipboard.days") as? Int ?? 30), 3_650)
         let savedLimit = defaults.object(forKey: "clipboard.maxItems") as? Int ?? 5_000
         itemLimit = min(max(1, savedLimit), 50_000)
+        // The old 30-day default was implicit. Resolve the new defaults before the
+        // first trim so a later launch cannot mistake a new history for a legacy one.
+        var sharedDays = defaults.object(forKey: "clipboard.days") as? Int
+        if sharedDays == nil,
+            ClipboardEntry.Kind.allCases.allSatisfy({ defaults.object(forKey: $0.daysKey) == nil }),
+            try store.statistics().count > 0
+        {
+            sharedDays = 30
+        }
+        for kind in ClipboardEntry.Kind.allCases {
+            if defaults.object(forKey: kind.captureKey) as? Bool ?? true { enabledKinds.insert(kind) }
+            let savedDays = defaults.object(forKey: kind.daysKey) as? Int
+            let limit = min(max(0, savedDays ?? sharedDays ?? kind.defaultDays), 3_650)
+            days[kind] = limit
+            if savedDays == nil { defaults.set(limit, forKey: kind.daysKey) }
+        }
         thumbnails.countLimit = 100
         try store.trim(to: limits(at: .now))
         try refresh()
@@ -108,10 +146,10 @@ final class ClipboardHistory {
     }
 
     func expire(at date: Date = .now) {
-        if date >= nextTrim, days > 0, count > 0 { prune(at: date) }
+        if date >= nextTrim, count > 0, days.values.contains(where: { $0 > 0 }) { prune(at: date) }
     }
 
-    /// Opt in to future changes. Never import the current clipboard at startup or on resume.
+    /// Never import the current clipboard at startup or on resume.
     func start() {
         guard !isRunning else { return }
         isRunning = true
@@ -156,8 +194,10 @@ final class ClipboardHistory {
     }
 
     private func limits(at now: Date) -> ClipboardStore.Limits {
-        let cutoff = days == 0 ? nil : now.addingTimeInterval(-Double(days) * 86_400)
-        return .init(cutoff: cutoff, maxItems: maxItems)
+        let cutoffs = days.compactMapValues {
+            $0 == 0 ? nil : now.addingTimeInterval(-Double($0) * 86_400)
+        }
+        return .init(cutoffs: cutoffs, maxItems: maxItems)
     }
 
     private func prune(at date: Date = .now) {
@@ -197,7 +237,7 @@ final class ClipboardHistory {
     func poll(at date: Date = .now, front: NSRunningApplication? = nil) {
         guard isRunning else { return }
         expire(at: date)
-        guard !isPaused else { return }
+        guard !isPaused, !enabledKinds.isEmpty else { return }
         let change = board.changeCount
         let retry = change == lastChange
         guard !retry || awaitingContents else { return }
@@ -221,8 +261,10 @@ final class ClipboardHistory {
         do {
             guard
                 let (content, bundle) = try ClipboardContent.read(
-                    from: board, items: items, exclusions: excludedBundleIDs, frontID: frontID
-                ), board.changeCount == change, isRunning, !isPaused, lastChange == change
+                    from: board, items: items, enabled: enabledKinds,
+                    exclusions: excludedBundleIDs, frontID: frontID
+                ), board.changeCount == change, isRunning, !isPaused, lastChange == change,
+                captures(ClipboardContent.kind(for: content.type))
             else { return }
             let name = bundle == app?.bundleIdentifier ? app?.localizedName ?? bundle : bundle
             try store.save(content, app: name, bundle: bundle, at: date, limits: limits(at: date))
@@ -312,7 +354,8 @@ final class ClipboardHistory {
     }
 
     func togglePin(_ id: Int64) throws {
-        try store.togglePin(id, limits: limits(at: .now))
+        let now = Date.now
+        try store.togglePin(id, limits: limits(at: now), at: now)
         try refresh()
     }
 

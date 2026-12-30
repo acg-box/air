@@ -21,24 +21,28 @@ This makes a locally signed app for the host architecture. For daily use,
 move Air to Applications before you grant permissions or enable **Open at
 login**. A local build has no Apple notarization.
 
-## Start from the keyboard
+## Set up Air
 
-| Open | Default shortcut | Example |
-| --- | --- | --- |
-| Air | ⌥ Space | Type an app name, initials, or a calculation. |
-| Clipboard history | ⌃ ⌥ V | Type part of the text or the source app. |
-| Audio input | ⌃ ⌥ I | Select a microphone and press ⌘P to pin it. |
-| Audio output | ⌃ ⌥ O | Select a speaker and press Return. |
-| Dictionary | ⌃ ⌥ D | Type a word to see a local definition. |
-| Process list | ⌃ ⌥ K | Type a process name or PID. |
+1. Open Air. The only suggested global shortcut is **⌘Space**. To keep
+   Spotlight on that key, record a different shortcut. To use ⌘Space for
+   Air, first turn off **Show Spotlight search** in **System Settings →
+   Keyboard → Keyboard Shortcuts → Spotlight**. Also release the shortcut
+   in other launchers.
+2. Review **Save clipboard history**, **Paste directly**, and **Open at
+   login**. All three start on for new users. Click **Allow Direct Paste**
+   to give Air permission in **System Settings → Privacy & Security →
+   Accessibility**.
+3. Choose **Continue** or **Skip Shortcut**. You can click the paper
+   plane in the menu bar to open Air. Right-click it for Settings.
 
-Press ↑ or ↓ to move, Return to act, and Esc to cancel. Use ⌘1 through
-⌘9 for a numbered result. Press ⌘R to refresh. Press ⌘, for settings.
-You can also right-click the paper plane in the menu bar.
+Type an app name, initials, or a command. Use ↑ or ↓ to select a result,
+Return to act, and Esc to cancel. Use ⌘1 through ⌘9 for a numbered result.
+Press ⌘R to refresh and ⌘, to open Settings.
 
-In **Settings → Shortcuts**, assign keys to individual actions. If a
-shortcut is in use, release it in the other app or choose another key.
-Air leaves other apps’ settings alone.
+Assign optional global shortcuts in **Settings → Shortcuts**. Click an
+action’s shortcut and press the new keys. Use Delete to clear it or Esc
+to cancel. Air keeps the old binding if the new one is unavailable.
+Use **Settings → General** to change startup and Dock options.
 
 ## Commands
 
@@ -59,9 +63,11 @@ Air leaves other apps’ settings alone.
 
 ## Keep a microphone active
 
-Press ⌃ ⌥ I, select the microphone, and press ⌘P. Air uses the first
-connected pin while it runs. Connect headphones and the output can still
-change. To control output too, pin a speaker separately.
+Air starts with no pinned devices. In **Settings → Audio → Input**, choose
+**Pin** on the current microphone or **Use & Pin** on another microphone.
+You can also type `in`, select a microphone, and press ⌘P. Air uses the first
+connected pin while it runs. The output can still change when headphones
+connect. To control output too, pin a speaker separately.
 
 Air shows the current device first among unpinned devices. **Use & Pin**
 changes the default immediately. Press ⌘P on another device to add it as
@@ -73,12 +79,19 @@ system defaults. A call app can choose a device of its own.
 
 ## Clipboard and permissions
 
-- Press ⌃ ⌥ V and choose **Turn On Clipboard History** to save new text,
-  images, and file references. Recording starts off. Air skips the
-  existing clipboard when recording starts or resumes.
-- Return pastes into the previous app when Air has Accessibility access.
-  Otherwise Air copies the item. Press ⌘V to paste it. If macOS blocks
-  recording, check **Privacy & Security → Paste from Other Apps**.
+- Type `clip` to find copies by content or source app. Recording starts
+  after setup. Air skips the current clipboard on start and resume.
+- In **Settings → Clipboard**, control each type separately. New profiles
+  keep text for 30 days and images and file links for 7 days. Choose
+  1, 7, 30, 90, or 365 days, or **No time limit**. Existing history
+  keeps its previous retention period.
+- File links point to original local files. Moving or deleting a file can
+  break the link. Air skips selections with hidden paths, common temporary
+  paths, or known credential filenames. It does not read the files.
+- Return pastes into the previous app when **Paste directly** is on and
+  Air has Accessibility access. Otherwise Air copies the item. Press ⌘V
+  to paste it. If macOS blocks recording, check **Privacy & Security →
+  Paste from Other Apps**.
 - Search for a phrase to see the matching passage in the preview.
   The highlight leaves the text unselected. Select part of a preview
   and press ⌘C to copy only that part.
@@ -89,11 +102,12 @@ system defaults. A call app can choose a device of its own.
   content without a marker. Exclude those apps in **Settings → Clipboard**
   or pause recording from the menu bar before copying a secret.
 - History stays in `~/Library/Application Support/Air/Clipboard` in a
-  local SQLite database without separate encryption. The defaults are
-  5,000 items and 30 days. You can select up to 50,000 items. Air also
+  local SQLite database without separate encryption. The default limit is
+  5,000 items. You can select up to 50,000 items. Air also
   limits stored content and search data to 256 MiB. Pinned items survive
-  automatic cleanup. Turning recording off keeps saved items. Use
-  **Clear History** to remove them.
+  automatic cleanup. Unpinning starts a new retention period. When
+  recording is off, saved items remain until they expire. Use
+  **Clear History** to remove them sooner.
 - macOS can request Automation access for Finder to empty the Trash or
   for System Events to change the appearance. Lock Screen uses a private
   macOS function. If it is unavailable, press ⌃ ⌘ Q.

@@ -21,10 +21,12 @@ func testClipboard() throws {
         try ClipboardHistory(directory: folder, defaults: prefs, pasteboard: board)
     }
 
+    try testClipboardPolicies(on: board, folder: folder.appending(path: "policies"))
+    try testLegacyClipboard(on: board, folder: folder.appending(path: "legacy"))
     var history = try openHistory()
     defer { history.stop() }
     try checkHistoryPermissions(folder)
-    write("before opt-in")
+    write("before startup")
     history.poll()
     history.start()
     history.poll()
@@ -80,15 +82,15 @@ func testClipboard() throws {
     history.poll()
     precondition(history.count == 1)
 
-    try testPrivacyAndFormats(history, on: board, folder: folder)
+    try testPrivacyAndFormats(history, on: board)
     history.maxItems = 2
-    history.retentionDays = 1
+    history.setRetentionDays(1, for: .text)
     copy("latest")
     precondition(history.count == 2 && history.search("one.txt").isEmpty)
     history.isPaused = true
     history.stop()
     history = try openHistory()
-    precondition(history.isPaused && history.retentionDays == 1 && history.maxItems == 2)
+    precondition(history.isPaused && history.retentionDays(for: .text) == 1 && history.maxItems == 2)
     precondition(history.excludedBundleIDs.contains("example.Excluded"))
     precondition(history.search("")[0].isPinned && history.search("latest").count == 1)
     history.isPaused = false
@@ -101,11 +103,11 @@ func testClipboard() throws {
     try history.clear(includingPinned: true)
     precondition(history.count == 0)
     history.maxItems = 20
-    history.retentionDays = 0
+    history.setRetentionDays(0, for: .text)
     copy("old", at: .now.addingTimeInterval(-10 * 86_400))
     copy("current")
     precondition(history.count == 2)
-    history.retentionDays = 7
+    history.setRetentionDays(7, for: .text)
     precondition(history.count == 1 && history.search("current").count == 1)
     history.stop()
     let lastChange = board.changeCount
@@ -115,6 +117,122 @@ func testClipboard() throws {
     try testBackgroundSearch(history, board: board, folder: folder)
     try testDeletionHistory(history, board: board)
     try testOverlappingWrites(in: folder.appending(path: "concurrent"))
+}
+
+@MainActor private func testClipboardPolicies(on board: NSPasteboard, folder: URL) throws {
+    let prefs = MemoryDefaults()
+    func openHistory() throws -> ClipboardHistory {
+        try ClipboardHistory(directory: folder, defaults: prefs, pasteboard: board)
+    }
+    let png = try clipboardPNG()
+    func write(_ kind: ClipboardEntry.Kind) {
+        let item = NSPasteboardItem()
+        item.setString("text representation", forType: .string)
+        switch kind {
+        case .text: break
+        case .image: item.setData(png, forType: .png)
+        case .files: item.setString("file:///Users/Example/Documents/report.pdf", forType: .fileURL)
+        }
+        board.clearContents()
+        precondition(board.writeObjects([item]))
+    }
+
+    var history = try openHistory()
+    defer { history.stop() }
+    let kinds = ClipboardEntry.Kind.allCases
+    precondition(history.retentionDays(for: .text) == 30)
+    precondition(history.retentionDays(for: .image) == 7 && history.retentionDays(for: .files) == 7)
+    history.start()
+    for kind in kinds {
+        precondition(history.captures(kind))
+        history.setCapture(false, for: kind)
+        write(kind)
+        history.poll()
+        precondition(history.count == 0 && history.statusMessage == nil)
+        // The next copy is still on the board when recording resumes.
+        write(kind)
+        history.setCapture(true, for: kind)
+        history.poll()
+        precondition(history.count == 0)
+    }
+
+    let copied = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.up))
+    for kind in kinds {
+        write(kind)
+        history.poll(at: copied)
+        history.setCapture(false, for: kind)
+    }
+    precondition(Set(history.search("").map(\.kind)) == Set(kinds))
+    history.stop()
+    history = try openHistory()
+    precondition(history.retentionDays(for: .image) == 7 && history.retentionDays(for: .files) == 7)
+    history.setRetentionDays(0, for: .text)
+    history.setRetentionDays(2, for: .files)
+    history.stop()
+    history = try openHistory()
+    precondition(kinds.allSatisfy { !history.captures($0) })
+    precondition(history.retentionDays(for: .text) == 0 && history.retentionDays(for: .files) == 2)
+    precondition(history.retentionDays(for: .image) == 7 && history.count == 3)
+    let change = board.changeCount
+    history.expire(at: copied.addingTimeInterval(2 * 86_400))
+    precondition(Set(history.search("").map(\.kind)) == [.text, .image])
+    history.expire(at: copied.addingTimeInterval(7 * 86_400))
+    precondition(history.search("").map(\.kind) == [.text])
+    history.expire(at: copied.addingTimeInterval(90 * 86_400))
+    precondition(history.count == 1 && board.changeCount == change)
+
+    for shared in [0, 90] {
+        let legacy = MemoryDefaults()
+        legacy.set(shared, forKey: "clipboard.days")
+        let directory = folder.appending(path: "legacy-\(shared)")
+        var upgraded = try ClipboardHistory(directory: directory, defaults: legacy, pasteboard: board)
+        precondition(kinds.allSatisfy { upgraded.retentionDays(for: $0) == shared })
+        upgraded.setRetentionDays(1, for: .image)
+        upgraded = try ClipboardHistory(directory: directory, defaults: legacy, pasteboard: board)
+        precondition(upgraded.retentionDays(for: .image) == 1)
+        precondition(upgraded.retentionDays(for: .text) == shared)
+        precondition(upgraded.retentionDays(for: .files) == shared)
+    }
+}
+
+@MainActor private func testLegacyClipboard(on board: NSPasteboard, folder: URL) throws {
+    let defaults = MemoryDefaults()
+    defaults.set(true, forKey: "clipboard.enabled")
+    let old = Date.now.addingTimeInterval(-12 * 86_400)
+    let urls = [URL(filePath: "/Users/Example/Documents/report.pdf", directoryHint: .notDirectory)]
+    let link = ClipboardContent(type: .fileURL, data: try JSONEncoder().encode(urls))
+    let image = ClipboardContent(type: .png, data: try clipboardPNG())
+    do {
+        // The previous version saved no retention key if the user kept the default.
+        let store = try ClipboardStore(directory: folder)
+        for content in [link, image] {
+            try store.save(content, app: "Example", bundle: "", at: old, limits: .init(maxItems: 5_000))
+        }
+    }
+    var history = try ClipboardHistory(directory: folder, defaults: defaults, pasteboard: board)
+    precondition(history.count == 2)
+    precondition(ClipboardEntry.Kind.allCases.allSatisfy { history.retentionDays(for: $0) == 30 })
+    let file = history.search("report")[0]
+    let photo = history.search("image")[0]
+    try history.togglePin(file.id)
+    try history.togglePin(photo.id)
+    history.setRetentionDays(7, for: .files)
+    history.maxItems = 1
+    history = try ClipboardHistory(directory: folder, defaults: defaults, pasteboard: board)
+    precondition(history.count == 2 && history.retentionDays(for: .image) == 30)
+    do {
+        try history.togglePin(file.id)
+        preconditionFailure("An unpin must not discard an item when pins exceed the count limit.")
+    } catch ClipboardError.pinLimit {}
+    precondition(history.count == 2 && history.search("report")[0].isPinned)
+    history.maxItems = 2
+    try history.togglePin(file.id)
+    let unpinned = history.search("report")[0]
+    precondition(unpinned.id == file.id && !unpinned.isPinned)
+    history.expire(at: unpinned.date.addingTimeInterval(6 * 86_400))
+    precondition(history.count == 2)
+    history.expire(at: unpinned.date.addingTimeInterval(8 * 86_400))
+    precondition(history.count == 1 && history.search("")[0].id == photo.id)
 }
 
 private func checkHistoryPermissions(_ folder: URL) throws {
@@ -186,7 +304,7 @@ private func checkHistoryPermissions(_ folder: URL) throws {
 
     // Exercise payload eviction without allocating hundreds of megabytes.
     let store = try ClipboardStore(directory: folder.appending(path: "small"))
-    let limit = ClipboardStore.Limits(cutoff: nil, maxItems: 10, maxBytes: 20)
+    let limit = ClipboardStore.Limits(maxItems: 10, maxBytes: 20)
     for value in ["a", "b", "c", "larger"] {
         let content = ClipboardContent(type: .string, data: Data(value.utf8))
         try store.save(content, app: "", bundle: "", at: .now, limits: limit)
@@ -196,7 +314,7 @@ private func checkHistoryPermissions(_ folder: URL) throws {
     let text = "Example 1 " + String(repeating: "0", count: 2_048) + " Example 100 CAFÉ 纸飞机"
     try store.save(
         .init(type: .string, data: Data(text.utf8)), app: "Demo", bundle: "test", at: .now,
-        limits: .init(cutoff: nil, maxItems: 10))
+        limits: .init(maxItems: 10))
     for term in ["Example 100", "纸飞机", "cafe"] {
         let rows = try store.search(term, limit: 3, offset: 0)
         let expected = term == "cafe" ? "CAFÉ" : term
@@ -259,7 +377,7 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
 @MainActor private func testOverlappingWrites(in folder: URL) throws {
     let store = try ClipboardStore(directory: folder)
     let reader = store.reader
-    let limits = ClipboardStore.Limits(cutoff: nil, maxItems: 20)
+    let limits = ClipboardStore.Limits(maxItems: 20)
     let marker = "unique marker for the overlapping clipboard search"
     let content = ClipboardContent(type: .string, data: Data(marker.utf8))
     try store.save(content, app: "Test", bundle: "", at: .now, limits: limits)
@@ -305,9 +423,7 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
     precondition(data.range(of: content.data) == nil)
 }
 
-@MainActor private func testPrivacyAndFormats(
-    _ history: ClipboardHistory, on board: NSPasteboard, folder: URL
-) throws {
+@MainActor private func testPrivacyAndFormats(_ history: ClipboardHistory, on board: NSPasteboard) throws {
     func copy(_ text: String) {
         board.clearContents()
         precondition(board.setString(text, forType: .string))
@@ -319,7 +435,9 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
     for marker in [
         "org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
         "org.nspasteboard.AutoGeneratedType", "com.agilebits.onepassword",
-        "com.apple.is-remote-clipboard",
+        "com.apple.is-remote-clipboard", "com.apple.pasteboard.promised-file-url",
+        "com.apple.pasteboard.promised-file-content-type", "com.apple.NSFilePromiseItemMetaData",
+        "com.apple.fileprovider.item",
     ] {
         let visible = NSPasteboardItem()
         let hidden = NSPasteboardItem()
@@ -361,7 +479,38 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
         preconditionFailure("A removed item must not be available")
     } catch ClipboardError.missing {}
 
-    let urls = [folder.appending(path: "one.txt"), folder.appending(path: "图片 2.png")]
+    // Synthetic URLs need no backing files, even for restore. Reject a whole list
+    // if any item is unsafe, including its alternate text and image representations.
+    let documents = URL(filePath: "/Users/Example/Documents", directoryHint: .isDirectory)
+    let urls = ["one.txt", "图片 2.png", "Slides.key"].map {
+        documents.appending(path: $0, directoryHint: .notDirectory)
+    }
+    let generic = NSPasteboardItem()
+    generic.setString(urls[0].absoluteString, forType: .URL)
+    generic.setString("alternate label", forType: .string)
+    board.clearContents()
+    precondition(board.writeObjects([generic]))
+    history.poll()
+    precondition(history.count == 1)
+    for value in [
+        "https://example.org/report.txt", "file://server/share/one", "file:////server/share/one",
+        "file:relative", "file:///tmp/archive.zip", "file:///private/var/folders/xx/yy/T/photo.png",
+        "file:///Users/Example/.ssh/config", "file:///Users/Example/%2Eenv.local",
+        "file:///Users/Example/id_ed25519", "file:///Users/Example/private.key",
+        "file:///Users/Example/token.PEM", "file:///Users/Example/Credentials.json",
+        "file:///Users/Example/Secrets/cache.txt", "file:///Users/Example/one%2ftwo",
+        "file:///Users/Example/report.txt?token=example", "file:///Users/Example/.hidden/one.txt",
+    ] {
+        let good = NSPasteboardItem()
+        good.setString(urls[0].absoluteString, forType: .fileURL)
+        good.setString("fallback", forType: .string)
+        let other = NSPasteboardItem()
+        other.setString(value, forType: .fileURL)
+        board.clearContents()
+        precondition(board.writeObjects([good, other]))
+        history.poll()
+        precondition(history.count == 1, value)
+    }
     board.clearContents()
     precondition(board.writeObjects(urls as [NSURL]))
     history.poll()
@@ -373,13 +522,7 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
         options: [.urlReadingFileURLsOnly: true])
     precondition(restored as? [URL] == urls)
 
-    let bitmap = NSBitmapImageRep(
-        bitmapDataPlanes: nil, pixelsWide: 2, pixelsHigh: 2,
-        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
-        isPlanar: false, colorSpaceName: .deviceRGB,
-        bytesPerRow: 0, bitsPerPixel: 0)
-    guard let data = bitmap?.representation(using: .png, properties: [:])
-    else { throw ClipboardError.invalid }
+    let data = try clipboardPNG()
     board.clearContents()
     precondition(board.setData(data, forType: .png))
     history.poll()
@@ -390,7 +533,17 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
     precondition(board.data(forType: .png) == data)
     try history.delete(image.id)
     precondition(history.thumbnail(image.id) == nil)
+}
 
+@MainActor private func clipboardPNG() throws -> Data {
+    let bitmap = NSBitmapImageRep(
+        bitmapDataPlanes: nil, pixelsWide: 2, pixelsHigh: 2,
+        bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+        isPlanar: false, colorSpaceName: .deviceRGB,
+        bytesPerRow: 0, bitsPerPixel: 0)
+    guard let data = bitmap?.representation(using: .png, properties: [:])
+    else { throw ClipboardError.invalid }
+    return data
 }
 
 @MainActor func waitFor(_ check: () -> Bool) {
