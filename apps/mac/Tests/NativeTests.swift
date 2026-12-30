@@ -191,9 +191,31 @@ enum NativeTests {
         _ = launcher.panel.makeFirstResponder(launcher.panel.search)
     }
 
+    @MainActor private static func testEmptyHistory(_ preferences: Preferences) {
+        guard let history = preferences.history else { preconditionFailure("Missing clipboard history.") }
+        let choices: [(ClipboardEntry.Kind, String)] = [
+            (.text, "text"), (.image, "an image"), (.files, "a file"),
+        ]
+        for mask in 0..<8 {
+            for (index, choice) in choices.enumerated() {
+                history.setCapture(mask & (1 << index) != 0, for: choice.0)
+            }
+            let row = ResultItem.clips(preferences, term: "", limit: 10).first
+            if mask == 0 {
+                precondition(row?.id == "types")
+            } else {
+                precondition(row?.id == "note")
+                for (kind, description) in choices {
+                    precondition(row?.detail.contains(description) == history.captures(kind))
+                }
+            }
+        }
+    }
+
     @MainActor private static func testClipActions(_ launcher: Launcher, board: NSPasteboard) {
         let preferences = launcher.preferences
         preferences.clipboardEnabled = true
+        testEmptyHistory(preferences)
         for message in ["first", "second"] {
             board.clearContents()
             board.setString(message, forType: .string)

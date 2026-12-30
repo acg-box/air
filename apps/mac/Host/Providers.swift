@@ -79,7 +79,7 @@ extension ResultItem {
                 ResultItem(
                     id: "enable", title: "Turn On Clipboard History",
                     detail:
-                        "Save new text, images and file references on this Mac. Manage retention in Settings.",
+                        "Save new copies on this Mac. Choose content types and retention in Settings.",
                     icon: .symbol("clipboard.fill", .systemIndigo), action: .enableHistory))
         } else if history.isPaused {
             items.append(
@@ -119,10 +119,17 @@ extension ResultItem {
                     action: .moreHistory))
         }
         if items.isEmpty && history.count == 0 {
+            let examples = ClipboardEntry.Kind.allCases.compactMap { kind -> String? in
+                guard history.captures(kind) else { return nil }
+                return switch kind {
+                case .text: "text"
+                case .image: "an image"
+                case .files: "a file"
+                }
+            }
+            let content = examples.formatted(.list(type: .or).locale(Locale(identifier: "en")))
             items.append(
-                .note(
-                    "No copies yet", "Copy text, an image or files in another app. Return here to find them.",
-                    symbol: "clipboard"))
+                .note("No copies yet", "Copy \(content) in another app to see it here.", symbol: "clipboard"))
         }
         return items
     }
