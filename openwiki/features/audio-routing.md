@@ -5,7 +5,7 @@ description: Configure separate input and output priorities and diagnose a devic
 tags: [audio, microphone, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:35:33.664Z
+    at: 2026-12-30T08:11:05.820Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -17,11 +17,13 @@ sources:
     resource: repo://apps/mac/Settings/AudioSettings.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
+  - id: openwiki-source-f1180e536be95d117d82ff58
+    resource: repo://apps/mac/Tests/AudioSelectionTests.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
+generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -48,14 +50,18 @@ pin and switches to the next available one.
 Use **Pin as Fallback** to add an input to the end of the saved order.
 If the earlier pins are offline, **Use & Pin as Fallback** selects that
 input immediately. In **Settings → Audio**, use the arrows to change the
-order. Air uses the first connected pin and leaves the Mac default alone if all pins disconnect. An offline
-pin keeps its position. You can still remove it if the audio service is
-unavailable.
+order. Air uses the first connected pin. If all pins disconnect, Air
+leaves the Mac default alone. An offline pin keeps its position. You
+can remove a pin even if the audio service is unavailable.
 
 **Use & Pin First** requests a different default while a pin is active.
 Air waits for the system to report the new device before it changes the
 order. If the change fails, the previous order stays in effect. A change
 made outside Air cannot reorder the pins.
+
+If you select USB and immediately return to the built-in microphone,
+the USB change can arrive late. Air watches for one second and corrects
+each superseded choice once. This check does not create a pin.
 
 ## Check an unexpected switch
 

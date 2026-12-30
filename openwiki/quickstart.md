@@ -5,8 +5,10 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:35:33.664Z
+    at: 2026-12-30T08:11:05.820Z
 sources:
+  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
+    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-51a0c08d333cec5e33423622
@@ -33,6 +35,8 @@ sources:
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
+  - id: openwiki-source-4a4fadb997d6b4575d8316f8
+    resource: repo://apps/mac/Tests/PasteTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
@@ -41,7 +45,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
+generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
 ---
 
 # Start using Air
@@ -55,13 +59,14 @@ Review clipboard history, direct paste, and opening Air at login.
 All three options start on. On macOS 27.3 or later, click **Choose Apps**.
 In **System & App Protection Override**, click **+**, add Air from
 Applications, then choose the apps you paste into. On earlier versions,
-click **Allow Direct Paste**. Until you grant access, Return copies an
-item from [clipboard history](features/clipboard-history.md). Press ⌘V
-to paste it. You can change these options later in Settings.
+click **Allow Direct Paste**. Click a [history item](features/clipboard-history.md)
+or press Return. Air copies the item first. With access to the previous
+app, Air also pastes it there. To copy only, press ⌘C. After a permission
+prompt, choose the item again or paste it yourself with ⌘V.
 
 Use your shortcut or choose **Open Air** from the menu bar icon.
 Type an app name. Move the pointer to a row or press ↑ or ↓ to select
-a result. Press Return to open it. To locate an app or file,
+a result. Click it or press Return to open it. To locate an app or file,
 press ⌘Return. You can also right-click the result or use the VoiceOver
 **Show Menu** action, then choose **Show in Finder**.
 

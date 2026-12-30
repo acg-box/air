@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:35:33.664Z
+    at: 2026-12-30T08:11:05.820Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -17,6 +17,8 @@ sources:
     resource: repo://apps/mac/Tests/ActionTests.swift
   - id: openwiki-source-98c200a3f169f1fce75cfbaf
     resource: repo://apps/mac/Tests/AppearanceTests.swift
+  - id: openwiki-source-2493aadc502091410642e33c
+    resource: repo://apps/mac/Tests/ArtworkTests.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
@@ -29,8 +31,14 @@ sources:
     resource: repo://apps/mac/Tests/LocalizationTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-4a4fadb997d6b4575d8316f8
+    resource: repo://apps/mac/Tests/PasteTests.swift
   - id: openwiki-source-694f7c575649c10f74c013b0
     resource: repo://apps/mac/Tests/PositionTests.swift
+  - id: openwiki-source-97b30b563e4a46fdd32b0982
+    resource: repo://apps/mac/Tests/PreviewTests.swift
+  - id: openwiki-source-ffde97bae0814994d04a7bde
+    resource: repo://apps/mac/Tests/ResultClickTests.swift
   - id: openwiki-source-45d647e44a68193badf25e04
     resource: repo://apps/mac/Tests/SearchCursorTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
@@ -45,7 +53,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
+generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
 ---
 
 # Build and test the Mac app
@@ -91,14 +99,21 @@ expiry, upgrades with an implicit limit, and unpinning at capacity.
 They also verify that enabling a type after all types were off skips
 the current pasteboard.
 
-The appearance tests check palette selection, transparency, and the
-menu bar template. Offscreen editor tests check caret motion, marked
-text, editing shortcuts, and undo after the last history result is gone.
+Appearance tests check palette selection and transparency. Artwork
+tests measure the margins of the Dock layers and the menu bar template.
+Offscreen editor tests check caret motion, marked text, editing
+shortcuts, and undo after the last history result is gone.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests
 use a striped pattern to detect a stretched thumbnail. They also check
-that the preview belongs to the current selection.
+that the preview belongs to the current selection. Other tests measure
+image centering, aspect ratio and size, including a rotated JPEG.
+
+The click tests repeat a click after an identical redraw and reject it
+after a reorder. A simulated target checks that both a click and Return
+leave the original copy available. The suite also covers focus changes,
+permission loss and replacement of the clipboard before delivery.
 
 For a manual check, use a disposable profile. Keep Spotlight assigned
 and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a

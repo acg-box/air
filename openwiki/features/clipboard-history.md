@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:35:33.664Z
+    at: 2026-12-30T08:11:05.820Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-8e149a209e4c77d25b2ab544
     resource: repo://apps/mac/Host/Providers.swift
+  - id: openwiki-source-9151de1d81ff031be31c4485
+    resource: repo://apps/mac/Interface/Feedback.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
@@ -41,11 +43,15 @@ sources:
     resource: repo://apps/mac/Tests/FeedbackTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-4a4fadb997d6b4575d8316f8
+    resource: repo://apps/mac/Tests/PasteTests.swift
+  - id: openwiki-source-97b30b563e4a46fdd32b0982
+    resource: repo://apps/mac/Tests/PreviewTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
+generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
 ---
 
 # Manage local clipboard history
@@ -94,7 +100,9 @@ recording is off. Use **Clear History** to remove items sooner.
 In **Settings → Clipboard**, you can change the shortcut and keyword
 for this search. Point to a row or use the arrow keys to select it.
 The list uses small thumbnails. The selected image has a separate
-preview of up to 768 pixels. Copy restores the original image.
+preview of up to 768 pixels. Air centers it below the source and time,
+keeps its proportions, and respects image rotation. A small image
+stays at its own size. Copy restores the original image.
 
 Use the image label from the selected language. For example, in Simplified
 Chinese, `clip 图像 1536` and `clip Image 1536` find the same saved image
@@ -132,7 +140,17 @@ this recovery.
 
 ## Paste into the original app
 
-Return restores the item to the clipboard. **Paste directly** starts on.
+Click a history row, press Return, or use the numbered shortcut on
+a row. Air first copies the original item, then pastes it into the
+previous app if **Paste directly** is on. This setting starts on.
+The item stays on the clipboard. To copy it without pasting, use
+⌘C with no text selected.
+
+**Allow Paste…** means Air needs access to the destination app.
+Choose the item to request access. Air keeps the copy and does not
+repeat the paste after permission changes. Choose the item again
+or use ⌘V in the intended field.
+
 In setup or **Settings → Clipboard**, select **Choose Apps** on macOS
 27.3 or later. In **System & App Protection Override**, click **+**.
 Add Air from Applications. Select **Choose Apps** and allow the apps
@@ -141,13 +159,13 @@ follow the system prompt.
 
 With **Selected apps** access, Air checks the target app and uses its
 standard **Paste** menu command. A custom command can use ⌘V, so Air
-checks the menu action and its owner. **Ready** means Air can post the
-paste keystroke. With **Permission needed**, Return copies the item.
+checks the menu action and its owner. **Ready** means Air can post
+a paste keystroke using your current keyboard layout.
 
 Air checks that the previous app has focus and the clipboard still holds
 the restored item. Opening the launcher again cancels a pending paste.
-If the app lacks the standard command or you skipped permission, use
-⌘V to paste the item yourself.
+If the app lacks the standard command or you skipped permission,
+return to the intended field before you press ⌘V.
 
 Check the button next to ↩ before you press Return. **Copy** leaves
 the item on the clipboard. **Paste** requests delivery to the other

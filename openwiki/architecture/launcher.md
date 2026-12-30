@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T07:35:33.664Z
+    at: 2026-12-30T08:11:05.820Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -25,8 +25,12 @@ sources:
     resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-79cc134752d52102a0544d44
+    resource: repo://apps/mac/Hotkeys/Hotkey.swift
   - id: openwiki-source-a2255a07467eb18de9569116
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
+  - id: openwiki-source-eae10225334ccdb5d7afa255
+    resource: repo://apps/mac/Interface/AirScroller.swift
   - id: openwiki-source-c8cd399b7563bed43ba759d1
     resource: repo://apps/mac/Interface/LauncherPosition.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
@@ -43,12 +47,20 @@ sources:
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-11028ed507172fdfd3426157
+    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
     resource: repo://apps/mac/Settings/ShortcutSettings.swift
+  - id: openwiki-source-2493aadc502091410642e33c
+    resource: repo://apps/mac/Tests/ArtworkTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-ffde97bae0814994d04a7bde
+    resource: repo://apps/mac/Tests/ResultClickTests.swift
+  - id: openwiki-source-0ce9f9293bde8e2138eb12d3
+    resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-d5bf92c7f70da308dbe0a033
     resource: repo://packages/air-core/src/calculator.rs
   - id: openwiki-source-febbf5bdd4a2b2b621ff657e
@@ -59,7 +71,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T07:35:33.664Z" }
+generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
 ---
 
 # From a shortcut to a result
@@ -80,6 +92,9 @@ The hotkey manager reserves the new key before it releases the old one.
 A failed replacement leaves the current shortcuts intact. A reset reuses
 the registration if another Air action already owns ⌘Space. Otherwise,
 Air must obtain that key before it can clear the other shortcuts.
+Air keeps editing and result shortcuts local. For example, ⌘1
+activates the first result. A conflicting saved assignment stays
+visible in Settings until you change or remove it.
 
 Use **Listen** to find an assignment by pressing its keys. Recording
 temporarily routes the registered combination to the search field.
@@ -102,6 +117,7 @@ For example, an installed Find My can match its full name. A query such
 as `find report` starts Finder search. The index also evaluates arithmetic.
 Air learns how often and how recently you launch an app or choose an
 eligible command. Air excludes destructive actions from this learning.
+If a file search fails, **Try Again** keeps the query and search mode.
 
 The host starts the selected provider. The search revision changes on each
 edit. A delayed dictionary, process, or file result must still belong to
@@ -143,14 +159,16 @@ VoiceOver, and Reduce Motion use the standard caret.
 
 AppKit owns the window, input method, and system actions. Native Shell
 renders a virtual list. The host can send a selection change without
-resending row text. Each replacement list gets a generation number.
-A click or a menu action from an earlier generation cannot activate a
-different result at the same index. Apps and files provide **Show in
-Finder** through a native context menu and ⌘Return.
+resending row text. A click anywhere on the row activates it. The host
+accepts a queued click after a redraw only if the targets stayed in the
+same order. A reused row ID alone does not identify a target. Apps and
+files provide **Show in Finder** through a native menu and ⌘Return.
 
 A pointer that stays on a result for 55 ms selects it and updates its
 preview. A key press, click, exit, or new list cancels a pending change.
-Thumbnails load into the existing rows.
+Thumbnails load into the existing rows. Results, text previews, setup
+and settings use a four-point scroll thumb with a wider drag area.
+The scroll bar follows the system visibility setting.
 
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.
@@ -165,9 +183,10 @@ icons use the Mac appearance in every theme.
 
 The Dock and menu bar can be hidden independently. Opening Air from
 Applications brings up the launcher even if both icons are hidden.
-The Dock and menu bar use the same tilted flash. A gap keeps the lower
-ray distinct at 18 points. Three glass layers give the Dock icon depth.
-macOS sets the color of the menu bar template.
+Air centers the hummingbird across its three glass layers. The Dock
+source leaves 224 units on all sides of a 1024-unit square. The
+18-point menu bar template leaves one point on each side. macOS
+sets its color.
 
 Settings use a resizable panel with a persistent sidebar. Each page
 scrolls independently of the window size. The launcher can open the
