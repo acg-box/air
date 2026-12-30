@@ -15,6 +15,7 @@ enum NativeTests {
         testShortcutFilter()
         testFeedback()
         testAppearance()
+        testArtwork()
         testPosition()
         try testKeywords()
         testSearchCursor()

@@ -2,27 +2,27 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "display-p3:0.94200,0.97100,1.00000,1.00000"
+        "automatic-gradient": "display-p3:0.93500,0.96700,0.99500,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "display-p3:0.04800,0.06200,0.13400,1.00000"
+        "automatic-gradient": "display-p3:0.01200,0.04900,0.11000,1.00000"
       }
     }
   ],
   "groups": [
     {
-      "name": "Ray",
+      "name": "Lift",
       "layers": [
         {
-          "image-name": "Ray.svg",
-          "name": "Ray",
+          "image-name": "Lift.svg",
+          "name": "Lift",
           "glass": true,
           "opacity-specializations": [
             {
-              "value": 0.86
+              "value": 0.994
             },
             {
               "appearance": "dark",
@@ -45,13 +45,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.26
+        "opacity": 0.205
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.28
+            "value": 0.2
           }
         },
         {
@@ -64,15 +64,15 @@
       ]
     },
     {
-      "name": "Pulse",
+      "name": "Wing",
       "layers": [
         {
-          "image-name": "Pulse.svg",
-          "name": "Pulse",
+          "image-name": "Wing.svg",
+          "name": "Wing",
           "glass": true,
           "opacity-specializations": [
             {
-              "value": 1
+              "value": 0.994
             },
             {
               "appearance": "dark",
@@ -87,7 +87,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:0.98000,0.98000,0.98000,1.00000"
+                "solid": "display-p3:0.94700,0.94700,0.94700,1.00000"
               }
             }
           ]
@@ -95,13 +95,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.38
+        "opacity": 0.205
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.17
+            "value": 0.2
           }
         },
         {
@@ -114,15 +114,15 @@
       ]
     },
     {
-      "name": "Flick",
+      "name": "Tail",
       "layers": [
         {
-          "image-name": "Flick.svg",
-          "name": "Flick",
+          "image-name": "Tail.svg",
+          "name": "Tail",
           "glass": true,
           "opacity-specializations": [
             {
-              "value": 1
+              "value": 0.994
             },
             {
               "appearance": "dark",
@@ -137,7 +137,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:0.94000,0.94000,0.94000,1.00000"
+                "solid": "display-p3:0.89400,0.89400,0.89400,1.00000"
               }
             }
           ]
@@ -145,13 +145,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.205
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.16
+            "value": 0.2
           }
         },
         {

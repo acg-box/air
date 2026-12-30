@@ -38,9 +38,4 @@ import AppKit
     }
     LauncherGlass().save(to: defaults, replacing: glass)
     precondition(LauncherGlass(defaults: defaults) == LauncherGlass())
-
-    let resources = URL(filePath: #filePath).deletingLastPathComponent()
-        .deletingLastPathComponent().appending(path: "Resources")
-    let mark = NSImage(contentsOf: resources.appending(path: "AirMenuTemplate.svg"))
-    precondition(mark?.isValid == true && mark?.size == NSSize(width: 36, height: 36))
 }
