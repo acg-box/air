@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T05:55:00.270Z
+    at: 2026-12-30T07:05:06.733Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -37,13 +37,15 @@ sources:
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
     resource: repo://apps/mac/Tests/ClipboardTests.swift
+  - id: openwiki-source-0a5c5fb9775a8ed22590580f
+    resource: repo://apps/mac/Tests/FeedbackTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T05:48:56.459Z" }
+generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
 ---
 
 # Manage local clipboard history
@@ -88,6 +90,11 @@ separate encryption. Expiry runs at startup and hourly, including while
 recording is off. Use **Clear History** to remove items sooner.
 
 ## Find an item
+
+In **Settings → Clipboard**, you can change the shortcut and keywords
+for this search. Point to a row or use the arrow keys to select it.
+The list uses small thumbnails. The selected image has a separate
+preview of up to 768 pixels. Copy restores the original image.
 
 Search ignores case, diacritics, and character width. Each term must
 match. The list shows pinned items first, then recent copies. For large
@@ -137,6 +144,12 @@ Air checks that the previous app has focus and the clipboard still holds
 the restored item. Opening the launcher again cancels a pending paste.
 If the app lacks the standard command or you skipped permission, use
 ⌘V to paste the item yourself.
+
+Check the button next to ↩ before you press Return. **Copy** leaves
+the item on the clipboard. **Paste** requests delivery to the other
+app. A successful operation closes the launcher quietly. If a requested
+paste cannot start, Air can suggest ⌘V. When the other app takes too
+long to answer a paste request, check its window before you paste again.
 
 For the search path, see [the launcher](../architecture/launcher.md).
 Use a private pasteboard for [integration tests](../operations/build-and-test.md).

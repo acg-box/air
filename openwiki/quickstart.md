@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T06:27:42.568Z
+    at: 2026-12-30T07:05:06.733Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -13,6 +13,8 @@ sources:
     resource: repo://apps/mac/Host/Commands.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
     resource: repo://apps/mac/Host/Execution.swift
+  - id: openwiki-source-3b51620a19f0a1b5b4a44763
+    resource: repo://apps/mac/Host/Launcher.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-188c15faa7927a0c032a14ff
@@ -21,6 +23,10 @@ sources:
     resource: repo://apps/mac/Settings/AppearanceSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-f83cec38e5df300860ec9f72
+    resource: repo://apps/mac/Settings/PositionSettings.swift
+  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
+    resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
@@ -31,7 +37,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T06:27:42.568Z" }
+generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
 ---
 
 # Start using Air
@@ -49,8 +55,9 @@ click **Allow Direct Paste**. Until you grant access, Return copies an
 item from [clipboard history](features/clipboard-history.md). Press ⌘V
 to paste it. You can change these options later in Settings.
 
-Open Air with your chosen shortcut or the Air icon in the menu bar.
-Type an app name and press Return to open it. To locate an app or file,
+Use your shortcut or choose **Open Air** from the menu bar icon.
+Type an app name. Move the pointer to a row or press ↑ or ↓ to select
+a result. Press Return to open it. To locate an app or file,
 press ⌘Return. You can also right-click the result or use the VoiceOver
 **Show Menu** action, then choose **Show in Finder**.
 
@@ -71,10 +78,23 @@ start or end of the field. Press ⌘Z to undo a change.
 | Look up a word | `df apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
 
-Press ⌘, or right-click the Air icon to open Settings. Under
-**Shortcuts**, assign keys for any action you want to start directly.
+Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
+to quit Air when the launcher or settings window has focus.
+
+In **Shortcuts**, assign keys for an action you want to start directly.
+Use ⌘F to search for an action. Choose **Listen** and press a shortcut
+to find its current assignment.
 If a key is unavailable, release it in the other app or choose a
-different key. Use **General** to change the login setting.
+different key.
+
+Open **Keywords** to change the words in the table. To add a Dictionary
+keyword, enter `de, df, define`. Air uses the first keyword when you open
+that tool from a shortcut.
+
+Use **General** to set startup, the menu bar icon, and the Dock icon.
+If you hide both icons, open Air from Applications. The launcher starts
+at the center of the display that contains the pointer. Choose **Custom**
+under **Launcher position** to drag the preview or use the sliders.
 
 ## Change the appearance
 

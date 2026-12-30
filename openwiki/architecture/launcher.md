@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T06:27:42.568Z
+    at: 2026-12-30T07:05:06.733Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -13,6 +13,8 @@ sources:
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
+  - id: openwiki-source-79d9a441ed36ebf8964bcf01
+    resource: repo://apps/mac/Host/CommandKeywords.swift
   - id: openwiki-source-51a0c08d333cec5e33423622
     resource: repo://apps/mac/Host/Commands.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
@@ -23,6 +25,8 @@ sources:
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-a2255a07467eb18de9569116
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
+  - id: openwiki-source-c8cd399b7563bed43ba759d1
+    resource: repo://apps/mac/Interface/LauncherPosition.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-062694f6e70bc999720cd220
@@ -33,8 +37,12 @@ sources:
     resource: repo://apps/mac/Resources/Air.icon/icon.json
   - id: openwiki-source-4fcd447a65fc37ef4d03b500
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
+  - id: openwiki-source-098d47a343bb6306d80233ca
+    resource: repo://apps/mac/Settings/ClipboardSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
+    resource: repo://apps/mac/Settings/ShortcutSettings.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
@@ -49,7 +57,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T06:27:42.568Z" }
+generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
 ---
 
 # From a shortcut to a result
@@ -71,7 +79,17 @@ A failed replacement leaves the current shortcuts intact. A reset reuses
 the registration if another Air action already owns ⌘Space. Otherwise,
 Air must obtain that key before it can clear the other shortcuts.
 
+Use **Listen** to find an assignment by pressing its keys. Recording
+temporarily routes the registered combination to the search field.
+The user can also search by name or keyword. The same shortcut appears
+on the related feature page.
+
 ## Choose a result
+
+Rust supplies the default keywords. Preferences save changes by stable
+action ID. The host checks for duplicate keywords and submits the whole
+table with the current app index. The first word in a group is the one
+that Air inserts for a shortcut.
 
 Rust checks installed names and aliases before it selects a command.
 For example, an installed Find My can match its full name. A query such
@@ -116,15 +134,23 @@ A click or a menu action from an earlier generation cannot activate a
 different result at the same index. Apps and files provide **Show in
 Finder** through a native context menu and ⌘Return.
 
+A pointer that stays on a result for 55 ms selects it and updates its
+preview. A key press, click, exit, or new list cancels a pending change.
+Thumbnails load into the existing rows.
+
+The panel opens in the center of the visible area on the display under
+the pointer. Custom positions use percentages of the available travel.
 The regular panel fits seven 36-point rows in 560 by 305 points. App
 and command searches omit the footer and its separator. Contextual
 actions, warnings, and confirmations can add 31 points below the list
-without moving the search field.
+without moving the search field. Each action and its key form one button.
 
 A single contour clips the glass and the tint. Auto uses the system
 accent. The host passes the active theme colors to the list. Increase Contrast uses system colors instead. App
 icons use the Mac appearance in every theme.
 
+The Dock and menu bar can be hidden independently. Opening Air from
+Applications brings up the launcher even if both icons are hidden.
 The Dock and menu bar use the same tilted flash. A gap keeps the lower
 ray distinct at 18 points. Three glass layers give the Dock icon depth.
 macOS sets the color of the menu bar template.

@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T05:55:00.270Z
+    at: 2026-12-30T07:05:06.733Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -23,12 +23,18 @@ sources:
     resource: repo://apps/mac/Tests/ClipboardTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
+  - id: openwiki-source-f936d5a5efc50890dbf84ef8
+    resource: repo://apps/mac/Tests/KeywordTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
+  - id: openwiki-source-694f7c575649c10f74c013b0
+    resource: repo://apps/mac/Tests/PositionTests.swift
   - id: openwiki-source-45d647e44a68193badf25e04
     resource: repo://apps/mac/Tests/SearchCursorTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
+  - id: openwiki-source-8942323bf8a74fee992902cc
+    resource: repo://apps/mac/Tests/ShortcutFilterTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
   - id: openwiki-source-add75925bd683ceccb29482b
@@ -37,7 +43,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-30T05:48:56.459Z" }
+generated: { by: "codex", at: "2026-12-30T07:05:06.733Z" }
 ---
 
 # Build and test the Mac app
@@ -82,10 +88,19 @@ The appearance tests check palette selection, transparency, and the
 menu bar template. Offscreen editor tests check caret motion, marked
 text, editing shortcuts, and undo after the last history result is gone.
 
+The native suite checks renamed keywords, conflicts, search by recorded
+combination, panel placement, and clipboard previews. The image tests
+use a striped pattern to detect a stretched thumbnail. They also check
+that the preview belongs to the current selection.
+
 For a manual check, use a disposable profile. Keep Spotlight assigned
 and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a
 free key combination, then clear it and reopen Air. Check that the
-welcome window stays closed. Use the [clipboard guide](../features/clipboard-history.md)
+welcome window stays closed. Use **Listen** to find an assigned combination.
+Change the Dictionary keyword and check the field after opening that tool.
+Move the pointer over the results, then use the arrow keys. Check that
+the selection and preview agree. Hide both icons, open Air from Applications,
+and press ⌘, to restore the settings. Use the [clipboard guide](../features/clipboard-history.md)
 and the [audio guide](../features/audio-routing.md) for provider checks.
 
 For repository checks, use the Node and npm versions in `package.json`.
