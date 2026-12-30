@@ -2,6 +2,7 @@ import AppKit
 import Darwin
 
 @MainActor func testActions() throws {
+    testAutomationAccess()
     // Compile the four fixed automation commands. Never run them in the test suite.
     let scripted = SystemAction.allCases.filter { SystemActions.script(for: $0) != nil }
     precondition(Set(scripted) == [.emptyTrash, .toggleTheme, .darkMode, .lightMode])
@@ -12,9 +13,6 @@ import Darwin
         var error: NSDictionary?
         let compiled = script.compileAndReturnError(&error)
         precondition(compiled, "Invalid AppleScript for \(action)")
-        let denied = SystemActions.automationError(for: action, code: -1_743)
-        precondition(denied.message.contains(action == .emptyTrash ? "Finder" : "System Events"))
-        precondition(denied.message.contains("Automation"))
     }
     precondition(SystemActions.script(for: .darkMode)?.contains("set dark mode to true") == true)
     precondition(SystemActions.script(for: .lightMode)?.contains("set dark mode to false") == true)
@@ -42,6 +40,30 @@ import Darwin
     precondition(ProcessManager.signal(isApplication: true, force: true) == SIGKILL)
     try testChildTermination(force: false)
     try testChildTermination(force: true)
+}
+
+// Exercise the status and error mappings without asking macOS about any installed app.
+private func testAutomationAccess() {
+    precondition(AutomationAccess(status: 0) == .allowed)
+    precondition(AutomationAccess(status: -1_743) == .denied)
+    precondition(AutomationAccess(status: -1_744) == .notDetermined)
+    precondition(AutomationAccess(status: -600) == .unknown)  // Target is not running.
+    precondition(AutomationAccess(status: -1_712) == .unknown)
+    precondition(MacActionFailure("Other error").automationTarget == nil)
+    for action in [SystemAction.emptyTrash, .toggleTheme, .lightMode, .darkMode] {
+        let target: AutomationTarget = action == .emptyTrash ? .finder : .systemEvents
+        let id = action == .emptyTrash ? "com.apple.finder" : "com.apple.systemevents"
+        precondition(target.rawValue == id && SystemActions.script(for: action)?.contains(id) == true)
+        for code in [-1_743, -1_744] {
+            let failure = SystemActions.automationError(for: action, code: code)
+            precondition(failure.automationTarget == target)
+            precondition(failure.message.contains(action == .emptyTrash ? "Finder" : "System Events"))
+            precondition(failure.message.contains("Automation"))
+        }
+        for code in [-128, -1_712, -600, -1_708] {
+            precondition(SystemActions.automationError(for: action, code: code).automationTarget == nil)
+        }
+    }
 }
 
 private func testChildTermination(force: Bool) throws {

@@ -112,8 +112,10 @@ extension ResultItem {
         } else if let error = history.statusMessage {
             items.append(
                 ResultItem(
-                    id: "access", title: tr("Clipboard Settings"), detail: error,
-                    icon: .symbol("exclamationmark.triangle"), action: .settings(.clipboard)))
+                    id: "access",
+                    title: history.needsClipboardAccess ? tr("Permissions") : tr("Clipboard Settings"),
+                    detail: error, icon: .symbol("exclamationmark.triangle"),
+                    action: .settings(history.needsClipboardAccess ? .permissions : .clipboard)))
         }
         let entries = supplied ?? history.search(term, limit: limit + 1)
         items += entries.prefix(limit).map { entry in

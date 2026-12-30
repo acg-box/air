@@ -5,7 +5,7 @@ struct AudioSettings: View {
     private var audio: AudioController { preferences.audio }
 
     var body: some View {
-        Form {
+        SettingsPage {
             // The controller publishes both failed user actions and automatic routing errors.
             if let message = audio.errorMessage {
                 SettingsActionRow {
@@ -20,19 +20,8 @@ struct AudioSettings: View {
             }
             devices(.input, title: tr("Input"))
             devices(.output, title: tr("Output"))
-            let actions = preferences.actions.filter { ["in", "out", "audio"].contains($0.id) }
-            Section(tr("Shortcuts")) {
-                ForEach(actions) { action in
-                    ShortcutRow(preferences: preferences, action: action)
-                }
-            }
-            Section(tr("Keywords")) {
-                ForEach(actions) { action in
-                    KeywordRow(preferences: preferences, action: action)
-                }
-            }
+            CommandSection(preferences: preferences, ids: ["in", "out", "audio"])
         }
-        .formStyle(.grouped)
     }
 
     private func devices(_ direction: AudioDirection, title: String) -> some View {
@@ -111,9 +100,9 @@ struct AudioSettings: View {
         } label: {
             HStack(spacing: 10) {
                 Image(systemName: device.symbol)
-                    .font(.title3)
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(device.isCurrent ? Color.accentColor : .secondary)
-                    .frame(width: 22)
+                    .frame(width: 18)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(device.name)
                         .font(.body.weight(device.isCurrent ? .medium : .regular))
@@ -138,7 +127,7 @@ struct AudioSettings: View {
                 }
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: 26)
+            .frame(minHeight: 24)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

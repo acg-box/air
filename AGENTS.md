@@ -11,6 +11,9 @@ Keep a single editable command field and direct shortcuts. See
   audio routes for tests. Keep personal history and system defaults
   intact. Stop before a real lock, sleep, or Trash operation.
 - Check the bundled notices when a runtime dependency changes.
+- For local updates in Applications, keep the Developer ID identity.
+  [Verify the signed update](README.md#local-updates) before replacement
+  to preserve macOS permissions.
 
 <!-- OPENWIKI:START -->
 

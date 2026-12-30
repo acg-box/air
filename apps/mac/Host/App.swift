@@ -185,9 +185,10 @@ import SwiftUI
                 withTitle: tr("Settings…"), action: #selector(configure), keyEquivalent: ",")
             settings.target = self
             settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
-            menu.addItem(.separator())
-            for action in preferences.actions where action.showsInMenu {
-                add(action)
+            let tools = preferences.menuTools
+            if !tools.isEmpty {
+                menu.addItem(.separator())
+                for action in tools { add(action) }
             }
             if preferences.clipboardEnabled, let history = preferences.history {
                 menu.addItem(.separator())
@@ -291,8 +292,7 @@ import SwiftUI
         dismissFeedback()
         let frame = (launcher.panel.screen ?? .main)?.visibleFrame ?? launcher.panel.frame
         let panel = feedback.panel(in: frame) { [weak self] in
-            self?.dismissFeedback()
-            if !PasteAccess.openSettings() { self?.showSettings(.clipboard) }
+            self?.showSettings(.permissions)
         }
         panel.orderFrontRegardless()
         toast = panel

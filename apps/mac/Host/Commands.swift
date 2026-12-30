@@ -99,7 +99,7 @@ final class Commands {
     @discardableResult func remember(_ item: ResultItem) -> Bool {
         // Only learn launches and benign commands. A recent destructive
         // command must not become the default action in an empty field.
-        guard items[item.id] != nil else { return false }
+        guard preferences.learnSearch, items[item.id] != nil else { return false }
         switch item.action {
         case .launch, .input, .system(.lightMode), .system(.darkMode), .system(.toggleTheme): break
         default: return false
@@ -115,8 +115,11 @@ final class Commands {
     }
 
     func update(_ apps: [CatalogApp]) {
-        let saved = preferences.defaults.data(forKey: "learning") ?? Data()
-        usage = (try? JSONDecoder().decode([String: Usage].self, from: saved)) ?? [:]
+        if preferences.learnSearch, let saved = preferences.defaults.data(forKey: "learning") {
+            usage = (try? JSONDecoder().decode([String: Usage].self, from: saved)) ?? [:]
+        } else {
+            usage.removeAll()
+        }
         var candidates = [Candidate]()
         items.removeAll(keepingCapacity: true)
 
@@ -172,6 +175,12 @@ final class Commands {
         command(
             "keywords", tr("Command Keywords"), "tag",
             ["keywords", "prefixes"], action: .settings(.keywords))
+        command(
+            "permissions", tr("Permissions"), "lock.shield",
+            ["permissions", "privacy", "accessibility", "automation"], action: .settings(.permissions))
+        command(
+            "searchSettings", tr("Search Settings"), "magnifyingglass",
+            ["search settings", "ranking", "results"], action: .settings(.search))
         let catalog = Catalog(items: candidates, keywords: preferences.keywords.table)
         guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
         else {
@@ -221,6 +230,7 @@ final class Commands {
             ]
         }
         var results = query.matches.compactMap { items[$0] }
+        if query.term.isEmpty { return Array(results.prefix(preferences.resultLimit)) }
         let assigned =
             results.first.map { first in
                 preferences.keywords[first.id] == query.term.lowercased()
@@ -233,7 +243,7 @@ final class Commands {
                     id: "url", title: query.term, detail: tr("Open in your default browser"),
                     icon: .symbol("globe"), action: .website(url)), at: 0)
         }
-        if !query.term.isEmpty, query.term.count < 2_048 {
+        if query.term.count < 2_048 {
             if DictionaryLookup.url(for: query.term) != nil {
                 results.append(
                     ResultItem(

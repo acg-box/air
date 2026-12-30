@@ -6,14 +6,16 @@ struct ClipboardSettings: View {
     @Bindable var preferences: Preferences
 
     var body: some View {
-        Form {
+        SettingsPage {
             if let history = preferences.history {
                 Section {
-                    Toggle(tr("Save clipboard history"), isOn: $preferences.clipboardEnabled)
+                    PreferenceToggle(tr("Save clipboard history"), isOn: $preferences.clipboardEnabled)
                     if preferences.clipboardEnabled {
                         if history.isPaused {
-                            LabeledContent(tr("Recording is paused")) {
+                            SettingsActionRow {
                                 Button(tr("Resume")) { history.isPaused = false }
+                            } label: {
+                                Text(tr("Recording is paused"))
                             }
                         } else if !history.hasEnabledTypes {
                             Label(
@@ -24,7 +26,7 @@ struct ClipboardSettings: View {
                             .fixedSize(horizontal: false, vertical: true)
                         } else if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
                             SettingsActionRow {
-                                Button(tr("Privacy & Security…")) { openPrivacy() }
+                                Button(tr("Permissions")) { preferences.settingsTab = .permissions }
                             } label: {
                                 Text(tr("Paste from Other Apps"))
                                 Text(tr("Choose Always Allow for Air to save new copies."))
@@ -37,11 +39,9 @@ struct ClipboardSettings: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    if let action = preferences.actions.first(where: { $0.id == "clip" }) {
-                        ShortcutRow(preferences: preferences, action: action)
-                        KeywordRow(preferences: preferences, action: action, title: tr("Keyword"))
-                    }
                     DirectPaste(enabled: $preferences.directPasteEnabled)
+                } header: {
+                    Text(tr("Clipboard History"))
                 } footer: {
                     Text(
                         tr(
@@ -50,6 +50,7 @@ struct ClipboardSettings: View {
                     )
                 }
 
+                CommandSection(preferences: preferences, ids: ["clip"])
                 HistoryLimits(history: history, enabled: preferences.clipboardEnabled) {
                     preferences.settingsIssue = $0
                 }
@@ -73,11 +74,6 @@ struct ClipboardSettings: View {
         if preferences.clipboardEnabled { preferences.history?.refreshAccess() }
     }
 
-    private func openPrivacy() {
-        let pane = "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension"
-        if let url = URL(string: pane), NSWorkspace.shared.open(url) { return }
-        preferences.settingsIssue = .privacy
-    }
 }
 
 extension ClipboardEntry.Kind {
@@ -179,24 +175,31 @@ private struct HistoryLimits: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            Picker(
-                tr("Maximum items"),
-                selection: Binding(
-                    get: { history.maxItems },
-                    set: { count in
-                        if count < history.count && count < history.maxItems {
-                            reduction = .count(count)
-                        } else {
-                            history.maxItems = count
+            SettingsActionRow {
+                Picker(
+                    tr("Maximum items"),
+                    selection: Binding(
+                        get: { history.maxItems },
+                        set: { count in
+                            if count < history.count && count < history.maxItems {
+                                reduction = .count(count)
+                            } else {
+                                history.maxItems = count
+                            }
                         }
+                    )
+                ) {
+                    let counts = Set([50, 100, 500, 1_000, 5_000, 10_000, 25_000, 50_000, history.maxItems])
+                    ForEach(counts.sorted(), id: \.self) { count in
+                        Text(count, format: .number).tag(count)
                     }
-                )
-            ) {
-                let counts = Set([50, 100, 500, 1_000, 5_000, 10_000, 25_000, 50_000, history.maxItems])
-                ForEach(counts.sorted(), id: \.self) { count in
-                    Text(count, format: .number).tag(count)
                 }
+                .labelsHidden().fixedSize()
+            } label: {
+                Text(tr("Maximum items"))
             }
+        } header: {
+            Text(tr("Storage"))
         } footer: {
             Text(
                 tr(
@@ -251,7 +254,7 @@ private struct HistoryLimits: View {
                 }
             })
         return HStack(spacing: 12) {
-            Label(kind.name, systemImage: kind.symbol)
+            SettingsIconLabel(kind.name, kind.symbol)
             Spacer()
             Picker(kind.retentionLabel, selection: retention) {
                 let choices = Set([1, 7, 30, 90, 365, current]).filter { $0 > 0 }
@@ -263,6 +266,7 @@ private struct HistoryLimits: View {
             .labelsHidden()
             .fixedSize()
             Toggle(kind.captureLabel, isOn: capture)
+                .controlSize(.mini)
                 .labelsHidden()
                 .accessibilityAction { capture.wrappedValue.toggle() }
         }

@@ -145,6 +145,16 @@ private struct ShortcutFixture {
         let defaults = MemoryDefaults()
         let (preferences, _) = start(defaults)
         precondition(preferences.showInDock && preferences.showInMenuBar)
+        let standard = ["clip", "in", "out", "df", "axe"]
+        precondition(preferences.menuTools.map(\.id) == standard)
+        for tool in preferences.menuTools { preferences.setMenuTool(tool, visible: false) }
+        let empty = start(defaults).0
+        precondition(empty.menuTools.isEmpty)
+        empty.setMenuTool(empty.actions.first { $0.id == "lockScreen" }!, visible: true)
+        empty.setMenuTool(empty.actions.first { $0.id == "=" }!, visible: true)
+        precondition(start(defaults).0.menuTools.map(\.id) == ["="])
+        preferences.resetMenuTools()
+        precondition(start(defaults).0.menuTools.map(\.id) == standard)
         var visibilityChanges = 0
         preferences.onMenuBarChange = { visibilityChanges += 1 }
         preferences.showInMenuBar = false

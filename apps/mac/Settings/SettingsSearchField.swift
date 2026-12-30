@@ -19,7 +19,7 @@ struct SettingsSearchField: View {
                     if text.isEmpty { searching = false } else { text = "" }
                 }
             if !text.isEmpty {
-                Button(tr("Clear Search"), systemImage: "xmark.circle.fill") {
+                Button(tr("Clear Search"), systemImage: "xmark") {
                     text = ""
                     searching = true
                 }
@@ -28,7 +28,7 @@ struct SettingsSearchField: View {
         .labelStyle(.iconOnly)
         .buttonStyle(.plain)
         .padding(.horizontal, 9)
-        .frame(height: 28)
+        .frame(height: 26)
         .background(.quinary, in: Capsule())
         .overlay {
             Capsule().strokeBorder(

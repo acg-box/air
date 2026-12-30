@@ -346,7 +346,13 @@ extension Launcher {
             do {
                 try await action()
                 if let item { remember(item) }
-            } catch { notify?(.error(error.localizedDescription)) }
+            } catch {
+                if let target = (error as? MacActionFailure)?.automationTarget {
+                    notify?(.automationPermission(target))
+                } else {
+                    notify?(.error(error.localizedDescription))
+                }
+            }
         }
     }
 

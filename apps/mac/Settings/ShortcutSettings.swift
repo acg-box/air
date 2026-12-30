@@ -34,7 +34,7 @@ struct ShortcutSettings: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Form {
+                SettingsPage {
                     if !preferences.conflicts.isEmpty {
                         SettingsActionRow {
                             Button(tr("Try Again")) { preferences.registerShortcuts() }
@@ -89,7 +89,7 @@ struct ShortcutSettings: View {
                     filter = ShortcutFilter(key: key)
                 }, lookup: true
             )
-            .frame(width: 118, height: 28)
+            .fixedSize()
             .help(tr("Listen for one shortcut to find its action in Air. Esc cancels."))
             Picker(tr("Show shortcuts"), selection: $filter.scope) {
                 ForEach(ShortcutScope.allCases, id: \.self) { scope in
@@ -97,9 +97,9 @@ struct ShortcutSettings: View {
                 }
             }
             .labelsHidden()
-            .frame(width: 116)
+            .frame(width: 108)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 10)
+        .padding(.horizontal, 18)
+        .padding(.bottom, 10)
     }
 }

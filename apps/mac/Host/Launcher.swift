@@ -139,7 +139,7 @@ import AppKit
         let loading =
             (id == "search" && catalog.applications.isEmpty) || id == "axe" || id == "quit"
             || (id == "clip" && preferences.history?.prefersBackgroundSearch == true)
-        panel.locate(preferences.position, reserveRows: loading)
+        panel.locate(preferences.position, reserveRows: loading, limit: preferences.resultLimit)
         let prefix = preferences.keywords.prefix(for: id)
         enter(prefix)
         panel.makeKeyAndOrderFront(nil)
@@ -333,7 +333,9 @@ import AppKit
     }
 
     func hoverRow(_ index: Int) {
-        guard shown, confirmation == nil, rows.indices.contains(index), selected != index else { return }
+        guard preferences.selectsOnHover, shown, confirmation == nil, rows.indices.contains(index),
+            selected != index
+        else { return }
         if case .none = rows[index].action { return }
         selected = index
         render(selectionOnly: true, preserveScroll: true)

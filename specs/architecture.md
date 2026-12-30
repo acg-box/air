@@ -87,6 +87,9 @@ Send the list only the text and image references it needs for display.
 Recheck the selected item before acting on a response from the view.
 Record launches and appearance changes only after they succeed. Keep
 usage counts on the Mac. Do not store queries in the ranking model.
+With learning off, ignore saved counts and do not record new ones.
+Keep saved counts until the user resets them. Limit the empty query to
+the selected panel capacity. A search can return more results to scroll.
 
 Keep a partial expression in the calculator while the user types.
 Show and copy a short decimal result. Keep a reduced fraction across
@@ -103,13 +106,32 @@ Keep a square or cube root with its argument until a matching power
 can cancel it. Use `≈` for a rounded preview and `=` for a result that
 fits the display. Keep the symbol separate from the text that Air copies.
 
-Use a compact settings panel with a persistent sidebar and scrollable
-forms. Give each settings page a direct target. Keep the window size
-independent of the length of a list or the number of devices.
+Use a persistent sidebar and one scrolling section layout for settings.
+Allow a 32-point row to grow for help text and long labels. Fit each
+shortcut control to its keys. Keep one native recorder mounted until
+capture ends. Put keyword and shortcut controls on the same tool row.
+The menu bar can show a subset of the tools. Keep the launcher, settings
+and quit actions available even when the user removes all tools.
+
+## Preserve the app identity and explain permissions
+
+Keep the bundle identifier `box.acg.air` and use a stable Developer ID
+Application signature for installed updates. Compare the designated
+requirements of the new and installed apps in both directions. macOS
+uses that identity when it evaluates prior consent. An ad hoc build is
+suitable for isolated tests. Its identity changes with the binary.
+
+Show permission guidance during setup and in Settings. Use the current
+setup choices until the user saves them. Check clipboard policy without
+reading content. Check Apple Events access without requesting consent or
+starting Finder or System Events. An unavailable target has unknown
+access. Let the first requested action trigger the system prompt. Offer
+the Permissions page for recovery and recheck when Air becomes active.
 
 ## Keep the launcher legible
 
-Fit seven regular results in a panel 560 points wide and 305 points high.
+By default, fit seven regular results in a panel 560 points wide and
+305 points high. Allow five to nine rows within the available screen.
 Native Shell provides the 36-point row height to AppKit. Align the search
 icon and text with the result icons and titles. Clip the material and the
 tint to one continuous contour. Keep the labels opaque as the user
@@ -131,6 +153,7 @@ Keep each action and its shortcut in one button. Select a result after
 the pointer stays on its row for 55 ms. This lets the pointer cross rows
 on the way to an action. Cancel pending selection on key presses, clicks,
 exit, or a list change. Refresh thumbnails in place to preserve input.
+When hover selection is off, ignore pointer movement but keep clicks.
 Use the full row for clicks, including the space around its highlight.
 Accept a queued click across a redraw only if the ordered targets are
 unchanged. Keep the original query when a file search fails so a click

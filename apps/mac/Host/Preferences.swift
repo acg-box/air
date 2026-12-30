@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, appearance, shortcuts, keywords, audio, clipboard
+    case general, search, appearance, shortcuts, keywords, audio, clipboard, permissions
 }
 
 struct ShortcutAction: Identifiable {
@@ -53,8 +53,8 @@ final class Preferences {
         ShortcutAction("axe", "Quit a Process", "xmark.app"),
         ShortcutAction("quit", "Quit an App", "app.dashed"),
         ShortcutAction("=", "Calculator", "plus.forwardslash.minus"),
-        ShortcutAction("open", "File Search", "folder"),
-        ShortcutAction("find", "Reveal in Finder", "folder.badge.magnifyingglass"),
+        ShortcutAction("open", "File Search", "doc.text.magnifyingglass"),
+        ShortcutAction("find", "Reveal in Finder", "folder"),
         ShortcutAction("sp", "Spelling", "textformat.abc"),
         ShortcutAction("ts", "Convert Timestamp", "clock"),
         ShortcutAction("ip", "Local IP Addresses", "network"),
@@ -106,6 +106,27 @@ final class Preferences {
         onUpdate?()
     }
 
+    var learnSearch: Bool {
+        didSet {
+            guard learnSearch != oldValue else { return }
+            defaults.set(learnSearch, forKey: "search.learn")
+            onUpdate?()
+        }
+    }
+
+    var selectsOnHover: Bool {
+        didSet { defaults.set(selectsOnHover, forKey: "search.selectsOnHover") }
+    }
+
+    private var visibleRows: Int
+    var resultLimit: Int {
+        get { visibleRows }
+        set {
+            visibleRows = min(max(5, newValue), 9)
+            defaults.set(visibleRows, forKey: "search.resultLimit")
+        }
+    }
+
     var clipboardEnabled: Bool {
         didSet {
             defaults.set(clipboardEnabled, forKey: "clipboard.enabled")
@@ -147,6 +168,24 @@ final class Preferences {
             onMenuBarChange?()
         }
     }
+
+    private var menuIDs: Set<String>?
+    var menuTools: [ShortcutAction] {
+        actions.filter { $0.isTool && (menuIDs?.contains($0.id) ?? $0.showsInMenu) }
+    }
+
+    func setMenuTool(_ action: ShortcutAction, visible: Bool) {
+        guard action.isTool else { return }
+        var ids = Set(menuTools.map(\.id))
+        if visible { ids.insert(action.id) } else { ids.remove(action.id) }
+        menuIDs = ids
+        defaults.set(ids.sorted(), forKey: "menu.tools")
+    }
+
+    func resetMenuTools() {
+        menuIDs = nil
+        defaults.removeObject(forKey: "menu.tools")
+    }
     private let loginItem: any LoginItem
     private(set) var loginStatus: SMAppService.Status
     var launchAtLogin: Bool {
@@ -182,6 +221,10 @@ final class Preferences {
         self.keys = keys
         self.defaults = defaults
         language = InterfaceLanguage(defaults: defaults)
+        learnSearch = defaults.object(forKey: "search.learn") as? Bool ?? true
+        selectsOnHover = defaults.object(forKey: "search.selectsOnHover") as? Bool ?? true
+        let limit = defaults.object(forKey: "search.resultLimit") as? Int ?? 7
+        visibleRows = min(max(5, limit), 9)
         self.pasteboard = pasteboard
         audio = AudioController(defaults: defaults, routing: routing)
         do {
@@ -196,6 +239,7 @@ final class Preferences {
         directPasteEnabled = defaults.object(forKey: "clipboard.directPaste") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
+        menuIDs = (defaults.object(forKey: "menu.tools") as? [String]).map { Set($0) }
         position = LauncherPosition(defaults: defaults)
         keywords = CommandKeywords(defaults: defaults)
         glass = LauncherGlass(defaults: defaults)

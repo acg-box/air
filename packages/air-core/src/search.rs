@@ -102,7 +102,7 @@ impl Index {
 		});
 
 		hits.into_iter()
-			.take(if query.is_empty() { 7 } else { 80 })
+			.take(if query.is_empty() { 9 } else { 80 })
 			.map(|(_, c)| c.id.as_str())
 			.collect()
 	}

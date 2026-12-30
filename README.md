@@ -22,8 +22,13 @@ cd air
 open build/release/Air.app
 ```
 
-This makes a locally signed app for the host architecture. For daily use,
-move Air to Applications before you grant permissions or enable **Open at
+The build uses an ad hoc signature by default. For daily use, sign the
+tested build with a Developer ID Application identity before you install
+it. Keep the bundle ID, signing team and installation path the same
+for each update. macOS can ask for consent again after an identity change.
+See [Local updates](#local-updates).
+
+Move Air to Applications before you grant permissions or enable **Open at
 login**. A local build has no Apple notarization.
 To restart an installed copy without taking keyboard focus, use
 `open -g /Applications/Air.app --args --background`.
@@ -42,7 +47,8 @@ To restart an installed copy without taking keyboard focus, use
    [**Choose Apps**](https://support.apple.com/en-us/149699) and allow
    only the apps you paste into. On earlier versions, click **Allow Direct
    Paste** and follow the system prompt.
-3. Choose **Continue** or **Skip Shortcut**. Click the Air icon in the
+3. Select **How permissions work** to review access before continuing.
+   Choose **Continue** or **Skip Shortcut**. Click the Air icon in the
    menu bar for **Open Air**, **Settings**, tools, and **Quit Air**.
 
 Type an app name, initials, or a command. Move the pointer to a result or
@@ -57,15 +63,16 @@ menu. Right-click the result or use the VoiceOver **Show Menu** action.
 
 In **Settings → Shortcuts**, press ⌘F to search by action, keyword, or
 key name. Choose **Listen** and press a combination to find its action.
-Filter the list by **Assigned** or **Unassigned**. Click a shortcut to
-change it. Press Delete to clear it or Esc to cancel. Air keeps the
+Filter the list by **Assigned** or **Unassigned**. Click **+** to add a
+shortcut. Click a shortcut to change it. Press Delete to clear it or
+Esc to cancel. Air keeps the
 old shortcut if the new one is unavailable.
 
 In **Settings → Keywords**, click an action to change its keyword. Each
 action has one keyword. Start with an English letter. You can also use
 digits, hyphens, and underscores. The limit is 32 characters. The calculator
 also accepts `=`. Choose **Use Default** to restore one keyword. Clipboard,
-Audio, and Appearance also have controls for their shortcuts and keywords.
+Audio, Search, and Appearance also have controls for shortcuts and keywords.
 
 For example, Dictionary uses `define`. Type `df` to find it or `df apple`
 to look up a word. Air matches letters in order. If you change the keyword
@@ -78,8 +85,16 @@ French, or German. Changes take effect immediately. Keywords, shortcuts,
 and copied content stay the same.
 
 In **Settings → General**, choose whether Air opens at login and whether
-it appears in the Dock and menu bar. If you hide both icons, use the
-shortcut or open Air from Applications.
+it appears in the Dock and menu bar. Expand **Menu bar tools** to choose
+which tools appear in the menu. Open Air, Settings, and Quit Air stay
+available. If you hide both icons, use the shortcut or open Air from
+Applications.
+
+Open **Settings → Search** to change the number of visible results
+from 5 to 9. The default is 7. Turn off **Select on hover** to keep the
+keyboard selection when the pointer crosses the list. Clicks still work.
+Turn off **Learn from selections** to pause learning and ignore previous
+choices. **Reset Learning** deletes those choices.
 
 ## Edit a search
 
@@ -97,7 +112,8 @@ Choose **Upper Center** or **Custom**. Drag the preview or adjust the
 two sliders. The search field stays in place as the list gets shorter.
 
 Type `glass` or go to **Settings → Appearance**. Select **System**,
-**Light**, or **Dark** for Air. The preview shows the active palette.
+**Light**, or **Dark** for Air. Choose a theme by name or click a swatch.
+The preview shows the active palette.
 
 - **Auto** uses the Mac accent color and the background behind the glass.
   The 12 preset themes each have a light and a dark palette.
@@ -145,6 +161,12 @@ system defaults. A call app can choose a device of its own.
 
 ## Clipboard and permissions
 
+Type `permissions` in Air or open **Settings → Permissions**. The page
+shows how to grant clipboard access, how direct paste works, and which
+system commands use Automation. If a command needs permission, use the
+link on the message. After approval, repeat the action. Air does not
+replay a request that could change data.
+
 - Type `clip` to find copies by content or source app. Recording starts
   after setup. Air skips the current clipboard on start and resume.
 - Select an image to see a larger preview. Copying restores the original
@@ -187,6 +209,25 @@ system defaults. A call app can choose a device of its own.
 - macOS can request Automation access for Finder to empty the Trash or
   for System Events to change the appearance. Lock Screen uses a private
   macOS function. If it is unavailable, press ⌃ ⌘ Q.
+
+## Local updates
+
+Run the tests and build with `./script/build_and_run.sh --release`.
+Set `AIR_SIGN_IDENTITY` to the fingerprint of a Developer ID Application
+certificate in your keychain. If you use a separate signing keychain, set
+`AIR_SIGN_KEYCHAIN` to its path. Run the following commands before you
+replace the installed copy.
+
+```sh
+./script/sign_update.sh
+./script/sign_update.sh --verify build/release/Air.app
+```
+
+The script checks the signature, bundle ID, timestamp, and hardened
+runtime. For an existing signed installation it also checks the
+[designated requirements](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/)
+in both directions. The first update from an ad hoc build starts a new
+identity. The script does not install or publish Air.
 
 ## Development
 

@@ -5,12 +5,11 @@ struct PositionSettings: View {
 
     var body: some View {
         Section {
-            Picker(tr("Launcher position"), selection: $preferences.position.mode) {
-                Text(tr("Center")).tag(LauncherPosition.Mode.center)
-                Text(tr("Upper Center")).tag(LauncherPosition.Mode.upper)
-                Text(tr("Custom")).tag(LauncherPosition.Mode.custom)
+            HStack(spacing: 6) {
+                choice(.center, tr("Center"))
+                choice(.upper, tr("Upper Center"))
+                choice(.custom, tr("Custom"))
             }
-            .pickerStyle(.menu)
             if preferences.position.mode == .custom {
                 HStack(spacing: 20) {
                     PositionPreview(position: $preferences.position)
@@ -21,6 +20,8 @@ struct PositionSettings: View {
                     .font(.callout)
                 }
             }
+        } header: {
+            Text(tr("Launcher position"))
         } footer: {
             if preferences.position.mode == .custom {
                 HStack {
@@ -33,6 +34,41 @@ struct PositionSettings: View {
                 }
             }
         }
+    }
+
+    private func choice(_ mode: LauncherPosition.Mode, _ title: String) -> some View {
+        let chosen = preferences.position.mode == mode
+        let x = mode == .custom ? preferences.position.horizontal : 50
+        let y = mode == .custom ? preferences.position.vertical : mode == .upper ? 25 : 50
+        let color = chosen ? Color.accentColor : Color.secondary
+        return Button {
+            preferences.position.mode = mode
+        } label: {
+            HStack(spacing: 7) {
+                RoundedRectangle(cornerRadius: 3)
+                    .strokeBorder(color.opacity(0.65))
+                    .frame(width: 26, height: 18)
+                    .overlay(alignment: .topLeading) {
+                        if mode == .custom && !chosen {
+                            Image(systemName: "arrow.up.and.down.and.arrow.left.and.right")
+                                .font(.system(size: 10)).frame(width: 26, height: 18)
+                                .foregroundStyle(color)
+                        } else {
+                            RoundedRectangle(cornerRadius: 1.5).fill(color)
+                                .frame(width: 12, height: 6)
+                                .offset(x: 2 + x * 0.10, y: 2 + y * 0.08)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                Text(title).font(.callout.weight(chosen ? .medium : .regular))
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .background(chosen ? Color.accentColor.opacity(0.11) : .clear, in: .rect(cornerRadius: 6))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen ? [.isSelected] : [])
     }
 
     private func axis(_ name: String, value: Binding<Double>) -> some View {

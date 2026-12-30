@@ -13,6 +13,8 @@ enum NativeTests {
         try testCatalog()
         try testClipboard()
         try testHotkeys()
+        testRecorder()
+        testSearchPreferences()
         testShortcutFilter()
         testFeedback()
         testAppearance()
@@ -34,6 +36,10 @@ enum NativeTests {
             try? FileManager.default.removeItem(at: directory)
         }
         let preferences = Preferences(defaults: MemoryDefaults(), directory: directory, pasteboard: board)
+        for action in preferences.actions {
+            precondition(
+                NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil) != nil, action.symbol)
+        }
         let commands = Commands(preferences: preferences)
         let apps = ["Google Chrome", "Find My", "Audio MIDI Setup", "zoom.us", "Safari"].map {
             CatalogApp(
@@ -56,28 +62,7 @@ enum NativeTests {
         commands.update(apps)
         precondition(commands.results(for: .parse("")).first?.id == "clip")
 
-        for (query, id) in [
-            ("light", "lightMode"), ("dark", "darkMode"), ("toggle", "toggleTheme"),
-            ("appearance", "toggleTheme"),
-            ("sleep", "sleep"), ("lock", "lockScreen"), ("em", "emptyTrash"),
-        ] {
-            precondition(commands.results(for: .parse(query)).first?.id == id)
-        }
-        for query in ["appearance settings", "glass", "liquid glass", "tint"] {
-            guard case .settings(.appearance)? = commands.results(for: .parse(query)).first?.action else {
-                preconditionFailure("Expected Appearance Settings for \(query)")
-            }
-        }
-        precondition(Query.parse("200+10%").value == "220")
-        precondition(Query.parse("df 苹果").term == "苹果")
-        precondition(Query.parse("axe 203").scope == "processes")
-        precondition(Query.parse("in desk").term == "desk")
-        precondition(Query.parse("out").scope == "output")
-        precondition(Commands.link("javascript:alert(1)") == nil)
-        precondition(Commands.link("https://name:secret@example.org") == nil)
-        precondition(Commands.link("example.org")?.scheme == "https")
-        precondition(ResultItem.time("1700000000000")[1].title == "1700000000")
-        precondition(ResultItem.time("inf").first?.id == "note")
+        testCommandRoutes(commands)
 
         let sampleRows = home + apps.compactMap { commands.results(for: .parse($0.name)).first }
         let launcher = Launcher(preferences)
@@ -143,6 +128,36 @@ enum NativeTests {
         precondition(notices.isEmpty, "Ordinary copy operations must not show notifications.")
     }
 
+    @MainActor private static func testCommandRoutes(_ commands: Commands) {
+        for (query, id) in [
+            ("light", "lightMode"), ("dark", "darkMode"), ("toggle", "toggleTheme"),
+            ("appearance", "toggleTheme"),
+            ("sleep", "sleep"), ("lock", "lockScreen"), ("em", "emptyTrash"),
+        ] {
+            precondition(commands.results(for: .parse(query)).first?.id == id)
+        }
+        for query in ["appearance settings", "glass", "liquid glass", "tint"] {
+            guard case .settings(.appearance)? = commands.results(for: .parse(query)).first?.action else {
+                preconditionFailure("Expected Appearance Settings for \(query)")
+            }
+        }
+        for (query, tab) in [("permissions", SettingsTab.permissions), ("search settings", .search)] {
+            guard case .settings(let destination)? = commands.results(for: .parse(query)).first?.action,
+                destination == tab
+            else { preconditionFailure("Missing settings route for \(query)") }
+        }
+        precondition(Query.parse("200+10%").value == "220")
+        precondition(Query.parse("df 苹果").term == "苹果")
+        precondition(Query.parse("axe 203").scope == "processes")
+        precondition(Query.parse("in desk").term == "desk")
+        precondition(Query.parse("out").scope == "output")
+        precondition(Commands.link("javascript:alert(1)") == nil)
+        precondition(Commands.link("https://name:secret@example.org") == nil)
+        precondition(Commands.link("example.org")?.scheme == "https")
+        precondition(ResultItem.time("1700000000000")[1].title == "1700000000")
+        precondition(ResultItem.time("inf").first?.id == "note")
+    }
+
     @MainActor private static func testShortcutDestinations(_ launcher: Launcher) {
         var page: SettingsTab?
         launcher.openSettings = { page = $0 }
@@ -178,6 +193,10 @@ enum NativeTests {
         precondition(compact.height == 305 && rows.count >= 8)
         precondition(!rows[0].canReveal && app.canReveal)
         for row in rows { precondition(launcher.footer(row).isEmpty) }
+        launcher.preferences.selectsOnHover = false
+        launcher.hoverRow(6)
+        precondition(launcher.selected == 0)
+        launcher.preferences.selectsOnHover = true
         launcher.hoverRow(6)
         precondition(launcher.selected == 6 && launcher.panel.frame == compact && launcher.shown)
         launcher.hoverRow(rows.count)

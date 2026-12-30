@@ -5,6 +5,8 @@ extension SettingsTab {
     fileprivate var title: String {
         switch self {
         case .general: tr("General")
+        case .search: tr("Search")
+        case .permissions: tr("Permissions")
         case .appearance: tr("Appearance")
         case .shortcuts: tr("Shortcuts")
         case .keywords: tr("Keywords")
@@ -16,6 +18,8 @@ extension SettingsTab {
     fileprivate var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .search: "magnifyingglass"
+        case .permissions: "lock.shield"
         case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
         case .keywords: "tag"
@@ -27,32 +31,31 @@ extension SettingsTab {
 
 struct SettingsView: View {
     @Bindable var preferences: Preferences
+    @State private var hover: SettingsTab?
 
     var body: some View {
         HStack(spacing: 0) {
             sidebar
             VStack(alignment: .leading, spacing: 0) {
                 Text(preferences.settingsTab.title)
-                    .font(.title2.weight(.semibold))
+                    .font(.system(size: 16, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.horizontal, 20)
-                    .frame(height: 20)
-                    .padding(.top, 16)
-                    .padding(.bottom, 4)
+                    .frame(height: 46)
                 Group {
                     switch preferences.settingsTab {
                     case .general: GeneralSettings(preferences: preferences)
+                    case .search: SearchSettings(preferences: preferences)
                     case .appearance: AppearanceSettings(preferences: preferences)
                     case .shortcuts:
                         ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
                     case .keywords: KeywordSettings(preferences: preferences)
                     case .audio: AudioSettings(preferences: preferences)
                     case .clipboard: ClipboardSettings(preferences: preferences)
+                    case .permissions: PermissionSettings(preferences: preferences)
                     }
                 }
-                .formStyle(.grouped)
-                .toggleStyle(.switch)
-                .scrollContentBackground(.hidden)
+                .controlSize(.small)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let message = preferences.settingsMessage {
                     HStack {
@@ -60,15 +63,15 @@ struct SettingsView: View {
                             .font(.callout)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
-                        Button(tr("Dismiss"), systemImage: "xmark.circle.fill") {
+                        Button(tr("Dismiss"), systemImage: "xmark") {
                             preferences.settingsIssue = nil
                         }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.plain)
                         .foregroundStyle(.secondary)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
                 }
             }
         }
@@ -78,39 +81,51 @@ struct SettingsView: View {
     }
 
     private var sidebar: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 2) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
+                if tab == .shortcuts || tab == .audio || tab == .permissions {
+                    Divider().padding(.horizontal, 8).padding(.vertical, 5)
+                }
                 let selected = preferences.settingsTab == tab
                 Button {
                     preferences.settingsTab = tab
                 } label: {
-                    HStack(spacing: 9) {
-                        Image(systemName: tab.symbol).font(.body.weight(.medium)).frame(width: 20)
+                    HStack(spacing: 8) {
+                        Image(systemName: tab.symbol)
+                            .font(.system(size: 13, weight: .medium)).frame(width: 18)
+                            .accessibilityHidden(true)
                         Text(tab.title)
+                            .font(.system(size: 12.5, weight: selected ? .medium : .regular))
                             .lineLimit(1)
-                            .minimumScaleFactor(0.87)
+                            .minimumScaleFactor(0.84)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if tab == .shortcuts && !preferences.conflicts.isEmpty {
-                            Image(systemName: "exclamationmark.circle.fill")
+                            Image(systemName: "exclamationmark.circle")
                                 .accessibilityLabel(tr("Shortcut conflicts"))
                         }
                     }
-                    .padding(.horizontal, 10)
-                    .frame(height: 34)
+                    .padding(.horizontal, 9)
+                    .frame(height: 29)
                     .foregroundStyle(.primary)
-                    .background(selected ? Color.primary.opacity(0.09) : .clear, in: .rect(cornerRadius: 8))
+                    .background(
+                        Color.primary.opacity(selected ? 0.095 : hover == tab ? 0.045 : 0),
+                        in: .rect(cornerRadius: 7)
+                    )
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
+                .onHover { inside in
+                    if inside { hover = tab } else if hover == tab { hover = nil }
+                }
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
-            Spacer()
+            Spacer(minLength: 6)
             HStack(spacing: 7) {
                 Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 34, height: 34)
+                    .resizable().frame(width: 30, height: 30)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Air").font(.body.weight(.semibold))
+                    Text("Air").font(.callout.weight(.semibold))
                     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
                         as? String
                     {
@@ -119,55 +134,51 @@ struct SettingsView: View {
                 }
                 Spacer()
             }
-            .padding(.horizontal, 4)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 5)
+            .padding(.bottom, 10)
         }
-        .padding(.top, 56)
-        .padding(.horizontal, 8)
-        .frame(width: 180)
+        .padding(.top, 45)
+        .padding(.horizontal, 7)
+        .frame(width: 168)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.vertical, 6)
         .padding(.leading, 6)
     }
 }
 
-struct SettingsActionRow<Actions: View, Label: View>: View {
-    @ViewBuilder var actions: Actions
-    @ViewBuilder var label: Label
-
-    var body: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 2) { label }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-            actions
-        }
-        .accessibilityElement(children: .contain)
-    }
-}
-
 private struct GeneralSettings: View {
     @Bindable var preferences: Preferences
-    @State private var confirmReset = false
 
     var body: some View {
-        Form {
-            Section {
+        SettingsPage {
+            Section(tr("Launcher")) {
                 ShortcutRow(preferences: preferences, action: .openAir)
-                Picker(tr("Language"), selection: $preferences.language) {
-                    ForEach(InterfaceLanguage.allCases, id: \.self) { language in
-                        Text(language.name).tag(language)
-                    }
-                }
-                Toggle(tr("Open at login"), isOn: $preferences.launchAtLogin)
+                PreferenceToggle(tr("Open at login"), isOn: $preferences.launchAtLogin)
                 if preferences.loginStatus == .requiresApproval {
-                    LabeledContent(tr("Allow Air in Login Items")) {
+                    SettingsActionRow {
                         Button(tr("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
+                    } label: {
+                        Text(tr("Allow Air in Login Items"))
                     }
                 }
-                Toggle(tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar)
-                Toggle(tr("Show in Dock"), isOn: $preferences.showInDock)
+                SettingsActionRow {
+                    Picker(tr("Language"), selection: $preferences.language) {
+                        ForEach(InterfaceLanguage.allCases, id: \.self) { language in
+                            Text(language.name).tag(language)
+                        }
+                    }
+                    .labelsHidden().fixedSize()
+                } label: {
+                    Text(tr("Language"))
+                }
+            }
+
+            Section {
+                PreferenceToggle(tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar)
+                if preferences.showInMenuBar { MenuTools(preferences: preferences) }
+                PreferenceToggle(tr("Show in Dock"), isOn: $preferences.showInDock)
+            } header: {
+                Text(tr("Menu Bar & Dock"))
             } footer: {
                 if !preferences.showInMenuBar && !preferences.showInDock {
                     Text(tr("Open Air from Applications, then press ⌘, for Settings."))
@@ -175,8 +186,33 @@ private struct GeneralSettings: View {
             }
 
             PositionSettings(preferences: preferences)
+        }
+        .onAppear { preferences.refreshLoginStatus() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
+            _ in preferences.refreshLoginStatus()
+        }
+    }
+}
 
-            Section {
+private struct SearchSettings: View {
+    @Bindable var preferences: Preferences
+    @State private var confirmReset = false
+
+    var body: some View {
+        SettingsPage {
+            Section(tr("Results")) {
+                SettingsActionRow {
+                    Picker(tr("Visible results"), selection: $preferences.resultLimit) {
+                        ForEach(5...9, id: \.self) { count in Text(String(count)).tag(count) }
+                    }
+                    .labelsHidden().pickerStyle(.segmented).frame(width: 168)
+                } label: {
+                    Text(tr("Visible results"))
+                }
+                PreferenceToggle(tr("Select on hover"), isOn: $preferences.selectsOnHover)
+                PreferenceToggle(
+                    tr("Learn from selections"), isOn: $preferences.learnSearch,
+                    detail: tr("Frequently used results move to the top."))
                 SettingsActionRow {
                     Button(tr("Reset Learning…")) { confirmReset = true }
                         .confirmationDialog(tr("Reset search ranking?"), isPresented: $confirmReset) {
@@ -190,16 +226,54 @@ private struct GeneralSettings: View {
                         }
                 } label: {
                     Text(tr("Search ranking"))
-                    Text(tr("Frequently used results move to the top."))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
                 }
             }
+            CommandSection(
+                preferences: preferences, ids: ["df", "sp", "=", "open", "find", "ts", "ip", "google"])
         }
-        .onAppear { preferences.refreshLoginStatus() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
-            _ in
-            preferences.refreshLoginStatus()
+    }
+}
+
+private struct MenuTools: View {
+    let preferences: Preferences
+    @State private var expanded = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            Button {
+                expanded.toggle()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(tr("Menu bar tools"))
+                    Spacer()
+                    Text(tr("%@ selected", String(preferences.menuTools.count)))
+                        .font(.callout).foregroundStyle(.secondary)
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                }
+                .frame(minHeight: 24).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(expanded ? tr("Expanded") : tr("Collapsed"))
+            if expanded {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 2),
+                    alignment: .leading, spacing: 8
+                ) {
+                    ForEach(preferences.actions.filter(\.isTool)) { action in
+                        Toggle(
+                            action.title,
+                            isOn: Binding(
+                                get: { preferences.menuTools.contains { $0.id == action.id } },
+                                set: { preferences.setMenuTool(action, visible: $0) })
+                        )
+                        .toggleStyle(.checkbox)
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Button(tr("Restore Defaults")) { preferences.resetMenuTools() }
+                    .buttonStyle(.link).padding(.bottom, 4)
+            }
         }
     }
 }

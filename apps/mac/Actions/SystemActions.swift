@@ -8,9 +8,11 @@ enum SystemAction: String, CaseIterable, Sendable {
 
 struct MacActionFailure: LocalizedError {
     let message: String
+    let automationTarget: AutomationTarget?
 
-    init(_ message: String) {
+    init(_ message: String, automationTarget: AutomationTarget? = nil) {
         self.message = message
+        self.automationTarget = automationTarget
     }
 
     var errorDescription: String? { message }
@@ -98,7 +100,7 @@ enum SystemActions {
         let mode: String
         switch action {
         case .emptyTrash:
-            return #"tell application id "com.apple.finder" to empty the trash"#
+            return #"tell application id "\#(AutomationTarget.finder.rawValue)" to empty the trash"#
         case .toggleTheme:
             mode = "not dark mode"
         case .darkMode:
@@ -109,7 +111,7 @@ enum SystemActions {
             return nil
         }
         return """
-            tell application id "com.apple.systemevents"
+            tell application id "\(AutomationTarget.systemEvents.rawValue)"
                 tell appearance preferences to set dark mode to \(mode)
             end tell
             """
@@ -127,18 +129,20 @@ enum SystemActions {
     }
 
     static func automationError(for action: SystemAction, code: Int) -> MacActionFailure {
-        let target = action == .emptyTrash ? "Finder" : "System Events"
+        let target: AutomationTarget = action == .emptyTrash ? .finder : .systemEvents
         switch code {
         case -1_743, -1_744:
             return MacActionFailure(
-                tr("Allow Air to control %@ in System Settings → Privacy & Security → Automation.", target)
-            )
+                tr(
+                    "Allow Air to control %@ in System Settings → Privacy & Security → Automation.",
+                    target.name),
+                automationTarget: target)
         case -128:
             return MacActionFailure(tr("The command was canceled."))
         case -1_712:
-            return MacActionFailure(tr("Check %@ for a pending dialog before you retry.", target))
+            return MacActionFailure(tr("Check %@ for a pending dialog before you retry.", target.name))
         default:
-            return MacActionFailure(tr("%@ could not complete this command (%@).", target, String(code)))
+            return MacActionFailure(tr("%@ could not complete this command (%@).", target.name, String(code)))
         }
     }
 }

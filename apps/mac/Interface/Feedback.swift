@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor enum Feedback: Equatable {
     case manualPaste
     case pastePermission(String)
+    case automationPermission(AutomationTarget)
     case error(String)
 
     static func pasteFailure(_ failure: PasteFailure) -> Self {
@@ -18,22 +19,35 @@ import SwiftUI
     var duration: Duration {
         switch self {
         case .manualPaste: .seconds(2)
-        case .pastePermission: .seconds(8)
+        case .pastePermission, .automationPermission: .seconds(8)
         case .error: .seconds(5)
         }
     }
 
-    var announcement: String {
+    private var message: String {
         switch self {
         case .manualPaste: tr("Couldn’t paste. Press Command V.")
         case .error(let message): message
-        case .pastePermission(let app): tr("Allow Air to paste in %@.", app)
+        case .pastePermission(let app): tr("Copied. Use ⌘V in %@.", app)
+        case .automationPermission(let target): tr("Allow Air to control %@.", target.name)
+        }
+    }
+
+    var announcement: String {
+        let path = tr("Open Air Settings → Permissions.")
+        switch self {
+        case .pastePermission(let app):
+            return [message, tr("Allow Air to paste in %@.", app), path].joined(separator: " ")
+        case .automationPermission: return message + " " + path
+        default: return message
         }
     }
 
     private var hasAction: Bool {
-        if case .pastePermission = self { return true }
-        return false
+        switch self {
+        case .pastePermission, .automationPermission: true
+        case .error, .manualPaste: false
+        }
     }
 
     private func content(settings: @escaping () -> Void) -> some View {
@@ -43,10 +57,11 @@ import SwiftUI
             if self == .manualPaste {
                 Text(tr("Couldn’t paste. Press %@.", "⌘V")).accessibilityLabel(announcement)
             } else {
-                Text(announcement).lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                Text(message).lineLimit(4).fixedSize(horizontal: false, vertical: true)
             }
             if hasAction {
-                Button(tr("Settings…"), action: settings).controlSize(.small).fixedSize()
+                Button(tr("Settings → Permissions"), action: settings).controlSize(.small).fixedSize()
+                    .help(tr("Open Air Settings → Permissions."))
             }
         }
         .font(.system(size: 12))

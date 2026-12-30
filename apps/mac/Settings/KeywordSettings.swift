@@ -15,8 +15,8 @@ struct KeywordSettings: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 10)
+            .padding(.horizontal, 18)
+            .padding(.bottom, 10)
             if matches.isEmpty {
                 ContentUnavailableView {
                     Label(tr("No matching keywords"), systemImage: "magnifyingglass")
@@ -27,7 +27,7 @@ struct KeywordSettings: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Form {
+                SettingsPage {
                     group(tr("Tools"), matches.filter(\.isTool))
                     group(tr("System"), matches.filter { !$0.isTool })
                     if query.isEmpty && preferences.keywords != CommandKeywords.defaults {
@@ -65,7 +65,7 @@ struct KeywordSettings: View {
 struct KeywordRow: View {
     let preferences: Preferences
     let action: ShortcutAction
-    var title: String?
+    var inline = false
     var didSave: () -> Void = {}
     @State private var editing = false
 
@@ -75,14 +75,16 @@ struct KeywordRow: View {
             editing = true
         } label: {
             HStack(spacing: 8) {
-                Label(title ?? action.title, systemImage: title == nil ? action.symbol : "textformat")
-                    .layoutPriority(1)
-                Spacer(minLength: 4)
+                if !inline {
+                    SettingsIconLabel(action.title, action.symbol)
+                        .layoutPriority(1)
+                    Spacer(minLength: 4)
+                }
                 Text(verbatim: word)
-                    .font(.system(.body, design: .monospaced))
+                    .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                Image(systemName: "pencil").foregroundStyle(.secondary)
+                Image(systemName: "pencil").font(.caption).foregroundStyle(.secondary)
             }
             .frame(minHeight: 24)
             .contentShape(.rect)

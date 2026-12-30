@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 final class ShortcutSetupWindow: NSPanel {
     init(preferences: Preferences, finish: @escaping () -> Void) {
-        let size = NSSize(width: 510, height: 568)
+        let size = NSSize(width: 510, height: 528)
         super.init(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -34,6 +34,7 @@ private struct ShortcutSetup: View {
     @State private var saveHistory: Bool
     @State private var directPaste: Bool
     @State private var atLogin = true
+    @State private var showingPermissions = false
 
     init(preferences: Preferences, finish: @escaping () -> Void) {
         self.preferences = preferences
@@ -59,11 +60,27 @@ private struct ShortcutSetup: View {
                     .keyboardShortcut(.defaultAction)
                     .disabled(reserved || rejected)
             }
-            .controlSize(.large)
+            .controlSize(.regular)
             .padding(.horizontal, 26)
         }
         .padding(.top, 14)
         .padding(.bottom, 22)
+        .sheet(isPresented: $showingPermissions) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(tr("Permissions")).font(.headline)
+                    Spacer()
+                    Button(tr("Done")) { showingPermissions = false }
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 16)
+                PermissionSettings(
+                    preferences: preferences,
+                    setup: .init(history: saveHistory && preferences.history != nil, paste: directPaste))
+            }
+            .frame(width: 504, height: 416)
+        }
         .onAppear { checkSystem() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
             _ in
@@ -75,10 +92,10 @@ private struct ShortcutSetup: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 68, height: 68)
+                    .resizable().frame(width: 54, height: 54)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(tr("Welcome to Air")).font(.title.weight(.bold))
+                    Text(tr("Welcome to Air")).font(.title2.weight(.semibold))
                     Text(tr("Choose a shortcut and set your preferences."))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -101,11 +118,11 @@ private struct ShortcutSetup: View {
                     label: tr("Open Air"), shortcut: proposed, manager: preferences.keys,
                     begin: {}, commit: record
                 )
-                .frame(width: 124, height: 30)
+                .fixedSize()
                 .help(tr("Press a new shortcut. Esc cancels."))
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 12)
+            .padding(.vertical, 9)
             .glassEffect(.regular, in: .rect(cornerRadius: 16))
             .padding(.top, 12)
 
@@ -132,11 +149,17 @@ private struct ShortcutSetup: View {
             .padding(.horizontal, 4)
             .padding(.top, 12)
 
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     option(tr("Save clipboard history"), isOn: $saveHistory)
                         .disabled(preferences.history == nil)
                     Text(historySummary)
+                    if saveHistory && preferences.pasteboard.accessBehavior != .alwaysAllow {
+                        Text(
+                            tr(
+                                "If macOS asks to paste from other apps, choose Always Allow to save new copies."
+                            ))
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Divider()
@@ -147,9 +170,14 @@ private struct ShortcutSetup: View {
             .foregroundStyle(.secondary)
             .font(.callout)
             .padding(.horizontal, 16)
-            .padding(.vertical, 13)
+            .controlSize(.small)
+            .padding(.vertical, 10)
             .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 16))
-            .padding(.top, 14)
+            .padding(.top, 12)
+            Button(tr("How permissions work"), systemImage: "lock.shield") { showingPermissions = true }
+                .buttonStyle(.link).font(.callout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 10)
         }
     }
 
@@ -165,12 +193,13 @@ private struct ShortcutSetup: View {
 
     private func option(_ label: String, isOn: Binding<Bool>) -> some View {
         HStack {
-            Text(label).font(.body).foregroundStyle(Color.primary)
+            Text(label).font(.system(size: 12.5)).foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Toggle(label, isOn: isOn)
                 .labelsHidden()
                 .toggleStyle(.switch)
+                .controlSize(.mini)
                 .accessibilityAction { isOn.wrappedValue.toggle() }
         }
     }

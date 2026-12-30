@@ -22,21 +22,10 @@ struct HotkeyRecorder: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 4) {
-            HStack(spacing: 6) {
-                CaptureButton(
-                    label: label, shortcut: shortcut, manager: manager,
-                    begin: { errorMessage = nil }, commit: commit
-                )
-                .frame(width: 128, height: 26)
-                .help(tr("Press a shortcut. Esc cancels and Delete clears it."))
-
-                Button(tr("Clear %@ shortcut", label), systemImage: "xmark.circle.fill") { commit(nil) }
-                    .buttonStyle(.plain)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.secondary)
-                    .disabled(shortcut == nil)
-                    .help(tr("Clear shortcut"))
-            }
+            CaptureButton(
+                label: label, shortcut: shortcut, manager: manager,
+                begin: { errorMessage = nil }, commit: commit, allowsClear: true
+            )
             if let errorMessage {
                 Text(errorMessage)
                     .font(.caption)
@@ -77,46 +66,105 @@ enum HotkeyInput: Equatable {
     }
 }
 
-struct CaptureButton: NSViewRepresentable {
+struct CaptureButton: View {
     let label: String
     let shortcut: Hotkey?
     let manager: HotkeyManager
     let begin: () -> Void
     let commit: (Hotkey?) -> Void
     var lookup = false
+    var allowsClear = false
+    @State private var recording = false
+    @State private var hovered = false
+    @Environment(\.colorSchemeContrast) private var contrast
 
-    func makeNSView(context: Context) -> RecorderButton {
-        let button = RecorderButton()
-        button.bezelStyle = .glass
-        button.target = button
-        button.action = #selector(RecorderButton.toggle)
-        return button
+    var body: some View {
+        HStack(spacing: 0) {
+            // Keep the same AppKit control and first responder throughout capture.
+            Target(owner: self)
+                .fixedSize()
+            if allowsClear && shortcut != nil && !recording {
+                Button {
+                    commit(nil)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 22, height: 24)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(tr("Clear %@ shortcut", label))
+                .help(tr("Clear shortcut"))
+            }
+        }
+        .fixedSize()
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+            let outline =
+                recording ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0.08)
+            shape.fill(
+                recording ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.10 : 0.055)
+            )
+            .overlay(shape.strokeBorder(outline, lineWidth: recording ? 1.5 : 1))
+            .frame(height: 22)
+        }
+        .onHover { hovered = $0 }
     }
 
-    func updateNSView(_ button: RecorderButton, context: Context) {
-        button.owner = self
-        button.refresh()
-    }
+    private struct Target: NSViewRepresentable {
+        let owner: CaptureButton
 
-    static func dismantleNSView(_ button: RecorderButton, coordinator: ()) {
-        button.cancel()
+        func makeNSView(context: Context) -> RecorderButton {
+            let button = RecorderButton()
+            button.isBordered = false
+            button.font = .systemFont(ofSize: 12, weight: .medium)
+            button.focusRingType = .exterior
+            button.imageHugsTitle = true
+            button.symbolConfiguration = .init(pointSize: 11, weight: .medium)
+            button.target = button
+            button.action = #selector(RecorderButton.toggle)
+            return button
+        }
+
+        func updateNSView(_ button: RecorderButton, context: Context) {
+            button.owner = owner
+            button.refresh()
+        }
+
+        static func dismantleNSView(_ button: RecorderButton, coordinator: ()) {
+            button.cancel()
+            button.owner = nil
+        }
     }
 
     final class RecorderButton: NSButton {
         var owner: CaptureButton?
         private var monitor: Any?
 
+        override var intrinsicContentSize: NSSize {
+            if imagePosition == .imageOnly { return NSSize(width: 28, height: 24) }
+            let icon: CGFloat = imagePosition == .imageLeading ? 24 : 0
+            return NSSize(width: ceil(attributedTitle.size().width) + 16 + icon, height: 24)
+        }
+
         func refresh() {
             guard let owner else { return }
             let idle = owner.lookup ? tr("Listen") : (owner.shortcut?.displayString ?? tr("Record Shortcut"))
-            title = monitor == nil ? idle : tr("Press keys…")
-            if owner.lookup {
-                image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
-                imagePosition = monitor == nil ? .imageLeading : .noImage
-                imageHugsTitle = true
+            let value = monitor == nil ? idle : tr("Press keys…")
+            let adding = monitor == nil && !owner.lookup && owner.shortcut == nil
+            title = adding ? "" : value
+            if monitor == nil && (owner.lookup || adding) {
+                image = NSImage(systemSymbolName: adding ? "plus" : "keyboard", accessibilityDescription: nil)
+                imagePosition = adding ? .imageOnly : .imageLeading
+            } else {
+                image = nil
+                imagePosition = .noImage
             }
+            contentTintColor = adding ? .secondaryLabelColor : .labelColor
+            toolTip = owner.allowsClear ? tr("Press a shortcut. Esc cancels and Delete clears it.") : nil
             setAccessibilityLabel(owner.lookup ? tr("Find by shortcut") : tr("%@ shortcut", owner.label))
-            setAccessibilityValue(title)
+            setAccessibilityValue(value)
         }
 
         @objc func toggle() {
@@ -130,6 +178,7 @@ struct CaptureButton: NSViewRepresentable {
                 return self.handle(event)
             }
             guard monitor != nil else { return }
+            owner.recording = true
             owner.begin()
             // Keep Air's bindings registered, but route them to this button during capture.
             owner.manager.recording = { [weak self] key in self?.accept(key) }
@@ -178,6 +227,7 @@ struct CaptureButton: NSViewRepresentable {
             NotificationCenter.default.removeObserver(
                 self, name: NSWindow.didResignKeyNotification, object: nil)
             owner?.manager.recording = nil
+            owner?.recording = false
             refresh()
         }
     }

@@ -8,6 +8,17 @@ import AppKit
     precondition(Feedback.pasteFailure(.unconfirmed) != .manualPaste)
     precondition(Feedback.pasteFailure(.lostFocus) != .manualPaste)
     precondition(Feedback.pasteFailure(.permission("Notes")) == .pastePermission("Notes"))
+    let denied = Feedback.pastePermission("Notes").announcement
+    precondition(
+        denied.contains("⌘V") && denied.contains("Notes") && denied.contains("Settings → Permissions"))
+    precondition(Feedback.automationPermission(.finder).announcement.contains("Settings → Permissions"))
+    precondition(PasteAccess.unavailable.guidance.contains("⌘V"))
+    if #available(macOS 27.3, *) {
+        precondition(PasteAccess.unavailable.guide.contains("System & App Protection Override"))
+    } else {
+        precondition(PasteAccess.unavailable.guide.contains(PasteAccess.paneName))
+        precondition(!PasteAccess.unavailable.guide.contains("destination app"))
+    }
     let screen = NSRect(x: 40, y: 50, width: 1_024, height: 768)
     let permission = Feedback.pastePermission("Notes").panel(in: screen)
     precondition(!permission.ignoresMouseEvents && permission.styleMask.contains(.nonactivatingPanel))

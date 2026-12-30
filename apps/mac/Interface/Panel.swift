@@ -286,7 +286,7 @@ private final class Canvas: NSView {
         static let bottomInset: CGFloat = 5
         static let footerArea = footer + 4
         static let iconCenter: CGFloat = 26
-        static let maxRows = 7
+        static let initialRows = 7
     }
 
     let results = ResultList()
@@ -311,7 +311,7 @@ private final class Canvas: NSView {
     private var position = LauncherPosition()
     private var openingHeight: CGFloat?
     private var reserveRows = false
-    private(set) var capacity = Metrics.maxRows
+    private(set) var capacity = Metrics.initialRows
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
@@ -319,7 +319,7 @@ private final class Canvas: NSView {
         super.init(
             contentRect: NSRect(
                 x: 0, y: 0, width: Metrics.width,
-                height: Metrics.header + CGFloat(Metrics.maxRows) * Metrics.row + Metrics.bottomInset),
+                height: Metrics.header + CGFloat(Metrics.initialRows) * Metrics.row + Metrics.bottomInset),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         title = "Air"
         isFloatingPanel = true
@@ -433,14 +433,14 @@ private final class Canvas: NSView {
         onAppearance?()
     }
 
-    func locate(_ position: LauncherPosition, reserveRows: Bool = false) {
+    func locate(_ position: LauncherPosition, reserveRows: Bool = false, limit: Int = 7) {
         self.position = position
         self.reserveRows = reserveRows
         openingHeight = nil
         anchor = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main
         let height = anchor?.visibleFrame.height ?? 800
         let available = height - Metrics.header - Metrics.footerArea - 36
-        capacity = min(Metrics.maxRows, max(1, Int(available / Metrics.row)))
+        capacity = min(limit, max(1, Int(available / Metrics.row)))
     }
 
     func layout(rows: Int, split: Bool, definition: String?, symbol: String, showsFooter: Bool) {

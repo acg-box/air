@@ -38,8 +38,12 @@ final class ClipboardHistory {
     private(set) var accessBehavior: NSPasteboard.AccessBehavior = .default
     private var issue: ClipboardError?
 
+    var needsClipboardAccess: Bool {
+        isRunning && !isPaused && (accessBehavior == .ask || accessBehavior == .alwaysDeny)
+    }
+
     var statusMessage: String? {
-        if isRunning, !isPaused, accessBehavior == .ask || accessBehavior == .alwaysDeny {
+        if needsClipboardAccess {
             return tr("In System Settings, set Air’s pasteboard access to Always Allow.")
         }
         return issue?.localizedDescription
