@@ -4,9 +4,13 @@ import AppKit
 /// An explicit path also works outside the home folder and without Spotlight.
 @MainActor
 final class FileSearch {
+    enum Failure: Error, Equatable { case spotlight, folder }
+    typealias Response = Result<[URL], Failure>
+
     private var task: Task<Void, Never>?
     private var query: NSMetadataQuery?
-    private var results: (([URL]) -> Void)?
+    private let makeQuery: () -> NSMetadataQuery
+    private var results: ((Response) -> Void)?
     private var observer: NSObjectProtocol?
     private var request: UUID?
     private var lastResults: [URL]?
@@ -17,20 +21,24 @@ final class FileSearch {
         return queue
     }()
 
+    init(makeQuery: @escaping () -> NSMetadataQuery = { NSMetadataQuery() }) {
+        self.makeQuery = makeQuery
+    }
+
     isolated deinit { cancel() }
 
-    func search(_ query: String, limit: Int = 60, onResults: @escaping ([URL]) -> Void) {
+    func search(_ query: String, limit: Int = 60, onResults: @escaping (Response) -> Void) {
         cancel()
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !text.contains("\0"), limit > 0 else {
-            onResults([])
+            onResults(.success([]))
             return
         }
         let count = min(limit, 500)
         task = Task { [weak self] in
             if text == "~" || text.hasPrefix("~/") || text.hasPrefix("/") || text.hasPrefix("file://") {
-                let urls = await FileMatches.atPath(text, limit: count)
-                if !Task.isCancelled { onResults(urls) }
+                let response = await FileMatches.atPath(text, limit: count)
+                if !Task.isCancelled { onResults(response) }
             } else {
                 do {
                     try await Task.sleep(for: .milliseconds(65))
@@ -58,16 +66,24 @@ final class FileSearch {
         }
     }
 
-    static func reveal(_ url: URL) {
-        guard url.isFileURL else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([url])
+    static func reveal(_ url: URL) throws {
+        do {
+            // Spotlight can still list a moved item. Check the entry itself, including symbolic links.
+            guard url.isFileURL else { throw CocoaError(.fileReadUnsupportedScheme) }
+            _ = try FileManager.default.attributesOfItem(atPath: url.path)
+            guard NSWorkspace.shared.selectFile(url.path, inFileViewerRootedAtPath: "") else {
+                throw CocoaError(.fileReadUnknown, userInfo: [NSURLErrorKey: url])
+            }
+        } catch {
+            throw MacActionFailure(error.localizedDescription + " " + tr("Refresh") + " ⌘R")
+        }
     }
 
-    private func startQuery(_ text: String, limit: Int, onResults: @escaping ([URL]) -> Void) {
+    private func startQuery(_ text: String, limit: Int, onResults: @escaping (Response) -> Void) {
         let id = UUID()
         request = id
         results = onResults
-        let search = NSMetadataQuery()
+        let search = makeQuery()
         query = search
         search.operationQueue = queue
         search.searchScopes = [NSMetadataQueryUserHomeScope]
@@ -87,12 +103,12 @@ final class FileSearch {
                 let publish = hits != self.lastResults
                 self.lastResults = hits
                 if finished || hits.count == limit { self.cancel() }
-                if publish { show(hits) }
+                if publish { show(.success(hits)) }
             }
         }
         if !search.start() {
             cancel()
-            onResults([])
+            onResults(.failure(.spotlight))
         }
     }
 }
@@ -134,11 +150,11 @@ enum FileMatches {
         return Array((exact + prefixes + others).prefix(limit))
     }
 
-    @concurrent static func atPath(_ text: String, limit: Int) async -> [URL] {
-        directory(text, limit: limit)
+    @concurrent static func atPath(_ text: String, limit: Int) async -> FileSearch.Response {
+        do { return .success(try directory(text, limit: limit)) } catch { return .failure(.folder) }
     }
 
-    static func directory(_ text: String, limit: Int) -> [URL] {
+    static func directory(_ text: String, limit: Int) throws -> [URL] {
         if text == "~" { return [URL.homeDirectory] }
         let path: String
         if text.hasPrefix("file://") {
@@ -165,29 +181,33 @@ enum FileMatches {
         }
         let options: FileManager.DirectoryEnumerationOptions =
             prefix.hasPrefix(".") ? [] : [.skipsHiddenFiles]
-        if matches.count < limit,
-            let children = try? manager.contentsOfDirectory(
-                at: folder,
-                includingPropertiesForKeys: [], options: options)
-        {
-            var siblings = [URL]()
-            for child in children {
-                if Task.isCancelled { return [] }
-                let name = child.lastPathComponent
-                guard
-                    prefix.isEmpty
-                        || name.range(
-                            of: prefix,
-                            options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
-                else { continue }
-                if !matches.isEmpty, name.caseInsensitiveCompare(prefix) == .orderedSame { continue }
-                siblings.append(child)
-            }
-            siblings.sort {
-                $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
-            }
-            matches += siblings.prefix(limit - matches.count)
+        guard matches.count < limit else { return matches }
+        let children: [URL]
+        do {
+            children = try manager.contentsOfDirectory(
+                at: folder, includingPropertiesForKeys: [], options: options)
+        } catch {
+            // An exact file can remain accessible without permission to list its siblings.
+            if !prefix.isEmpty, !matches.isEmpty { return matches }
+            throw error
         }
+        var siblings = [URL]()
+        for child in children {
+            if Task.isCancelled { return [] }
+            let name = child.lastPathComponent
+            guard
+                prefix.isEmpty
+                    || name.range(
+                        of: prefix,
+                        options: [.anchored, .caseInsensitive, .diacriticInsensitive]) != nil
+            else { continue }
+            if !matches.isEmpty, name.caseInsensitiveCompare(prefix) == .orderedSame { continue }
+            siblings.append(child)
+        }
+        siblings.sort {
+            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
+        }
+        matches += siblings.prefix(limit - matches.count)
         return matches
     }
 }

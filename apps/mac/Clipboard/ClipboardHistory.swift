@@ -1,5 +1,4 @@
 import AppKit
-import Carbon.HIToolbox
 import Observation
 
 extension ClipboardEntry.Kind {
@@ -10,11 +9,9 @@ extension ClipboardEntry.Kind {
 
 @MainActor @Observable
 final class ClipboardHistory {
-    enum RestoreResult { case copied, pasting, needsPermission }
-
     @ObservationIgnored var onChange: (() -> Void)?
     @ObservationIgnored var onThumbnails: (() -> Void)?
-    @ObservationIgnored var onPasteFallback: ((PasteMenu.Failure) -> Void)?
+    @ObservationIgnored var onPasteFallback: ((PasteFailure) -> Void)?
     private let store: ClipboardStore
     private let defaults: UserDefaults
     private let board: NSPasteboard
@@ -441,64 +438,64 @@ final class ClipboardHistory {
 
     /// Dismiss the panel first. Send the paste command only to the intended active process,
     /// and only if the item still owns the pasteboard at delivery time.
-    @discardableResult
-    func restore(_ id: Int64, pasteTo target: NSRunningApplication? = nil) throws -> RestoreResult {
+    func restore(_ id: Int64, pasteTo target: (any PasteTarget)? = nil) throws {
         cancelPaste()
         let (content, bundle) = try store.read(id)
         let change = try content.write(to: board, source: bundle)
         lastChange = change
         awaitingContents = false
-        guard board.name == .general, let target, !target.isTerminated,
-            target != .current
-        else { return .copied }
-        guard PasteAccess.forTarget(target) != .unavailable else { return .needsPermission }
-        if !target.isActive {
-            guard NSRunningApplication.current.isActive, target.activate(options: [])
-            else { return .copied }
+        guard let target else { return }
+        guard target.focus != .lost else {
+            onPasteFallback?(.lostFocus)
+            return
+        }
+        guard target.access != .unavailable else {
+            target.requestAccess()
+            onPasteFallback?(.permission(target.name))
+            return
         }
         pasteTask = Task { @MainActor [weak self] in
-            var failure: PasteMenu.Failure? = .unavailable
+            var activated = false
+            var failure: PasteFailure? = .lostFocus
             defer {
                 if !Task.isCancelled, let self {
                     self.pasteTask = nil
                     if let failure, self.board.changeCount == change { self.onPasteFallback?(failure) }
                 }
             }
+            // The workspace and the target can report activation in separate run-loop turns.
             for _ in 0..<12 {
                 try? await Task.sleep(for: .milliseconds(25))
-                guard !Task.isCancelled, let self, self.board.changeCount == change, !target.isTerminated
-                else { return }
-                let active = NSWorkspace.shared.frontmostApplication
-                if active == .current || active == nil { continue }
-                guard active == target, target.isActive else { return }
-                let access = PasteAccess.forTarget(target)
-                if access == .selectedApps {
-                    failure = await PasteMenu.press(in: target.processIdentifier) {
-                        self.board.changeCount == change && !target.isTerminated && target.isActive
-                            && NSWorkspace.shared.frontmostApplication == target
-                            && PasteAccess.forTarget(target) == .selectedApps
+                guard !Task.isCancelled, let self, self.board.changeCount == change else { return }
+                switch target.focus {
+                case .waiting: continue
+                case .air:
+                    if !activated {
+                        activated = true
+                        target.reactivate()
                     }
+                    continue
+                case .lost: return
+                case .ready: break
+                }
+                let access = target.access
+                guard access != .unavailable else {
+                    failure = .permission(target.name)
                     return
                 }
-                guard access == .keyboard,
-                    let source = CGEventSource(stateID: .privateState),
-                    let down = CGEvent(
-                        keyboardEventSource: source,
-                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
-                    let up = CGEvent(
-                        keyboardEventSource: source,
-                        virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false),
-                    self.board.changeCount == change, target.isActive,
-                    NSWorkspace.shared.frontmostApplication == target
-                else { return }
-                down.flags = .maskCommand
-                up.flags = .maskCommand
-                down.postToPid(target.processIdentifier)
-                up.postToPid(target.processIdentifier)
-                failure = nil
+                failure = await target.send(access) {
+                    !Task.isCancelled && self.board.changeCount == change
+                        && target.focus == .ready && target.access == access
+                }
+                if failure == .unavailable {
+                    if target.focus != .ready {
+                        failure = .lostFocus
+                    } else if target.access == .unavailable {
+                        failure = .permission(target.name)
+                    }
+                }
                 return
             }
         }
-        return .pasting
     }
 }

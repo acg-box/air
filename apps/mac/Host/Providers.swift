@@ -2,7 +2,7 @@ import AppKit
 
 extension ResultItem {
     @MainActor static func devices(_ audio: AudioController, query: Query) -> [ResultItem] {
-        AudioDirection.allCases.filter { query.scope == "audio" || query.scope == $0.rawValue }
+        let results = AudioDirection.allCases.filter { query.scope == "audio" || query.scope == $0.rawValue }
             .flatMap { direction in
                 let devices = audio.devices(direction)
                 let activePin = devices.first { $0.priority != nil && $0.isConnected }
@@ -15,7 +15,7 @@ extension ResultItem {
                         ? (direction == .input ? tr("Current input") : tr("Current output")) : label
                     let mode: String
                     if !device.isConnected {
-                        mode = tr("Disconnected")
+                        mode = tr("%@ · %@", label, tr("Disconnected"))
                     } else if let activePin, device.id != activePin.id {
                         mode = tr("%@ · Use & Pin First", current)
                     } else {
@@ -28,6 +28,18 @@ extension ResultItem {
                         action: .route(direction, device))
                 }
             }
+        guard results.isEmpty else { return results }
+        // A failed switch on a live device does not explain a search miss.
+        if let message = audio.errorMessage,
+            !AudioDirection.allCases.contains(where: { audio.devices($0).contains(where: \.isConnected) })
+        {
+            return [
+                ResultItem(
+                    id: "audioSettings", title: tr("Audio Settings"), detail: message,
+                    icon: .symbol("exclamationmark.triangle"), action: .settings(.audio))
+            ]
+        }
+        return query.term.isEmpty ? [.note(tr("No devices connected"), symbol: "waveform")] : []
     }
 
     static func processes(_ all: [ProcessEntry], term: String, appsOnly: Bool = false) -> [ResultItem] {

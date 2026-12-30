@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 extension NSEvent {
-    fileprivate var windowCommandKey: String? {
+    fileprivate var commandKey: String? {
         // An input method can supply fullwidth punctuation, marked text or no text.
         // Translate through the current layout only when the event lacks a usable key.
         for value in [characters, charactersIgnoringModifiers] {
@@ -20,8 +20,10 @@ extension Launcher {
         guard shown else { return false }
         panel.results.cancelHover()
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        let text =
+            flags.contains(.command) ? event.commandKey : event.charactersIgnoringModifiers?.lowercased()
         if flags == .command, !event.modifierFlags.contains(.function) {
-            switch event.windowCommandKey {
+            switch text {
             case ",":
                 if !event.isARepeat { settings() }
                 return true
@@ -35,7 +37,6 @@ extension Launcher {
             }
         }
         guard !panel.isComposing else { return false }
-        let text = event.charactersIgnoringModifiers?.lowercased()
         let key = Int(event.keyCode)
         // Let AppKit repeat its text bindings, including Option-arrow and Option-delete.
         if event.isARepeat {
@@ -114,17 +115,13 @@ extension Launcher {
         switch text {
         case "p": execute(.pin)
         case "a": (panel.firstResponder as? NSTextView)?.selectAll(nil)
-        case "c", "x":
-            let cut = text == "x"
-            if cut && editor == nil { return true }
-            if let selection = panel.selectedText {
-                do {
-                    try writeClipboard(selection)
-                    if cut { editor?.delete(nil) }
-                } catch { notify?(.error(error.localizedDescription)) }
-            } else if !cut {
-                execute(.copy)
-            }
+        case "c": execute(.copy)
+        case "x":
+            guard let editor, let selection = panel.selectedText else { return true }
+            do {
+                try writeClipboard(selection)
+                editor.delete(nil)
+            } catch { notify?(.error(error.localizedDescription)) }
         case "v": _ = editor?.readSelection(from: preferences.pasteboard)
         case "r": refreshSources()
         case "z" where query.scope == "clipboard" && preferences.history?.canUndoDelete == true:
@@ -196,6 +193,10 @@ extension Launcher {
             settings()
             return
         }
+        if operation == .copy, let selection = panel.selectionForCopy() {
+            do { try writeClipboard(selection) } catch { notify?(.error(error.localizedDescription)) }
+            return
+        }
         let item = rows[selected]
         if let confirmed = confirmation {
             guard operation == .run else { return }
@@ -221,9 +222,6 @@ extension Launcher {
             default: break
             }
             return
-        }
-        if operation == .run, commands.remember(item) {
-            commands.update(catalog.applications)
         }
         do { try apply(item, operation) } catch { notify?(.error(error.localizedDescription)) }
     }
@@ -259,12 +257,14 @@ extension Launcher {
         switch item.action {
         case .launch(let app):
             if operation == .reveal {
+                try FileSearch.reveal(app.url)
                 hide()
-                FileSearch.reveal(app.url)
             } else if operation == .run {
-                perform { try await AppCatalog.launch(app) }
+                perform(remembering: item) { try await AppCatalog.launch(app) }
             }
-        case .input(let prefix) where operation == .run: enter(prefix)
+        case .input(let prefix) where operation == .run:
+            remember(item)
+            enter(prefix)
         case .system(let command) where operation == .run:
             if command == .emptyTrash {
                 confirmEmptyTrash()
@@ -275,7 +275,7 @@ extension Launcher {
                     item, operation: operation, title: tr("%@?", item.title),
                     detail: tr("This will interrupt your current session."))
             } else {
-                perform { try await SystemActions.perform(command) }
+                perform(remembering: item) { try await SystemActions.perform(command) }
             }
         case .settings(let tab) where operation == .run: settings(tab)
         case .route(let direction, let device):
@@ -297,8 +297,8 @@ extension Launcher {
             perform { try await DictionaryLookup.open(word) }
         case .file(let url, let reveal):
             if operation == .reveal || (operation == .run && reveal) {
+                try FileSearch.reveal(url)
                 hide()
-                FileSearch.reveal(url)
             } else if operation == .run {
                 try FileSearch.open(url)
                 hide()
@@ -316,11 +316,7 @@ extension Launcher {
             if operation == .run {
                 let target = pasteTarget
                 hide()
-                if let result = try preferences.history?.restore(entry.id, pasteTo: target),
-                    let feedback = Feedback.afterRestore(result, requestedPaste: target != nil)
-                {
-                    notify?(feedback)
-                }
+                try preferences.history?.restore(entry.id, pasteTo: target)
             }
         case .enableHistory where operation == .run:
             preferences.clipboardEnabled = true
@@ -338,10 +334,19 @@ extension Launcher {
         }
     }
 
-    func perform(_ action: @escaping @MainActor () async throws -> Void) {
+    private func remember(_ item: ResultItem) {
+        if commands.remember(item) { commands.update(catalog.applications) }
+    }
+
+    func perform(
+        remembering item: ResultItem? = nil, _ action: @escaping @MainActor () async throws -> Void
+    ) {
         hide()
         Task { @MainActor in
-            do { try await action() } catch { notify?(.error(error.localizedDescription)) }
+            do {
+                try await action()
+                if let item { remember(item) }
+            } catch { notify?(.error(error.localizedDescription)) }
         }
     }
 

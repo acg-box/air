@@ -71,14 +71,16 @@ func testCatalog() throws {
         try Data().write(to: files.appending(path: name))
     }
     let prefix = files.path + "/rep"
-    precondition(
-        FileMatches.directory(prefix, limit: 2).map(\.lastPathComponent) == ["Report 1.txt", "Report 2.txt"])
+    let reports = try FileMatches.directory(prefix, limit: 2)
+    precondition(reports.map(\.lastPathComponent) == ["Report 1.txt", "Report 2.txt"])
     let exact = files.appending(path: "Report 10.txt")
-    precondition(FileMatches.directory(exact.absoluteString, limit: 1).first?.path == exact.path)
-    precondition(FileMatches.directory(exact.path, limit: 10).count == 1)
-    precondition(FileMatches.directory(files.path + "/", limit: 10).count == 4)
-    precondition(FileMatches.directory("file://remote.invalid/share", limit: 10).isEmpty)
-    precondition(FileMatches.directory("~", limit: 1) == [.homeDirectory])
+    let direct = try FileMatches.directory(exact.absoluteString, limit: 1)
+    let named = try FileMatches.directory(exact.path, limit: 10)
+    let contents = try FileMatches.directory(files.path + "/", limit: 10)
+    let remote = try FileMatches.directory("file://remote.invalid/share", limit: 10)
+    let home = try FileMatches.directory("~", limit: 1)
+    precondition(direct.first?.path == exact.path && named.count == 1)
+    precondition(contents.count == 4 && remote.isEmpty && home == [.homeDirectory])
 
     let candidates = [
         "enclosed-report.pdf", "Report 2.txt", "Report", ".private/report",
@@ -99,16 +101,25 @@ func testCatalog() throws {
     let hits = FileMatches.gather(query, for: "report", limit: 10)
     precondition(hits.map(\.lastPathComponent) == ["Report.txt"])
 
-    let search = FileSearch()
-    var results: [URL]?
+    let search = FileSearch(makeQuery: { CatalogTestQuery() })
+    var results: FileSearch.Response?
     search.search("  ") { results = $0 }
-    precondition(results == [])
+    precondition(results == .success([]))
+    results = nil
+    search.search(files.path + "/absent") { results = $0 }
+    waitFor { results != nil }
+    precondition(results == .success([]))
+    search.search(exact.path + "/child") { results = $0 }
+    waitFor { results == .failure(.folder) }
+    search.search("report") { results = $0 }
+    waitFor { results == .failure(.spotlight) }
     search.search(prefix) { _ in preconditionFailure("A canceled request published results.") }
     search.cancel()
 }
 
 private final class CatalogTestQuery: NSMetadataQuery {
     var items = [NSMetadataItem]()
+    override func start() -> Bool { false }
     override var resultCount: Int { items.count }
     override func result(at index: Int) -> Any { items[index] }
 }

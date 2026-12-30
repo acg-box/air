@@ -45,9 +45,6 @@ import SwiftUI
         launcher.openSettings = { [weak self] in self?.showSettings($0) }
         launcher.notify = { [weak self] in self?.notify($0) }
         preferences.audio.onSelectionFailure = { [weak self] in self?.notify(.error($0)) }
-        preferences.history?.onPasteFallback = { [weak self] failure in
-            if failure == .unavailable { self?.notify(.manualPaste) }
-        }
         preferences.onUpdate = { [weak self] in self?.launcher.index() }
         preferences.onLanguageChange = { [weak self] in
             guard let self else { return }
@@ -64,7 +61,7 @@ import SwiftUI
         installStatus()
         launcher.catalog.start()
         if !preferences.needsShortcutSetup && preferences.clipboardEnabled { preferences.history?.start() }
-        if !loggedIn { openAir() }
+        if !loggedIn && !CommandLine.arguments.dropFirst().contains("--background") { openAir() }
         Task { @MainActor in self.preferences.audio.start() }
     }
 
@@ -272,7 +269,7 @@ import SwiftUI
             window.hidesOnDeactivate = false
             window.isReleasedWhenClosed = false
             window.title = tr("Air Settings")
-            let content = NSHostingView(rootView: SettingsView(preferences: preferences))
+            let content = AirFormHost(rootView: SettingsView(preferences: preferences))
             content.sizingOptions = []
             window.contentView = content
             window.setContentSize(size)
@@ -293,7 +290,10 @@ import SwiftUI
     private func notify(_ feedback: Feedback) {
         dismissFeedback()
         let frame = (launcher.panel.screen ?? .main)?.visibleFrame ?? launcher.panel.frame
-        let panel = feedback.panel(in: frame)
+        let panel = feedback.panel(in: frame) { [weak self] in
+            self?.dismissFeedback()
+            if !PasteAccess.openSettings() { self?.showSettings(.clipboard) }
+        }
         panel.orderFrontRegardless()
         toast = panel
         NSAccessibility.post(

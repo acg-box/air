@@ -47,6 +47,7 @@ final class AudioController {
         let id: String
         let promote: Bool
         let deadline: ContinuousClock.Instant
+        var superseded: Set<String>
     }
 
     private struct Repair {
@@ -117,10 +118,20 @@ final class AudioController {
                 throw AudioRoutingError.disconnected
             }
             let active = ordered(available, for: direction).first { $0.priority != nil && $0.isConnected }
-            if !device.isCurrent { try routing.select(id, for: direction) }
+            // A queued switch can still replace the current device. Send the
+            // latest choice even when the HAL still reports it as current.
+            var superseded = Set<String>()
+            if let previous = selections[direction], now() < previous.deadline {
+                superseded = previous.superseded
+                superseded.insert(previous.id)
+                superseded.remove(id)
+                if let current = available.first(where: \.isCurrent) { superseded.remove(current.id) }
+            }
+            if !device.isCurrent || !superseded.isEmpty { try routing.select(id, for: direction) }
             repairs[direction] = nil
             selections[direction] = Selection(
-                id: id, promote: active != nil && active?.id != id, deadline: now() + .seconds(1))
+                id: id, promote: active != nil && active?.id != id,
+                deadline: now() + .seconds(1), superseded: superseded)
             refresh()
         } catch {
             publish(nil, error: error)
@@ -185,6 +196,7 @@ final class AudioController {
         var failure: AudioRoutingError?
         for (direction, selection) in selections {
             if let device = live[direction]?.first(where: { $0.id == selection.id && $0.isCurrent }) {
+                if !selection.superseded.isEmpty && now() < selection.deadline { continue }
                 if selection.promote {
                     let others = ordered([], for: direction).filter { $0.id != device.id }
                     save([device] + others, for: direction)
@@ -254,6 +266,18 @@ final class AudioController {
             }
             var changed = false
             let instant = now()
+            // Correct each late result once, within the original confirmation
+            // window. Leave changes to other devices alone.
+            for (direction, selection) in selections where instant < selection.deadline {
+                guard let devices = live[direction], let current = devices.first(where: \.isCurrent),
+                    selection.superseded.contains(current.id),
+                    devices.contains(where: { $0.id == selection.id })
+                else { continue }
+                selections[direction]?.superseded.remove(current.id)
+                // The original request may still succeed if this retry fails.
+                try? routing.select(selection.id, for: direction)
+                live = try routing.read()
+            }
             let failure = checkSelections(live)
             // Do not reapply the old pin while a manual switch is in flight.
             for direction in AudioDirection.allCases where selections[direction] == nil {

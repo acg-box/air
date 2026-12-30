@@ -1538,6 +1538,59 @@
         }
       }
     },
+    "Air or macOS uses this shortcut. Choose another.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air or macOS uses this shortcut. Choose another."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air 或 macOS 已使用此快捷键，请换一个。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air 或 macOS 已使用此快速鍵，請改用其他組合。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このショートカットは Air または macOS が使用しています。別の組み合わせを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air 또는 macOS가 사용하는 단축키입니다. 다른 단축키를 선택하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air o macOS usa este atajo. Elige otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air ou macOS utilise ce raccourci. Choisissez-en un autre."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air oder macOS verwendet diesen Kurzbefehl. Wähle einen anderen."
+          }
+        }
+      }
+    },
     "Air removes the oldest unpinned items first. Pinned items never expire and count toward the limit.": {
       "extractionState": "manual",
       "localizations": {
@@ -2386,6 +2439,59 @@
         }
       }
     },
+    "Allow Air to paste in %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Air to paste in %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许 Air 在「%@」中粘贴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許 Air 在「%@」中貼上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air が「%@」にペーストできるようにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Air가 %@에 붙여넣을 수 있도록 허용하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permite que Air pegue en %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisez Air à coller dans %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erlaube Air, in „%@“ einzufügen."
+          }
+        }
+      }
+    },
     "Allow Direct Paste…": {
       "extractionState": "manual",
       "localizations": {
@@ -2435,6 +2541,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Direktes Einsetzen erlauben …"
+          }
+        }
+      }
+    },
+    "Allow Paste…": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Paste…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许粘贴…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允許貼上…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペーストを許可…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "붙여넣기 허용…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permitir pegar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser le collage…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen erlauben…"
           }
         }
       }
@@ -2647,6 +2806,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen für das Erscheinungsbild"
+          }
+        }
+      }
+    },
+    "Application": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Application"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
           }
         }
       }
@@ -2912,6 +3124,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Audioausgabe"
+          }
+        }
+      }
+    },
+    "Audio Settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Settings"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音訊設定"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オーディオ設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오디오 설정"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de audio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages audio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audioeinstellungen"
           }
         }
       }
@@ -3446,6 +3711,59 @@
         }
       }
     },
+    "Can’t read this folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t read this folder"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取此文件夹"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取此檔案夾"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このフォルダを読み取れません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 폴더를 읽을 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede leer esta carpeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de lire ce dossier"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordner kann nicht gelesen werden"
+          }
+        }
+      }
+    },
     "Can’t read this query.": {
       "extractionState": "manual",
       "localizations": {
@@ -3866,6 +4184,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prüfe die Rechenzeichen und Klammern."
+          }
+        }
+      }
+    },
+    "Check the path and folder permissions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the path and folder permissions."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请检查路径和文件夹访问权限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請檢查路徑和檔案夾權限。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスとフォルダのアクセス権を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경로와 폴더 권한을 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprueba la ruta y los permisos de la carpeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez le chemin et les autorisations du dossier."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe den Pfad und die Zugriffsrechte des Ordners."
           }
         }
       }
@@ -4930,6 +5301,218 @@
         }
       }
     },
+    "Click an item or press Return to request access. In %@, add Air and choose apps. You can also paste with %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click an item or press Return to request access. In %@, add Air and choose apps. You can also paste with %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单击历史项或按回车键请求权限。在「%@」中点 + 添加 Air，再选择应用。也可以按 %@ 粘贴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下項目或按 Return 要求權限。在「%@」中按 + 加入 Air，再選擇 App。也可以按 %@ 貼上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "項目をクリックするか Return キーでアクセスを要求します。「%@」で Air を追加してアプリを選びます。%@ でもペーストできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "항목을 클릭하거나 Return 키를 눌러 권한을 요청하세요. ‘%@’에서 Air를 추가하고 앱을 선택하세요. %@ 키로도 붙여넣을 수 있습니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic en un elemento o pulsa Retorno para pedir acceso. En %@, añade Air y elige apps. También puedes pegar con %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez sur un élément ou appuyez sur Retour pour demander l’accès. Dans « %@ », ajoutez Air et choisissez les apps. Vous pouvez aussi coller avec %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke auf einen Eintrag oder drücke die Eingabetaste, um Zugriff anzufordern. Füge Air unter „%@“ hinzu und wähle Apps aus. Einfügen geht auch mit %@."
+          }
+        }
+      }
+    },
+    "Click or press Return to copy. Paste with %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click or press Return to copy. Paste with %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单击或按回车键复制，再按 %@ 粘贴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下或按 Return 複製，再按 %@ 貼上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックまたは Return キーでコピーし、%@ でペーストします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클릭하거나 Return 키를 눌러 복사한 다음 %@ 키로 붙여넣으세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic o pulsa Retorno para copiar. Pega con %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez ou appuyez sur Retour pour copier. Collez avec %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke oder drücke die Eingabetaste zum Kopieren. Füge mit %@ ein."
+          }
+        }
+      }
+    },
+    "Click or press Return to paste in allowed apps. Use %@ if Paste is unavailable.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click or press Return to paste in allowed apps. Use %@ if Paste is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单击或按回车键即可粘贴到已授权的应用。若应用没有「粘贴」命令，请按 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下或按 Return 即可貼到已授權的 App。若無法使用「貼上」指令，請按 %@。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可したアプリではクリックまたは Return キーでペーストします。「ペースト」が使えない場合は %@ を押します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용된 앱에서는 클릭하거나 Return 키를 눌러 붙여넣으세요. 붙여넣기 명령이 없으면 %@ 키를 누르세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic o pulsa Retorno para pegar en apps autorizadas. Si no hay opción de pegar, usa %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez ou appuyez sur Retour pour coller dans les apps autorisées. Si Coller est indisponible, utilisez %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke oder drücke die Eingabetaste, um in erlaubten Apps einzufügen. Fehlt „Einfügen“, verwende %@."
+          }
+        }
+      }
+    },
+    "Click or press Return to paste into the last app.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click or press Return to paste into the last app."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单击或按回车键，直接粘贴到上一个应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按一下或按 Return，直接貼到上一個 App。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリックまたは Return キーで直前のアプリにペーストします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클릭하거나 Return 키를 눌러 이전 앱에 붙여넣으세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haz clic o pulsa Retorno para pegar en la última app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliquez ou appuyez sur Retour pour coller dans l’app précédente."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klicke oder drücke die Eingabetaste, um in der letzten App einzufügen."
+          }
+        }
+      }
+    },
     "Click the shortcut to change it.": {
       "extractionState": "manual",
       "localizations": {
@@ -5774,6 +6357,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeitstempel umrechnen"
+          }
+        }
+      }
+    },
+    "Copied. Return to the intended field before pasting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied. Return to the intended field before pasting."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制。请先回到原来的输入框再粘贴。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已複製。請先回到原本的輸入欄位再貼上。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました。元の入力欄に戻ってからペーストしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사했습니다. 원래 입력란으로 돌아간 후 붙여넣으세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ha copiado. Vuelve al campo de destino antes de pegar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copié. Revenez au champ de destination avant de coller."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert. Wechsle vor dem Einfügen zurück zum gewünschten Eingabefeld."
           }
         }
       }
@@ -7633,55 +8269,55 @@
         }
       }
     },
-    "Enable Air in %@ to paste with Return. Until then, use %@.": {
+    "Enable Air in %@ to paste with a click or Return. Until then, use %@.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enable Air in %@ to paste with Return. Until then, use %@."
+            "value": "Enable Air in %@ to paste with a click or Return. Until then, use %@."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“%@”中启用 Air，即可按回车键粘贴。在此之前，请按 %@ 粘贴。"
+            "value": "在「%@」中启用 Air 后，单击或按回车键即可粘贴。授权前可按 %@ 粘贴。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "請在「%@」中啟用 Air，即可按 Return 貼上。啟用前請使用 %@。"
+            "value": "在「%@」中啟用 Air 後，按一下或按 Return 即可貼上。授權前可按 %@ 貼上。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Returnキーでペーストするには、%@でAirをオンにしてください。それまでは%@を使ってください。"
+            "value": "「%@」で Air を有効にするとクリックまたは Return キーでペーストできます。それまでは %@ を使います。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Return 키로 붙여넣으려면 %@에서 Air를 켜세요. 그전까지는 %@ 키를 사용하세요."
+            "value": "‘%@’에서 Air를 켜면 클릭 또는 Return 키로 붙여넣을 수 있습니다. 그전에는 %@ 키를 사용하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activa Air en %@ para pegar con Retorno. Mientras tanto, usa %@."
+            "value": "Activa Air en %@ para pegar con un clic o Retorno. Mientras tanto, usa %@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activez Air dans « %@ » pour coller avec Retour. En attendant, utilisez %@."
+            "value": "Activez Air dans « %@ » pour coller d’un clic ou avec Retour. En attendant, utilisez %@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktiviere Air unter „%@“, um Inhalte mit der Eingabetaste einzusetzen. Verwende bis dahin %@."
+            "value": "Aktiviere Air unter „%@“, um per Klick oder Eingabetaste einzufügen. Nutze bis dahin %@."
           }
         }
       }
@@ -9431,59 +10067,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bilder"
-          }
-        }
-      }
-    },
-    "In %@, click + → Air → Choose Apps. Until then, Return copies. Paste with %@.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In %@, click + → Air → Choose Apps. Until then, Return copies. Paste with %@."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在“%@”中点按“+”→“Air”→“选取App”。在此之前，按回车键复制，按 %@ 粘贴。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在「%@」中，按一下「+」→ Air →「選擇App」。設定前，按 Return 會拷貝內容，再按 %@ 貼上。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@で「+」→「Air」→「アプリを選択」の順にクリックしてください。それまではReturnキーでコピーし、%@でペーストしてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에서 + → Air → 앱 선택을 클릭하세요. 그전까지는 Return 키로 복사하고 %@ 키로 붙여넣으세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En %@, haz clic en + → Air → Seleccionar apps. Mientras tanto, Retorno copia. Pega con %@."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans « %@ », cliquez sur + → Air → Choisir des apps. En attendant, Retour copie le contenu. Utilisez %@ pour le coller."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klicke unter „%@“ auf + → Air → „Apps“. Bis dahin kopiert die Eingabetaste den Inhalt. Setze ihn mit %@ ein."
           }
         }
       }
@@ -12880,6 +13463,59 @@
         }
       }
     },
+    "Paste not confirmed. Check the app before trying again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paste not confirmed. Check the app before trying again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法确认是否已粘贴。重试前请先检查目标应用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認是否已貼上。重試前請先檢查目標 App。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペーストを確認できません。もう一度試す前に、ペースト先を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "붙여넣기 여부를 확인할 수 없습니다. 다시 시도하기 전에 대상 앱을 확인하세요."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo confirmar si se pegó. Comprueba la app antes de reintentar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collage non confirmé. Vérifiez l’app avant de réessayer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfügen nicht bestätigt. Prüfe die App vor einem erneuten Versuch."
+          }
+        }
+      }
+    },
     "Pause": {
       "extractionState": "manual",
       "localizations": {
@@ -13353,112 +13989,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Energieverwaltung ist nicht verfügbar. Wähle „Ruhezustand“ im Apple-Menü."
-          }
-        }
-      }
-    },
-    "Press Return to copy. Use %@ to paste.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Press Return to copy. Use %@ to paste."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按回车键复制，按 %@ 粘贴。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 Return 拷貝，再按 %@ 貼上。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Returnキーでコピーし、%@でペーストします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Return 키로 복사한 다음 %@ 키로 붙여넣으세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulsa Retorno para copiar. Usa %@ para pegar."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appuyez sur Retour pour copier. Utilisez %@ pour coller."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drücke zum Kopieren die Eingabetaste. Mit %@ setzt du den Inhalt ein."
-          }
-        }
-      }
-    },
-    "Press Return to paste into the last app.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Press Return to paste into the last app."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按回车键粘贴到上一个 App。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 Return 貼到上一個 App。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Returnキーで直前のアプリにペーストします。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Return 키를 누르면 마지막으로 사용한 앱에 붙여넣습니다."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulsa Retorno para pegar en la última app."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appuyez sur Retour pour coller dans la dernière app utilisée."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drücke die Eingabetaste, um den Inhalt in die zuletzt verwendete App einzusetzen."
           }
         }
       }
@@ -15579,59 +16109,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zwischenablageverlauf fortsetzen"
-          }
-        }
-      }
-    },
-    "Return uses Paste in apps you allow. Use %@ if an app doesn’t offer Paste.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Return uses Paste in apps you allow. Use %@ if an app doesn’t offer Paste."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按回车键可在已授权的 App 中执行“粘贴”。如果 App 不提供“粘贴”，请按 %@。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在你允許的 App 中，按 Return 會執行「貼上」。若 App 沒有提供「貼上」，請使用 %@。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "許可したアプリでは、Returnキーで「ペースト」を実行します。「ペースト」がないアプリでは%@を使ってください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "허용한 앱에서는 Return 키로 붙여넣습니다. ‘붙여넣기’가 없는 앱에서는 %@ 키를 사용하세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Retorno activa «Pegar» en las apps que autorices. Usa %@ si una app no ofrece esta opción."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La touche Retour utilise « Coller » dans les apps autorisées. Si une app ne propose pas cette commande, utilisez %@."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In zugelassenen Apps führt die Eingabetaste „Einsetzen“ aus. Fehlt dieser Befehl, verwende %@."
           }
         }
       }
@@ -17862,6 +18339,59 @@
         }
       }
     },
+    "Spotlight search is unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight search is unavailable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight 搜索不可用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight 搜尋無法使用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight 検索を利用できません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight 검색을 사용할 수 없습니다"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda de Spotlight no está disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche Spotlight est indisponible"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotlight-Suche ist nicht verfügbar"
+          }
+        }
+      }
+    },
     "Spotlight uses %@ by default. Choose a different shortcut if you want to keep it for Spotlight.": {
       "extractionState": "manual",
       "localizations": {
@@ -18759,59 +19289,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diese Funktion ist für diesen Wert nicht definiert."
-          }
-        }
-      }
-    },
-    "This is a standard Mac command. Add another modifier.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This is a standard Mac command. Add another modifier."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这是 Mac 的标准快捷键。请再加一个修饰键。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這是 Mac 的標準指令。請再加上一個變更鍵。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "これはMac標準のコマンドです。修飾キーをもう1つ追加してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac의 기본 명령입니다. 보조 키를 하나 더 추가하세요."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Es un comando estándar del Mac. Añade otra tecla de modificación."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce raccourci est réservé à une commande standard du Mac. Ajoutez une autre touche de modification."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dies ist ein Standardkurzbefehl des Mac. Füge eine weitere Sondertaste hinzu."
           }
         }
       }

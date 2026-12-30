@@ -4,9 +4,30 @@ import AppKit
 // the panel closed or a more recent query replaced the list.
 private func openResult(_ generation: UInt64, _ index: UInt32, _ reveal: Bool) {
     Task { @MainActor in
-        guard let list = ResultList.live, list.generation == generation else { return }
-        list.cancelHover()
-        list.onOpen?(Int(index), reveal ? .reveal : .run)
+        ResultList.live?.open(Int(index), generation: generation, reveal: reveal)
+    }
+}
+
+// Some providers reuse an ID ("web", "answer") as the query changes. Compare
+// the action as well, even when the visible part of two titles is identical.
+private func sameTarget(_ lhs: ResultItem, _ rhs: ResultItem) -> Bool {
+    guard lhs.id == rhs.id else { return false }
+    return switch (lhs.action, rhs.action) {
+    case (.clip(let a), .clip(let b)): a.id == b.id
+    case (.launch(let a), .launch(let b)): a.url == b.url
+    case (.process(let a), .process(let b)): a.id == b.id
+    case (.file(let a, let revealA), .file(let b, let revealB)): a == b && revealA == revealB
+    case (.website(let a), .website(let b)): a == b
+    case (.system(let a), .system(let b)): a == b
+    case (.settings(let a), .settings(let b)): a == b
+    case (.route(let a, let deviceA), .route(let b, let deviceB)): a == b && deviceA.id == deviceB.id
+    case (.input(let a), .input(let b)), (.copy(let a), .copy(let b)),
+        (.dictionary(let a), .dictionary(let b)):
+        a == b
+    case (.enableHistory, .enableHistory), (.resumeHistory, .resumeHistory), (.moreHistory, .moreHistory),
+        (.none, .none):
+        true
+    default: false
     }
 }
 
@@ -77,11 +98,15 @@ extension NSImageView {
         let top: Int?
         let dark: Bool
         let contrast: Bool
+        let alwaysShowScroller: Bool
+        let overflow: Bool
         let palette: LauncherPalette?
     }
 
     fileprivate static weak var live: ResultList?
-    fileprivate private(set) var generation: UInt64 = 0
+    private(set) var generation: UInt64 = 0
+    private var firstMatchingGeneration: UInt64 = 0
+    private var displayed: [ResultItem] = []
     fileprivate private(set) var hoverRevision: UInt64 = 0
     private var owner: UnsafeMutableRawPointer?
     private let icons = NSCache<NSURL, NSImage>()
@@ -116,6 +141,15 @@ extension NSImageView {
         air_cancel_hover(owner, hoverRevision)
     }
 
+    func open(_ index: Int, generation: UInt64, reveal: Bool) {
+        guard generation >= firstMatchingGeneration, generation <= self.generation,
+            displayed.indices.contains(index)
+        else { return }
+        if case .none = displayed[index].action { return }
+        cancelHover()
+        onOpen?(index, reveal ? .reveal : .run)
+    }
+
     func invalidateFileIcons() {
         icons.removeAllObjects()
     }
@@ -146,8 +180,14 @@ extension NSImageView {
 
     func display(_ items: [ResultItem]?, selected: Int, top: Int?) {
         guard let owner else { return }
-        if items != nil {
+        if let items {
             generation &+= 1
+            // Artwork belongs to a single frame. A queued press stays valid
+            // through redraws only while the same targets remain in order.
+            if !displayed.elementsEqual(items, by: sameTarget) {
+                firstMatchingGeneration = generation
+            }
+            displayed = items
             symbols.removeAllObjects()
         }
         if self.selected != selected {
@@ -158,7 +198,8 @@ extension NSImageView {
         let revealTitle = items == nil ? nil : tr("Show in Finder")
         let lines = items?.enumerated().map { index, item in
             let enabled = if case .none = item.action { false } else { true }
-            let shortcut = index < 9 && enabled ? "⌘\(index + 1)" : ""
+            let offline = if case .route(_, let device) = item.action { !device.isConnected } else { false }
+            let shortcut = index < 9 && enabled && !offline ? "⌘\(index + 1)" : ""
             return Line(
                 title: String(item.title.prefix(220)), detail: String(item.detail.prefix(180)),
                 badge: item.badge, key: item.key.isEmpty ? shortcut : item.key, enabled: enabled,
@@ -167,6 +208,8 @@ extension NSImageView {
         let frame = Frame(
             generation: generation, rows: lines, selected: selected, top: top,
             dark: dark, contrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
+            alwaysShowScroller: NSScroller.preferredScrollerStyle == .legacy,
+            overflow: CGFloat(displayed.count) * air_row_height() > view.bounds.height,
             palette: ink?.palette)
         if let data = try? JSONEncoder().encode(frame) {
             _ = air_display(owner, String(decoding: data, as: UTF8.self), dark)

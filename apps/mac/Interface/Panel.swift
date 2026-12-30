@@ -106,6 +106,7 @@ struct ReadingPane: View {
     var query = ""
     var thumbnail: NSImage?
     var imageLabel = tr("Image preview")
+    var imageLimit: CGFloat?
     var mounted: (NSTextView) -> Void = { _ in }
     var entryID: Int64?
     var loadText: (@MainActor (Int64) async -> String?)?
@@ -136,18 +137,23 @@ struct ReadingPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if !title.isEmpty { Text(title).lineLimit(2).font(.callout).foregroundStyle(.secondary) }
+            if !title.isEmpty {
+                Text(title).lineLimit(2).font(.callout).foregroundStyle(.primary.opacity(0.76))
+            }
             switch preview(after: loaded) {
             case .image(let image):
                 Image(nsImage: image).resizable().interpolation(.high).scaledToFit()
                     .clipShape(.rect(cornerRadius: 8))
+                    // ImageIO can rotate a camera image during decoding.
+                    .frame(maxWidth: imageLimit, maxHeight: imageLimit)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                     .accessibilityLabel(imageLabel)
             case .loadingImage:
                 ProgressView().controlSize(.small).accessibilityLabel(tr("Loading image preview"))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .imageUnavailable:
                 Label(tr("Image preview unavailable"), systemImage: "photo")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(.primary.opacity(0.76))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .text(let text):
                 // A previous item can still be animating a page scroll. Keep that
@@ -155,7 +161,6 @@ struct ReadingPane: View {
                 PreviewText(text: text, query: query, mounted: mounted).id(entryID)
             case .empty: EmptyView()
             }
-            Spacer(minLength: 0)
         }
         .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: entryID) {
@@ -191,6 +196,7 @@ private struct PreviewText: NSViewRepresentable {
         let scroll = NSTextView.scrollableTextView()
         scroll.drawsBackground = false
         scroll.autohidesScrollers = true
+        AirScroller.install(on: scroll)
         if let view = scroll.documentView as? NSTextView {
             view.isEditable = false
             view.isSelectable = true
@@ -292,6 +298,7 @@ private final class Canvas: NSView {
     private let lens = NSImageView()
     private let gear = NSButton()
     private let footer = NSHostingView(rootView: Footer())
+    private var footerSelection: String?
     private let preview = NSHostingView(rootView: ReadingPane())
     private let footerRule = NSBox()
     private let previewRule = NSBox()
@@ -347,6 +354,9 @@ private final class Canvas: NSView {
         NotificationCenter.default.addObserver(
             self, selector: #selector(displayOptionsChanged), name: NSColor.systemColorsDidChangeNotification,
             object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(displayOptionsChanged),
+            name: NSScroller.preferredScrollerStyleDidChangeNotification, object: nil)
 
         search.isBordered = false
         search.drawsBackground = false
@@ -488,6 +498,12 @@ private final class Canvas: NSView {
     }
 
     func describe(_ bar: Footer, _ reading: ReadingPane) {
+        footerSelection = nil
+        let previous = preview.rootView
+        if previous.entryID != reading.entryID || previous.bodyText != reading.bodyText {
+            // A new preview can arrive before SwiftUI detaches the old text view.
+            readingText?.setSelectedRange(NSRange(location: 0, length: 0))
+        }
         footer.rootView = bar
         var reading = reading
         reading.mounted = { [weak self] in self?.readingText = $0 }
@@ -514,6 +530,17 @@ private final class Canvas: NSView {
         return (editor.string as NSString).substring(with: editor.selectedRange)
     }
 
+    func prepareFooterAction() {
+        // Pressing a button can move focus away from the selection before its action runs.
+        results.cancelHover()
+        footerSelection = selectedText
+    }
+
+    func selectionForCopy() -> String? {
+        defer { footerSelection = nil }
+        return footerSelection ?? selectedText
+    }
+
     func controlTextDidChange(_ obj: Notification) {
         if !isComposing { onEdit?(search.stringValue) }
     }
@@ -529,6 +556,12 @@ private final class Canvas: NSView {
     }
 
     override func sendEvent(_ event: NSEvent) {
+        if event.type == .leftMouseDown, !footer.isHidden,
+            footer.bounds.contains(footer.convert(event.locationInWindow, from: nil))
+        {
+            prepareFooterAction()
+        }
+        defer { if event.type == .leftMouseUp { footerSelection = nil } }
         if event.type == .keyDown, onKey?(event) == true { return }
         super.sendEvent(event)
     }

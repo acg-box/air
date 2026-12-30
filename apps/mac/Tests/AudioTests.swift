@@ -1,7 +1,7 @@
 import Foundation
 
 @MainActor
-private final class TestAudioRouting: AudioRouting {
+final class TestAudioRouting: AudioRouting {
     private(set) var selections: [(AudioDirection, String)] = []
     private(set) var observeCount = 0
     private(set) var notify: (@MainActor @Sendable (AudioUpdate) -> Void)?
@@ -151,6 +151,54 @@ func testAudio() throws {
     testRecovery(defaults: defaults, routing: routing)
     try testDurablePins()
     try testManualSelection()
+    try testAudioResults()
+}
+
+@MainActor private func testAudioResults() throws {
+    let routing = TestAudioRouting()
+    let audio = AudioController(defaults: MemoryDefaults(), routing: routing)
+    audio.start()
+    defer { audio.stop() }
+    // A switch error must not replace an unrelated search miss.
+    do {
+        try audio.select("missing", for: .input)
+        preconditionFailure("The device is not connected.")
+    } catch AudioRoutingError.disconnected {}
+    precondition(audio.errorMessage != nil)
+    precondition(ResultItem.devices(audio, query: .parse("out missing")).isEmpty)
+
+    routing.unavailable = true
+    audio.refresh()
+    for prefix in ["in ", "out ", "audio "] {
+        let rows = ResultItem.devices(audio, query: .parse(prefix))
+        precondition(rows.count == 1 && rows[0].detail == audio.errorMessage)
+        guard case .settings(.audio) = rows[0].action else {
+            preconditionFailure("A failed device read must offer Audio Settings.")
+        }
+    }
+    routing.unavailable = false
+    routing.inputs = []
+    audio.refresh()
+    let empty = ResultItem.devices(audio, query: .parse("in "))
+    precondition(empty.first?.title == "No devices connected")
+
+    // An offline headset can be pinned at the same priority in both directions.
+    routing.inputs = ["headset"]
+    for direction in AudioDirection.allCases {
+        try audio.setPinned(true, id: "headset", for: direction)
+    }
+    routing.inputs = []
+    routing.outputs = []
+    audio.refresh()
+    let rows = ResultItem.devices(audio, query: .parse("audio headset"))
+    precondition(rows.map(\.detail) == ["Input · Disconnected", "Output · Disconnected"])
+    precondition(rows[0].id != rows[1].id && rows[0].badge == rows[1].badge)
+    for (row, expected) in zip(rows, AudioDirection.allCases) {
+        guard case .route(let direction, let device) = row.action else {
+            preconditionFailure("An offline pin must remain available to unpin.")
+        }
+        precondition(direction == expected && device.id == "headset" && !device.isConnected)
+    }
 }
 
 @MainActor private func testDurablePins() throws {

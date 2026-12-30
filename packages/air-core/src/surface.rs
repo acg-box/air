@@ -7,12 +7,13 @@ use std::{
 	time::Duration,
 };
 
+use nsh_base::{ScrollbarLook, ScrollbarMode, ScrollbarTheme};
 use nsh_core::{
-	element::{desktop, desktop::MenuItem},
+	element::{StyleRefinement, desktop, desktop::MenuItem},
 	prelude::{
-		self, ComponentBuilder as _, ContextMenuEvent, Element as _, Interactive as _, IntoElement,
-		ListLayout as _, MouseEvent, ParentElement as _, Point, PointerEvents, Points, Rgba,
-		Signal, Spawned, Stored, Styled as _, Text, component,
+		self, AdaptiveColor, ComponentBuilder as _, ContextMenuEvent, Element as _,
+		Interactive as _, IntoElement, ListLayout as _, MouseEvent, ParentElement as _, Point,
+		PointerEvents, Points, Rgba, Signal, Spawned, Stored, Styled as _, Text, component,
 	},
 };
 use nsh_platform_macos::{
@@ -30,6 +31,13 @@ type Hover = extern "C" fn(u64, u32, u64);
 type Image = extern "C" fn(*mut c_void, u64, u32);
 
 const ROW_HEIGHT: f32 = 36.;
+// Extend the button through the visual padding, exactly to the row's edges.
+const ROW_INSETS: prelude::EdgeInsets = prelude::EdgeInsets {
+	top: prelude::px(1.),
+	right: prelude::px(6.),
+	bottom: prelude::px(1.),
+	left: prelude::px(6.),
+};
 const HOVER_DELAY: Duration = Duration::from_millis(55);
 
 struct Icon(Retained<NSView>, Image);
@@ -69,6 +77,10 @@ struct Frame {
 	generation: u64,
 	dark: bool,
 	contrast: bool,
+	#[serde(default, rename = "alwaysShowScroller")]
+	always_show_scroller: bool,
+	#[serde(default)]
+	overflow: bool,
 	palette: Option<Palette>,
 	selected: usize,
 	top: Option<usize>,
@@ -146,6 +158,7 @@ impl Pointer {
 struct Results {
 	generation: u64,
 	rows: Vec<Row>,
+	reserve_track: bool,
 }
 impl Results {
 	fn row(
@@ -156,6 +169,13 @@ impl Results {
 		colors: RowColors,
 	) -> Option<impl IntoElement + use<>> {
 		let row = self.rows.get(index)?;
+		let mut insets = ROW_INSETS;
+
+		if self.reserve_track {
+			// Leave a gap between the selection and the persistent thumb.
+			insets.right = prelude::px(11.);
+		}
+
 		let generation = self.generation;
 		let enabled = row.enabled;
 		let RowColors { ink, muted, highlight, pressed } = colors;
@@ -193,6 +213,7 @@ impl Results {
 		};
 		let button = nsh_base::button()
 			.disabled(!enabled)
+			.hit_slop(insets)
 			.accessibility_label(spoken)
 			.selected(move || selected.get() == index)
 			.on_press_down(move || pointer.with(Pointer::cancel))
@@ -223,8 +244,9 @@ impl Results {
 		Some(
 			prelude::view()
 				.h(prelude::px(ROW_HEIGHT))
-				.py(prelude::px(1.))
-				.px(prelude::px(6.))
+				.py(insets.top)
+				.pl(insets.left)
+				.pr(insets.right)
 				.on_mouse_move(move |event: &MouseEvent| {
 					pointer.with(|p| {
 						if p.enter(event, index) && enabled {
@@ -339,9 +361,7 @@ pub unsafe extern "C" fn air_display(raw: *mut c_void, state: *const c_char, dar
 		surface.app.set_appearance(if dark { Appearance::Dark } else { Appearance::Light });
 	}
 	if start {
-		let root = Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open","air.hover"]}"#);
-
-		surface.app.load(App::Rust(root));
+		surface.app.load(App::Rust(launcher_root()));
 	}
 
 	surface.app.host().send("air.display", Value::String(text.to_owned())).is_ok()
@@ -378,6 +398,37 @@ fn row_id(value: &Value) -> Option<(u64, u32)> {
 	Some((value[0].as_u64()?, value[1].as_u64()?.try_into().ok()?))
 }
 
+fn launcher_root() -> Root {
+	Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open","air.hover"]}"#)
+}
+
+fn scrollbar_theme(always: bool, contrast: bool) -> ScrollbarTheme {
+	let color = AdaptiveColor::rgb(0x000000, 0xffffff).opacity(if contrast { 0.60 } else { 0.36 });
+	let mut look = ScrollbarLook::default();
+
+	// A 4pt thumb inside a 10pt drag area. Shortcuts stay clear of the track.
+	look.style = StyleRefinement::default()
+		.absolute()
+		.top_0()
+		.right_0()
+		.bottom_0()
+		.w(prelude::px(10.))
+		.p(prelude::px(3.))
+		.into();
+	look.thumb_style =
+		StyleRefinement::default().w_full().rounded(prelude::px(2.)).bg(color).into();
+
+	let mut theme = ScrollbarTheme::default();
+
+	theme.vertical = Some(look);
+	theme.mode = if always { ScrollbarMode::Always } else { ScrollbarMode::Scrolling };
+	theme.min_thumb_length = prelude::px(24.);
+	theme.motion.idle = 650.;
+	theme.motion.exit = 160.;
+
+	theme
+}
+
 fn label(text: &str, size: f32, ink: Rgba) -> Text {
 	prelude::text(text.to_owned())
 		.text_size(prelude::px(size))
@@ -393,7 +444,13 @@ fn Launcher() -> impl IntoElement {
 	let selected = prelude::signal(0_usize);
 	let pointer = prelude::stored(Pointer::default());
 	let scroll = prelude::element_ref();
+	let scroller = prelude::signal((false, false));
 
+	prelude::effect(move || {
+		let (always, contrast) = scroller.get();
+
+		nsh_base::set_scrollbar_theme(Some(scrollbar_theme(always, contrast)));
+	});
 	prelude::on_host_event("air.cancelHover", move |message| {
 		if let Some(revision) = message.as_u64() {
 			pointer.with(|p| {
@@ -409,9 +466,14 @@ fn Launcher() -> impl IntoElement {
 
 		if let Some(rows) = frame.rows {
 			pointer.with(Pointer::cancel);
-			data.set(Results { generation: frame.generation, rows });
+			data.set(Results {
+				generation: frame.generation,
+				rows,
+				reserve_track: frame.overflow && frame.always_show_scroller,
+			});
 		}
 
+		scroller.set((frame.always_show_scroller, frame.contrast));
 		appearance.set(RowColors::new(frame.dark, frame.contrast, frame.palette));
 		selected.set(frame.selected);
 
@@ -441,15 +503,171 @@ fn Launcher() -> impl IntoElement {
 
 #[cfg(test)]
 mod tests {
-	use nsh_core::prelude;
+	use nsh_core::{
+		ApproxTextEngine, Core, EventKind, EventPayload, MountBatch, MountItem, PointerEvents,
+		access::Access,
+		element::Environment,
+		host_channel::HostRequest,
+		input,
+		platform::{Idiom, Os},
+		prelude::{self},
+	};
 	use serde_json::Value;
 
-	use crate::surface::{Frame, Pointer, Row, RowColors};
+	use crate::surface::{Frame, Pointer, ROW_HEIGHT, Row, RowColors};
 
 	fn colors(payload: &Value) -> RowColors {
 		let frame = serde_json::from_value::<Frame>(payload.clone()).unwrap();
 
 		RowColors::new(frame.dark, frame.contrast, frame.palette)
+	}
+
+	fn result_list(width: f32) -> Core<ApproxTextEngine> {
+		let window = prelude::size(prelude::px(width), prelude::px(ROW_HEIGHT * 2.));
+		let mut core = Core::new(ApproxTextEngine, window);
+		let root = super::launcher_root();
+
+		core.set_environment(Environment {
+			window,
+			os: Os::MacOs,
+			idiom: Idiom::Desktop,
+			..Default::default()
+		});
+		core.set_access(
+			Access { declared: root.capabilities_ref().unwrap().clone(), granted: None }.into(),
+		);
+		core.mount_root(&root);
+
+		core
+	}
+
+	#[test]
+	fn scrollbar_tracks_overflow_and_passes_clicks_through_when_hidden() {
+		let mut core = result_list(380.);
+
+		core.commit();
+
+		let item = serde_json::json!({
+			"title": "Clip", "detail": "", "badge": "", "key": "⌘1", "enabled": true
+		});
+		let mut display = |count, always| {
+			let frame = serde_json::json!({
+				"generation": 7, "selected": 0, "dark": false, "contrast": false,
+				"alwaysShowScroller": always, "overflow": count > 2, "rows": vec![item.clone(); count]
+			});
+
+			core.host_event("air.display", &Value::String(frame.to_string()));
+
+			core.commit().unwrap()
+		};
+		let track = |batch: &MountBatch| {
+			batch
+				.items
+				.iter()
+				.find_map(|item| match item {
+					MountItem::Frame { id, frame }
+						if frame.origin.x == prelude::px(370.)
+							&& frame.size.width == prelude::px(10.) =>
+						Some(*id),
+					_ => None,
+				})
+				.unwrap()
+		};
+		let pointer = |batch: &MountBatch, track| {
+			batch
+				.items
+				.iter()
+				.rev()
+				.find_map(|item| match item {
+					MountItem::ViewProps { id, props } if *id == track =>
+						Some(props.pointer_events),
+					_ => None,
+				})
+				.unwrap()
+		};
+		let shown = display(4, true);
+		let bar = track(&shown);
+
+		assert_eq!(pointer(&shown, bar), PointerEvents::Auto);
+		assert!(shown.items.iter().any(|item| matches!(
+			item,
+			MountItem::ScrollConfig { replaced: true, scrollbar_visible: false, .. }
+		)));
+		assert!(shown.items.iter().any(|item| matches!(
+			item,
+			MountItem::Frame { frame, .. }
+				if frame.origin == prelude::point(prelude::px(3.), prelude::px(3.)) && frame.size.width == prelude::px(4.)
+		)));
+		assert!(shown.items.iter().any(|item| matches!(
+			item,
+			MountItem::ViewStyle { style, .. } if style.border_radius == prelude::px(2.)
+				&& style.background_color == nsh_core::Color::rgba(0, 0, 0, 92)
+		)));
+		// With the preference unchanged the same track stays mounted.
+		assert_eq!(pointer(&display(2, true), bar), PointerEvents::None);
+		assert_eq!(pointer(&display(4, true), bar), PointerEvents::Auto);
+
+		let overlay = display(4, false);
+
+		assert_eq!(pointer(&overlay, track(&overlay)), PointerEvents::None);
+	}
+
+	#[test]
+	fn row_hits_include_padding_and_stop_at_the_next_row() {
+		let width = 380.;
+		let mut core = result_list(width);
+		let payload = serde_json::json!({
+			"generation": 7, "selected": 0, "dark": false, "contrast": false,
+			"rows": [{"title": "Clip", "detail": "", "badge": "", "key": "", "enabled": true}]
+		});
+
+		core.commit();
+		core.host_event("air.display", &Value::String(payload.to_string()));
+
+		let batch = core.commit().unwrap();
+		let (button, slop) = batch
+			.items
+			.iter()
+			.find_map(|item| match item {
+				MountItem::ViewProps { id, props }
+					if props.accessibility.label.as_deref() == Some("Clip") =>
+					Some((*id, props.hit_slop)),
+				_ => None,
+			})
+			.unwrap();
+		let frame = batch
+			.items
+			.iter()
+			.find_map(|item| match item {
+				MountItem::Frame { id, frame } if *id == button => Some(*frame),
+				_ => None,
+			})
+			.unwrap();
+		let hits = |x, y| {
+			let local = prelude::point(prelude::px(x), prelude::px(y)) - frame.origin;
+
+			input::hit_area(local, frame.size, slop, None, false, true).in_slop
+		};
+
+		for x in [0., 3., 26., 190., width - 0.5] {
+			assert!(!hits(x, -0.5));
+			assert!(hits(x, 0.));
+			assert!(hits(x, ROW_HEIGHT - 0.5));
+			assert!(!hits(x, ROW_HEIGHT));
+		}
+
+		assert!(!hits(-0.5, 18.));
+		assert!(!hits(width, 18.));
+		assert!(core.component_event(button, EventKind::Press, &EventPayload::None));
+
+		core.commit();
+
+		let mut requests = Vec::new();
+
+		core.take_host_requests(&mut requests);
+
+		assert!(matches!(requests.as_slice(), [HostRequest::Post { name, args }]
+			if name == "air.open" && args == &serde_json::json!([7, 0, false])));
 	}
 
 	#[test]

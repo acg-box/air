@@ -9,13 +9,8 @@ import AppKit
     var openSettings: ((SettingsTab) -> Void)?
     var quit: () -> Void = { NSApp.terminate(nil) }
     var notify: ((Feedback) -> Void)?
-    var previousApp: NSRunningApplication?
-    var pasteTarget: NSRunningApplication? {
-        guard preferences.directPasteEnabled, let previousApp,
-            PasteAccess.forTarget(previousApp) != .unavailable
-        else { return nil }
-        return previousApp
-    }
+    var previousApp: (any PasteTarget)?
+    var pasteTarget: (any PasteTarget)? { preferences.directPasteEnabled ? previousApp : nil }
     var source: String?
     var query = Query.parse("")
     var rows: [ResultItem] = []
@@ -56,6 +51,7 @@ import AppKit
         panel.results.onHover = { [weak self] in self?.hoverRow($0) }
         catalog.onChange = { [weak self] in self?.index() }
         preferences.onReset = { [weak self] in self?.index() }
+        preferences.history?.onPasteFallback = { [weak self] in self?.notify?(.pasteFailure($0)) }
         preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }
         preferences.history?.onThumbnails = { [weak self] in
             guard let self, self.shown, self.query.scope == "clipboard" else { return }
@@ -134,8 +130,7 @@ import AppKit
             return
         }
         if !shown {
-            let front = NSWorkspace.shared.frontmostApplication
-            previousApp = front == .current ? nil : front
+            previousApp = ApplicationPasteTarget.capture(for: preferences.pasteboard)
         }
         source = id
         shown = true
@@ -262,16 +257,30 @@ import AppKit
                 return
             }
             setRows([.note(tr("Searching…"), symbol: "folder")])
-            files.search(term) { [weak self] urls in
+            files.search(term) { [weak self] result in
                 guard let self, self.shown, self.editNumber == revision else { return }
-                self.setRows(
-                    urls.map {
+                switch result {
+                case .failure(let error):
+                    let spotlight = error == .spotlight
+                    self.setRows([
                         ResultItem(
-                            id: $0.path, title: $0.lastPathComponent,
-                            detail: ($0.deletingLastPathComponent().path as NSString)
-                                .abbreviatingWithTildeInPath,
-                            icon: .file($0), action: .file($0, reveal: self.query.scope == "reveal"))
-                    }, keep: self.selected > 0)
+                            id: "fileRetry",
+                            title: spotlight
+                                ? tr("Spotlight search is unavailable") : tr("Can’t read this folder"),
+                            detail: spotlight ? "" : tr("Check the path and folder permissions."),
+                            badge: tr("Try Again"), key: "↩", icon: .symbol("arrow.clockwise"),
+                            action: .input(text))
+                    ])
+                case .success(let urls):
+                    self.setRows(
+                        urls.map {
+                            ResultItem(
+                                id: $0.path, title: $0.lastPathComponent,
+                                detail: ($0.deletingLastPathComponent().path as NSString)
+                                    .abbreviatingWithTildeInPath,
+                                icon: .file($0), action: .file($0, reveal: self.query.scope == "reveal"))
+                        }, keep: self.selected > 0)
+                }
             }
         case "google":
             setRows(term.isEmpty ? [.note(tr("Enter a Google search"), symbol: "globe")] : Commands.web(term))

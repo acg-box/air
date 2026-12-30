@@ -8,6 +8,7 @@ enum NativeTests {
         AirL10n.select(.english)
         try testLocalization()
         try testAudio()
+        try testAudioSelection()
         try testActions()
         try testCatalog()
         try testClipboard()
@@ -20,6 +21,7 @@ enum NativeTests {
         try testKeywords()
         testSearchCursor()
         testPreviewIdentity()
+        testPreviewGeometry()
         try testCommands()
         print("Passed audio, actions, catalog, clipboard, hotkeys, appearance and launcher integration.")
     }
@@ -86,6 +88,7 @@ enum NativeTests {
             preferences.history?.stop()
         }
         launcher.shown = true
+        testResultClicks(launcher)
         testContextualFooter(launcher, rows: sampleRows, app: safari)
         testCalculations(launcher)
         testSearchEditing(launcher, board: board)
@@ -108,6 +111,8 @@ enum NativeTests {
         ])
         launcher.activateRow(1)
         precondition(launcher.selected == 1 && launcher.shown)
+        let disconnected = launcher.footer(launcher.rows[1])
+        precondition(disconnected.warning && disconnected.hints.map(\.command) == [.pin])
         launcher.enter("12*7")
         var notices = [Feedback]()
         launcher.notify = { notices.append($0) }
@@ -133,6 +138,7 @@ enum NativeTests {
         launcher.execute(.cancel)
         precondition(launcher.shown && launcher.confirmation == nil)
         precondition(launcher.footer(launcher.rows[0]).isEmpty)
+        try testDirectPaste(launcher, board: board)
         testClipActions(launcher, board: board)
         precondition(notices.isEmpty, "Ordinary copy operations must not show notifications.")
     }
@@ -252,6 +258,7 @@ enum NativeTests {
         host.frame = NSRect(x: 0, y: 0, width: 320, height: 220)
         host.layoutSubtreeIfNeeded()
         guard let original = current else { preconditionFailure("Missing preview") }
+        precondition(original.enclosingScrollView?.verticalScroller is AirScroller)
         original.setSelectedRange(NSRange(location: 0, length: 3))
         pane.bodyText = "first, with the full contents"
         host.rootView = pane

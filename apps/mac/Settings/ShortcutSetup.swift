@@ -16,7 +16,7 @@ final class ShortcutSetupWindow: NSPanel {
         isRestorable = false
         animationBehavior = .none
         hidesOnDeactivate = false
-        let content = NSHostingView(rootView: ShortcutSetup(preferences: preferences, finish: finish))
+        let content = AirFormHost(rootView: ShortcutSetup(preferences: preferences, finish: finish))
         content.sizingOptions = []
         contentView = content
         setContentSize(size)

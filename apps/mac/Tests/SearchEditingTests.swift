@@ -4,6 +4,9 @@ import Carbon.HIToolbox
 @MainActor func testSearchEditing(_ launcher: Launcher, board: NSPasteboard) {
     let fixture = EditingFixture(launcher: launcher)
     fixture.testTextEditing(on: board)
+    fixture.testCopyActions(on: board)
+    fixture.testMissingFinderTarget()
+    fixture.testLaunchLearning()
     fixture.testWindowCommands()
 }
 
@@ -121,6 +124,106 @@ import Carbon.HIToolbox
         launcher.enter("")
         precondition(history.count == 0 && !history.canUndoDelete)
 
+    }
+
+    func testCopyActions(on board: NSPasteboard) {
+        // Command can switch the active keyboard layout, including on a nonactivating panel.
+        launcher.enter("1+2")
+        panel.sendEvent(key(kVK_ANSI_C, "c", unmodified: "j"))
+        precondition(!launcher.shown && board.string(forType: .string) == "3")
+        launcher.shown = true
+        launcher.enter("2+2")
+        press(kVK_ANSI_1, "１")
+        precondition(!launcher.shown && board.string(forType: .string) == "4")
+
+        launcher.shown = true
+        launcher.enter("sample")
+        launcher.query = .parse("define sample")
+        let item = ResultItem(
+            id: "define", title: "sample", icon: .symbol("book"), action: .dictionary("sample"),
+            preview: "A selected passage.")
+        launcher.setRows([item])
+        panel.contentView?.layoutSubtreeIfNeeded()
+        guard let preview = panel.readingText, panel.makeFirstResponder(preview) else {
+            preconditionFailure("Missing dictionary preview")
+        }
+        preview.setSelectedRange(NSRange(location: 2, length: 8))
+        let footer = launcher.footer(item)
+        precondition(footer.hints.first?.command == .copy)
+        panel.prepareFooterAction()
+        precondition(panel.makeFirstResponder(nil))
+        footer.action(.copy)
+        precondition(launcher.shown && board.string(forType: .string) == "selected")
+        board.clearContents()
+        precondition(panel.makeFirstResponder(preview))
+        preview.setSelectedRange(NSRange(location: 2, length: 8))
+        press(kVK_ANSI_C, "c")
+        precondition(launcher.shown && board.string(forType: .string) == "selected")
+        panel.prepareFooterAction()
+        var next = item
+        next.preview = "The next definition."
+        launcher.setRows([next])
+        launcher.footer(next).action(.copy)
+        precondition(!launcher.shown && board.string(forType: .string) == next.preview)
+        launcher.shown = true
+        launcher.enter("")
+    }
+
+    func testMissingFinderTarget() {
+        let previous = launcher.notify
+        defer { launcher.notify = previous }
+        var failures = [String]()
+        launcher.notify = { if case .error(let message) = $0 { failures.append(message) } }
+        let missing = URL.temporaryDirectory.appending(path: "AirMissing-\(UUID()).app")
+        let app = CatalogApp(
+            id: "missing", name: "Missing", aliases: [], url: missing, bundleID: nil, isRunning: false)
+        launcher.enter("missing")
+        launcher.setRows([
+            ResultItem(id: "app", title: "App", icon: .file(missing), action: .launch(app)),
+            ResultItem(
+                id: "file", title: "File", icon: .file(missing), action: .file(missing, reveal: false)),
+            ResultItem(id: "find", title: "Find", icon: .file(missing), action: .file(missing, reveal: true)),
+        ])
+        press(kVK_Return, "\r")
+        launcher.activateRow(1, operation: .reveal)
+        launcher.activateRow(2)
+        precondition(failures.count == 3 && failures.allSatisfy { $0.contains("⌘R") })
+        precondition(launcher.shown && launcher.selected == 2 && panel.search.stringValue == "missing")
+        launcher.enter(missing.path + "/child")
+        waitFor { launcher.rows.first?.title == "Can’t read this folder" }
+        precondition(launcher.rows.first?.detail == "Check the path and folder permissions.")
+        let revision = launcher.editNumber
+        launcher.activateRow(0)
+        precondition(launcher.editNumber > revision && panel.search.stringValue == missing.path + "/child")
+        waitFor { launcher.rows.first?.id == "fileRetry" }
+        precondition(launcher.footer(launcher.rows[0]).status == "Files")
+    }
+
+    func testLaunchLearning() {
+        let defaults = launcher.preferences.defaults
+        let saved = defaults.data(forKey: "learning")
+        let previous = launcher.notify
+        defer {
+            defaults.set(saved, forKey: "learning")
+            launcher.notify = previous
+            launcher.index()
+            launcher.shown = true
+            launcher.enter("")
+        }
+        let app = CatalogApp(
+            id: "test", name: "Test Launch", aliases: [], url: URL.temporaryDirectory,
+            bundleID: "test.launch", isRunning: false)
+        launcher.commands.update([app])
+        let item = launcher.commands.results(for: .parse(app.name))[0]
+        var feedback: Feedback?
+        launcher.notify = { feedback = $0 }
+        launcher.perform(remembering: item) { throw MacActionFailure("Test failure") }
+        waitFor { feedback == .error("Test failure") }
+        precondition(defaults.data(forKey: "learning") == saved)
+        launcher.perform(remembering: item) {}
+        waitFor { defaults.data(forKey: "learning") != saved }
+        launcher.commands.update([app])
+        precondition(launcher.commands.results(for: .parse("")).first?.id == item.id)
     }
 
     func testWindowCommands() {

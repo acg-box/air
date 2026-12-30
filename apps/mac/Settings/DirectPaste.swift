@@ -59,18 +59,18 @@ struct DirectPaste: View {
     }
 
     private var instructions: String {
-        if !enabled { return tr("Press Return to copy. Use %@ to paste.", "⌘V") }
+        if !enabled { return tr("Click or press Return to copy. Paste with %@.", "⌘V") }
         switch access {
-        case .keyboard: return tr("Press Return to paste into the last app.")
+        case .keyboard: return tr("Click or press Return to paste into the last app.")
         case .selectedApps:
-            return tr("Return uses Paste in apps you allow. Use %@ if an app doesn’t offer Paste.", "⌘V")
+            return tr("Click or press Return to paste in allowed apps. Use %@ if Paste is unavailable.", "⌘V")
         case .unavailable:
             if #available(macOS 27.3, *) {
                 return tr(
-                    "In %@, click + → Air → Choose Apps. Until then, Return copies. Paste with %@.",
+                    "Click an item or press Return to request access. In %@, add Air and choose apps. You can also paste with %@.",
                     paneName, "⌘V")
             }
-            return tr("Enable Air in %@ to paste with Return. Until then, use %@.", paneName, "⌘V")
+            return tr("Enable Air in %@ to paste with a click or Return. Until then, use %@.", paneName, "⌘V")
         }
     }
 
@@ -88,9 +88,6 @@ struct DirectPaste: View {
                 return
             }
         }
-        let pane =
-            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
-        if let url = URL(string: pane), NSWorkspace.shared.open(url) { return }
-        showPath = true
+        showPath = !PasteAccess.openSettings()
     }
 }

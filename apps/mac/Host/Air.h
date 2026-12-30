@@ -19,6 +19,11 @@ void air_destroy(void *surface);
 // A build made with the macOS 26 SDK can run on a Mac with per-app control.
 #include <ApplicationServices/ApplicationServices.h>
 #include <dlfcn.h>
+// The SDK declares this key as a mutable global. Expose only its value to Swift.
+static inline CFStringRef _Nonnull air_ax_prompt_key(void) CF_RETURNS_NOT_RETAINED {
+    return kAXTrustedCheckOptionPrompt;
+}
+
 static inline CFStringRef _Nullable air_ax_target_key(void) CF_RETURNS_NOT_RETAINED {
     if (__builtin_available(macOS 27.3, *)) {
 #if defined(__MAC_27_3)

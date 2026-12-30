@@ -8,7 +8,7 @@ enum HotkeyError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalid: tr("Use ⌃, ⌥ or ⌘ with a key, or press a function key.")
-        case .standardCommand: tr("This is a standard Mac command. Add another modifier.")
+        case .standardCommand: tr("Air or macOS uses this shortcut. Choose another.")
         case .duplicate: tr("Another Air action uses this shortcut. Clear it first.")
         case .reserved:
             tr("macOS uses this shortcut. Choose another or change Keyboard Shortcuts in System Settings.")

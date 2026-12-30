@@ -60,6 +60,7 @@ extension Launcher {
             switch entry.kind {
             case .image:
                 reading.imageLabel = entry.title
+                reading.imageLimit = entry.imageDimensions.map { CGFloat(max($0.width, $0.height)) }
                 reading.thumbnail = preferences.history?.thumbnail(entry.id)
                 reading.loadImage = { [weak self] id in
                     await self?.preferences.history?.loadImagePreview(id)
@@ -95,8 +96,11 @@ extension Launcher {
 
     func footer(_ item: ResultItem) -> Footer {
         func position(_ title: String) -> String {
-            if item.id == "note" { return title }
-            return title + " · " + tr("%@ of %@", String(selected + 1), String(rows.count))
+            switch item.action {
+            case .file, .process:
+                return title + " · " + tr("%@ of %@", String(selected + 1), String(rows.count))
+            default: return title
+            }
         }
         var status =
             switch query.scope {
@@ -157,8 +161,9 @@ extension Launcher {
                     Hint(entry.isPinned ? tr("Unpin") : tr("Pin"), "⌘P", .pin),
                     Hint(tr("Delete"), "⌘⌫", .delete),
                 ]
-                if pasteTarget != nil {
-                    hints += [Hint(tr("Copy"), "⌘C", .copy), Hint(tr("Paste"), "↩", .run)]
+                if let pasteTarget {
+                    let title = pasteTarget.access == .unavailable ? tr("Allow Paste…") : tr("Paste")
+                    hints += [Hint(tr("Copy"), "⌘C", .copy), Hint(title, "↩", .run)]
                 } else {
                     hints.append(Hint(tr("Copy"), "↩", .run))
                 }
@@ -170,6 +175,9 @@ extension Launcher {
                 let pin = devices.first { $0.priority != nil && $0.isConnected }
                 if let message = preferences.audio.errorMessage {
                     status = message
+                    warning = true
+                } else if !device.isConnected {
+                    status = AudioRoutingError.disconnected.localizedDescription
                     warning = true
                 }
                 hints = [Hint(device.pinAction(in: devices).title, "⌘P", .pin)]

@@ -40,16 +40,32 @@ struct Hotkey: Codable, Hashable, Sendable {
     }
 
     var isStandardCommand: Bool {
+        // Carbon receives global shortcuts before the panel or its field editor.
+        // Protect both the saved physical keys and their current layout equivalents.
+        func matches(_ codes: [Int], _ labels: [String]) -> Bool {
+            if codes.contains(Int(keyCode)) { return true }
+            guard let label = layoutLabel else { return false }
+            return labels.contains(label)
+        }
+        if modifiers == .option {
+            return [kVK_Return, kVK_UpArrow, kVK_DownArrow].contains(Int(keyCode))
+        }
+        if modifiers == .control { return matches([kVK_ANSI_N, kVK_ANSI_P], ["N", "P"]) }
+        if modifiers == [.command, .shift] { return matches([kVK_ANSI_Z], ["Z"]) }
         guard modifiers == .command else { return false }
-        // Global registrations survive layout changes. Protect the physical keys
-        // and the current layout's equivalents for Settings, Close, Quit and Find.
-        let reserved = [
-            kVK_ANSI_A, kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_Z, kVK_ANSI_Q, kVK_Tab,
-            kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_F,
-        ]
-        if reserved.contains(Int(keyCode)) { return true }
-        guard let label = layoutLabel else { return false }
-        return [",", "W", "Q", "F"].contains(label)
+        return matches(
+            [
+                kVK_ANSI_A, kVK_ANSI_C, kVK_ANSI_V, kVK_ANSI_X, kVK_ANSI_Z, kVK_ANSI_Q, kVK_Tab,
+                kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_F, kVK_ANSI_H, kVK_ANSI_N, kVK_ANSI_P, kVK_ANSI_R,
+                kVK_Return, kVK_Delete, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5,
+                kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9,
+                kVK_ANSI_Keypad1, kVK_ANSI_Keypad2, kVK_ANSI_Keypad3, kVK_ANSI_Keypad4, kVK_ANSI_Keypad5,
+                kVK_ANSI_Keypad6, kVK_ANSI_Keypad7, kVK_ANSI_Keypad8, kVK_ANSI_Keypad9,
+            ],
+            [
+                "A", "C", "V", "X", "Z", "Q", ",", "W", "F", "H", "N", "P", "R",
+                "1", "2", "3", "4", "5", "6", "7", "8", "9",
+            ])
     }
 
     var carbonModifiers: UInt32 {
@@ -110,25 +126,49 @@ struct Hotkey: Codable, Hashable, Sendable {
         return layoutLabel ?? "Key \(keyCode)"
     }
 
+    @MainActor static var pasteKeyCode: UInt16? {
+        pasteKeyCode(in: TISCopyCurrentKeyboardLayoutInputSource()?.takeRetainedValue())
+    }
+
+    // Dvorak and Dvorak–QWERTY ⌘ use different keys for Paste. Check the Command layer
+    // at delivery time and leave the copy for manual paste if the layout has no ⌘V.
+    static func pasteKeyCode(in source: TISInputSource?) -> UInt16? {
+        guard let layout = KeyboardLayout(source) else { return nil }
+        return (UInt16(0)...127).first { layout.label($0, command: true) == "V" }
+    }
+
     // Translate unmodified characters so ⌥V displays the key, not the symbol it types.
     private var layoutLabel: String? {
-        guard
-            let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
-            let value = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)
-        else { return nil }
-        let data = Unmanaged<CFData>.fromOpaque(value).takeUnretainedValue()
-        return withExtendedLifetime(data) {
-            guard let bytes = CFDataGetBytePtr(data) else { return nil }
-            let layout = UnsafeRawPointer(bytes).assumingMemoryBound(to: UCKeyboardLayout.self)
-            var state: UInt32 = 0
-            var length = 0
-            var chars = [UniChar](repeating: 0, count: 8)
-            let status = UCKeyTranslate(
-                layout, keyCode, UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
-                OptionBits(kUCKeyTranslateNoDeadKeysMask), &state, chars.count, &length, &chars
-            )
-            guard status == noErr, length > 0 else { return nil }
-            return String(decoding: chars.prefix(length), as: UTF16.self).uppercased()
+        let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue()
+        return KeyboardLayout(source)?.label(keyCode)
+    }
+
+    private struct KeyboardLayout {
+        let data: CFData
+        let keyboardType = UInt32(LMGetKbdType())
+
+        init?(_ source: TISInputSource?) {
+            guard let source, let value = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData)
+            else { return nil }
+            data = Unmanaged<CFData>.fromOpaque(value).takeUnretainedValue()
+        }
+
+        func label(_ keyCode: UInt16, command: Bool = false) -> String? {
+            withExtendedLifetime(data) {
+                guard let bytes = CFDataGetBytePtr(data) else { return nil }
+                let layout = UnsafeRawPointer(bytes).assumingMemoryBound(to: UCKeyboardLayout.self)
+                let action = command ? kUCKeyActionDown : kUCKeyActionDisplay
+                let modifiers = command ? UInt32(cmdKey >> 8) : 0
+                var state: UInt32 = 0
+                var length = 0
+                var chars = [UniChar](repeating: 0, count: 8)
+                let status = UCKeyTranslate(
+                    layout, keyCode, UInt16(action), modifiers, keyboardType,
+                    OptionBits(kUCKeyTranslateNoDeadKeysMask), &state, chars.count, &length, &chars
+                )
+                guard status == noErr, length > 0 else { return nil }
+                return String(decoding: chars.prefix(length), as: UTF16.self).uppercased()
+            }
         }
     }
 }

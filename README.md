@@ -25,6 +25,8 @@ open build/release/Air.app
 This makes a locally signed app for the host architecture. For daily use,
 move Air to Applications before you grant permissions or enable **Open at
 login**. A local build has no Apple notarization.
+To restart an installed copy without taking keyboard focus, use
+`open -g /Applications/Air.app --args --background`.
 
 ## Set up Air
 
@@ -44,7 +46,8 @@ login**. A local build has no Apple notarization.
    menu bar for **Open Air**, **Settings**, tools, and **Quit Air**.
 
 Type an app name, initials, or a command. Move the pointer to a result or
-use ↑ or ↓ to select it. Press Return to act or Esc to cancel.
+use ↑ or ↓ to select it. Click the row or press Return to act. Press Esc
+to cancel.
 Use ⌘1 through ⌘9 for a numbered result. Press ⌘R to refresh, ⌘, to open
 Settings, ⌘W to close the window, or ⌘Q to quit Air. To locate an app or file,
 press ⌘Return or choose **Show in Finder** from the result's context
@@ -154,11 +157,15 @@ system defaults. A call app can choose a device of its own.
 - File links point to original local files. Moving or deleting a file can
   break the link. Air skips selections with hidden paths, common temporary
   paths, or known credential filenames. It does not read the files.
-- Return pastes into the previous app when **Paste directly** is on
-  and the app allows it. With access to selected apps, Air uses the
-  standard **Paste** menu command. If the app lacks that command or you
-  skipped permission, Return copies the item. Press ⌘V to paste it.
-  Change access in **Air Settings → Clipboard**.
+- Click a history item or press Return. Air copies the original item
+  to the clipboard. With **Paste directly** on, Air also pastes it into
+  the previous app. You can paste the same item again with ⌘V. Use ⌘C
+  for a copy only. If you select text, ⌘C copies only that selection.
+- On the first paste, allow Air to control the destination app. With
+  access to selected apps, Air uses the standard **Paste** menu command.
+  If you need to grant access or the app has no standard command, the
+  copy stays on the clipboard. Return to the correct field before you
+  press ⌘V. Change access in **Air Settings → Clipboard**.
 - If macOS blocks recording, check **System Settings → Privacy & Security
   → Paste from Other Apps**.
 - Search for a phrase to see the matching passage in the preview.

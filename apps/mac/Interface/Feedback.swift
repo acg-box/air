@@ -1,18 +1,24 @@
 import AppKit
 import SwiftUI
 
-enum Feedback: Equatable, View {
+@MainActor enum Feedback: Equatable {
     case manualPaste
+    case pastePermission(String)
     case error(String)
 
-    static func afterRestore(_ result: ClipboardHistory.RestoreResult, requestedPaste: Bool) -> Self? {
-        guard requestedPaste, result != .pasting else { return nil }
-        return .manualPaste
+    static func pasteFailure(_ failure: PasteFailure) -> Self {
+        switch failure {
+        case .permission(let name): .pastePermission(name)
+        case .lostFocus: .error(tr("Copied. Return to the intended field before pasting."))
+        case .unavailable: .manualPaste
+        case .unconfirmed: .error(tr("Paste not confirmed. Check the app before trying again."))
+        }
     }
 
     var duration: Duration {
         switch self {
         case .manualPaste: .seconds(2)
+        case .pastePermission: .seconds(8)
         case .error: .seconds(5)
         }
     }
@@ -21,28 +27,37 @@ enum Feedback: Equatable, View {
         switch self {
         case .manualPaste: tr("Couldn’t paste. Press Command V.")
         case .error(let message): message
+        case .pastePermission(let app): tr("Allow Air to paste in %@.", app)
         }
     }
 
-    var body: some View {
+    private var hasAction: Bool {
+        if case .pastePermission = self { return true }
+        return false
+    }
+
+    private func content(settings: @escaping () -> Void) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
-            Image(systemName: "exclamationmark.triangle").foregroundStyle(.secondary)
-            switch self {
-            case .error(let message): Text(message).fixedSize(horizontal: false, vertical: true)
-            case .manualPaste:
-                Text(tr("Couldn’t paste. Press %@.", "⌘V")).fixedSize(horizontal: false, vertical: true)
+            Image(systemName: hasAction ? "lock" : "exclamationmark.triangle")
+                .foregroundStyle(.secondary).accessibilityHidden(true)
+            if self == .manualPaste {
+                Text(tr("Couldn’t paste. Press %@.", "⌘V")).accessibilityLabel(announcement)
+            } else {
+                Text(announcement).lineLimit(4).fixedSize(horizontal: false, vertical: true)
+            }
+            if hasAction {
+                Button(tr("Settings…"), action: settings).controlSize(.small).fixedSize()
             }
         }
         .font(.system(size: 12))
         .padding(.horizontal, 12).padding(.vertical, 8)
         .glassEffect(.regular, in: .rect(cornerRadius: 12))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(announcement)
+        .accessibilityElement(children: .contain)
     }
 
-    func panel(in screen: NSRect) -> NSPanel {
+    func panel(in screen: NSRect, settings: @escaping () -> Void = {}) -> NSPanel {
         // A zero-width fitting proposal can measure a wrapped message one letter per line.
-        let content = NSHostingController(rootView: self)
+        let content = NSHostingController(rootView: content(settings: settings))
         content.sizingOptions = []
         let size = content.sizeThatFits(in: NSSize(width: min(368, screen.width - 32), height: screen.height))
         let rect = NSRect(
@@ -56,7 +71,7 @@ enum Feedback: Equatable, View {
         panel.contentViewController = content
         panel.setFrame(rect, display: false)
         panel.isOpaque = false
-        panel.ignoresMouseEvents = true
+        panel.ignoresMouseEvents = !hasAction
         panel.backgroundColor = .clear
         panel.animationBehavior = .none
         return panel

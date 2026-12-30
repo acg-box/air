@@ -4,6 +4,7 @@ import ServiceManagement
 
 @MainActor
 func testHotkeys() throws {
+    testPasteKeyLayouts()
     let space = UInt16(kVK_Space)
     let launch = Hotkey(keyCode: space, modifiers: [.option, .capsLock])
     let clip = Hotkey(keyCode: UInt16(kVK_ANSI_C), modifiers: [.shift, .command])
@@ -43,12 +44,29 @@ func testHotkeys() throws {
         try manager.set(invalid, for: "launcher")
         preconditionFailure("Plain typing must not become a global shortcut.")
     } catch HotkeyError.invalid {}
-    for code in [kVK_ANSI_V, kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_Q, kVK_ANSI_F] {
-        do {
-            try manager.set(Hotkey(keyCode: UInt16(code), modifiers: .command), for: "launcher")
-            preconditionFailure("Air must not intercept standard shortcuts across apps.")
-        } catch HotkeyError.standardCommand {}
+    let localCommands: [(NSEvent.ModifierFlags, [Int])] = [
+        (
+            .command,
+            [
+                kVK_ANSI_V, kVK_ANSI_Comma, kVK_ANSI_W, kVK_ANSI_Q, kVK_ANSI_F, kVK_ANSI_H, kVK_ANSI_N,
+                kVK_ANSI_P, kVK_ANSI_R, kVK_Return, kVK_Delete, kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3,
+                kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9,
+                kVK_ANSI_Keypad1, kVK_ANSI_Keypad9,
+            ]
+        ),
+        (.option, [kVK_Return, kVK_UpArrow, kVK_DownArrow]),
+        (.control, [kVK_ANSI_N, kVK_ANSI_P]),
+        ([.shift, .command], [kVK_ANSI_Z]),
+    ]
+    for (modifiers, codes) in localCommands {
+        for code in codes {
+            do {
+                try manager.set(Hotkey(keyCode: UInt16(code), modifiers: modifiers), for: "launcher")
+                preconditionFailure("A global shortcut must not override a local command.")
+            } catch HotkeyError.standardCommand {}
+        }
     }
+    precondition(driver.attempts == [launch, clip] && driver.keys == first)
     do {
         try manager.set(clip, for: "launcher")
         preconditionFailure("Two actions cannot use one shortcut.")
@@ -86,6 +104,21 @@ func testHotkeys() throws {
     try fixture.testMenu()
     try fixture.testConflictsAndReset()
     try fixture.testSavedChoices()
+}
+
+@MainActor private func testPasteKeyLayouts() {
+    // Read the installed layouts without enabling them or switching the active input source.
+    for (name, expected) in [
+        ("US", kVK_ANSI_V), ("Dvorak", kVK_ANSI_Period), ("DVORAK-QWERTYCMD", kVK_ANSI_V),
+    ] {
+        let filter = [kTISPropertyInputSourceID as String: "com.apple.keylayout." + name]
+        let layouts = TISCreateInputSourceList(filter as CFDictionary, true)?.takeRetainedValue()
+        guard let layout = (layouts as? [TISInputSource])?.first else {
+            preconditionFailure("Missing keyboard layout \(name)")
+        }
+        precondition(Hotkey.pasteKeyCode(in: layout) == UInt16(expected), name)
+    }
+    precondition(Hotkey.pasteKeyCode(in: nil) == nil)
 }
 
 @MainActor
@@ -260,6 +293,18 @@ private struct ShortcutFixture {
 
     func testSavedChoices() throws {
         let open = ShortcutAction.openAir
+        // Keep an old conflict visible for editing without intercepting the local command.
+        let saved = MemoryDefaults()
+        let pin = Hotkey(keyCode: UInt16(kVK_ANSI_P), modifiers: .command)
+        let clip = Hotkey(keyCode: UInt16(kVK_ANSI_C), modifiers: [.shift, .command])
+        let data = try JSONEncoder().encode(["sleep": pin, "clip": clip])
+        saved.set(data, forKey: "shortcuts")
+        let (restored, driver) = start(saved)
+        precondition(restored.conflicts["sleep"] != nil && restored.label("sleep").isEmpty)
+        precondition(restored.shortcut(restored.actions.first { $0.id == "sleep" }!) == pin)
+        precondition(driver.attempts == [clip] && restored.label("clip") == clip.displayString)
+        precondition(saved.data(forKey: "shortcuts") == data)
+
         // Accepting the suggestion and choosing menu-only access are both lasting choices.
         for choice: Hotkey? in [commandSpace, nil] {
             let storage = MemoryDefaults()

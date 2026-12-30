@@ -48,7 +48,9 @@ interrupt the user with setup. Show it on the next manual open.
 
 Use the same shortcut assignments on each feature page and in the
 searchable list. While Listen is active, divert registered combinations
-to the search field. Keep standard editing and window commands local.
+to the search field. Keep standard editing, window, and result shortcuts
+local. A global registration can intercept an action before the panel
+receives it. Flag conflicting saved shortcuts and keep their values.
 Treat the Dock and menu bar as independent choices. Opening the app
 from Applications must work with both icons hidden and no global shortcut.
 
@@ -67,10 +69,11 @@ input methods and standard editing commands. Use the system glass material
 for the panel and system controls for preferences. Use an Icon Composer
 document to let macOS render the Dock icon for each appearance.
 
-Use one mark in the Dock and the menu bar. The tilted flash suggests
-a quick response. Keep a clear gap above the lower ray so it remains
-distinct at 18 points. Use three glass layers in the Dock. Let macOS
-set the color of the monochrome menu bar template.
+Use the same hummingbird in the Dock and menu bar. Its raised wing and
+forked tail suggest speed. Center the three glass layers as one mark
+with 224 units of padding on each side of the 1024-unit canvas. Adjust
+the beak and tail for the 18-point menu bar template. Leave one point
+on each side and let macOS set the color.
 
 Keep the native field editor in charge of text, selection, and marked
 text. The nonactivating panel must handle editing shortcuts even when
@@ -82,7 +85,8 @@ when the panel closes to keep old queries out of a new search.
 Keep AppKit objects, permissions, and device handles in the Mac host.
 Send the list only the text and image references it needs for display.
 Recheck the selected item before acting on a response from the view.
-Keep usage counts on the Mac. Do not store queries in the ranking model.
+Record launches and appearance changes only after they succeed. Keep
+usage counts on the Mac. Do not store queries in the ranking model.
 
 Keep a partial expression in the calculator while the user types.
 Show and copy a short decimal result. Keep a reduced fraction across
@@ -127,6 +131,14 @@ Keep each action and its shortcut in one button. Select a result after
 the pointer stays on its row for 55 ms. This lets the pointer cross rows
 on the way to an action. Cancel pending selection on key presses, clicks,
 exit, or a list change. Refresh thumbnails in place to preserve input.
+Use the full row for clicks, including the space around its highlight.
+Accept a queued click across a redraw only if the ordered targets are
+unchanged. Keep the original query when a file search fails so a click
+can retry it without changing the action.
+
+Use a four-point rounded scroll thumb on a transparent track in results,
+text previews, setup, and settings. Keep a wider drag target. Follow the
+system visibility preference. Leave the edge of a short list clickable.
 
 Use system Liquid Glass for Auto so the background can affect the material
 without screen capture. Follow the Mac accent color for the selection.
@@ -151,6 +163,8 @@ system choice alone when all preferences are offline. Show the current
 device first among unpinned devices. Indicate when a pin action will
 switch the default device. Append new pins as fallbacks. Promote a manual
 selection above an active pin only after Core Audio confirms the change.
+If a delayed switch overrides a newer choice within one second, correct
+the stale device once. Then release an unpinned device to the system.
 Save an unpin even when the next device cannot start. Changes from
 another app must leave the order intact. A call app can still select an
 individual device instead of the default.
@@ -171,23 +185,29 @@ histories. Restart the retention period on unpin. Expire unpinned
 items at startup and hourly, even with capture off. Respect the item count
 and storage limits when a type has no time limit.
 
-On macOS 27.3 and later, guide the user to choose individual apps for
-direct paste. Check permission for the target bundle before using its
-standard Paste menu item. A custom command can also use ⌘V, so check
-the selector and the process that owns the item. Use keyboard events
-only with permission to post them. Ask for access only on a user action.
+Copy the original item first on click, Return, or a numbered shortcut.
+With direct paste on, also paste into the app that was active when the
+launcher opened. Keep ⌘C independent. On macOS 27.3 and later, request
+access for the target app on the first explicit paste. Check the grant
+again at delivery. Verify the identifier and owner of the standard Paste
+menu item. A custom command can also use ⌘V. Use keyboard events only
+with permission to post them. Resolve V on the current Command layout.
 
 Check focus and the change count from the original write before delivery.
 Cancel pending paste when the launcher opens again. If access or a
 standard command is unavailable, keep the copy for manual paste.
 Show the available Return action before the user selects it. Keep successful
 actions quiet. Suggest manual paste only when an expected paste could not
-start. A menu request can take effect even when the reply times out.
+start. If the target loses focus, direct the user back to the intended
+field. A menu request can take effect even when the reply times out.
+Ask the user to check the result. Never replay after a timeout or grant.
 
 Use small thumbnails in the list. Decode a separate preview of up to
 768 pixels for the selected image off the main thread. This preserves
 detail on a Retina display. Check the selected item before displaying
-the preview. Keep the original image for the pasteboard.
+the preview. Center the image below its metadata and preserve its aspect
+ratio. Limit enlargement by the original long edge so that a rotated
+image fits and a small image stays sharp. Keep the original for paste.
 
 Keep recent deletions in memory for eight seconds each. Bound the undo
 history by count and size. Discard it when the query changes or the

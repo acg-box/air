@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 
 @MainActor
 func testClipboard() throws {
@@ -122,8 +123,8 @@ func testClipboard() throws {
     _ entry: ClipboardEntry, from history: ClipboardHistory, on board: NSPasteboard
 ) throws {
     let count = history.count
-    let result = try history.restore(entry.id)
-    precondition(result == .copied && board.string(forType: .string) == entry.text)
+    try history.restore(entry.id)
+    precondition(board.string(forType: .string) == entry.text)
     history.poll()
     precondition(history.count == count)
     let restoredChange = board.changeCount
@@ -603,6 +604,22 @@ private func waitForInterruption(_ interrupted: () -> Bool) {
     precondition(restored as? [URL] == urls)
 
     try testImagePreview(history, on: board)
+    try testRotatedPreview()
+}
+
+@MainActor private func testRotatedPreview() throws {
+    let png = try clipboardPNG(width: 600, height: 100)
+    let data = NSMutableData()
+    guard let source = CGImageSourceCreateWithData(png as CFData, nil),
+        let destination = CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil)
+    else { throw ClipboardError.invalid }
+    let properties = [kCGImagePropertyOrientation: CGImagePropertyOrientation.right.rawValue]
+    CGImageDestinationAddImageFromSource(destination, source, 0, properties as CFDictionary)
+    precondition(CGImageDestinationFinalize(destination))
+    let content = ClipboardContent(type: .init("public.jpeg"), data: data as Data)
+    let title = try content.metadata().title
+    let preview = content.thumbnail(maxPixelSize: 600)
+    precondition(title == "Image · 100 × 600" && preview?.width == 100 && preview?.height == 600)
 }
 
 @MainActor private func testImagePreview(_ history: ClipboardHistory, on board: NSPasteboard) throws {

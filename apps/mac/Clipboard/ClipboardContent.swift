@@ -16,6 +16,13 @@ struct ClipboardEntry: Identifiable, Sendable {
     let source: String?
     let isPinned: Bool
 
+    var imageDimensions: (width: Int, height: Int)? {
+        guard kind == .image, let match = storedTitle.wholeMatch(of: /Image · ([0-9]+) × ([0-9]+)/),
+            let width = Int(match.1), let height = Int(match.2), width > 0, height > 0
+        else { return nil }
+        return (width, height)
+    }
+
     // Keep the stored search metadata stable across languages. A copied word or
     // a single filename can look exactly like a generated label.
     var title: String {
@@ -25,11 +32,11 @@ struct ClipboardEntry: Identifiable, Sendable {
                 return tr("Whitespace")
             }
         case .image:
-            if let dimensions = storedTitle.wholeMatch(of: /Image · ([0-9]+) × ([0-9]+)/),
-                let width = Int(dimensions.1), let height = Int(dimensions.2)
-            {
+            if let imageDimensions {
                 let pixels = IntegerFormatStyle<Int>(locale: AirL10n.locale).grouping(.never)
-                return tr("Image · %@ × %@", width.formatted(pixels), height.formatted(pixels))
+                return tr(
+                    "Image · %@ × %@", imageDimensions.width.formatted(pixels),
+                    imageDimensions.height.formatted(pixels))
             }
         case .files:
             let prefix = "\(fileCount) files · "
@@ -254,7 +261,10 @@ struct ClipboardContent: Sendable {
                 let h = info[kCGImagePropertyPixelHeight] as? Int,
                 w > 0, h > 0, w <= 100_000_000 / h
             else { throw ClipboardError.invalid }
-            let label = "Image · \(w) × \(h)"
+            // Match the orientation transform that ImageIO applies to the preview.
+            let orientation = info[kCGImagePropertyOrientation] as? Int ?? 1
+            let (width, height) = (5...8).contains(orientation) ? (h, w) : (w, h)
+            let label = "Image · \(width) × \(height)"
             return (label, label)
         }
     }
