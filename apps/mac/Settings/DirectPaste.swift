@@ -20,7 +20,10 @@ struct DirectPaste: View {
                     .font(.caption)
                     .foregroundStyle(allowed ? Color.green : .secondary)
                 }
-                Toggle("Paste directly", isOn: $enabled).labelsHidden().toggleStyle(.switch)
+                Toggle("Paste directly", isOn: $enabled)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .accessibilityAction { enabled.toggle() }
             }
             if enabled && !allowed {
                 Text(

@@ -203,6 +203,7 @@ private struct HistoryLimits: View {
             .fixedSize()
             Toggle("Save \(kind.name.lowercased())", isOn: capture)
                 .labelsHidden()
+                .accessibilityAction { capture.wrappedValue.toggle() }
         }
     }
 

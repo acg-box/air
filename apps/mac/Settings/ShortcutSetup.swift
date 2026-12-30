@@ -153,7 +153,10 @@ private struct ShortcutSetup: View {
         HStack {
             Text(label).font(.body).foregroundStyle(Color.primary)
             Spacer()
-            Toggle(label, isOn: isOn).labelsHidden().toggleStyle(.switch)
+            Toggle(label, isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .accessibilityAction { isOn.wrappedValue.toggle() }
         }
     }
 
