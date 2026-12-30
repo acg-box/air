@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T16:25:25.961Z
+    at: 2026-12-30T17:23:34.733Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -89,9 +89,11 @@ sources:
     resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-bfae76c84b534365a67ab03e
     resource: repo://packages/air-core/src/surface.rs
+  - id: openwiki-source-23775c3de52f3ab95a13cb8b
+    resource: repo://README.md
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T16:25:25.961Z" }
+generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
 ---
 
 # From a shortcut to a result
@@ -158,6 +160,11 @@ Turn off **Learn from selections** to stop updates and ignore the saved
 ranking. Turn it back on to use that ranking again. **Reset Learning**
 deletes it.
 If a file search fails, **Try Again** keeps the query and search mode.
+
+While the launcher is hidden, Air prepares the results for an empty
+search. It reuses these rows only when the content and targets match.
+A shortcut to a different tool hides the prepared suggestions. The
+search field can accept input without waiting for a provider.
 
 The host starts the selected provider. The search revision changes on each
 edit. A delayed dictionary, process, or file result must still belong to
@@ -291,8 +298,13 @@ Opening the launcher cancels a pending paste. The panel can take
 keyboard input while the previous app still has focus. Checking that
 app alone would leave a delayed paste active after you start a new search.
 
-Air asks for confirmation before it empties the Trash or stops a process.
-Esc cancels the pending action. A normal app quit lets the app handle
+Air asks before emptying the Trash by default. Clear **Confirm before
+emptying the Trash** in **Commands** or **Shortcuts** to send the
+request directly to Finder. Both entry points use the same setting.
+Finder deletes the items permanently.
+
+Use `kill` with a process name or PID. Air always asks before it stops
+a process. Press Esc to cancel. A normal app quit lets the app handle
 unsaved work. Before it sends a process signal, Air checks the process
 identity again and uses the kernel audit token. Do not retry with a
 numeric PID alone if the process has changed.

@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T16:01:43.345Z
+    at: 2026-12-30T17:23:34.733Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -51,9 +51,11 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
+  - id: openwiki-source-122645cba3c770db7f28ad43
+    resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
+generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
 ---
 
 # Start using Air
@@ -106,7 +108,8 @@ select text as you move. Press ⌘Z to undo a change.
 | Review or forget offline devices | `Device Settings` | [Manage device history](features/audio-routing.md#manage-offline-devices) |
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
-| Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
+| Quit a process | `kill` | [Check the effect](architecture/launcher.md) |
+| Empty the Trash | `empty` | [Change confirmation](architecture/launcher.md#check-the-effect) |
 
 Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
 to quit Air when the launcher or settings window has focus.

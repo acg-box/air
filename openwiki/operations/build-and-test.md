@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T14:55:52.854Z
+    at: 2026-12-30T17:23:34.733Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -67,7 +67,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
+generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
 ---
 
 # Build and test the Mac app
@@ -118,7 +118,10 @@ Applications unchanged.
 
 The native test executable uses a private pasteboard, simulated devices,
 and temporary child processes. The tests compile the automation commands.
-They do not empty the Trash or change the Mac appearance.
+They replace the system action with a test handler to check both
+Trash confirmation settings. They do not empty the Trash or change
+the Mac appearance. The launcher tests check prepared rows and reject
+clicks from a previous opening.
 
 The setup tests simulate login registration and keyboard conflicts.
 They check that a rejected shortcut leaves capture off, that the first
