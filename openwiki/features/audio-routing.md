@@ -5,7 +5,7 @@ description: Configure separate input and output priorities and diagnose a devic
 tags: [audio, microphone, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:11:05.820Z
+    at: 2026-12-30T08:34:48.126Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -17,13 +17,15 @@ sources:
     resource: repo://apps/mac/Settings/AudioSettings.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
+  - id: openwiki-source-11028ed507172fdfd3426157
+    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f1180e536be95d117d82ff58
     resource: repo://apps/mac/Tests/AudioSelectionTests.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
+generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -34,8 +36,9 @@ microphone. You can also type `in` in Air, select a device, and press ⌘P.
 Check for **Default · Pinned** in Settings. With multiple pins, the
 number shows the priority.
 
-To open this list directly, set the shortcut for **Audio Input** on
-the Audio page. You can also replace `in` with your own keyword there.
+To open the list directly, find **Audio Input** under **Keywords & Shortcuts**
+on the Audio page. Use **+** to record a shortcut. Select `in` to change
+the keyword.
 The global shortcut and keyword lists show the same assignments.
 
 Leave output unpinned if headphones should take over the speakers

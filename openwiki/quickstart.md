@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:11:05.820Z
+    at: 2026-12-30T08:34:48.126Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -29,6 +29,8 @@ sources:
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
+  - id: openwiki-source-d43491481d1ce065a0c892e2
+    resource: repo://apps/mac/Settings/PermissionSettings.swift
   - id: openwiki-source-f83cec38e5df300860ec9f72
     resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
@@ -45,7 +47,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
+generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # Start using Air
@@ -56,13 +58,17 @@ choose **Skip Shortcut**. To keep Spotlight on ⌘Space, choose another
 key for Air. All additional global shortcuts start empty.
 
 Review clipboard history, direct paste, and opening Air at login.
-All three options start on. On macOS 27.3 or later, click **Choose Apps**.
+All three options start on. Choose **How permissions work** to see
+what access each feature needs. On macOS 27.3 or later, click **Choose Apps**.
 In **System & App Protection Override**, click **+**, add Air from
 Applications, then choose the apps you paste into. On earlier versions,
 click **Allow Direct Paste**. Click a [history item](features/clipboard-history.md)
 or press Return. Air copies the item first. With access to the previous
 app, Air also pastes it there. To copy only, press ⌘C. After a permission
 prompt, choose the item again or paste it yourself with ⌘V.
+
+Type `permissions` or open **Settings → Permissions** to check access.
+If macOS blocks an action, the message links to the same page.
 
 Use your shortcut or choose **Open Air** from the menu bar icon.
 Type an app name. Move the pointer to a row or press ↑ or ↓ to select
@@ -90,7 +96,8 @@ start or end of the field. Press ⌘Z to undo a change.
 Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
 to quit Air when the launcher or settings window has focus.
 
-In **Shortcuts**, assign keys for an action you want to start directly.
+In **Shortcuts**, click **+** to record a shortcut for an action.
+Click an assigned shortcut to change it. Click **×** to clear it.
 Use ⌘F to search for an action. Choose **Listen** and press a shortcut
 to find its current assignment.
 If a key is unavailable, release it in the other app or choose a
@@ -105,9 +112,15 @@ In **General → Language**, follow macOS or select one of eight languages.
 Air updates immediately. The same command keywords still work.
 
 Use **General** to set startup, the menu bar icon, and the Dock icon.
+Expand **Menu bar tools** to choose the commands in the menu.
 If you hide both icons, open Air from Applications. The launcher starts
 at the center of the display that contains the pointer. Choose **Custom**
 under **Launcher position** to drag the preview or use the sliders.
+
+Open **Search** to show five to nine results at a time. Air shows seven
+by default. Turn off **Select on hover** if you use the keyboard and want
+the selected row to stay in place when you move the pointer. You can also
+pause learning or reset the saved ranking.
 
 ## Change the appearance
 

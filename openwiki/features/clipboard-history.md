@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:11:05.820Z
+    at: 2026-12-30T08:34:48.126Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -35,6 +35,10 @@ sources:
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-d43491481d1ce065a0c892e2
+    resource: repo://apps/mac/Settings/PermissionSettings.swift
+  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
+    resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
@@ -51,7 +55,7 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
+generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # Manage local clipboard history
@@ -65,6 +69,11 @@ app name. Starting or resuming recording skips the current clipboard.
 Open **Settings → Clipboard**. Set a switch and a retention period
 for each type. Assistive input can use the default action on each
 recording switch, the direct paste switch, and the setup switches.
+
+Choose **How permissions work** during setup. Air shows the settings for
+the switches you selected. Later, open **Settings → Permissions** to check
+the current state. If macOS blocks history, select **Permissions** in
+the results. In **Paste from Other Apps**, choose **Always Allow** for Air.
 
 An empty history suggests only the types you chose. For example,
 if you keep only images, Air suggests copying an image in another app.
@@ -98,7 +107,9 @@ recording is off. Use **Clear History** to remove items sooner.
 ## Find an item
 
 In **Settings → Clipboard**, you can change the shortcut and keyword
-for this search. Point to a row or use the arrow keys to select it.
+for this search. Use the arrow keys to select a row. By default, the
+selection also follows the pointer. You can turn off **Select on hover**
+in **Settings → Search**.
 The list uses small thumbnails. The selected image has a separate
 preview of up to 768 pixels. Air centers it below the source and time,
 keeps its proportions, and respects image rotation. A small image
@@ -156,6 +167,9 @@ In setup or **Settings → Clipboard**, select **Choose Apps** on macOS
 Add Air from Applications. Select **Choose Apps** and allow the apps
 you paste into. On earlier versions, click **Allow Direct Paste** and
 follow the system prompt.
+
+If Air cannot paste because the app needs permission, use
+**Settings → Permissions** in the message. The copy stays available for ⌘V.
 
 With **Selected apps** access, Air checks the target app and uses its
 standard **Paste** menu command. A custom command can use ⌘V, so Air

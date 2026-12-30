@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:11:05.820Z
+    at: 2026-12-30T08:34:48.126Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -37,12 +37,16 @@ sources:
     resource: repo://apps/mac/Tests/PositionTests.swift
   - id: openwiki-source-97b30b563e4a46fdd32b0982
     resource: repo://apps/mac/Tests/PreviewTests.swift
+  - id: openwiki-source-756176d6f05fe5b8e638e910
+    resource: repo://apps/mac/Tests/RecorderTests.swift
   - id: openwiki-source-ffde97bae0814994d04a7bde
     resource: repo://apps/mac/Tests/ResultClickTests.swift
   - id: openwiki-source-45d647e44a68193badf25e04
     resource: repo://apps/mac/Tests/SearchCursorTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
+  - id: openwiki-source-4a7a549bc57f0e8bd1592616
+    resource: repo://apps/mac/Tests/SearchPreferenceTests.swift
   - id: openwiki-source-8942323bf8a74fee992902cc
     resource: repo://apps/mac/Tests/ShortcutFilterTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
@@ -53,7 +57,9 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
+  - id: openwiki-source-78c8608ae940cae61b86fd47
+    resource: repo://script/sign_update.sh
+generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # Build and test the Mac app
@@ -85,6 +91,21 @@ local symbols, signs the bundle, and verifies the signature. Without
 `AIR_SIGN_IDENTITY` it uses an ad hoc signature. A successful build does
 not indicate Apple notarization.
 
+## Verify a local update
+
+For a copy that you use every day, run the tests and make the optimized
+build first. Select a Developer ID Application identity in your keychain
+as described in the [local update instructions](../../README.md#local-updates).
+Run `./script/sign_update.sh` to sign the build. To check the staged app,
+run `./script/sign_update.sh --verify build/release/Air.app`.
+
+The check requires the Air bundle ID, a Developer ID timestamp and the
+hardened runtime. When the installed copy has a developer signature,
+each version must satisfy the other version’s designated requirement.
+An update from an ad hoc signature starts a new identity. macOS can
+request consent again. The signing script leaves the installation in
+Applications unchanged.
+
 ## Choose a check
 
 The native test executable uses a private pasteboard, simulated devices,
@@ -98,6 +119,12 @@ a live shortcut from another action. The clipboard tests cover per-type
 expiry, upgrades with an implicit limit, and unpinning at capacity.
 They also verify that enabling a type after all types were off skips
 the current pasteboard.
+
+The recorder test checks the size of an assigned key, the empty control,
+and the return from Listen after focus changes. Search tests save and
+restore the visible row count and the hover preference. They also check
+that disabling learning preserves the ranking until a reset. The
+automation test maps consent and unavailable targets to distinct states.
 
 Appearance tests check palette selection and transparency. Artwork
 tests measure the margins of the Dock layers and the menu bar template.

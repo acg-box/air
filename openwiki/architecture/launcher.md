@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:11:05.820Z
+    at: 2026-12-30T08:34:48.126Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -45,6 +45,8 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-c62c274d4f9772eaf2b8d35f
+    resource: repo://apps/mac/Settings/SettingsPage.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-11028ed507172fdfd3426157
@@ -61,6 +63,8 @@ sources:
     resource: repo://apps/mac/Tests/ResultClickTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
+  - id: openwiki-source-4a7a549bc57f0e8bd1592616
+    resource: repo://apps/mac/Tests/SearchPreferenceTests.swift
   - id: openwiki-source-d5bf92c7f70da308dbe0a033
     resource: repo://packages/air-core/src/calculator.rs
   - id: openwiki-source-febbf5bdd4a2b2b621ff657e
@@ -71,7 +75,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T08:11:05.820Z" }
+generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
 ---
 
 # From a shortcut to a result
@@ -117,6 +121,9 @@ For example, an installed Find My can match its full name. A query such
 as `find report` starts Finder search. The index also evaluates arithmetic.
 Air learns how often and how recently you launch an app or choose an
 eligible command. Air excludes destructive actions from this learning.
+Turn off **Learn from selections** to stop updates and ignore the saved
+ranking. Turn it back on to use that ranking again. **Reset Learning**
+deletes it.
 If a file search fails, **Try Again** keeps the query and search mode.
 
 The host starts the selected provider. The search revision changes on each
@@ -164,16 +171,19 @@ accepts a queued click after a redraw only if the targets stayed in the
 same order. A reused row ID alone does not identify a target. Apps and
 files provide **Show in Finder** through a native menu and ⌘Return.
 
-A pointer that stays on a result for 55 ms selects it and updates its
+By default, the pointer selects a result after 55 ms and updates its
 preview. A key press, click, exit, or new list cancels a pending change.
+Turn off **Select on hover** in Search to keep the keyboard selection.
+A click still runs the action.
 Thumbnails load into the existing rows. Results, text previews, setup
 and settings use a four-point scroll thumb with a wider drag area.
 The scroll bar follows the system visibility setting.
 
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.
-The regular panel fits seven 36-point rows in 560 by 305 points. App
-and command searches omit the footer and its separator. Contextual
+The default panel fits seven 36-point rows in 560 by 305 points.
+**Visible results** sets a limit of five to nine rows. Longer searches
+can scroll. App and command searches omit the footer and its separator. Contextual
 actions, warnings, and confirmations can add 31 points below the list
 without moving the search field. Each action and its key form one button.
 
@@ -183,15 +193,19 @@ icons use the Mac appearance in every theme.
 
 The Dock and menu bar can be hidden independently. Opening Air from
 Applications brings up the launcher even if both icons are hidden.
+In General, expand **Menu bar tools** to select the commands to show.
+After setup, Open Air, Settings, and Quit Air stay in the menu.
 Air centers the hummingbird across its three glass layers. The Dock
 source leaves 224 units on all sides of a 1024-unit square. The
 18-point menu bar template leaves one point on each side. macOS
 sets its color.
 
-Settings use a resizable panel with a persistent sidebar. Each page
-scrolls independently of the window size. The launcher can open the
-Audio or Clipboard page directly from the current search. The `glass`
-command opens Appearance.
+Settings has eight pages in a resizable window. The sidebar stays in
+place when you scroll. The pages share a section layout. A single-line
+row needs 32 points and can grow to fit a longer translation.
+Open settings from an audio or clipboard search to see that tool’s page.
+Type `glass` for Appearance, `ranking` for Search, or `permissions` to
+check access.
 
 ## Check the effect
 
