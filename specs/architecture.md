@@ -192,7 +192,9 @@ to fit the visible screen. Keep number shortcuts on the first nine.
 Native Shell provides the 36-point row height to AppKit. Align the search
 icon and text with the result icons and titles. Clip the material and the
 tint to one continuous contour. Keep the labels opaque as the user
-changes the background opacity.
+changes the background opacity. Show the tint at its configured opacity
+from the first frame. Fading the entire canvas briefly exposes the glass
+along the top edge. Limit fades to individual controls and previews.
 
 Center the initial panel in the visible area on the pointer's display.
 For custom positions, save percentages of the available travel in each

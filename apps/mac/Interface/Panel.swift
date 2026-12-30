@@ -359,14 +359,10 @@ private final class Canvas: NSView {
         onAppearance?()
     }
 
-    func revealContent() {
-        LauncherMotion.reveal(canvas)
-    }
-
     func cancelMotion() {
         resize.stop()
         search.cancelCompletionMotion()
-        for view in [canvas, lens, footer, preview] as [NSView] {
+        for view in [lens, footer, preview] as [NSView] {
             view.layer?.removeAnimation(forKey: LauncherMotion.revealKey)
         }
     }

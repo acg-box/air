@@ -140,8 +140,7 @@ import AppKit
             hide()
             return
         }
-        let opening = !shown
-        if opening {
+        if !shown {
             previousApp = ApplicationPasteTarget.capture(for: preferences.pasteboard)
         }
         source = id
@@ -156,7 +155,6 @@ import AppKit
         enter(prefix)
         panel.makeKeyAndOrderFront(nil)
         panel.focus(prefix)
-        if opening { panel.revealContent() }
     }
 
     func enter(_ text: String) {
