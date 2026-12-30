@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:45:15.618Z
+    at: 2026-12-30T09:05:49.668Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -27,6 +27,8 @@ sources:
     resource: repo://apps/mac/Host/Providers.swift
   - id: openwiki-source-9151de1d81ff031be31c4485
     resource: repo://apps/mac/Interface/Feedback.swift
+  - id: openwiki-source-6712e7b3f9c1e2d0cd7401d8
+    resource: repo://apps/mac/Interface/LauncherMotion.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
@@ -55,7 +57,7 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T08:45:15.618Z" }
+generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
 ---
 
 # Manage local clipboard history
@@ -112,7 +114,9 @@ recording is off. Use **Clear History** to remove items sooner.
 In **Settings → Clipboard**, you can change the shortcut and keyword
 for this search. Use the arrow keys to select a row. By default, the
 selection also follows the pointer. You can turn off **Select on hover**
-in **Settings → Search**.
+in **Settings → Search**. A new preview fades in unless Reduce Motion
+or VoiceOver is on. You can select the next item immediately.
+
 The list uses small thumbnails. The selected image has a separate
 preview of up to 768 pixels. Air centers it below the source and time,
 keeps its proportions, and respects image rotation. A small image

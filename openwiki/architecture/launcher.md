@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:45:15.618Z
+    at: 2026-12-30T09:05:49.668Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -31,10 +31,16 @@ sources:
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
   - id: openwiki-source-eae10225334ccdb5d7afa255
     resource: repo://apps/mac/Interface/AirScroller.swift
+  - id: openwiki-source-619ee850d5a78da734243379
+    resource: repo://apps/mac/Interface/Footer.swift
+  - id: openwiki-source-6712e7b3f9c1e2d0cd7401d8
+    resource: repo://apps/mac/Interface/LauncherMotion.swift
   - id: openwiki-source-c8cd399b7563bed43ba759d1
     resource: repo://apps/mac/Interface/LauncherPosition.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
+  - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
+    resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-062694f6e70bc999720cd220
     resource: repo://apps/mac/Interface/ResultList.swift
   - id: openwiki-source-da93d2946b0aeffd632cbe29
@@ -75,7 +81,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T08:45:15.618Z" }
+generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
 ---
 
 # From a shortcut to a result
@@ -134,7 +140,8 @@ the displayed revision. When the app inventory changes, the host checks
 whether the current text now selects a different provider.
 
 For a partial expression such as `23*14+`, the calculator keeps a
-single row until the next operand arrives. Copy uses the short display
+single row. **Continue** and **Copy** stay in place but are disabled.
+When the result is ready, **Copy** uses the short display
 value. Tab keeps a fraction such as `(1/3)` when a decimal would lose
 precision. Type `*3-1` after Tab to get exactly zero. Tab also groups
 negative results so a power applies to the full operand.
@@ -160,9 +167,14 @@ language.
 ## Edit a search
 
 AppKit handles text input and selection. The launcher routes editing
-shortcuts to the field even when another app owns the main menu. Only
-the caret moves between frames. Text changes immediately. Composition,
-VoiceOver, and Reduce Motion use the standard caret.
+shortcuts to the field even when another app owns the main menu. When
+typing, the text changes immediately and the caret moves to its new
+position. Input methods keep control of marked text.
+
+Tab and **Continue** use one validated edit. The user can type the next
+operator immediately or press ⌘Z to recover the previous expression.
+Tab on an unchanged value moves the caret to the end without adding
+another edit. Reduce Motion and VoiceOver turn off these transitions.
 
 ## Update the panel
 
@@ -180,6 +192,13 @@ A click still runs the action.
 Thumbnails load into the existing rows. Results, text previews, setup
 and settings use a four-point scroll thumb with a wider drag area.
 The scroll bar follows the system visibility setting.
+
+Calculator answers use fixed-width digits. Only changed labels move.
+The host sets the list to the target row count before the bottom edge
+of the window moves. A new edit can reverse the resize. If a different
+panel position would move the rows under the pointer, the window goes
+straight to its new position.
+
 
 The panel opens in the center of the visible area on the display under
 the pointer. Custom positions use percentages of the available travel.

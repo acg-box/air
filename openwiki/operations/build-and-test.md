@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:45:15.618Z
+    at: 2026-12-30T09:05:49.668Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -27,6 +27,8 @@ sources:
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
     resource: repo://apps/mac/Tests/KeywordTests.swift
+  - id: openwiki-source-d2995718781c8aa5a60ca21e
+    resource: repo://apps/mac/Tests/LauncherMotionTests.swift
   - id: openwiki-source-dcaf906f3939f383da0d2143
     resource: repo://apps/mac/Tests/LocalizationTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
@@ -53,13 +55,15 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-add75925bd683ceccb29482b
     resource: repo://packages/air-core/Cargo.toml
+  - id: openwiki-source-bfae76c84b534365a67ab03e
+    resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T08:45:15.618Z" }
+generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
 ---
 
 # Build and test the Mac app
@@ -133,6 +137,14 @@ Offscreen editor tests check caret motion, marked text, editing
 shortcuts, and undo after the last history result is gone. A simulated
 shortcut driver checks that a global assignment cannot take over line
 or word navigation.
+
+The calculator checks cover Tab, the **Continue** button, immediate
+typing, and undo after the field loses focus. A repeated Tab on the
+same value must leave the result generation intact. The resize test
+keeps one full result row while the window shrinks. Native Shell tests
+check the animation commands for changed labels and verify that a
+disabled or replaced result cannot run an old action.
+
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests

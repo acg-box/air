@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:45:15.618Z
+    at: 2026-12-30T09:05:49.668Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -49,7 +49,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T08:45:15.618Z" }
+generated: { by: "codex", at: "2026-12-30T09:05:49.668Z" }
 ---
 
 # Start using Air
@@ -83,8 +83,9 @@ press ⌘Return. You can also right-click the result or use the VoiceOver
 **Show Menu** action, then choose **Show in Finder**.
 
 Try `15% of 80` to calculate a percentage, `60 mph to km/h` to convert a
-speed, or `df apple` to look up a word. For a calculation, press Tab to
-continue or Return to copy the displayed value.
+speed, or `df apple` to look up a word. Press Return to copy a result.
+To continue a calculation, press Tab or click **Continue**. For example,
+type `21*2`, press Tab, then type `+1` immediately. The answer is `43`.
 
 Use ⌘A, ⌘X, ⌘C, or ⌘V to edit text. Press ⌃A or ⌃E to jump to the
 start or end of the field. Use ⌥← and ⌥→ to move by word. Hold Shift to
