@@ -5,7 +5,7 @@ description: Configure separate input and output priorities and diagnose a devic
 tags: [audio, microphone, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:03:16.718Z
+    at: 2026-12-30T04:12:26.960Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -19,15 +19,19 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T20:03:16.718Z" }
+generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
 ---
 
 # Keep a preferred microphone connected
 
-Press ⌃ ⌥ I, select the USB microphone, and press ⌘P. Check that it shows
-**Pinned · 1** and **Current input**. Leave the output list empty if
-headphones should take over the speakers automatically. Air controls the
-Mac defaults. A conferencing app can choose its own microphone.
+Air starts without any pins. Open **Settings → Audio**. Under **Input**,
+choose **Pin** on the current microphone or **Use & Pin** on the USB
+microphone. You can also type `in` in Air, select a device, and press ⌘P.
+Check for **Default · Pinned** in Settings. With multiple pins, the
+number shows the priority.
+
+Leave output unpinned if headphones should take over the speakers
+automatically. Air controls the Mac defaults. A conferencing app can choose its own microphone.
 
 Air lists the current device first among unpinned devices. **Use & Pin**
 changes the default immediately. **Unpin & Switch** removes the current
@@ -38,8 +42,7 @@ pin and switches to the next available one.
 Use **Pin as Fallback** to add an input to the end of the saved order.
 If the earlier pins are offline, **Use & Pin as Fallback** selects that
 input immediately. In **Settings → Audio**, use the arrows to change the
-order. Air uses the first connected
-pin and leaves the Mac default alone if all pins disconnect. An offline
+order. Air uses the first connected pin and leaves the Mac default alone if all pins disconnect. An offline
 pin keeps its position. You can still remove it if the audio service is
 unavailable.
 
@@ -50,7 +53,7 @@ made outside Air cannot reorder the pins.
 
 ## Check an unexpected switch
 
-1. Compare **Current input** with the first connected pin. Confirm that
+1. Compare the **Default** input with the first connected pin. Confirm that
    the call app uses the system default.
 2. If Air reports a routing error, check for another audio manager and
    use **Refresh**. Air listens for device, default, service, and wake

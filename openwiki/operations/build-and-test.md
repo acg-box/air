@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:19:29.848Z
+    at: 2026-12-30T04:12:26.960Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -17,6 +17,10 @@ sources:
     resource: repo://apps/mac/Tests/ActionTests.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
+  - id: openwiki-source-63bd57d552ab25cab3f8a1cc
+    resource: repo://apps/mac/Tests/ClipboardTests.swift
+  - id: openwiki-source-55ada0936eea57145ae356be
+    resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
@@ -27,7 +31,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-73648466f19505c9eee80e79
     resource: repo://script/build_and_run.sh
-generated: { by: "codex", at: "2026-12-29T19:35:42.195Z" }
+generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
 ---
 
 # Build and test the Mac app
@@ -59,6 +63,18 @@ not indicate Apple notarization.
 The native test executable uses a private pasteboard, simulated devices,
 and temporary child processes. The tests compile the automation commands.
 They do not empty the Trash or change the Mac appearance.
+
+The setup tests simulate login registration and keyboard conflicts.
+They check that a rejected shortcut leaves capture off, that the first
+recording skips earlier clipboard data, and that a reset can transfer
+a live shortcut from another action. The clipboard tests cover per-type
+expiry, upgrades with an implicit limit, and unpinning at capacity.
+
+For a manual check, use a disposable profile. Keep Spotlight assigned
+and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a
+free key combination, then clear it and reopen Air. Check that the
+welcome window stays closed. Use the [clipboard guide](../features/clipboard-history.md)
+and the [audio guide](../features/audio-routing.md) for provider checks.
 
 For repository checks, use the Node and npm versions in `package.json`.
 Run `npm ci` and then `cargo make check`. Review the diff because this

@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:37:18.971Z
+    at: 2026-12-30T04:12:26.960Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -13,34 +13,48 @@ sources:
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
+    resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-7285f07747726346ebe473e3
+    resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-29T20:37:18.971Z" }
+generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
 ---
 
 # Start using Air
 
 On a Mac with macOS 26 or later, [build and open the app](operations/build-and-test.md).
-Press ⌥ Space and type an app name. Press Return to open it. You can
+On first launch, confirm **⌘Space**, record a different shortcut, or
+choose **Skip Shortcut**. To keep Spotlight on ⌘Space, choose another
+key for Air. All additional global shortcuts start empty.
+
+Review clipboard history, direct paste, and opening Air at login.
+All three options start on. Use **Allow Direct Paste** to grant
+Accessibility permission. You can change these options later in Settings.
+
+Open Air with your chosen shortcut or the paper plane in the menu bar.
+Type an app name and press Return to open it. You can
 also type `15% of 80` to see a result, `60 mph to km/h` to convert a
 speed, or `df apple` to look up a word. For a calculation, press Tab to
 continue or Return to copy the displayed value.
 
 ## Go directly to a task
 
-| Task | Default shortcut | Guide |
+| Task | Type in Air | Guide |
 | --- | --- | --- |
-| Choose the system microphone | ⌃ ⌥ I | [Set the input priority](features/audio-routing.md) |
-| Choose the system speakers | ⌃ ⌥ O | [Keep output independent](features/audio-routing.md) |
-| Save and find earlier copies | ⌃ ⌥ V | [Enable local history](features/clipboard-history.md) |
-| Look up a word | ⌃ ⌥ D | [Choose a result](architecture/launcher.md) |
-| Quit a process | ⌃ ⌥ K | [Check the effect](architecture/launcher.md) |
+| Choose the system microphone | `in` | [Set the input priority](features/audio-routing.md) |
+| Choose the system speakers | `out` | [Keep output independent](features/audio-routing.md) |
+| Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
+| Look up a word | `df apple` | [Choose a result](architecture/launcher.md) |
+| Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
 
-If a shortcut is unavailable, right-click the paper plane in the menu
-bar and open **Settings → Shortcuts**. Assign a different key or release
-the shortcut in the other app. Use ⌘, to open settings from the panel.
+Press ⌘, or right-click the paper plane to open Settings. Under
+**Shortcuts**, assign keys for any action you want to start directly.
+If a key is unavailable, release it in the other app or choose a
+different key. Use **General** to change the login setting.
 
 ## Work on Air
 

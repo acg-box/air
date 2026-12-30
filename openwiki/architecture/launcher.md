@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:37:18.971Z
+    at: 2026-12-30T04:12:26.960Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -17,8 +17,16 @@ sources:
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
     resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-24547b275fdef62e7c5d52e8
+    resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-a2255a07467eb18de9569116
+    resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
   - id: openwiki-source-062694f6e70bc999720cd220
     resource: repo://apps/mac/Interface/ResultList.swift
+  - id: openwiki-source-5b5fb812467d3cb3d1a288a0
+    resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-55ada0936eea57145ae356be
+    resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-d5bf92c7f70da308dbe0a033
@@ -31,7 +39,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-29T20:37:18.971Z" }
+generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
 ---
 
 # From a shortcut to a result
@@ -39,6 +47,19 @@ generated: { by: "codex", at: "2026-12-29T20:37:18.971Z" }
 A shortcut can put a command such as `df ` in the same field that accepts
 an app name. The Mac host keeps the field editable. The user can replace
 the prefix without leaving the panel.
+
+## Register shortcuts
+
+A missing shortcut map opens setup on the next manual launch. An empty
+map records a decision to skip the shortcut. Launch at login stays quiet.
+Air registers the chosen shortcut before it starts clipboard capture or
+requests a change to the login item. After setup, the launcher takes
+keyboard focus as the welcome window yields activation.
+
+The hotkey manager reserves the new key before it releases the old one.
+A failed replacement leaves the current shortcuts intact. A reset reuses
+the registration if another Air action already owns ⌘Space. Otherwise,
+Air must obtain that key before it can clear the other shortcuts.
 
 ## Choose a result
 
@@ -77,8 +98,9 @@ resending row text. Each replacement list gets a generation number.
 A click from an earlier generation cannot activate the new occupant of
 the same index.
 
-Settings use a separate compact panel with scrollable forms. This keeps
-a window manager from treating preferences as a resizable document.
+Settings use a resizable panel with a persistent sidebar. Each page
+scrolls independently of the window size. The launcher can open the
+Audio or Clipboard page directly from the current search.
 
 ## Check the effect
 

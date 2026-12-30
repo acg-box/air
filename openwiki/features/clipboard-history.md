@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-29T20:19:29.848Z
+    at: 2026-12-30T04:12:26.960Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -13,32 +13,52 @@ sources:
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-c335d7c3b4865bbed20fcd30
     resource: repo://apps/mac/Clipboard/ClipboardStore.swift
+  - id: openwiki-source-01129ece1d3746b090d78d18
+    resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
     resource: repo://apps/mac/Host/Launcher.swift
+  - id: openwiki-source-24547b275fdef62e7c5d52e8
+    resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-99041f0b0d12d0599efc48e1
     resource: repo://apps/mac/Interface/Panel.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
+  - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
+    resource: repo://apps/mac/Settings/DirectPaste.swift
+  - id: openwiki-source-7285f07747726346ebe473e3
+    resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
     resource: repo://apps/mac/Tests/ClipboardTests.swift
   - id: openwiki-source-64d51a77d627f4d89abc9113
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-29T20:19:29.848Z" }
+generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
 ---
 
 # Manage local clipboard history
 
-Press ⌃ ⌥ V and choose **Turn On Clipboard History**. Copy some text in
-another app. Open history again and type part of the text or the source
-app name. The first start and each resume skip the existing clipboard.
+Keep **Save clipboard history** on during setup. Copy some text in
+another app. Open Air, type `clip` and add part of the text or the source
+app name. Starting or resuming recording skips the current clipboard.
 
 ## Decide what to keep
 
-Air can store text, images, and references to files. It checks the copy
+Open **Settings → Clipboard**. Set a switch and a retention period
+for each type. New profiles keep text for 30 days, images for 7 days,
+and file links for 7 days. Existing histories keep their old limit,
+including the previous 30-day default. **No time limit** removes age
+expiry for that type. Count and storage limits still apply.
+
+Air saves local file links. It skips the entire selection if a link
+points to a remote host, a hidden path, a common temporary location,
+or a recognized credential filename. Moving a file can break its link.
+The filter checks the URL and the pasteboard metadata without reading
+the file. It cannot identify every sensitive file.
+
+Air checks the copy
 for private or temporary markers and skips known password apps and
 excluded sources. A secret in plain text can have no marker. Pause
 recording or exclude the source app before you copy sensitive data.
@@ -46,8 +66,8 @@ recording or exclude the source app before you copy sensitive data.
 History stays in a local SQLite database under
 `~/Library/Application Support/Air/Clipboard`. Air restricts file
 permissions and excludes the folder from backups. The database has no
-separate encryption. Disabling recording keeps earlier copies. Use
-**Clear History** to remove them.
+separate encryption. Expiry runs at startup and hourly, including while
+recording is off. Use **Clear History** to remove items sooner.
 
 ## Find an item
 
@@ -64,10 +84,11 @@ text. Use ⌥↑ or ⌥↓ to scroll the preview. Select part of a preview and
 press ⌘C to copy only that part. The selection stays when the same item
 loads in full. A new item has its own scroll position and selection.
 
-Use ⌘P to pin or unpin an entry. The default limits are 5,000 items and
-30 days. The store also accounts for the space used by content and search
-data. It removes old unpinned items first. If pins fill the limit, unpin
-some entries to make space.
+Use ⌘P to pin or unpin an entry. Pinning prevents expiry. Unpinning
+starts a new retention period. The default item limit is 5,000.
+Air also limits content and search data to 256 MiB. It removes old
+unpinned items first. If pins alone exceed a reduced item limit, Air
+keeps the selected item pinned. Increase **Maximum items** to free space.
 
 Use ⌘⌫ to delete one entry. The row disappears immediately, even during
 a long search. The footer counts the entries you can still recover.
@@ -77,10 +98,14 @@ the query, closing the panel, or clearing history ends this recovery.
 
 ## Paste into the original app
 
-Return restores the item to the clipboard. Direct paste requires
-Accessibility permission and the intended foreground app. Air checks
-that the clipboard has not changed before it sends the paste keystroke.
-If Air only copies the item, switch to the target and press ⌘V.
+Return restores the item to the clipboard. **Paste directly** starts on.
+Click **Allow Direct Paste** in setup or **Settings → Clipboard**.
+Allow Air under **System Settings → Privacy & Security → Accessibility**.
+The status changes to **Ready** when Air can post the paste keystroke.
+
+Air checks the foreground app and verifies that the clipboard has not
+changed before it sends the keystroke. If direct paste is off or Air
+cannot send the event, switch to the target app and press ⌘V.
 
 For the search path, see [the launcher](../architecture/launcher.md).
 Use a private pasteboard for [integration tests](../operations/build-and-test.md).
