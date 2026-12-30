@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T05:55:00.270Z
+    at: 2026-12-30T06:02:40.898Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -31,6 +31,8 @@ sources:
     resource: repo://apps/mac/Interface/SearchCursor.swift
   - id: openwiki-source-2a3e57cbbb0a20258d35d77e
     resource: repo://apps/mac/Resources/Air.icon/icon.json
+  - id: openwiki-source-4fcd447a65fc37ef4d03b500
+    resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-55ada0936eea57145ae356be
@@ -47,7 +49,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T05:55:00.270Z" }
+generated: { by: "codex", at: "2026-12-30T06:02:40.898Z" }
 ---
 
 # From a shortcut to a result
@@ -118,9 +120,9 @@ the tint. Auto uses the system accent. The host passes the active theme
 colors to the list. Increase Contrast uses system colors instead. App
 icons use the Mac appearance in every theme.
 
-Both icons use the symbol for air. A curved band passes through a hollow
-triangle. Icon Composer supplies the three layers in the Dock. macOS
-colors the 18-point menu bar template.
+The Dock and the menu bar share one outline. Its forward lean suggests
+speed. Two slanted openings give Air a face. The Dock uses two glass
+layers. macOS colors the 18-point menu bar template.
 
 Settings use a resizable panel with a persistent sidebar. Each page
 scrolls independently of the window size. The launcher can open the
