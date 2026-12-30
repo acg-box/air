@@ -11,7 +11,18 @@ struct ClipboardSettings: View {
                 Section {
                     Toggle("Save clipboard history", isOn: $preferences.clipboardEnabled)
                     if preferences.clipboardEnabled {
-                        if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
+                        if history.isPaused {
+                            LabeledContent("Recording is paused") {
+                                Button("Resume") { history.isPaused = false }
+                            }
+                        } else if !history.hasEnabledTypes {
+                            Label(
+                                "No new copies will be saved. Turn on a content type below.",
+                                systemImage: "info.circle"
+                            )
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        } else if history.accessBehavior == .ask || history.accessBehavior == .alwaysDeny {
                             LabeledContent {
                                 Button("Privacy & Security…") { openPrivacy() }
                             } label: {
@@ -105,8 +116,8 @@ private struct HistoryLimits: View {
 
         Section {
             LabeledContent {
-                if enabled {
-                    Button(history.isPaused ? "Resume" : "Pause") { history.isPaused.toggle() }
+                if enabled && !history.isPaused && history.hasEnabledTypes {
+                    Button("Pause") { history.isPaused = true }
                 }
                 Button("Clear History…") { confirmClear = true }
                     .disabled(history.count == 0)

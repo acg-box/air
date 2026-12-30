@@ -87,7 +87,7 @@ extension ResultItem {
                     id: "resume", title: "Resume Clipboard History",
                     detail: "Air isn’t saving new copies.", icon: .symbol("play.fill", .systemBlue),
                     action: .resumeHistory))
-        } else if !ClipboardEntry.Kind.allCases.contains(where: { history.captures($0) }) {
+        } else if !history.hasEnabledTypes {
             items.append(
                 ResultItem(
                     id: "types", title: "Choose Clipboard Content",

@@ -65,6 +65,8 @@ final class ClipboardHistory {
     private var enabledKinds: Set<ClipboardEntry.Kind> = []
     private var days: [ClipboardEntry.Kind: Int] = [:]
 
+    var hasEnabledTypes: Bool { !enabledKinds.isEmpty }
+
     func captures(_ kind: ClipboardEntry.Kind) -> Bool {
         enabledKinds.contains(kind)
     }
@@ -237,7 +239,7 @@ final class ClipboardHistory {
     func poll(at date: Date = .now, front: NSRunningApplication? = nil) {
         guard isRunning else { return }
         expire(at: date)
-        guard !isPaused, !enabledKinds.isEmpty else { return }
+        guard !isPaused, hasEnabledTypes else { return }
         let change = board.changeCount
         let retry = change == lastChange
         guard !retry || awaitingContents else { return }
