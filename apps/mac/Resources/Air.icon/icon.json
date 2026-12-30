@@ -2,13 +2,13 @@
   "fill-specializations": [
     {
       "value": {
-        "automatic-gradient": "display-p3:0.93900,0.98100,1.00000,1.00000"
+        "automatic-gradient": "display-p3:0.13700,0.45100,0.98600,1.00000"
       }
     },
     {
       "appearance": "dark",
       "value": {
-        "automatic-gradient": "display-p3:0.04700,0.08100,0.17000,1.00000"
+        "automatic-gradient": "display-p3:0.03800,0.08800,0.17300,1.00000"
       }
     }
   ],
@@ -22,7 +22,7 @@
           "glass": true,
           "opacity-specializations": [
             {
-              "value": 0.97
+              "value": 0.89
             },
             {
               "appearance": "dark",
@@ -37,7 +37,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
+                "solid": "display-p3:0.95000,0.95000,0.95000,1.00000"
               }
             }
           ]
@@ -45,13 +45,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.42
+        "opacity": 0.24
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.28
+            "value": 0.25
           }
         },
         {
@@ -64,11 +64,11 @@
       ]
     },
     {
-      "name": "Atmosphere",
+      "name": "Air",
       "layers": [
         {
-          "image-name": "Atmosphere.svg",
-          "name": "Atmosphere",
+          "image-name": "Air.svg",
+          "name": "Air",
           "glass": true,
           "opacity-specializations": [
             {
@@ -87,7 +87,7 @@
             {
               "appearance": "tinted",
               "value": {
-                "solid": "display-p3:0.97000,0.97000,0.97000,1.00000"
+                "solid": "display-p3:1.00000,1.00000,1.00000,1.00000"
               }
             }
           ]
@@ -95,63 +95,13 @@
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.32
+        "opacity": 0.39
       },
       "translucency-specializations": [
         {
           "value": {
             "enabled": true,
-            "value": 0.24
-          }
-        },
-        {
-          "appearance": "tinted",
-          "value": {
-            "enabled": true,
-            "value": 0.34
-          }
-        }
-      ]
-    },
-    {
-      "name": "Horizon",
-      "layers": [
-        {
-          "image-name": "Horizon.svg",
-          "name": "Horizon",
-          "glass": true,
-          "opacity-specializations": [
-            {
-              "value": 0.99
-            },
-            {
-              "appearance": "dark",
-              "value": 0.99
-            },
-            {
-              "appearance": "tinted",
-              "value": 0.96
-            }
-          ],
-          "fill-specializations": [
-            {
-              "appearance": "tinted",
-              "value": {
-                "solid": "display-p3:0.97000,0.97000,0.97000,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.33
-      },
-      "translucency-specializations": [
-        {
-          "value": {
-            "enabled": true,
-            "value": 0.19
+            "value": 0.09
           }
         },
         {
