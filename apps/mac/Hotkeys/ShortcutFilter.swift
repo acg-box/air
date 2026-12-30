@@ -25,10 +25,7 @@ struct ShortcutFilter: Equatable {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty { return true }
         let word = (keyword ?? CommandKeywords.defaults[action.id]).lowercased()
-        var titles = [action.title, action.englishTitle, action.launcherTitle, action.englishLauncherTitle]
-        // Keep searches for the Paste setting local to shortcut configuration.
-        if action.id == "clip" { titles += [tr("Paste"), "Paste"] }
-        let names = (titles + action.synonyms + [word]).joined(separator: " ")
+        let names = ([action.launcherTitle, word] + action.searchAliases).joined(separator: " ")
         if query.split(whereSeparator: \.isWhitespace).allSatisfy({
             names.localizedStandardContains($0) || Self.isAbbreviation($0, of: word)
         }) {
@@ -103,6 +100,10 @@ extension ShortcutAction {
         case "open": tr("Search Files")
         default: SystemAction(rawValue: id)?.description.0 ?? title
         }
+    }
+
+    var searchAliases: [String] {
+        synonyms + [title, englishTitle, englishLauncherTitle]
     }
 
     var synonyms: [String] {

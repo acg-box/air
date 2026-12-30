@@ -160,8 +160,7 @@ final class Commands {
         let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15, "df": 1]
         for tool in preferences.keywordActions {
             command(
-                tool.id, tool.launcherTitle, tool.symbol,
-                tool.synonyms + [tool.title, tool.englishTitle, tool.englishLauncherTitle],
+                tool.id, tool.launcherTitle, tool.symbol, tool.searchAliases,
                 priority[tool.id] ?? 0,
                 action: SystemAction(rawValue: tool.id).map(Destination.system))
         }

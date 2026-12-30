@@ -26,12 +26,7 @@ extension NativeTests {
         precondition(defaults["sp"] == "spell" && defaults["ts"] == "timestamp")
         precondition(defaults["clip"] == "clip" && defaults["google"] == "google")
         precondition(defaults["emptyTrash"] == "empty" && defaults["search"].isEmpty)
-        precondition(!Query.parse("paste").matches.contains("clip"))
-        try preferences.setKeyword("paste", for: "clip")
-        precondition(Query.parse("paste example").scope == "clipboard")
-        precondition(Query.parse("pas").matches.first == "clip")
-        try preferences.setKeyword("clip", for: "clip")
-        precondition(!Query.parse("pas").matches.contains("clip"))
+        try testClipboardKeyword(preferences)
         let short = Query.parse("df")
         precondition(short.scope == "all" && short.matches.contains("df"))
         precondition(Query.parse("df apple").scope == "dictionary")
@@ -119,6 +114,29 @@ extension NativeTests {
         precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
         precondition(storage.object(forKey: "command.keywords") == nil)
         precondition(Query.parse("df air").scope == "dictionary")
+    }
+
+    @MainActor private static func testClipboardKeyword(_ preferences: Preferences) throws {
+        guard let clip = preferences.keywordActions.first(where: { $0.id == "clip" }) else {
+            preconditionFailure("Missing Clipboard History")
+        }
+        func checkSearch(_ expected: Bool) {
+            precondition(Query.parse("pas").matches.contains(clip.id) == expected)
+            if !expected { precondition(!Query.parse("paste").matches.contains(clip.id)) }
+            for text in ["pas", "PASTE"] {
+                let filter = ShortcutFilter(text: text)
+                let word = preferences.keywords[clip.id]
+                precondition(filter.matches(clip, shortcut: nil, keyword: word) == expected)
+                precondition(filter.matches(clip, shortcut: .optionSpace, keyword: word) == expected)
+            }
+        }
+        checkSearch(false)
+        try preferences.setKeyword("paste", for: "clip")
+        precondition(Query.parse("paste example").scope == "clipboard")
+        precondition(Query.parse("pas").matches.first == "clip")
+        checkSearch(true)
+        try preferences.setKeyword("clip", for: "clip")
+        checkSearch(false)
     }
 
     private static func testKeywordStorage() {

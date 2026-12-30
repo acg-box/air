@@ -23,10 +23,10 @@ substring anywhere in the name. Match generated pinyin spellings and
 their initials by prefix only. Otherwise a few scattered letters can
 suggest an app with no visible connection to the query.
 Let frequency change the order of close matches. Apply the default priority
-to direct matches. Keep the term `paste` in the shortcut settings search.
-It describes an operation inside the clipboard, so the launcher only
-uses it for Clipboard History if the user assigns that keyword. Thus
-`pas` can find Passwords without also suggesting Clipboard History.
+to direct matches. Use the same command names and aliases in the launcher
+and the Shortcuts and Keywords filters. Keep operations inside a tool out
+of its search names. For example, `paste` finds Clipboard History only
+if the user assigns that keyword. By default, `pas` can find Passwords.
 Use short forms such as `df` for `define` without storing extra aliases.
 Only enter a tool for a strong, unambiguous abbreviation followed by a
 space. An exact installed app name takes priority. An explicit custom
