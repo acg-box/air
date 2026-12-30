@@ -1,11 +1,19 @@
 import SwiftUI
 
+/// Group by weight. Only window titles and supporting copy change size.
+extension Font {
+    static let settingsTitle = Font.title2.weight(.semibold)
+    static let settingsSection = Font.body.weight(.semibold)
+    static let settingsLabel = Font.body
+    static let settingsNote = Font.callout
+}
+
 extension View {
     func settingsAction() -> some View {
         buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
-            .controlSize(.small)
-            .font(.system(size: 12, weight: .medium))
+            .controlSize(.regular)
+            .font(.settingsLabel)
             .foregroundStyle(.primary)
     }
 }
@@ -26,8 +34,8 @@ struct SettingsPage<Content: View>: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 if !section.header.isEmpty {
                                     section.header
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundStyle(.secondary)
+                                        .font(.settingsSection)
+                                        .foregroundStyle(.primary)
                                         .accessibilityAddTraits(.isHeader)
                                 }
                                 VStack(alignment: .leading, spacing: 0) {
@@ -40,10 +48,10 @@ struct SettingsPage<Content: View>: View {
                                             .padding(.vertical, 4)
                                     }
                                 }
-                                .font(.system(size: 12.5))
+                                .font(.settingsLabel)
                                 if !section.footer.isEmpty {
                                     section.footer
-                                        .font(.system(size: 11.5))
+                                        .font(.settingsNote)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -88,10 +96,10 @@ struct PreferenceToggle: View {
                 if let symbol {
                     SettingsIconLabel(title, symbol)
                 } else {
-                    Text(title).font(.system(size: 12.5))
+                    Text(title).font(.settingsLabel)
                 }
                 if let detail {
-                    Text(detail).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    Text(detail).font(.settingsNote).foregroundStyle(.secondary)
                         .padding(.leading, symbol == nil ? 0 : 26)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -130,9 +138,10 @@ struct SettingsIconLabel: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol).font(.system(size: 12.5)).frame(width: 18)
+            Image(systemName: symbol).font(.settingsLabel).frame(width: 18)
                 .foregroundStyle(.primary.opacity(0.72)).accessibilityHidden(true)
-            Text(title).font(.system(size: 12.5)).lineLimit(2).multilineTextAlignment(.leading)
+            Text(title).font(.settingsLabel).fixedSize(horizontal: false, vertical: true)
+                .multilineTextAlignment(.leading)
         }
     }
 }

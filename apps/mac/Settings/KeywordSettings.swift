@@ -2,6 +2,7 @@ import SwiftUI
 
 struct KeywordSettings: View {
     let preferences: Preferences
+    @Environment(\.keywordColumnWidth) private var keywordWidth
     @State private var query = ""
     @State private var enabled: Bool?
     @State private var confirmReset = false
@@ -68,16 +69,15 @@ struct KeywordSettings: View {
                 }
             } header: {
                 HStack(spacing: 10) {
-                    Text(name).font(.callout.weight(.semibold)).foregroundStyle(.primary)
+                    Text(name).font(.settingsSection).foregroundStyle(.primary)
                     Spacer(minLength: 0)
-                    Text(tr("Keyword")).frame(width: 112)
-                    Text(tr("Shortcut")).frame(width: 88)
-                    Text(tr("On")).frame(width: 32)
+                    Text(tr("Keyword")).frame(width: keywordWidth)
+                    Text(tr("Shortcut")).frame(width: CommandColumns.shortcut)
+                    Text(tr("On")).frame(width: CommandColumns.toggle)
                 }
-                .font(.system(size: 11.5, weight: .medium))
+                .font(.settingsLabel)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.center)
             }
         }
     }
@@ -85,6 +85,7 @@ struct KeywordSettings: View {
 
 struct KeywordRow: View {
     let preferences: Preferences
+    @Environment(\.keywordColumnWidth) private var keywordWidth
     let action: ShortcutAction
     var didSave: () -> Void = {}
     @State private var draft = ""
@@ -100,7 +101,9 @@ struct KeywordRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            TextField(tr("Keyword"), text: $draft, selection: $selection, axis: .horizontal)
+            TextField(tr("Keyword"), text: $draft, selection: $selection, axis: .vertical)
+                .lineLimit(1...4)
+                .padding(.vertical, 3)
                 .textFieldStyle(.plain)
                 .autocorrectionDisabled()
                 .padding(.leading, 7)
@@ -153,8 +156,9 @@ struct KeywordRow: View {
             }
         }
         .buttonStyle(.plain)
-        .font(.system(size: 12, design: .monospaced))
-        .frame(width: 112, height: 24)
+        .font(.settingsLabel.monospaced())
+        .frame(width: keywordWidth)
+        .frame(minHeight: 24)
         .background {
             let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
             let outline =
@@ -163,7 +167,7 @@ struct KeywordRow: View {
                 editing ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.09 : 0.04)
             )
             .overlay(shape.strokeBorder(outline, lineWidth: editing ? 1.5 : 1))
-            .frame(height: 22)
+            .padding(.vertical, 1)
         }
         .onHover { hovered = $0 }
         .onChange(of: word) { draft = word }

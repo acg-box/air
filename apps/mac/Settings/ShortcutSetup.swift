@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 final class ShortcutSetupWindow: NSPanel {
     init(preferences: Preferences, finish: @escaping () -> Void) {
-        let size = NSSize(width: 510, height: 528)
+        let size = NSSize(width: 558, height: 556)
         super.init(
             contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -68,18 +68,18 @@ private struct ShortcutSetup: View {
         .sheet(isPresented: $showingPermissions) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(tr("Permissions")).font(.headline)
+                    Text(tr("Permissions")).font(.settingsTitle)
                     Spacer()
                     Button(tr("Done")) { showingPermissions = false }
                         .keyboardShortcut(.defaultAction)
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 22)
                 .padding(.top, 16)
                 PermissionSettings(
                     preferences: preferences,
                     setup: .init(history: saveHistory && preferences.history != nil, paste: directPaste))
             }
-            .frame(width: 504, height: 416)
+            .frame(width: 522, height: 454)
         }
         .onAppear { checkSystem() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
@@ -95,8 +95,8 @@ private struct ShortcutSetup: View {
                     .resizable().frame(width: 54, height: 54)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(tr("Welcome to Air")).font(.title2.weight(.semibold))
-                    Text(tr("Choose a shortcut and set your preferences."))
+                    Text(tr("Welcome to Air")).font(.settingsTitle)
+                    Text(tr("Choose a shortcut and set your preferences.")).font(.settingsNote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -104,13 +104,13 @@ private struct ShortcutSetup: View {
             }
             HStack(spacing: 12) {
                 Image(systemName: "keyboard")
-                    .font(.title2)
+                    .font(.settingsTitle)
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(tr("Open Air")).fontWeight(.medium)
+                    Text(tr("Open Air")).font(.settingsLabel)
                     Text(tr("Click the shortcut to change it."))
                         .fixedSize(horizontal: false, vertical: true)
-                        .font(.callout)
+                        .font(.settingsNote)
                         .foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -144,7 +144,7 @@ private struct ShortcutSetup: View {
                 }
                 .settingsAction()
             }
-            .font(.callout)
+            .font(.settingsNote)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
             .padding(.top, 12)
@@ -168,7 +168,7 @@ private struct ShortcutSetup: View {
                 option(tr("Open at login"), isOn: $atLogin)
             }
             .foregroundStyle(.secondary)
-            .font(.callout)
+            .font(.settingsNote)
             .padding(.horizontal, 16)
             .controlSize(.small)
             .padding(.vertical, 10)
@@ -193,7 +193,7 @@ private struct ShortcutSetup: View {
 
     private func option(_ label: String, isOn: Binding<Bool>) -> some View {
         HStack {
-            Text(label).font(.system(size: 12.5)).foregroundStyle(Color.primary)
+            Text(label).font(.settingsLabel).foregroundStyle(Color.primary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer()
             Toggle(label, isOn: isOn)

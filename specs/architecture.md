@@ -140,6 +140,17 @@ Keep a square or cube root with its argument until a matching power
 can cancel it. Use `≈` for a rounded preview and `=` for a result that
 fits the display. Keep the symbol separate from the text that Air copies.
 
+Use **Air** for the product name in the interface. Use the same text
+styles in setup, settings, and their sheets. Set the page title in
+semibold Title 2. Use Body for navigation, row labels, values, and
+controls. Use semibold Body for section headings and monospaced Body
+for editable keywords. Reserve Callout for supporting text. Keep values
+as legible as their labels. Wrap long labels or move actions to the
+next line before reducing the space for the device name. Start with an
+840 × 628 point window and remember the frame after a resize. Allow a
+680 × 440 point window on small displays. Size the keyword column from
+the saved values and available width so it stays still during a search.
+
 Keep navigation on a persistent glass sidebar. Use one flat section
 layout with shared margins so users can scan the labels and controls
 without nested panels. Show the launcher position on miniature displays.

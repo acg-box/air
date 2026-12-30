@@ -31,6 +31,7 @@ import SwiftUI
         panel.contentView = host
         host.layoutSubtreeIfNeeded()
         guard let button = target(host) else { preconditionFailure("Missing shortcut recorder") }
+        precondition(button.font?.pointSize == NSFont.preferredFont(forTextStyle: .body).pointSize)
         precondition(!button.isBordered && button.intrinsicContentSize.height == 24)
         precondition(
             button.accessibilityLabel()

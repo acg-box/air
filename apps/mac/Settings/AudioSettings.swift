@@ -132,8 +132,7 @@ struct AudioSettings: View {
             }
             if showOffline {
                 ForEach(offline) { device in
-                    HStack(spacing: 8) {
-                        deviceLabel(device)
+                    deviceRow(device) {
                         let pin = device.pinAction(in: pinned)
                         Button(pin.title, systemImage: "pin") {
                             try? controller.setPinned(true, id: device.id, for: direction)
@@ -155,11 +154,28 @@ struct AudioSettings: View {
         orderID = UUID()
     }
 
+    // Wrap the actions before they squeeze a device name down to a few letters.
+    private func deviceRow<Actions: View>(
+        _ device: AudioDevice, @ViewBuilder actions: () -> Actions
+    ) -> some View {
+        let controls = HStack(spacing: 8, content: actions).fixedSize()
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                deviceLabel(device).frame(minWidth: 144, alignment: .leading)
+                controls
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                deviceLabel(device)
+                controls.frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .padding(.vertical, 3)
+        }
+    }
+
     private func availableRow(_ device: AudioDevice, pinned: [AudioDevice]) -> some View {
         let pin = device.pinAction(in: pinned)
         let promote = pinned.contains(where: \.isConnected)
-        return HStack(spacing: 8) {
-            deviceLabel(device)
+        return deviceRow(device) {
             if !device.isCurrent && device.isConnected {
                 Button(promote ? tr("Use & Pin First") : tr("Use")) {
                     try? controller.select(device.id, for: direction)
@@ -173,9 +189,7 @@ struct AudioSettings: View {
             }
             .fixedSize()
             .accessibilityLabel(tr("%@ · %@", pin.title, device.name))
-            .accessibilityHint(
-                pin.help
-            )
+            .accessibilityHint(pin.help)
             .help(pin.help)
         }
     }
@@ -192,7 +206,7 @@ struct AudioSettings: View {
                             .accessibilityHidden(true)
                     }
                     Text(verbatim: String(rank))
-                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .font(.settingsLabel.monospacedDigit())
                         .foregroundStyle(.secondary)
                         .frame(minWidth: 14)
                         .accessibilityLabel(tr("Priority %@", String(rank)))
@@ -262,23 +276,23 @@ struct AudioSettings: View {
             Spacer(minLength: 0)
             if !device.isConnected {
                 if controller.isPresent(device.id, for: direction) {
-                    Text(tr("Unavailable")).font(.callout).foregroundStyle(.secondary)
+                    Text(tr("Unavailable")).font(.settingsLabel).foregroundStyle(.secondary)
                 } else if let date = controller.lastSeen(device.id, for: direction) {
                     Text(
                         tr(
                             "Last seen %@",
                             date.formatted(.dateTime.year().month().day().locale(AirL10n.locale)))
                     )
-                    .font(.system(size: 11.5))
+                    .font(.settingsLabel)
                     .foregroundStyle(.secondary)
                     .help(
                         date.formatted(.dateTime.year().month().day().hour().minute().locale(AirL10n.locale)))
                 } else {
-                    Text(tr("Offline")).font(.callout).foregroundStyle(.secondary)
+                    Text(tr("Offline")).font(.settingsLabel).foregroundStyle(.secondary)
                 }
             } else if device.isCurrent {
                 Label(tr("Default"), systemImage: "checkmark")
-                    .font(.callout.weight(.medium))
+                    .font(.settingsLabel.weight(.medium))
                     .foregroundStyle(.tint)
                     .fixedSize()
             }

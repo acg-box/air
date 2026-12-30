@@ -239,7 +239,7 @@ import SwiftUI
         dismissFeedback()
         preferences.settingsTab = tab
         if settings == nil {
-            let size = NSSize(width: 736, height: 548)
+            let size = NSSize(width: 840, height: 628)
             let window = NSPanel(
                 contentRect: NSRect(origin: .zero, size: size),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
@@ -262,6 +262,7 @@ import SwiftUI
             window.contentView = content
             window.setContentSize(size)
             window.center()
+            window.setFrameAutosaveName("AirSettings")
             settings = window
         }
         NSApp.activate()

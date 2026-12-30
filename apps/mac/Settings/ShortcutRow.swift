@@ -1,5 +1,33 @@
 import SwiftUI
 
+enum CommandColumns {
+    static let shortcut: CGFloat = 96
+    static let toggle: CGFloat = 36
+
+    /// Size the whole column from the saved keywords so filtering and typing do not move the fields.
+    static func keyword(for keywords: CommandKeywords, paneWidth: CGFloat) -> CGFloat {
+        let length = keywords.table.values.map(\.utf8.count).max() ?? 0
+        let font = NSFont.monospacedSystemFont(
+            ofSize: NSFont.preferredFont(forTextStyle: .body).pointSize, weight: .regular)
+        let cell = ("0" as NSString).size(withAttributes: [.font: font]).width
+        let ideal = ceil(cell * CGFloat(length)) + 36
+        // Leave room for the page margins, three column gaps, and a readable action label.
+        let available = paneWidth - shortcut - toggle - 2 * 22 - 3 * 10 - 146
+        return max(KeywordWidthKey.defaultValue, min(ideal, available))
+    }
+}
+
+private enum KeywordWidthKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 140
+}
+
+extension EnvironmentValues {
+    var keywordColumnWidth: CGFloat {
+        get { self[KeywordWidthKey.self] }
+        set { self[KeywordWidthKey.self] = newValue }
+    }
+}
+
 struct ShortcutRow: View {
     let preferences: Preferences
     let action: ShortcutAction
@@ -36,13 +64,15 @@ struct ShortcutRow: View {
             ) {
                 try set($0)
             }
-            .frame(minWidth: showKeyword ? 88 : nil, alignment: showKeyword ? .center : .trailing)
+            .frame(
+                minWidth: showKeyword ? CommandColumns.shortcut : nil,
+                alignment: showKeyword ? .center : .trailing)
             if showKeyword {
                 Toggle(tr("“%@” command", action.title), isOn: enabled)
                     .labelsHidden()
                     .controlSize(.mini)
                     .fixedSize()
-                    .frame(width: 32)
+                    .frame(width: CommandColumns.toggle)
                     .accessibilityAction { enabled.wrappedValue.toggle() }
                     .help(
                         tr(
@@ -54,11 +84,11 @@ struct ShortcutRow: View {
                 .foregroundStyle(enabled.wrappedValue ? Color.primary : Color.secondary)
             if !enabled.wrappedValue && !showKeyword {
                 Text(tr("Disabled in Commands"))
-                    .font(.callout)
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
             } else if let conflict = preferences.conflicts[action.id] {
                 Label(conflict.localizedDescription, systemImage: "exclamationmark.triangle")
-                    .font(.callout)
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
             }
         }

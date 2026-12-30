@@ -36,7 +36,7 @@ struct AppearanceSettings: View {
                         }
                         .labelsHidden()
                         .accessibilityValue(tintPercent)
-                        Text(tintPercent).font(.callout).monospacedDigit()
+                        Text(tintPercent).monospacedDigit()
                             .frame(width: 42, alignment: .trailing)
                             .accessibilityHidden(true)
                     }
@@ -174,10 +174,10 @@ private struct LauncherPreview: View {
                     .frame(width: 18)
                 Text(tr("Search"))
                 Spacer()
-                Image(systemName: "gearshape").font(.callout).foregroundStyle(Color(nsColor: ink.idleIcon))
+                Image(systemName: "gearshape").foregroundStyle(Color(nsColor: ink.idleIcon))
                     .frame(width: 18)
             }
-            .font(.system(size: 15))
+            .font(.settingsLabel)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 13)
             .frame(height: 36)
@@ -207,9 +207,9 @@ private struct LauncherPreview: View {
             Image(systemName: icon).frame(width: 18).foregroundStyle(Color(nsColor: tint))
             Text(title)
             Spacer()
-            Text(key).font(.caption).foregroundStyle(.secondary)
+            Text(key).foregroundStyle(.secondary)
         }
-        .font(.callout)
+        .font(.settingsLabel)
         .padding(.horizontal, 8)
         .frame(height: 25)
     }

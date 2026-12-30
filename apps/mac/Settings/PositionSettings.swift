@@ -86,7 +86,7 @@ private struct PositionChoice: View {
                 }
                 .accessibilityHidden(true)
                 Text(title)
-                    .font(.system(size: 12, weight: selected ? .medium : .regular))
+                    .font(.settingsLabel.weight(selected ? .medium : .regular))
                     .foregroundStyle(selected ? .primary : .secondary)
             }
             .contentShape(.rect)

@@ -30,7 +30,7 @@ struct ClipboardSettings: View {
                             } label: {
                                 Text(tr("Paste from Other Apps"))
                                 Text(tr("Choose Always Allow for Air to save new copies."))
-                                    .font(.callout)
+                                    .font(.settingsNote)
                                     .foregroundStyle(.secondary)
                             }
                         } else if let message = history.statusMessage {
@@ -169,11 +169,13 @@ private struct HistoryLimits: View {
                         )
                     }
             } label: {
-                Text(tr("Saved items"))
-                Text(history.count, format: .number)
-                    .monospacedDigit()
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                HStack {
+                    Text(tr("Saved items"))
+                    Spacer()
+                    Text(history.count, format: .number)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
             }
             SettingsActionRow {
                 Picker(
@@ -329,7 +331,7 @@ private struct ExcludedApp: View {
                     .resizable().frame(width: 22, height: 22)
                     .accessibilityHidden(true)
             }
-            Text(name).lineLimit(1).help(id)
+            Text(name).fixedSize(horizontal: false, vertical: true).help(id)
             Spacer()
             let removeTitle = tr("Remove %@ from exclusions", name)
             Button(removeTitle, systemImage: "minus.circle", action: remove)

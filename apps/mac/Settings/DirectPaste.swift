@@ -10,7 +10,7 @@ struct DirectPaste: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack {
-                Text(tr("Paste directly")).font(.system(size: 12.5)).foregroundStyle(Color.primary)
+                Text(tr("Paste directly")).font(.settingsLabel).foregroundStyle(Color.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if enabled {
@@ -18,7 +18,7 @@ struct DirectPaste: View {
                         access.status,
                         systemImage: access == .unavailable ? "lock.fill" : "checkmark.circle.fill"
                     )
-                    .font(.caption)
+                    .font(.settingsLabel)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(access == .unavailable ? Color.secondary : .green)
                 }
@@ -41,7 +41,7 @@ struct DirectPaste: View {
                 }
             }
         }
-        .font(.callout)
+        .font(.settingsNote)
         .foregroundStyle(.secondary)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
             _ in

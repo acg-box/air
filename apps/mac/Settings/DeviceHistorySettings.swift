@@ -55,9 +55,10 @@ struct DeviceHistorySettings: View {
         let items = preview
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(tr("Device History")).font(.system(size: 16, weight: .semibold))
+                Text(tr("Device History")).font(.settingsTitle)
                     .accessibilityAddTraits(.isHeader)
                 Text(tr("Cleanup skips pinned and connected devices in all three lists."))
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -83,7 +84,7 @@ struct DeviceHistorySettings: View {
             }
             .labelsHidden()
             .buttonBorderShape(.capsule)
-            .controlSize(.small)
+            .controlSize(.regular)
             if items.isEmpty {
                 Label(tr("Nothing to clear for this period."), systemImage: "checkmark.circle")
                     .foregroundStyle(.secondary)
@@ -93,7 +94,7 @@ struct DeviceHistorySettings: View {
                     LazyVStack(spacing: 0) {
                         ForEach(items) { item in
                             HStack(spacing: 8) {
-                                Text(item.name).lineLimit(1).help(item.name)
+                                Text(item.name).fixedSize(horizontal: false, vertical: true).help(item.name)
                                 Spacer(minLength: 4)
                                 Text(item.id.direction.title)
                                     .foregroundStyle(.secondary)
@@ -102,17 +103,18 @@ struct DeviceHistorySettings: View {
                                         date.formatted(.dateTime.year().month().day().locale(AirL10n.locale))
                                     )
                                     .monospacedDigit()
-                                    .frame(width: 112, alignment: .trailing)
+                                    .frame(minWidth: 112, alignment: .trailing)
                                     .foregroundStyle(.secondary)
                                 }
                             }
                             .padding(.horizontal, 12)
-                            .frame(height: 27)
+                            .frame(minHeight: 27)
                             .accessibilityElement(children: .combine)
                         }
                     }
                 }
-                .frame(height: CGFloat(min(items.count, 4)) * 27)
+                .frame(maxHeight: 132)
+                .fixedSize(horizontal: false, vertical: true)
                 .scrollBounceBehavior(.basedOnSize)
                 .padding(.vertical, 5)
                 .background(.primary.opacity(0.04), in: .rect(cornerRadius: 10))
@@ -130,11 +132,11 @@ struct DeviceHistorySettings: View {
                     .keyboardShortcut(.defaultAction)
             }
             .buttonBorderShape(.capsule)
-            .controlSize(.small)
+            .controlSize(.regular)
         }
-        .font(.system(size: 12.5))
+        .font(.settingsLabel)
         .padding(20)
-        .frame(width: 474)
+        .frame(width: 528)
         .fixedSize(horizontal: false, vertical: true)
         .onExitCommand { dismiss() }
         .alert(

@@ -19,6 +19,11 @@ extension NativeTests {
         }
         launcher.index()
         let defaults = CommandKeywords.defaults
+        let longest = try defaults.replacing(
+            "df", with: String(repeating: "w", count: 32), actions: preferences.actions)
+        let wide = CommandColumns.keyword(for: longest, paneWidth: 654)
+        let compact = CommandColumns.keyword(for: longest, paneWidth: 494)
+        precondition(wide > compact && compact >= CommandColumns.keyword(for: defaults, paneWidth: 494))
         precondition(Set(defaults.table.keys) == Set(preferences.keywordActions.map(\.id)))
         precondition(preferences.keywords == defaults && defaults.prefix(for: "search").isEmpty)
         precondition(defaults.prefix(for: "df") == "define " && defaults.prefix(for: "=") == "=")

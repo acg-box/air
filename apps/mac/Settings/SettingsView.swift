@@ -65,6 +65,7 @@ struct SettingsToolbar: View {
                 .fixedSize()
             }
         }
+        .font(.settingsLabel)
         .padding(.trailing, 22)
         .padding(.bottom, 12)
         .frame(width: 328, height: 40)
@@ -82,32 +83,39 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text(preferences.settingsTab.title)
-                        .font(.system(size: 18, weight: .semibold))
+                        .font(.settingsTitle)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                 }
                 .padding(.horizontal, 22)
                 .frame(height: 54)
-                Group {
-                    switch preferences.settingsTab {
-                    case .general: GeneralSettings(preferences: preferences)
-                    case .search: SearchSettings(preferences: preferences)
-                    case .appearance: AppearanceSettings(preferences: preferences)
-                    case .shortcuts:
-                        ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
-                    case .keywords: KeywordSettings(preferences: preferences)
-                    case .audio:
-                        AudioSettings(preferences: preferences, direction: preferences.deviceList)
-                    case .clipboard: ClipboardSettings(preferences: preferences)
-                    case .permissions: PermissionSettings(preferences: preferences)
+                GeometryReader { pane in
+                    Group {
+                        switch preferences.settingsTab {
+                        case .general: GeneralSettings(preferences: preferences)
+                        case .search: SearchSettings(preferences: preferences)
+                        case .appearance: AppearanceSettings(preferences: preferences)
+                        case .shortcuts:
+                            ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
+                        case .keywords: KeywordSettings(preferences: preferences)
+                        case .audio:
+                            AudioSettings(preferences: preferences, direction: preferences.deviceList)
+                        case .clipboard: ClipboardSettings(preferences: preferences)
+                        case .permissions: PermissionSettings(preferences: preferences)
+                        }
                     }
+                    .environment(
+                        \.keywordColumnWidth,
+                        CommandColumns.keyword(for: preferences.keywords, paneWidth: pane.size.width)
+                    )
+                    .font(.settingsLabel)
+                    .controlSize(.regular)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .controlSize(.small)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let message = preferences.settingsMessage {
                     HStack {
                         Label(message, systemImage: "info.circle")
-                            .font(.callout)
+                            .font(.settingsNote)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
                         Button(tr("Dismiss"), systemImage: "xmark") {
@@ -155,13 +163,12 @@ private struct SettingsSidebar: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: tab.symbol)
-                            .font(.system(size: 13, weight: .medium)).frame(width: 18)
+                            .font(.settingsLabel.weight(.medium)).frame(width: 18)
                             .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                             .accessibilityHidden(true)
                         Text(tab.title)
-                            .font(.system(size: 13, weight: selected ? .medium : .regular))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.84)
+                            .font(.settingsLabel.weight(selected ? .medium : .regular))
+                            .lineLimit(2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if tab == .shortcuts && !preferences.conflicts.isEmpty {
                             Image(systemName: "exclamationmark.circle")
@@ -169,7 +176,7 @@ private struct SettingsSidebar: View {
                         }
                     }
                     .padding(.horizontal, 11)
-                    .frame(height: 31)
+                    .frame(minHeight: 31)
                     .foregroundStyle(.primary)
                     .background(
                         Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
@@ -190,7 +197,7 @@ private struct SettingsSidebar: View {
             if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
             {
                 Text(verbatim: "Air  " + version)
-                    .font(.system(size: 11, weight: .medium))
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
                     .accessibilityLabel("Air " + tr("Version %@", version))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,7 +216,7 @@ private struct SettingsSidebar: View {
         }
         .padding(.top, 45)
         .padding(.horizontal, 7)
-        .frame(width: 172)
+        .frame(width: 180)
         .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .padding(.vertical, 6)
         .padding(.leading, 6)

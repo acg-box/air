@@ -42,7 +42,7 @@ struct ShortcutSettings: View {
                             Label(
                                 tr("Some shortcuts are unavailable"), systemImage: "exclamationmark.triangle")
                             Text(tr("Change the conflicting shortcuts in Air or another app."))
-                                .font(.callout).foregroundStyle(.secondary)
+                                .font(.settingsNote).foregroundStyle(.secondary)
                         }
                     }
                     if matches.contains(where: { $0.id == ShortcutAction.openAir.id }) {

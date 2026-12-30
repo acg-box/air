@@ -12,7 +12,7 @@ struct SettingsSearchField: View {
                 searching = true
             } label: {
                 Image(systemName: "magnifyingglass")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.settingsLabel.weight(.medium))
                     .frame(width: 15, height: 22)
                     .foregroundStyle(.secondary)
             }
@@ -22,7 +22,7 @@ struct SettingsSearchField: View {
             TextField(placeholder, text: $text)
                 .accessibilityLabel(Text(placeholder))
                 .textFieldStyle(.plain)
-                .font(.system(size: 12.5))
+                .font(.settingsLabel)
                 .autocorrectionDisabled()
                 .focused($searching)
                 .onExitCommand {
@@ -34,7 +34,7 @@ struct SettingsSearchField: View {
                     searching = true
                 } label: {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 12))
+                        .font(.settingsLabel)
                         .foregroundStyle(.secondary)
                         .frame(width: 15, height: 22)
                 }

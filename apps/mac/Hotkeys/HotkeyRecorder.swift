@@ -28,7 +28,7 @@ struct HotkeyRecorder: View {
             )
             if let errorMessage {
                 Text(errorMessage)
-                    .font(.caption)
+                    .font(.settingsNote)
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 250, alignment: .trailing)
@@ -121,7 +121,7 @@ struct CaptureButton: View {
         func makeNSView(context: Context) -> RecorderButton {
             let button = RecorderButton()
             button.isBordered = false
-            button.font = .systemFont(ofSize: 12, weight: .medium)
+            button.font = .preferredFont(forTextStyle: .body)
             button.focusRingType = .exterior
             button.imageHugsTitle = true
             button.symbolConfiguration = .init(pointSize: 11, weight: .medium)

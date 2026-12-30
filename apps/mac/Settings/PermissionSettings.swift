@@ -79,7 +79,7 @@ struct PermissionSettings: View {
                             "macOS asks when you first use these actions. To restore access, enable the app under Air in Automation."
                         )
                     )
-                    .font(.system(size: 11.5))
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,26 +152,31 @@ struct PermissionSettings: View {
     ) -> some View {
         HStack(alignment: .center, spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 14))
+                .font(.settingsLabel)
                 .foregroundStyle(.secondary)
                 .frame(width: 18)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.system(size: 12.5, weight: .medium))
+                    .font(.settingsLabel)
                 Text(detail)
-                    .font(.system(size: 11.5))
+                    .font(.settingsNote)
                     .foregroundStyle(.secondary)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(status)
-                .font(.system(size: 11.5))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-                .layoutPriority(1)
-            control().fixedSize()
+            .frame(minWidth: 166, maxWidth: .infinity, alignment: .leading)
+            let state = Text(status).font(.settingsLabel).foregroundStyle(.secondary)
+            let action = control().fixedSize()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    state
+                    action
+                }.fixedSize()
+                VStack(alignment: .trailing, spacing: 4) {
+                    state
+                    action
+                }
+            }
         }
         .accessibilityElement(children: .contain)
         .padding(.vertical, 4)
