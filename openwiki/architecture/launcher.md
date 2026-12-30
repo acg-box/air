@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:18:58.552Z
+    at: 2026-12-30T10:27:04.683Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -87,7 +87,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
+generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
 ---
 
 # From a shortcut to a result
@@ -211,8 +211,10 @@ The scroll bar follows the system visibility setting.
 The selected action and its accessibility state change immediately.
 One highlight slides behind the rows. You can change direction or
 press Return before the slide ends. Keyboard scrolling reveals the
-selection at the nearest edge of the current viewport. Manual
-scrolling moves the highlight with the row.
+selection at the nearest edge of the current viewport. When a wheel
+or trackpad moves the selected row out of view, the nearest fully
+visible result takes its place. The preview and Return now refer to
+that result. A keyboard animation cannot trigger a new selection.
 
 Air requests the maximum refresh rate of the current display for
 interactive motion. macOS controls the actual frame rate. Reduce
@@ -230,11 +232,11 @@ the pointer. Custom positions use percentages of the available travel.
 The default panel fits seven 36-point rows in 560 by 305 points.
 Set **Visible results** to 7 through 20. Air fits the list to the screen.
 On a new profile, running apps, tools and settings fill any empty places.
-Use ⌘1 through ⌘9 for the first nine results. Longer searches can
-scroll. App and command
-searches omit the footer and its separator. Contextual actions, warnings
-and confirmations can add 31 points below the list without moving the
-search field. Each action and its key form one button.
+Use ⌘1 through ⌘9 for the first nine results. You can scroll through
+longer lists. App and command searches omit the footer and its separator.
+Contextual actions, warnings and confirmations can add 31 points below
+the list without moving the search field. Each action and its key form
+one button.
 
 A single contour clips the glass and the tint. Auto uses the system
 accent. The host passes the active theme colors to the list. Increase Contrast uses system colors instead. App
@@ -242,8 +244,9 @@ icons use the Mac appearance in every theme.
 
 The Dock and menu bar can be hidden independently. Opening Air from
 Applications brings up the launcher even if both icons are hidden.
-In General, expand **Menu bar tools** to select the commands to show.
-After setup, Open Air, Settings, and Quit Air stay in the menu.
+After setup, the menu bar offers **Open Air**, **Settings** and
+**Quit Air**. Use the launcher or global shortcuts to open tools.
+To pause or resume recording, open **Settings → Clipboard**.
 Air centers the hummingbird across its three glass layers. The Dock
 source leaves 224 units on all sides of a 1024-unit square. The
 18-point menu bar template leaves one point on each side. macOS

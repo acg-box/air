@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:18:58.552Z
+    at: 2026-12-30T10:27:04.683Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -51,7 +51,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
+generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
 ---
 
 # Start using Air
@@ -124,7 +124,8 @@ In **General → Language**, follow macOS or select one of eight languages.
 Air updates immediately. The same command keywords still work.
 
 Use **General** to set startup, the menu bar icon, and the Dock icon.
-Expand **Menu bar tools** to choose the commands in the menu.
+The menu bar offers **Open Air**, **Settings**, and **Quit Air**.
+Use **Settings → Clipboard** to pause or resume recording.
 If you hide both icons, open Air from Applications. The launcher starts
 at the center of the display that contains the pointer. Choose **Custom**
 under **Launcher position** to drag the preview or use the sliders.
@@ -135,8 +136,9 @@ Type `pas` for Passwords and `clip` for Clipboard History. To use
 Open **Search** to show 7 to 20 results at a time. The default is 7.
 Air fits the list to the screen. You can press Return while the
 highlight moves. Turn off **Select on hover** if you want
-the selected row to stay in place when you move the pointer. You can also
-pause learning or reset the saved ranking.
+the selected row to stay in place when you move the pointer.
+Scrolling it out of view selects the nearest visible result.
+You can also pause learning or reset the saved ranking.
 
 ## Change the appearance
 

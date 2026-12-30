@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:18:58.552Z
+    at: 2026-12-30T10:27:04.683Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -55,9 +55,11 @@ sources:
     resource: repo://apps/mac/Tests/PreviewTests.swift
   - id: openwiki-source-0ce9f9293bde8e2138eb12d3
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
+  - id: openwiki-source-bfae76c84b534365a67ab03e
+    resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
+generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
 ---
 
 # Manage local clipboard history
@@ -84,8 +86,8 @@ An empty history suggests only the types you chose. For example,
 if you keep only images, Air suggests copying an image in another app.
 If you turn off every type, Air explains that it will save no new
 copies. Turn one type back on to capture future copies. To suspend
-all recording without changing the selected types, choose **Pause**.
-Use **Resume** at the top of Clipboard settings to start again.
+all recording without changing the selected types, choose **Pause**
+in **Settings → Clipboard**. Use **Resume** there to start again.
 
 New profiles keep text for 30 days, images for 7 days,
 and file links for 7 days. Existing histories keep their old limit,
@@ -116,6 +118,9 @@ for this search. Use the arrow keys to select a row. By default, the
 selection also follows the pointer. You can turn off **Select on hover**
 in **Settings → Search**. A new preview fades in unless Reduce Motion
 or VoiceOver is on. You can select the next item immediately.
+If you scroll a selected row out of view, Air selects the nearest
+fully visible result. Check the preview before you press Return.
+The row and the preview use the same source and time.
 
 The list uses small thumbnails. The selected image has a separate
 preview of up to 768 pixels. Air centers it below the source and time,

@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:18:58.552Z
+    at: 2026-12-30T10:27:04.683Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -63,7 +63,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T10:18:58.552Z" }
+generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
 ---
 
 # Build and test the Mac app
@@ -174,8 +174,11 @@ free key combination, then clear it and reopen Air. Check that the
 welcome window stays closed. Use **Listen** to find an assigned combination.
 Change the Dictionary keyword and check the field after opening that tool.
 Move the pointer over the results, then use the arrow keys. Check that
-the selection and preview agree. Hide both icons, open Air from Applications,
-and press ⌘, to restore the settings. Use the [clipboard guide](../features/clipboard-history.md)
+the selection and preview agree. Scroll the selection out of view and
+check that Return acts on the newly highlighted item. Verify that the
+menu contains only **Open Air**, **Settings**, and **Quit Air**.
+Hide both icons, open Air from Applications, and press ⌘, to restore the
+settings. Use the [clipboard guide](../features/clipboard-history.md)
 and the [audio guide](../features/audio-routing.md) for provider checks.
 
 For repository checks, use the Node and npm versions in `package.json`.
