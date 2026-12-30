@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:19:10.581Z
+    at: 2026-12-30T04:20:52.506Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -39,7 +39,7 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:19:10.581Z" }
+generated: { by: "codex", at: "2026-12-30T04:20:52.506Z" }
 ---
 
 # Manage local clipboard history
@@ -54,6 +54,8 @@ Open **Settings → Clipboard**. Set a switch and a retention period
 for each type. Assistive input can use the default action on each
 recording switch, the direct paste switch, and the setup switches.
 
+An empty history suggests only the types you chose. For example,
+if you keep only images, Air suggests copying an image in another app.
 If you turn off every type, Air explains that it will save no new
 copies. Turn one type back on to capture future copies. To suspend
 all recording without changing the selected types, choose **Pause**.
