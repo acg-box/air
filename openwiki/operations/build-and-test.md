@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:27:04.683Z
+    at: 2026-12-30T13:08:05.443Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -63,7 +63,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
+generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
 ---
 
 # Build and test the Mac app
@@ -151,8 +151,11 @@ movement, keyboard input after a manual scroll, and reduced motion.
 They do not measure the frame rate of a physical display.
 
 Search tests exercise each limit from 7 to 20. They cover the
-Passwords prefix in three languages, frequent clipboard use and
-a custom `paste` keyword.
+Passwords prefix in three languages and frequent clipboard use.
+They check the launcher and both settings filters before and after
+assigning `paste` to Clipboard History and restoring `clip`. In each
+interface language, the settings filters must find the translated
+command title and ignore the translated **Paste** action.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests

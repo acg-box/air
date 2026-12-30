@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:27:04.683Z
+    at: 2026-12-30T13:08:05.443Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -35,6 +35,8 @@ sources:
     resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
+    resource: repo://apps/mac/Settings/ShortcutSettings.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-55ada0936eea57145ae356be
@@ -51,7 +53,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
+generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
 ---
 
 # Start using Air
@@ -85,7 +87,7 @@ press ⌘Return. You can also right-click the result or use the VoiceOver
 **Show Menu** action, then choose **Show in Finder**.
 
 Try `15% of 80` to calculate a percentage, `60 mph to km/h` to convert a
-speed, or `df apple` to look up a word. Press Return to copy a result.
+speed, or `define apple` to look up a word. Press Return to copy a result.
 To continue a calculation, press Tab or click **Continue**. For example,
 type `21*2`, press Tab, then type `+1` immediately. The answer is `43`.
 
@@ -100,7 +102,7 @@ select text as you move. Press ⌘Z to undo a change.
 | Choose the system microphone | `in` | [Set the input priority](features/audio-routing.md) |
 | Choose the system speakers | `out` | [Keep output independent](features/audio-routing.md) |
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
-| Look up a word | `df apple` | [Choose a result](architecture/launcher.md) |
+| Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
 
 Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
@@ -131,7 +133,9 @@ at the center of the display that contains the pointer. Choose **Custom**
 under **Launcher position** to drag the preview or use the sliders.
 
 Type `pas` for Passwords and `clip` for Clipboard History. To use
-`paste` instead of `clip`, edit the keyword in **Keywords**.
+`paste`, change the Clipboard History keyword in **Keywords**. The new
+keyword works in the launcher and in the **Shortcuts** and **Keywords**
+search fields. Changing it back to `clip` removes `paste` from all three.
 
 Open **Search** to show 7 to 20 results at a time. The default is 7.
 Air fits the list to the screen. You can press Return while the

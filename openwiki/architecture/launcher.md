@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:27:04.683Z
+    at: 2026-12-30T13:08:05.443Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -31,6 +31,8 @@ sources:
     resource: repo://apps/mac/Hotkeys/Hotkey.swift
   - id: openwiki-source-a2255a07467eb18de9569116
     resource: repo://apps/mac/Hotkeys/HotkeyManager.swift
+  - id: openwiki-source-b2d2f90371ad94ed33280af6
+    resource: repo://apps/mac/Hotkeys/ShortcutFilter.swift
   - id: openwiki-source-eae10225334ccdb5d7afa255
     resource: repo://apps/mac/Interface/AirScroller.swift
   - id: openwiki-source-f8e782310c1c02869fd2f497
@@ -55,6 +57,8 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-02c86059d7e93d5be1407a91
+    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-c62c274d4f9772eaf2b8d35f
     resource: repo://apps/mac/Settings/SettingsPage.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
@@ -87,7 +91,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
+generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
 ---
 
 # From a shortcut to a result
@@ -136,9 +140,14 @@ as `find report` starts Finder search. The index also evaluates arithmetic.
 Start a loose abbreviation at a word boundary. Continuous fragments
 can match inside a name. Use prefixes for generated pinyin and its
 initials. App names in the current language and the original name
-have equal weight. Typing `pas` finds Passwords. Set the Clipboard
-History keyword to `paste` if you prefer that word to `clip`.
+have equal weight.
 
+The launcher and the **Shortcuts** and **Keywords** filters share the
+same names and aliases for each command. A shortcut search can also
+match the assigned keys. Type `pas` to find Passwords. Air does not use
+the **Paste** action as a name for Clipboard History. To use `paste` in
+all three places, change the Clipboard History keyword from `clip` to
+`paste`. Change it back to remove that match.
 
 Air learns how often and how recently you launch an app or choose an
 eligible command. Air excludes destructive actions from this learning.
