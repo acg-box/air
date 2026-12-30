@@ -5,10 +5,12 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:12:26.960Z
+    at: 2026-12-30T04:33:11.225Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
+  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
+    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-51a0c08d333cec5e33423622
@@ -39,7 +41,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
+generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
 ---
 
 # From a shortcut to a result
@@ -103,6 +105,10 @@ scrolls independently of the window size. The launcher can open the
 Audio or Clipboard page directly from the current search.
 
 ## Check the effect
+
+Opening the launcher cancels a pending paste. The panel can take
+keyboard input while the previous app still has focus. Checking that
+app alone would leave a delayed paste active after you start a new search.
 
 Air asks for confirmation before it empties the Trash or stops a process.
 Esc cancels the pending action. A normal app quit lets the app handle

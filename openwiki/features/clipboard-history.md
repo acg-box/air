@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:20:52.506Z
+    at: 2026-12-30T04:33:11.225Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -13,6 +13,8 @@ sources:
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-c335d7c3b4865bbed20fcd30
     resource: repo://apps/mac/Clipboard/ClipboardStore.swift
+  - id: openwiki-source-d80ea23455a8f9972d745ddb
+    resource: repo://apps/mac/Clipboard/PasteAccess.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
@@ -39,7 +41,7 @@ sources:
     resource: repo://apps/mac/Tests/NativeTests.swift
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:20:52.506Z" }
+generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
 ---
 
 # Manage local clipboard history
@@ -113,14 +115,21 @@ the query, closing the panel, or clearing history ends this recovery.
 ## Paste into the original app
 
 Return restores the item to the clipboard. **Paste directly** starts on.
-Click **Allow Direct Paste** in setup or **Settings → Clipboard**.
-Allow Air under **System Settings → Privacy & Security → Accessibility**.
-The status changes from **Permission needed** to **Ready** when Air can
-post the paste keystroke.
+In setup or **Settings → Clipboard**, select **Choose Apps** on macOS
+27.3 or later. In **System & App Protection Override**, click **+**.
+Add Air from Applications. Select **Choose Apps** and allow the apps
+you paste into. On earlier versions, click **Allow Direct Paste** and
+follow the system prompt.
 
-Air checks the foreground app and verifies that the clipboard has not
-changed before it sends the keystroke. If direct paste is off or Air
-cannot send the event, switch to the target app and press ⌘V.
+With **Selected apps** access, Air checks the target app and uses its
+standard **Paste** menu command. A custom command can use ⌘V, so Air
+checks the menu action and its owner. **Ready** means Air can post the
+paste keystroke. With **Permission needed**, Return copies the item.
+
+Air checks that the previous app has focus and the clipboard still holds
+the restored item. Opening the launcher again cancels a pending paste.
+If the app lacks the standard command or you skipped permission, use
+⌘V to paste the item yourself.
 
 For the search path, see [the launcher](../architecture/launcher.md).
 Use a private pasteboard for [integration tests](../operations/build-and-test.md).

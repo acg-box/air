@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T04:12:26.960Z
+    at: 2026-12-30T04:33:11.225Z
 sources:
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
@@ -21,7 +21,7 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T04:12:26.960Z" }
+generated: { by: "codex", at: "2026-12-30T04:33:11.225Z" }
 ---
 
 # Start using Air
@@ -32,8 +32,12 @@ choose **Skip Shortcut**. To keep Spotlight on ⌘Space, choose another
 key for Air. All additional global shortcuts start empty.
 
 Review clipboard history, direct paste, and opening Air at login.
-All three options start on. Use **Allow Direct Paste** to grant
-Accessibility permission. You can change these options later in Settings.
+All three options start on. On macOS 27.3 or later, click **Choose Apps**.
+In **System & App Protection Override**, click **+**, add Air from
+Applications, then choose the apps you paste into. On earlier versions,
+click **Allow Direct Paste**. Until you grant access, Return copies an
+item from [clipboard history](features/clipboard-history.md). Press ⌘V
+to paste it. You can change these options later in Settings.
 
 Open Air with your chosen shortcut or the paper plane in the menu bar.
 Type an app name and press Return to open it. You can

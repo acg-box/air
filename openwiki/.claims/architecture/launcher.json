@@ -1,18 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d7d6460bee9ea727bc1e283bf6272eefd61775ac2c4f3f4d3f3294f9e5584061",
+  "pageVersion": "sha256:48cb6141e2ec9df5d94576cbf576c2145d677d0e5e46c87f2890e3fdf1e79026",
   "claims": [
     {
       "id": "claim_8c54e04d95974770acc741c28dfec74c",
-      "statement": "Search shortcuts prefill an editable command in the existing launcher panel.",
+      "statement": "Search shortcuts prefill an editable command in the existing launcher panel. Opening the launcher cancels a pending paste.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/Launcher.swift#L116-L138",
-          "version": "repo-lines-v1:sha256:b7e50a05bc2a00c44007ad5e2b733a1ec4e0902a0e52fb1ba9ca51bcb796e856:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZDk3ZTRlMWFlNGFiNjc3ODBkY2FiMjBmNGEzY2MxZmRmOGU0ZDVkNzAwY2JiOWY2MjE1ODY3Yzc0OWJjMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5OGE0ZjQ0NDVlZDZhOGEzNmRlZjFhZTg3ZmMzZWM5OGE3OTYzNmI1ZWNjYTczN2Y5ZWZmNDBjNjViNTVlODEifQ"
+          "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L410-L446",
+          "version": "repo-lines-v1:sha256:ab12ab9c65732dfda066aeac10dbf9ce9ac4606502a02c982dcd07bc6821b204:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNmNzExMDBmYWU3M2YwODg0MWU0OGM0NWVhMjI4NTg2NmNjNzI5NWQ0ZjIzZWI0MGMxZjM3OGFjY2E5ZTY2ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2NzEwODIwZmMyNTY1YzBmODIwM2QyMTczNjIzNDBhMjdmNjU1ZTNjMzI1M2QzZDUwODE1N2JjOTBhZDFmNzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1NjdjZmNhYzEzNjQ0MGYwNWQ0NzQ0N2U5YmJjODQ0OTQ3YjMyZWU2NmI0M2UxYWI1NTM2NzFmYTRkNmM0MDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM1NDAwZmNmMjI2NjRlNjE4YWUyY2JkODEwMzM0NGFkYmNjNzQxZTc4OGIwYzJmYzRmNDNiZjRjMWY5ODY5ZGEifQ"
         },
         {
-          "resource": "repo://specs/architecture.md#L5-L8",
-          "version": "repo-lines-v1:sha256:842d36c11cf3597532fc417b3c8dc9c5e4336a01ba14890d9464c346e124079c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmYwMGNiOWMwOTAzZWQ0ZGZmOGFhZjJmNDg1N2E4OTI1Y2Q3MDFlMzcxNTUzOTRhMDkzYWJkN2EyMTkwYTNmNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFhNTJmNzYyNWNkYzMzMGVmMzkxYzUzMjg1ZjgzNjIyZTkzODg1MTZmZWIxZmIwMTBhMTE2NjU4MTBiZmI0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYyZDJmYTlkMjcwYjg0NThiYzYyODI0OTBmZDBkODAyOGFlZDUzNThlZWFlYTFhMGI2NDEyZTYzNjJkMzBkYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGQ1YTI0ZjQ5MjIyNDVmNGMxNzQyZGZhZTEwZTM5Yzg4Y2JjNTY0NmRjZjIxZjAxY2EyZTFhMjRlMGJlZWNlOCJ9"
+          "resource": "repo://apps/mac/Host/Launcher.swift#L116-L138",
+          "version": "repo-lines-v1:sha256:9cd34c7f53e80bbb2a95cac699e50a6d2382afa50b0ba005ecf6bc6a1f8848bc:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZDk3ZTRlMWFlNGFiNjc3ODBkY2FiMjBmNGEzY2MxZmRmOGU0ZDVkNzAwY2JiOWY2MjE1ODY3Yzc0OWJjMzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMDFmMTJhNWE5ZTI1MWE4ZGFmODE2ZDZmM2I3OWVkNTJiNGQyMWUzM2EwOThmYTk0OGM4NDc3MzUzNzFkMTgifQ"
+        },
+        {
+          "resource": "repo://specs/architecture.md#L99-L101",
+          "version": "repo-lines-v1:sha256:a745cb6c0d50ab6e71807e7bf76c77f3d774a4172fc1e01667ab0aab6ba6f0b9:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjllNTFmYWI0MGQ5MzMxY2IwYThlYzM0YjRmMGE0ZDU0ODYxNDEyZWMzZGYyYjVhNjg1ZGJkOGU1ODRiOGIxMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWU4MGMzZTg2OWU2ZWI4ZWQ0YzhiMDU4MjM3YzgyNWM2MGZlY2Q4ZjJiNTA1ZTUwMTE3NGY2MGZjZTFmNjUyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTIwYzkyMDFlMzgxMjc0ODQwNmEzYTI5NGQ1ZGEwYjQzMWFiZGZjYmJhYTRmYzljMjE5Mjk3NmI5ZTc1MTZlYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQ5ZjQ5ZTBjODNiN2UyMjcyOGY3ZDg0ZmNmMjZhZWZkZjY0YTFkZDFhYTI4MDlmMjUxYWZhYmI1ZWE0NWQzMSJ9"
         }
       ]
     },
@@ -45,11 +49,11 @@
       "statement": "The launcher checks the query revision before accepting delayed results and checks the search scope again after a catalog update.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/Launcher.swift#L168-L233",
+          "resource": "repo://apps/mac/Host/Launcher.swift#L169-L234",
           "version": "repo-lines-v1:sha256:832b250b428b054004a7aaa32e4a7a7cbac93c3f34000c7f766ecf8a89873785:eyJzZWxlY3RlZExpbmVDb3VudCI6NjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2Y2ZlYmFjMTljODQ0YjBiMDhiNmMxZjMzM2RhY2IyMjdmMzBkYTViYTFiMjcyM2IyNmM4OTg3MGNkMjBmY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlYjY0NzgyN2NlYzAyMTVkMDQ2NzNiN2UzYTQzYjI3M2JjZDJlOTM2NTMwNmI1NDg1MWYxMDcxYWE1Y2FlN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU3M2QzNTgzZGQ0Y2FkMzc3MTNjYWY4ODEzNGQ1YTUxOWQ5YTNkNTJmOWE2YWQ2MTNmODYxNGE2NDFkODMyM2EifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/Launcher.swift#L245-L271",
+          "resource": "repo://apps/mac/Host/Launcher.swift#L246-L272",
           "version": "repo-lines-v1:sha256:581f6d716aeb41091ff2d1ae2096452c9f29b89bf5c3b5772941f587f07b5ba9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzZjM2OTIzY2ZlZjI1MWEzNGQyNzJkMWY2YWM4ZDYzMmIxY2FlMTdiNTY3MzhiZmY2ZTFkMGJjY2VmNDk3NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA2ZDkwYTYxNzQyNTJmNzNlMTdiZDBjNDdkNjQ3MDNlZjc1YTA5OTU3YzFmOTRkMmJmOWI1YjdhMGQ2Y2Q4NmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNkNmZjNTllMTJhZmZjZThjMTUwMDVjMTMzM2ZkYjExNjQyNmYyMDA0NjFjOGM4MTllOTFlY2UyNjM3MDE0ODEifQ"
         },
         {
@@ -141,11 +145,11 @@
       "statement": "Air uses a resizable settings panel with a sidebar and opens the settings page for the current search scope.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/App.swift#L203-L228",
+          "resource": "repo://apps/mac/Host/App.swift#L205-L230",
           "version": "repo-lines-v1:sha256:f8b21e29f397b4e19c967b740cefd04c1f761789b23e160712209b935fed7ef3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MzUwYzA1NGYyMDA0ZmUwZmRjYjc1OGUzODFjOGI4ZWNhZGZmOTA0NzkwYzQwZmY2MWU0YTIwNjhkNDdmNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI3YTc3ZTgxNzQ2YjgxNDQ2MTU4YTY5ZGQxM2ZhZGI5MWY5ODY2MTA1YzdkYTg3NTRlZjg2ODUwZmRkZDNiN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwY2ZmZmQ5ODVkN2FjMTgyOTIwOTM1ZDc0ZmE3YWRjN2Q1NmVjMzQxMWM0ZTZjNDBjN2FhZDMyNGRlN2M1M2QifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/Launcher.swift#L139-L148",
+          "resource": "repo://apps/mac/Host/Launcher.swift#L140-L149",
           "version": "repo-lines-v1:sha256:77d5779c3336361221f64b8a00d434ace9b4ebaba53b53efbc0bf45c277b99be:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0MDQzMmViN2RiNDc5OGNkZjgwOTJiODdhYzljNzQwYmEzOWExNGUxZjdjZjhlNzZiZTRjM2QzMDMxOGUwN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1MzIzZTIzZmI4ZjE0MDEzMWVmNmE1YTMzZWY0OTdiMGZkZTk1ZTRhZjkyZDZjM2ZkMzI4Y2NjNmJkN2U1OWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxZDNhOWIzZDI3ZTRiMDRiZThmOWEzYTVkNzRmNmY3NDFkYmQ0MGVjMTU0YzQwZWYxOGQyZDZkYmIxOGIxYjIifQ"
         },
         {
@@ -203,11 +207,11 @@
       "statement": "An absent shortcut map leaves setup pending for a manual open. A saved empty map skips setup and registers no hotkeys.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/App.swift#L50-L60",
+          "resource": "repo://apps/mac/Host/App.swift#L52-L62",
           "version": "repo-lines-v1:sha256:6df1181022694b0812eb5530a4e5e29331a10956ccbc782f834a47f7675fc7d5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhMzM5Yjg4MGM4MjFmN2FlMDA3YzcwYzk4OWU4MDY5NjU4MjdmYTM4MjQ1NWQxZTA3Y2VkZGY3Yzk3NjVjZGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU3YzRmZjVmY2EyMGUzODk0Zjc3ZmY2NDk0Y2FmNmVkZDU2NzFiZjE3N2YyMmVmMDE3NDBlNzNhMTYwMTc3OWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1OTEzZTRiM2M3MTIzNTcxZmU3M2VhY2JkZDAxYTA5MGQ1MDAwMzNjMWJjODEzOWMxN2QyNWUzOTk1ODRmOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyZjU3MGYyMzU1ZTMzMjEwNTAzM2ViMjliMDJhOTQxYjJhMDgzYWU4ZmE0ZTlmYTJhYzM4ZDFmMjY5ODQ5NWQifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/Preferences.swift#L140-L167",
+          "resource": "repo://apps/mac/Host/Preferences.swift#L143-L170",
           "version": "repo-lines-v1:sha256:ce4be07dcafcc76d22a9cfec9d0070889b3752345e0c213c98ecdfa8367462fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYzE1ZGUzYjU4Y2E0N2UyZDNkOTJmNjU1MmNmYzYzNTUxY2Y2ZTg2Njk0ZjQ3NDg5NjZjNjQ1YTU2YjQwYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1NWMwY2Y5NDA0NDU5YzcxMGI2MzNhYzE4ODk2YjA4YzU0MWE5NmI1MDc2YTY1Mjg4NzYwOGExMDVlNzJiYWIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2M5Nzk3MTlhMTk4ZmM1YWNiNzUyMGI0MzFlOWE5ZDM1MDllYTVkNGYwZjRiODk1ZGZlZmExMDA2NjAyYWYifQ"
         },
         {
@@ -221,15 +225,15 @@
       "statement": "First launch registers the shortcut before applying clipboard and login choices, then hands focus to the launcher after the welcome window yields activation.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/App.swift#L63-L67",
+          "resource": "repo://apps/mac/Host/App.swift#L65-L69",
           "version": "repo-lines-v1:sha256:0e96e4fe4e2d2d73be3c6404ce91e6599eb3b802ac9f4cf54211aaefe3ebdde7:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU4NTY2OGU0Y2Q5OWU3ZmQ2NzViMWVmMmM1OWQzNmUxNzAwYzY4NjQyNDYyNzU3ZmE2ZTUzMmQzZTQ1M2I5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzgwNTU1MjI3YjE0YzVmYTBhNDQ1MDU2OGYzZTQ3ZGY3MDEwODU2MWVkNTg2MzdlNmI4OWRkNzlmZWE4YTc3OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzE1ZmE0NGVkNjZjNmMyY2NmNWU4OTdlNTViOTY1MTMxZDJhNWNhNzBmZTAxMjNlZTk1NTg1YjI1ZWEyODkzZSJ9"
         },
         {
-          "resource": "repo://apps/mac/Host/App.swift#L78-L104",
+          "resource": "repo://apps/mac/Host/App.swift#L80-L106",
           "version": "repo-lines-v1:sha256:5cf15e2636fe657c6cfef67f5fb0a54d8346a60cb866cefe42b20240e3e93c3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYxNDdlNGJmYWNkYWNiZWYxNmFmYWM5OGRiOGY4ZGZjYzY0MWU3NDVhOTNiZDIwMjgwNTFlNWUxMmI3Y2U3NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQxODk0OTk4ZmY1ZDIxOThjMWE0NDU2YmMzNjk1N2Y2M2QxZGUxZTJiZGNhNDg5ZGQxY2RiZDJiYzE2OGE0NGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjliMThhYmMxODg4MjY1NTJmZTZjZjNhMjNhN2QzMWMzNjZmNWYwNmFmZDFlZTQ2ZDhjZDEwNjY0ODNkYTk1NGMifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/Preferences.swift#L110-L116",
+          "resource": "repo://apps/mac/Host/Preferences.swift#L113-L119",
           "version": "repo-lines-v1:sha256:5027cb6233fabbc4cc535cd3418dedfe160bcef973727dbfc1a4e84f90f97224:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI5ZDY0YjI3Y2Y1MjQzZmQyODhiZmU4OGFjNzU0ZmIzMjc0MTFlMzFlOTlhMGJkZjVhNTEzNjNjYWFlNTM3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzAxOWU3MWJmYjVlZWQ5ZjZhNWUxYmZhNTRjNDFkOTA0NTY3NGFjZjM2YTNmM2Q3ODU3ZjJlMWFhODMzMjQxMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWI2Yjg5ZWY4OTQ5MzcyZDVmZDFiY2IzMTBkMTQyMjI3NmE0MGNiN2JjYWNiNDYzMDI0NjdkNDcyMTJkYWJjYyJ9"
         }
       ]
@@ -239,7 +243,7 @@
       "statement": "A replacement or reset reserves the target before releasing previous bindings. Reset can reuse a key registered for another Air action.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Host/Preferences.swift#L186-L201",
+          "resource": "repo://apps/mac/Host/Preferences.swift#L189-L204",
           "version": "repo-lines-v1:sha256:588a4b50773acf73bea47d90566f6bd8f1c5ac0038efe69f6579a0a435850a43:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNWU0NDA2ZDU2ZjBlMTczZTlmMTdkMzIxM2E1ODY5MmQ1N2YxZTM2ZjQ0ZWE5Y2I5YzgzMjRlYTY2ODhhY2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUwODgzNjNlYzYyN2IyYjE2NWQxMTdkNzQ3N2QxOGM5MjQyYjJiMDliYzk1MzIwMjFlNWVhOTc3MzFhNzYyMjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiN2Y3ZDNkMzZmNGM2NWFmNmMzZDdkMTY3OTBhZjEwZDliOGQ2MTQ2MThiZjk4ZGI5ZDc2ODM1YjA4NjQ3ZjUifQ"
         },
         {
@@ -255,6 +259,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-30T04:12:26.960Z"
+    "at": "2026-12-30T04:33:11.225Z"
   }
 }

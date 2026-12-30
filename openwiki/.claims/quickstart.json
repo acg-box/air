@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b58c255d62a1dbe6e2a4836b9fb5b4aa6b669185d98e3e0cc3d899e0aecf3812",
+  "pageVersion": "sha256:ab3673b9765bed6eafff9e826fc541504098ce9a17c849a2c5908daadf8905e5",
   "claims": [
     {
       "id": "claim_c8cfc1516377487f97873ff294b03947",
@@ -25,7 +25,7 @@
       "statement": "Air is a Mac launcher for macOS 26 and later that accepts app names, calculations, and dictionary queries.",
       "evidence": [
         {
-          "resource": "repo://README.md#L49-L54",
+          "resource": "repo://README.md#L52-L57",
           "version": "repo-lines-v1:sha256:f9aaad9a2048e0741913d750a8a832bdf72b7e1c1e99937e2ed0241e8737a527:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZThhNzY3MDkyM2Q1NmVkNWM0ODc5YTBmZTIwMzY3NTM0YmEyZDk0MTM2OGUzNzBlMzNhOTE1MjgwNjQzM2Y5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDJjZmQ3MDQ3ZmQzZDcxODNiMzUwOTI4OTkyMjljZThkZWRjYjMwZGQzMWNiODE3YzVlNmY4NjcxZGY5ZTYzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGNkY2Q3ZWQyNWM4YWQ5YjQ3MDg4MTczMTk3Y2Y2OGU3M2I4ZTY1Y2Q3YTdjNmZjMDYxODYyNjAxZmJiM2JkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzk3ZTY4YTMwMWQ5MWM2YzNmY2QzMGY4ZTE4Yjc5NDE2NjdlNjU5M2M4OWU0ZTcxNTAyZmFiZmI0N2I4ZTVlMiJ9"
         },
         {
@@ -39,8 +39,8 @@
       "statement": "Only Open Air suggests ⌘Space. Users can change or skip it at first launch, and all action shortcuts start empty.",
       "evidence": [
         {
-          "resource": "repo://README.md#L24-L45",
-          "version": "repo-lines-v1:sha256:bf09e681f3eb07df261e0224b527b27bd76b981d7eab1850eb309ae0441a5222:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NzMzYjAwNDU1MDFkOWUwMTlmZDIxNzY2Mzg1ZThmNjk4MjE1ZWNiNWZlMTk4NWYzYmQxZmU3MTlmYmEwODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyODdjZjY1N2VkZDI4Y2JlODIwOWM3NTM1NjRmZjk4MjlmMjI1OGE1NmFhZjBiYWE2MWY0YWRiMmY4N2FiZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMGRiZTNhOTNlZDQwZjM3MzE0Njc4ODc4ZmJhNGY1MzBmNGI0NWI1M2YyNjVjOWIxMmJmYTM3YTllN2NiMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZGNkN2VkMjVjOGFkOWI0NzA4ODE3MzE5N2NmNjhlNzNiOGU2NWNkN2E3YzZmYzA2MTg2MjYwMWZiYjNiZGEifQ"
+          "resource": "repo://README.md#L24-L48",
+          "version": "repo-lines-v1:sha256:51710944eb4f681a9748af4a61422e1c093bd816fc3f9cb2f3adc5bf7052c049:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4NzMzYjAwNDU1MDFkOWUwMTlmZDIxNzY2Mzg1ZThmNjk4MjE1ZWNiNWZlMTk4NWYzYmQxZmU3MTlmYmEwODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyODdjZjY1N2VkZDI4Y2JlODIwOWM3NTM1NjRmZjk4MjlmMjI1OGE1NmFhZjBiYWE2MWY0YWRiMmY4N2FiZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVhMGRiZTNhOTNlZDQwZjM3MzE0Njc4ODc4ZmJhNGY1MzBmNGI0NWI1M2YyNjVjOWIxMmJmYTM3YTllN2NiMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZGNkN2VkMjVjOGFkOWI0NzA4ODE3MzE5N2NmNjhlNzNiOGU2NWNkN2E3YzZmYzA2MTg2MjYwMWZiYjNiZGEifQ"
         },
         {
           "resource": "repo://apps/mac/Host/Preferences.swift#L20-L59",
@@ -57,11 +57,11 @@
       "statement": "Users can open settings from the status menu or with Command-comma and can change conflicting shortcuts.",
       "evidence": [
         {
-          "resource": "repo://README.md#L35-L45",
+          "resource": "repo://README.md#L38-L48",
           "version": "repo-lines-v1:sha256:e08143c00bef3db3a8a688b0c2ba720e01307f7e927d493078623ebf7daffc41:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZTJlNDFlMjlkNWNjZWY4YWFlZjcxYjM3NjFmODZjMDVjYzdhMzM5OTlmOGRmZWZiMjFhZDk4ODE3OTQ3ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUyODdjZjY1N2VkZDI4Y2JlODIwOWM3NTM1NjRmZjk4MjlmMjI1OGE1NmFhZjBiYWE2MWY0YWRiMmY4N2FiZmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2YzY4MDVhMmQzNzk4YjJkZmQ2NmVhMWU0NTQ5ZTJlMTIxYTAxZDRjYjE4MGY1MjhiZjBhYjRlY2Y4MGZiYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRjZGNkN2VkMjVjOGFkOWI0NzA4ODE3MzE5N2NmNjhlNzNiOGU2NWNkN2E3YzZmYzA2MTg2MjYwMWZiYjNiZGEifQ"
         },
         {
-          "resource": "repo://apps/mac/Host/App.swift#L131-L161",
+          "resource": "repo://apps/mac/Host/App.swift#L133-L163",
           "version": "repo-lines-v1:sha256:9480af76235d3f6357d777630477178be0521536fca123ed5494200342225acd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3OTM4NDRjMTYxN2ExMmE0MWQ2N2E1MWJjY2FmODkwMDcwYjE0MWFkMmJhYzFiNTY0Njc0OTNjZWI4MDk2YzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkMTQ0MzU0MzcyZDUyNTE2NGMyOWExMjQ3M2QxM2NiYmNjNDgzNTdhMmFlZTA0MDk1MDUyOTFmMzIwYTYyOTQifQ"
         },
         {
@@ -72,15 +72,15 @@
     },
     {
       "id": "claim_e15027b28b224ca7b47476b0f7f69ab9",
-      "statement": "First launch proposes clipboard history, direct paste and login startup. Users can request Accessibility access or change those preferences.",
+      "statement": "Clipboard history, direct paste and login startup start on. The guide offers individual app access on macOS 27.3 or later and a manual paste fallback.",
       "evidence": [
         {
-          "resource": "repo://README.md#L31-L36",
-          "version": "repo-lines-v1:sha256:0d5b64f6835a086823b41f5d6525b315bbced943f8efb3275d234f0c6476a184:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU1MzVkNDc2M2MyYjQ1YmNmYzg2ZmYwYzk1MDQ5ZjExMjI1ODU4NjE4YjhiMWY5MDYxZTUwMDY3M2RkOGI2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI0N2VhYjg4Mzk0YWJjYzJhMTNmMGViODZlZTE3NTViMTYzOWNlZTM4MGYzNWM3OWI2OWI0N2E4NTgzY2ZlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U5MmRmNDYyODBjOGEyYzhlMWE5YzJjYTkxZjFjZjUxMTFkN2ZlY2NlYTdjNzQ0ZDNmZTYwZjBjYzhjZjFiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZlMWUyZDFlNmM4ZTkxNWJkNWRmMDQyNzBlNzM5YmNmZTY1OWNjYjQ0NzBlMjdhNjJiOGE3ZmUzMzNiNjNjZCJ9"
+          "resource": "repo://README.md#L31-L39",
+          "version": "repo-lines-v1:sha256:81b6bf43a60e77bdf2915ddb2db8a18518644f11bf8bee9dbeb7faf9dc0a8747:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTU1MzVkNDc2M2MyYjQ1YmNmYzg2ZmYwYzk1MDQ5ZjExMjI1ODU4NjE4YjhiMWY5MDYxZTUwMDY3M2RkOGI2OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGI0N2VhYjg4Mzk0YWJjYzJhMTNmMGViODZlZTE3NTViMTYzOWNlZTM4MGYzNWM3OWI2OWI0N2E4NTgzY2ZlOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2U5MmRmNDYyODBjOGEyYzhlMWE5YzJjYTkxZjFjZjUxMTFkN2ZlY2NlYTdjNzQ0ZDNmZTYwZjBjYzhjZjFiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjZlMWUyZDFlNmM4ZTkxNWJkNWRmMDQyNzBlNzM5YmNmZTY1OWNjYjQ0NzBlMjdhNjJiOGE3ZmUzMzNiNjNjZCJ9"
         },
         {
-          "resource": "repo://apps/mac/Settings/DirectPaste.swift#L24-L64",
-          "version": "repo-lines-v1:sha256:a00c8667947b1267a3ad2453bcff8707be3e1a0c2f70b577837c58fa5df53e30:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1MjJjNDJjZDE5YzZkMDNkODA4YzQ1MjcyMDU1MjgyNWI3ZWExYzViNDkxYjIxODUxMWNhYzc0MTVjZjlkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmNWRiYTZiMGY3Mjg4OGUzMWU2M2E0OTQ4ZmM0MzI4OGJiYWFhNGY0ZWVhZDIwZWVhMTVlZGZiYzg0ZThlMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MTYxMzEwMmNmMjM0MGExY2YyNzc4NzE0OTQxNDVhM2M0OWU1M2EyNWJkZTAzNmQyY2NiYzdjMTlhZTQzNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3OTRkMDJhODEyMTk0NGQxNzZkMjY1ZTliYjljYzU5ZjZhYjg5MGJjYWRmOGFlZmRlYmRiYmI0ZjJlYTg0NDQifQ"
+          "resource": "repo://apps/mac/Settings/DirectPaste.swift#L53-L90",
+          "version": "repo-lines-v1:sha256:97ffe0d56cce0292c7a4b6ee8c557df32615db297be0c6cc5a087551abf5fd48:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMyOGU4NTYwODk2NWFmMjdjMWVhYjM3MjM3NGQ2MzUzOTMwYzg4YzA3YTFmNmQ5YTZmYTRmZGMzODg4NmE5MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY0ZDBhNzQ0YzgwNDExYmNhZWI1YmRmMjA5MjJlY2M3YzM0ZTQxNWM2YjM5ZDlmMWFmNTA5MmRjMDZiNmE4MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OWJkZWZlZWFjYTYzNDBlMDI5MGRjODZlODg5Yzg5ZDVlMTg5YWE1YmE0NGI1ODViM2I3MDczNGY0YTYyZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMjM0NzU3ODJlMTNiYzcwNjY3NmFkMjQzZDdjNjdjOWJkOTNlODk3YzUwZmQ5OTM1MjlmMjcyYjhmNDY1MjkifQ"
         },
         {
           "resource": "repo://apps/mac/Settings/ShortcutSetup.swift#L107-L138",
@@ -95,6 +95,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-30T04:12:26.960Z"
+    "at": "2026-12-30T04:33:11.225Z"
   }
 }
