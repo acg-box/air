@@ -8,20 +8,6 @@ struct AppearanceSettings: View {
     var body: some View {
         SettingsPage {
             Section {
-                HStack {
-                    Text(tr("Mode")).accessibilityHidden(true)
-                    Spacer()
-                    Picker(tr("Mode"), selection: $preferences.appearance) {
-                        Text(tr("System")).tag("system")
-                        Text(tr("Light")).tag("light")
-                        Text(tr("Dark")).tag("dark")
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .frame(width: 212)
-                }
-            }
-            Section {
                 LauncherPreview(glass: preferences.glass)
                 ThemePicker(selection: $preferences.glass.theme)
                 HStack {
@@ -33,7 +19,7 @@ struct AppearanceSettings: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    .frame(width: 212)
+                    .fixedSize()
                 }
                 .disabled(reduceTransparency)
                 HStack {
@@ -63,7 +49,6 @@ struct AppearanceSettings: View {
                     Spacer()
                     Button(tr("Reset Glass")) { preferences.glass = LauncherGlass() }
                         .settingsAction()
-                        .padding(.trailing, 8)
                         .disabled(preferences.glass == LauncherGlass())
                 }
             } footer: {
@@ -211,26 +196,7 @@ private struct LauncherPreview: View {
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity)
         .frame(height: 114)
-        .background {
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.26, green: 0.43, blue: 0.49), Color(red: 0.70, green: 0.79, blue: 0.80),
-                    ],
-                    startPoint: .bottomLeading, endPoint: .topTrailing)
-                Ellipse()
-                    .fill(.white.opacity(0.26))
-                    .rotationEffect(.degrees(-21))
-                    .scaleEffect(x: 1.25, y: 0.69)
-                    .offset(x: -76, y: -38)
-                Ellipse()
-                    .fill(.black.opacity(0.22))
-                    .rotationEffect(.degrees(-21))
-                    .scaleEffect(x: 1.35, y: 1.12)
-                    .offset(x: 100, y: 82)
-            }
-            .clipped()
-        }
+        .background { PreviewWallpaper() }
         .clipShape(.rect(cornerRadius: 9))
         .allowsHitTesting(false)
         .accessibilityHidden(true)

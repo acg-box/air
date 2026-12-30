@@ -3,9 +3,9 @@ import SwiftUI
 extension View {
     func settingsAction() -> some View {
         buttonStyle(.bordered)
-            .buttonBorderShape(.roundedRectangle(radius: 6))
+            .buttonBorderShape(.capsule)
             .controlSize(.small)
-            .font(.system(size: 12))
+            .font(.system(size: 12, weight: .medium))
             .foregroundStyle(.primary)
     }
 }
@@ -13,81 +13,86 @@ extension View {
 /// The same section layout serves preference rows, searchable lists and permission guidance.
 struct SettingsPage<Content: View>: View {
     @ViewBuilder var content: Content
-    @Environment(\.colorScheme) private var scheme
+    @State private var scrollerWidth: CGFloat = 0
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                ForEach(sections: content) { section in
-                    if !section.content.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
-                            if !section.header.isEmpty {
-                                section.header
-                                    .font(.callout.weight(.semibold))
-                                    .accessibilityAddTraits(.isHeader)
-                                    .padding(.horizontal, 3)
-                            }
-                            VStack(alignment: .leading, spacing: 0) {
-                                ForEach(subviews: section.content) { row in
-                                    if row.id != section.content.first?.id {
-                                        Divider().opacity(contrast == .increased ? 1 : 0.65)
+        GeometryReader { viewport in
+            let width = viewport.size.width
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    ForEach(sections: content) { section in
+                        if !section.content.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                if !section.header.isEmpty {
+                                    section.header
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundStyle(.secondary)
+                                        .accessibilityAddTraits(.isHeader)
+                                }
+                                VStack(alignment: .leading, spacing: 0) {
+                                    ForEach(subviews: section.content) { row in
+                                        if row.id != section.content.first?.id {
+                                            Divider().opacity(contrast == .increased ? 1 : 0.30)
+                                        }
+                                        row
+                                            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                                            .padding(.vertical, 4)
                                     }
-                                    row
-                                        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
-                                        .padding(.vertical, 4)
                                 }
-                            }
-                            .font(.system(size: 12.5))
-                            .padding(.horizontal, 11)
-                            .background(
-                                .primary.opacity(scheme == .dark ? 0.06 : 0.034),
-                                in: .rect(cornerRadius: 10)
-                            )
-                            .overlay {
-                                if contrast == .increased {
-                                    RoundedRectangle(cornerRadius: 10).strokeBorder(.secondary)
+                                .font(.system(size: 12.5))
+                                if !section.footer.isEmpty {
+                                    section.footer
+                                        .font(.system(size: 11.5))
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
-                            }
-                            if !section.footer.isEmpty {
-                                section.footer
-                                    .font(.system(size: 11.5))
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .padding(.horizontal, 3)
                             }
                         }
                     }
                 }
+                .padding(.leading, 22)
+                .padding(.trailing, 22 - scrollerWidth)
+                .padding(.top, 4)
+                .padding(.bottom, 12)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .onGeometryChange(for: CGFloat.self) { content in
+                    min(16, max(0, width - content.size.width))
+                } action: {
+                    scrollerWidth = $0
+                }
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .scrollBounceBehavior(.basedOnSize)
+            .settingsAction()
+            .toggleStyle(.switch)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .settingsAction()
-        .toggleStyle(.switch)
     }
 }
 
 struct PreferenceToggle: View {
     let title: String
     @Binding var isOn: Bool
+    var symbol: String?
     var detail: String?
 
-    init(_ title: String, isOn: Binding<Bool>, detail: String? = nil) {
+    init(_ title: String, isOn: Binding<Bool>, symbol: String? = nil, detail: String? = nil) {
         self.title = title
         _isOn = isOn
+        self.symbol = symbol
         self.detail = detail
     }
 
     var body: some View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 12.5))
+                if let symbol {
+                    SettingsIconLabel(title, symbol)
+                } else {
+                    Text(title).font(.system(size: 12.5))
+                }
                 if let detail {
                     Text(detail).font(.system(size: 11.5)).foregroundStyle(.secondary)
+                        .padding(.leading, symbol == nil ? 0 : 26)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

@@ -18,7 +18,7 @@ struct SettingsSelection: NSViewRepresentable {
     func makeNSView(context: Context) -> Surface {
         let view = Surface()
         view.wantsLayer = true
-        view.highlight.cornerRadius = 7
+        view.highlight.cornerRadius = row.height / 2
         view.highlight.cornerCurve = .continuous
         view.layer?.addSublayer(view.highlight)
         return view
@@ -29,7 +29,7 @@ struct SettingsSelection: NSViewRepresentable {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
-        highlight.backgroundColor = Color.primary.opacity(0.095).resolve(in: context.environment).cgColor
+        highlight.backgroundColor = Color.accentColor.opacity(0.15).resolve(in: context.environment).cgColor
         highlight.borderWidth = context.environment.colorSchemeContrast == .increased ? 1 : 0
         highlight.borderColor = Color.secondary.resolve(in: context.environment).cgColor
         if !LauncherMotion.allowed { highlight.removeAnimation(forKey: "position.y") }

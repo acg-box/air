@@ -68,6 +68,7 @@ final class Preferences {
         ShortcutAction("emptyTrash", "Empty Trash", "trash"),
     ]
 
+    var deviceList = AudioDirection.input
     var settingsTab = SettingsTab.general {
         didSet { if settingsTab != .shortcuts { shortcutFilter = ShortcutFilter() } }
     }

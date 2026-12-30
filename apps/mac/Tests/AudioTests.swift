@@ -173,9 +173,8 @@ func testAudio() throws {
     let audio = AudioController(defaults: defaults, routing: sound)
     let camera = AudioController(defaults: defaults, routing: video, directions: [.camera])
     audio.start()
-    camera.resumeIfConfigured()
-    precondition(video.observeCount == 0 && video.selections.isEmpty)
     camera.start()
+    precondition(video.observeCount == 1 && video.selections.isEmpty)
     for id in inputs { try audio.setPinned(true, id: id, for: .input) }
     for id in outputs { try audio.setPinned(true, id: id, for: .output) }
     for id in ["phone", "display", "internal"] { try camera.setPinned(true, id: id, for: .camera) }
@@ -208,7 +207,7 @@ func testAudio() throws {
     let restored = AudioController(defaults: defaults, routing: sound, now: { instant })
     let restoredCamera = AudioController(defaults: defaults, routing: video, directions: [.camera])
     restored.start()
-    restoredCamera.resumeIfConfigured()
+    restoredCamera.start()
     defer {
         restored.stop()
         restoredCamera.stop()

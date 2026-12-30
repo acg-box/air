@@ -66,6 +66,7 @@ final class AudioController {
 
     private let directions: [AudioDirection]
     private let defaults: UserDefaults
+    private let history: DeviceHistory
     private let now: () -> ContinuousClock.Instant
     private let routing: any AudioRouting
     private var rows: [AudioDirection: [AudioDevice]] = [:]
@@ -86,16 +87,60 @@ final class AudioController {
     init(
         defaults: UserDefaults = .standard, routing: any AudioRouting = CoreAudioRouting(),
         directions: [AudioDirection] = AudioDirection.audio,
+        date: @escaping () -> Date = Date.init,
         now: @escaping () -> ContinuousClock.Instant = { .now }
     ) {
+        history = DeviceHistory(defaults: defaults, directions: directions, date: date)
         self.directions = directions
         self.now = now
         self.defaults = defaults
         self.routing = routing
     }
 
-    func resumeIfConfigured() {
-        if directions.contains(where: { !ordered([], for: $0).isEmpty }) { start() }
+    var historyRetentionDays: Int {
+        get { history.retentionDays }
+        set {
+            guard newValue == 0 || DeviceHistory.periods.contains(newValue) else { return }
+            history.retentionDays = newValue
+        }
+    }
+
+    func isPresent(_ id: String, for direction: AudioDirection) -> Bool {
+        history.isPresent(id, for: direction)
+    }
+
+    func lastSeen(_ id: String, for direction: AudioDirection) -> Date? {
+        history.lastSeen(id, for: direction)
+    }
+
+    func offlineDevices(_ direction: AudioDirection, olderThan days: Int = 0) -> [AudioDevice] {
+        let pinned = Set(devices(direction).filter { $0.priority != nil }.map(\.id))
+        return history.offline(direction, pins: pinned, olderThan: days)
+    }
+
+    func cleanupCandidates(olderThan days: Int) -> Set<DeviceKey> {
+        Set(
+            directions.flatMap { direction in
+                offlineDevices(direction, olderThan: days).map { DeviceKey(direction: direction, id: $0.id) }
+            })
+    }
+
+    func forget(_ id: String, for direction: AudioDirection) {
+        clearHistory(olderThan: 0, matching: [DeviceKey(direction: direction, id: id)])
+    }
+
+    // Intersect with the preview so a device that disconnected during confirmation is safe.
+    func clearHistory(olderThan days: Int, matching preview: Set<DeviceKey>? = nil) {
+        let eligible = cleanupCandidates(olderThan: days)
+        history.remove(preview.map { eligible.intersection($0) } ?? eligible)
+    }
+
+    func resetDevices() {
+        selections.removeAll()
+        repairs.removeAll()
+        for direction in directions { defaults.removeObject(forKey: key(direction)) }
+        history.reset(directions)
+        refresh()
     }
 
     func start() {
@@ -156,10 +201,13 @@ final class AudioController {
         try editPins(direction) { order in
             if pinned {
                 guard !order.contains(where: { $0.id == id }) else { return }
-                guard let device = try routing.read()[direction]?.first(where: { $0.id == id }) else {
+                if let saved = offlineDevices(direction).first(where: { $0.id == id }) {
+                    order.append(saved)
+                } else if let device = try routing.read()[direction]?.first(where: { $0.id == id }) {
+                    order.append(device)
+                } else {
                     throw AudioRoutingError.disconnected
                 }
-                order.append(device)
             } else {
                 order.removeAll { $0.id == id }
             }
@@ -241,6 +289,7 @@ final class AudioController {
             else { continue }
             var device =
                 available.first(where: { $0.id == id })
+                ?? history.remembered(id, for: direction)
                 ?? AudioDevice(id: id, name: name, symbol: symbol, isConnected: false)
             device.priority = rows.count + 1
             rows.append(device)
@@ -322,6 +371,10 @@ final class AudioController {
                 repairs[direction] = repair
             }
             if changed { live = try routing.read() }
+            for direction in directions {
+                let pins = Set(ordered([], for: direction).map(\.id))
+                history.observe(live[direction] ?? [], for: direction, pins: pins)
+            }
             publish(live, error: failure ?? checkWrites(live))
             scheduleRecovery()
         } catch {

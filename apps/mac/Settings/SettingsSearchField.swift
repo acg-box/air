@@ -44,11 +44,11 @@ struct SettingsSearchField: View {
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 9)
-        .frame(height: 28)
-        .background(.quinary, in: .rect(cornerRadius: 8))
+        .frame(height: 30)
+        .background(.primary.opacity(0.055), in: .capsule)
         .overlay {
-            let idle = Color.primary.opacity(contrast == .increased ? 0.5 : 0.09)
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            let idle = Color.primary.opacity(contrast == .increased ? 0.5 : 0)
+            Capsule()
                 .strokeBorder(searching ? Color.accentColor : idle, lineWidth: searching ? 1.5 : 1)
                 .allowsHitTesting(false)
         }

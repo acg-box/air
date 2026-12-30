@@ -140,8 +140,11 @@ Keep a square or cube root with its argument until a matching power
 can cancel it. Use `≈` for a rounded preview and `=` for a result that
 fits the display. Keep the symbol separate from the text that Air copies.
 
-Use a persistent sidebar and one scrolling section layout for settings.
-Allow a 32-point row to grow for help text and long labels. Fit each
+Keep navigation on a persistent glass sidebar. Use one flat section
+layout with shared margins so users can scan the labels and controls
+without nested panels. Show the launcher position on miniature displays.
+Let users drag the custom preview or use the sliders for precise changes.
+Allow compact rows to grow for help text and long labels. Fit each
 shortcut control to its keys. Keep one native recorder mounted until
 capture ends. Show the keyword, shortcut, and switch on one row in
 Commands and on the related feature pages. Use one search field style
@@ -268,6 +271,20 @@ input. Keep camera errors separate from audio recovery. Some apps use
 their own camera preferences. Show Continuity devices when macOS exposes
 them. Do not start a capture session to reduce startup time. Discovery
 and priority selection must leave idle microphones and cameras unused.
+
+Keep device history in local preferences. Key each entry by direction
+and stable device ID so that renames do not duplicate a device and an
+input can be forgotten independently of the output. Record the name,
+symbol, and last observation of a connected device. Only reconcile a
+complete inventory. A failed read or a wake event cannot establish a
+disconnect time. Keep unpinned history out of the launcher.
+
+Protect pinned and present devices from cleanup, including suspended
+devices. Expire other entries after 180 days by default. Allow 30 days,
+90 days, or no limit. Show the scope and device names across all lists
+before manual cleanup. At confirmation, remove only entries from the
+preview that still qualify. Reserve removal of all pins for a separate
+reset. Do not change Bluetooth pairings or clear system caches.
 
 ## Keep clipboard data local
 

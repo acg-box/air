@@ -56,6 +56,8 @@ import SwiftUI
         }
         preferences.onMenuBarChange = { [weak self] in self?.installStatus() }
         preferences.keys.onPress = { [weak self] in self?.shortcut($0) }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshDevices), name: .NSCalendarDayChanged, object: nil)
         preferences.registerShortcuts()
         installStatus()
         launcher.catalog.start()
@@ -63,7 +65,7 @@ import SwiftUI
         if !loggedIn && !CommandLine.arguments.dropFirst().contains("--background") { openAir() }
         Task { @MainActor in
             self.preferences.audio.start()
-            self.preferences.camera.resumeIfConfigured()
+            self.preferences.camera.start()
         }
     }
 
@@ -86,6 +88,11 @@ import SwiftUI
         preferences.camera.stop()
         preferences.history?.stop()
         launcher.panel.results.stop()
+    }
+
+    @objc private func refreshDevices() {
+        preferences.audio.refresh()
+        preferences.camera.refresh()
     }
 
     @objc private func openAir() {
@@ -243,6 +250,7 @@ import SwiftUI
             window.titlebarSeparatorStyle = .none
             window.toolbarStyle = .unified
             window.toolbar = NSToolbar(identifier: "AirSettings")
+            SettingsToolbar.install(in: window, preferences: preferences)
             window.isMovableByWindowBackground = true
             window.isRestorable = false
             window.minSize = NSSize(width: 680, height: 440)
@@ -257,7 +265,12 @@ import SwiftUI
             settings = window
         }
         NSApp.activate()
+        let opening = settings?.isVisible == false
         settings?.makeKeyAndOrderFront(nil)
+        if opening && tab != .keywords && tab != .shortcuts {
+            // Opening a feature page must not start an edit of its first keyword.
+            settings?.makeFirstResponder(nil)
+        }
     }
 
     private func dismissFeedback() {

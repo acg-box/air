@@ -19,9 +19,9 @@ struct KeywordSettings: View {
                     Text(tr("Disabled")).tag(Bool?.some(false))
                 }
                 .labelsHidden()
-                .frame(width: 108)
+                .fixedSize()
             }
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 22)
             .padding(.bottom, 10)
             if matches.isEmpty {
                 ContentUnavailableView {
@@ -78,7 +78,6 @@ struct KeywordSettings: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.85)
-                .padding(.trailing, 8)
             }
         }
     }
@@ -132,6 +131,7 @@ struct KeywordRow: View {
                         focused = true
                     } label: {
                         Image(systemName: "pencil").font(.system(size: 10)).foregroundStyle(.secondary)
+                            .opacity(hovered || contrast == .increased ? 1 : 0)
                             .frame(width: 22, height: 24)
                             .contentShape(.rect)
                     }
@@ -158,9 +158,9 @@ struct KeywordRow: View {
         .background {
             let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
             let outline =
-                editing ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0.08)
+                editing ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
             shape.fill(
-                editing ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.10 : 0.055)
+                editing ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.09 : 0.04)
             )
             .overlay(shape.strokeBorder(outline, lineWidth: editing ? 1.5 : 1))
             .frame(height: 22)

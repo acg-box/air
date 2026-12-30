@@ -100,11 +100,14 @@ struct CaptureButton: View {
         }
         .fixedSize()
         .background {
-            let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+            let empty = shortcut == nil && !lookup
             let outline =
-                recording ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0.08)
+                recording ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
             shape.fill(
-                recording ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.10 : 0.055)
+                recording
+                    ? Color.accentColor.opacity(0.12)
+                    : Color.primary.opacity(hovered ? 0.10 : (empty ? 0 : 0.06))
             )
             .overlay(shape.strokeBorder(outline, lineWidth: recording ? 1.5 : 1))
             .frame(height: 22)

@@ -10,12 +10,12 @@ extension AudioDevice {
             return (tr("Unpin"), tr("Unpin %@", name))
         }
         if devices.contains(where: { $0.priority != nil }) {
-            if other == nil && !isCurrent {
+            if other == nil && !isCurrent && isConnected {
                 return (tr("Use & Pin as Fallback"), tr("Use %@ now and add it as a fallback", name))
             }
             return (tr("Pin as Fallback"), tr("Add %@ as a fallback", name))
         }
-        if !isCurrent {
+        if !isCurrent && isConnected {
             return (tr("Use & Pin"), tr("Switch to %@ now and keep it active when connected", name))
         }
         return (tr("Pin"), tr("Keep using %@ when connected", name))

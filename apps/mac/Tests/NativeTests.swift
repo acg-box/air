@@ -8,6 +8,7 @@ enum NativeTests {
         AirL10n.select(.english)
         try testLocalization()
         try testAudio()
+        try testDeviceHistory()
         try testAudioSelection()
         try testActions()
         try testCatalog()

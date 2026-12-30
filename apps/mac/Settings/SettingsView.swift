@@ -29,6 +29,50 @@ extension SettingsTab {
     }
 }
 
+/// The window toolbar receives pointer events above the content area.
+struct SettingsToolbar: View {
+    @Bindable var preferences: Preferences
+
+    static func install(in window: NSWindow, preferences: Preferences) {
+        let accessory = NSTitlebarAccessoryViewController()
+        accessory.layoutAttribute = .right
+        let host = NSHostingView(rootView: SettingsToolbar(preferences: preferences))
+        host.frame.size = host.fittingSize
+        accessory.view = host
+        window.addTitlebarAccessoryViewController(accessory)
+    }
+
+    var body: some View {
+        HStack {
+            Spacer(minLength: 0)
+            if preferences.settingsTab == .appearance {
+                Picker(tr("Mode"), selection: $preferences.appearance) {
+                    Text(tr("System")).tag("system")
+                    Text(tr("Light")).tag("light")
+                    Text(tr("Dark")).tag("dark")
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            } else if preferences.settingsTab == .audio {
+                Picker(tr("Devices"), selection: $preferences.deviceList) {
+                    ForEach(AudioDirection.audio + [.camera], id: \.self) { route in
+                        Text(route.title).tag(route)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+        }
+        .padding(.trailing, 22)
+        .padding(.bottom, 12)
+        .frame(width: 328, height: 40)
+        .id(preferences.language)
+        .environment(\.locale, AirL10n.locale)
+    }
+}
+
 struct SettingsView: View {
     @Bindable var preferences: Preferences
 
@@ -36,11 +80,14 @@ struct SettingsView: View {
         HStack(spacing: 0) {
             SettingsSidebar(preferences: preferences)
             VStack(alignment: .leading, spacing: 0) {
-                Text(preferences.settingsTab.title)
-                    .font(.system(size: 16, weight: .semibold))
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.horizontal, 20)
-                    .frame(height: 46)
+                HStack {
+                    Text(preferences.settingsTab.title)
+                        .font(.system(size: 18, weight: .semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                }
+                .padding(.horizontal, 22)
+                .frame(height: 54)
                 Group {
                     switch preferences.settingsTab {
                     case .general: GeneralSettings(preferences: preferences)
@@ -50,7 +97,7 @@ struct SettingsView: View {
                         ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
                     case .keywords: KeywordSettings(preferences: preferences)
                     case .audio:
-                        AudioSettings(preferences: preferences).onAppear { preferences.camera.start() }
+                        AudioSettings(preferences: preferences, direction: preferences.deviceList)
                     case .clipboard: ClipboardSettings(preferences: preferences)
                     case .permissions: PermissionSettings(preferences: preferences)
                     }
@@ -85,6 +132,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .background(Color(nsColor: .textBackgroundColor).opacity(0.55))
         .id(preferences.language)
         .environment(\.locale, AirL10n.locale)
         .ignoresSafeArea(.container, edges: .top)
@@ -99,7 +147,7 @@ private struct SettingsSidebar: View {
         VStack(spacing: 2) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
                 if tab == .keywords || tab == .audio || tab == .permissions {
-                    Divider().padding(.horizontal, 8).padding(.vertical, 5)
+                    Color.clear.frame(height: 9).accessibilityHidden(true)
                 }
                 let selected = preferences.settingsTab == tab
                 Button {
@@ -108,9 +156,10 @@ private struct SettingsSidebar: View {
                     HStack(spacing: 8) {
                         Image(systemName: tab.symbol)
                             .font(.system(size: 13, weight: .medium)).frame(width: 18)
+                            .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                             .accessibilityHidden(true)
                         Text(tab.title)
-                            .font(.system(size: 12.5, weight: selected ? .medium : .regular))
+                            .font(.system(size: 13, weight: selected ? .medium : .regular))
                             .lineLimit(1)
                             .minimumScaleFactor(0.84)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,12 +168,12 @@ private struct SettingsSidebar: View {
                                 .accessibilityLabel(tr("Shortcut conflicts"))
                         }
                     }
-                    .padding(.horizontal, 9)
-                    .frame(height: 29)
+                    .padding(.horizontal, 11)
+                    .frame(height: 31)
                     .foregroundStyle(.primary)
                     .background(
                         Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
-                        in: .rect(cornerRadius: 7)
+                        in: .capsule
                     )
                     .contentShape(.rect)
                 }
@@ -137,23 +186,17 @@ private struct SettingsSidebar: View {
                 }
                 .accessibilityAddTraits(selected ? [.isSelected] : [])
             }
-            Spacer(minLength: 6)
-            HStack(spacing: 7) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable().frame(width: 30, height: 30)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Air").font(.callout.weight(.semibold))
-                    if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
-                        as? String
-                    {
-                        Text(tr("Version %@", version)).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
+            Spacer(minLength: 12)
+            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+            {
+                Text(verbatim: "Air  " + version)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel("Air " + tr("Version %@", version))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 15)
+                    .padding(.bottom, 12)
             }
-            .padding(.horizontal, 5)
-            .padding(.bottom, 10)
         }
         .backgroundPreferenceValue(SettingsSelection.Bounds.self) { anchor in
             GeometryReader { proxy in
@@ -166,8 +209,8 @@ private struct SettingsSidebar: View {
         }
         .padding(.top, 45)
         .padding(.horizontal, 7)
-        .frame(width: 168)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        .frame(width: 172)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20))
         .padding(.vertical, 6)
         .padding(.leading, 6)
     }
@@ -180,7 +223,7 @@ private struct GeneralSettings: View {
         SettingsPage {
             Section(tr("Launcher")) {
                 ShortcutRow(preferences: preferences, action: .openAir)
-                PreferenceToggle(tr("Open at login"), isOn: $preferences.launchAtLogin)
+                PreferenceToggle(tr("Open at login"), isOn: $preferences.launchAtLogin, symbol: "power")
                 if preferences.loginStatus == .requiresApproval {
                     SettingsActionRow {
                         Button(tr("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
@@ -196,13 +239,14 @@ private struct GeneralSettings: View {
                     }
                     .labelsHidden().fixedSize()
                 } label: {
-                    Text(tr("Language"))
+                    SettingsIconLabel(tr("Language"), "globe")
                 }
             }
 
             Section {
-                PreferenceToggle(tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar)
-                PreferenceToggle(tr("Show in Dock"), isOn: $preferences.showInDock)
+                PreferenceToggle(
+                    tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar, symbol: "menubar.rectangle")
+                PreferenceToggle(tr("Show in Dock"), isOn: $preferences.showInDock, symbol: "dock.rectangle")
             } header: {
                 Text(tr("Menu Bar & Dock"))
             } footer: {
@@ -244,11 +288,14 @@ private struct SearchSettings: View {
                     }
                     .frame(width: 212)
                 } label: {
-                    Text(tr("Visible results"))
+                    SettingsIconLabel(tr("Visible results"), "list.number")
                 }
-                PreferenceToggle(tr("Select on hover"), isOn: $preferences.selectsOnHover)
+                PreferenceToggle(
+                    tr("Select on hover"), isOn: $preferences.selectsOnHover,
+                    symbol: "cursorarrow.motionlines")
                 PreferenceToggle(
                     tr("Learn from selections"), isOn: $preferences.learnSearch,
+                    symbol: "chart.line.uptrend.xyaxis",
                     detail: tr("Frequently used results move to the top."))
                 SettingsActionRow {
                     Button(tr("Reset Learning…")) { confirmReset = true }
@@ -262,7 +309,7 @@ private struct SearchSettings: View {
                             )
                         }
                 } label: {
-                    Text(tr("Search ranking"))
+                    SettingsIconLabel(tr("Search ranking"), "arrow.counterclockwise")
                 }
             }
             CommandSection(

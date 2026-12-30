@@ -97,9 +97,9 @@ struct ShortcutSettings: View {
                 }
             }
             .labelsHidden()
-            .frame(width: 108)
+            .fixedSize()
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 22)
         .padding(.bottom, 10)
     }
 }

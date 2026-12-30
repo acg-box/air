@@ -189,6 +189,26 @@ It does not start an audio or video stream to keep a phone connected.
 The first use can take time. Apps that select their own microphone,
 speaker, or camera can ignore the system default.
 
+### Manage device history
+
+Air remembers devices it sees on this Mac, starting with this update.
+Existing pins stay in order. Air cannot show the last connection date
+for a device it has not seen yet.
+
+- In **Settings → Devices**, select **Input**, **Output**, or **Camera**.
+  Expand **Unpinned offline devices** to see the last known dates. Pin a device
+  to reserve its place in the list before it reconnects. Use the trash
+  button to forget an unpinned device in that list.
+- Choose **Manage** to review entries by name across all three lists.
+  Clear entries older than 30, 90, or 180 days, or choose **Any time**.
+  Air keeps connected and pinned devices. Automatic cleanup uses
+  180 days by default. Choose a different period or **No time limit**.
+- **Reset Device Preferences** clears all three priority lists and their
+  history and restores the 180-day period. Connected devices appear
+  again. macOS chooses the defaults until you pin another device.
+
+These actions affect only Air. They keep your Bluetooth pairings intact.
+
 ## Clipboard and permissions
 
 Type `permissions` in Air or open **Settings → Permissions**. The page
