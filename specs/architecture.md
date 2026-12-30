@@ -23,15 +23,24 @@ substring anywhere in the name. Match generated pinyin spellings and
 their initials by prefix only. Otherwise a few scattered letters can
 suggest an app with no visible connection to the query.
 Let frequency change the order of close matches. Apply the default priority
-to direct matches. Use the same command names and aliases in the launcher
-and the Shortcuts and Keywords filters. Keep operations inside a tool out
-of its search names. For example, `paste` finds Clipboard History only
-if the user assigns that keyword. By default, `pas` can find Passwords.
-Use short forms such as `df` for `define` without storing extra aliases.
-Only enter a tool for a strong, unambiguous abbreviation followed by a
-space. An exact installed app name takes priority. An explicit custom
-keyword keeps its argument even when it completes a search label. Require
-confirmation for partial matches to commands that interrupt the session.
+to direct matches. Search the displayed launcher and Settings titles in
+English and the current language, plus the configured keyword. Exclude
+hidden synonyms from all three search fields. For example, `pas` can
+find Passwords. Clipboard History only uses `paste` if the user assigns it.
+
+Use fuzzy matches to rank results. Require the exact active keyword to
+route an argument. Dictionary starts with `define`. Only an explicit
+change to `df` routes `df apple` to Dictionary. Give an exact installed
+app name priority. Require confirmation for partial matches to commands
+that interrupt the session.
+
+Store disabled command IDs separately. Only active commands own a keyword
+or global shortcut. Retain assignments across restarts and check for
+conflicts before reactivation. Rebuild the active index and invalidate
+pending results and confirmations when a command changes. Apply the same
+switches to fallback results, file and calculator syntax, and contextual
+actions. Keep clipboard recording and device priorities independent of
+the commands that show them.
 
 ## Change the interface language
 
@@ -134,7 +143,9 @@ fits the display. Keep the symbol separate from the text that Air copies.
 Use a persistent sidebar and one scrolling section layout for settings.
 Allow a 32-point row to grow for help text and long labels. Fit each
 shortcut control to its keys. Keep one native recorder mounted until
-capture ends. Put keyword and shortcut controls on the same tool row.
+capture ends. Show the keyword, shortcut, and switch on one row in
+Commands and on the related feature pages. Use one search field style
+and align each permission status and button with its description.
 Keep only Open Air, Settings, and Quit Air in the menu bar after setup.
 The launcher and shortcuts provide direct access to the tools. Keep
 Pause and Resume next to the recording controls in Clipboard settings.
@@ -236,19 +247,27 @@ projects. Adjust foreground colors for contrast on glass.
 - [Kanagawa](https://github.com/rebelot/kanagawa.nvim), [Nightfox](https://github.com/EdenEast/nightfox.nvim), and [Nord](https://www.nordtheme.com/docs/colors-and-palettes)
 - [One Light](https://github.com/atom/one-light-syntax) and [One Dark](https://github.com/atom/one-dark-syntax), [Rosé Pine](https://rosepinetheme.com/palette/), and [Solarized](https://ethanschoonover.com/solarized/)
 
-## Keep the microphone connected
+## Select devices in priority order
 
-Start with no pinned device. Treat the input and output as independent
-ordered lists of stable device IDs. Restore the first available preference after a change. Leave the
-system choice alone when all preferences are offline. Show the current
+Start with no pinned devices. Use separate ordered lists of stable
+device IDs for input, output, and camera. Restore the first available
+preference after a change. Leave the system choice alone when all
+preferences are offline. Show the current
 device first among unpinned devices. Indicate when a pin action will
 switch the default device. Append new pins as fallbacks. Promote a manual
-selection above an active pin only after Core Audio confirms the change.
+selection above an active pin only after the system confirms the change.
 If a delayed switch overrides a newer choice within one second, correct
 the stale device once. Then release an unpinned device to the system.
 Save an unpin even when the next device cannot start. Changes from
 another app must leave the order intact. A call app can still select an
 individual device instead of the default.
+
+Use Core Audio for sound. Use AVFoundation to discover cameras and
+track suspension. Use Core Media I/O to read and set the default video
+input. Keep camera errors separate from audio recovery. Some apps use
+their own camera preferences. Show Continuity devices when macOS exposes
+them. Do not start a capture session to reduce startup time. Discovery
+and priority selection must leave idle microphones and cameras unused.
 
 ## Keep clipboard data local
 

@@ -59,6 +59,7 @@ final class CoreAudioRouting: AudioRouting {
         switch direction {
         case .input: try system.setDefaultInputDevice(device)
         case .output: try system.setDefaultOutputDevice(device)
+        case .camera: throw AudioRoutingError.disconnected
         }
     }
 

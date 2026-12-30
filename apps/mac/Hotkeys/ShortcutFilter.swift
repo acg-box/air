@@ -25,7 +25,7 @@ struct ShortcutFilter: Equatable {
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.isEmpty { return true }
         let word = (keyword ?? CommandKeywords.defaults[action.id]).lowercased()
-        let names = ([action.launcherTitle, word] + action.searchAliases).joined(separator: " ")
+        let names = ([action.launcherTitle, word] + action.alternateTitles).joined(separator: " ")
         if query.split(whereSeparator: \.isWhitespace).allSatisfy({
             names.localizedStandardContains($0) || Self.isAbbreviation($0, of: word)
         }) {
@@ -92,37 +92,11 @@ extension ShortcutAction {
         }
     }
 
-    var launcherTitle: String {
-        switch id {
-        case "df": tr("Define a Word")
-        case "sp": tr("Check Spelling")
-        case "=": tr("Calculate")
-        case "open": tr("Search Files")
-        default: SystemAction(rawValue: id)?.description.0 ?? title
-        }
-    }
+    var launcherTitle: String { tr(englishLauncherTitle) }
 
-    var searchAliases: [String] {
-        synonyms + [title, englishTitle, englishLauncherTitle]
-    }
-
-    var synonyms: [String] {
-        let terms =
-            switch id {
-            case "search": ["launcher"]
-            case "in": ["microphone", "sound input"]
-            case "out": ["speakers", "sound output"]
-            case "audio": ["sound"]
-            case "axe": ["processes", "force quit"]
-            case "quit": ["running apps"]
-            case "=": ["math"]
-            case "find": ["show in finder"]
-            case "google": ["web search"]
-            case "ts": ["unix"]
-            case "ip": ["network"]
-            default: SystemAction(rawValue: id)?.description.2 ?? []
-            }
-        let keyword = CommandKeywords.defaults[id]
-        return terms.filter { $0.caseInsensitiveCompare(keyword) != .orderedSame }
+    // Search only labels that Air displays in the launcher or in Settings.
+    var alternateTitles: [String] {
+        var seen = Set([launcherTitle])
+        return [title, englishTitle, englishLauncherTitle].filter { seen.insert($0).inserted }
     }
 }

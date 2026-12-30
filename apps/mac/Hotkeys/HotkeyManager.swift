@@ -54,11 +54,15 @@ final class HotkeyManager {
         CarbonHotkeyDriver.isReserved(key)
     }
 
+    static func validate(_ shortcut: Hotkey) throws {
+        guard shortcut.isValid else { throw HotkeyError.invalid }
+        guard !shortcut.isStandardCommand else { throw HotkeyError.standardCommand }
+    }
+
     func set(_ shortcut: Hotkey?, for action: String) throws {
         guard bindings[action]?.shortcut != shortcut else { return }
         if let shortcut {
-            guard shortcut.isValid else { throw HotkeyError.invalid }
-            guard !shortcut.isStandardCommand else { throw HotkeyError.standardCommand }
+            try Self.validate(shortcut)
             guard !bindings.values.contains(where: { $0.shortcut == shortcut }) else {
                 throw HotkeyError.duplicate
             }

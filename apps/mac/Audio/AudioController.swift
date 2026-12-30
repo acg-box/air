@@ -1,8 +1,10 @@
 import Foundation
 import Observation
 
-enum AudioDirection: String, CaseIterable {
-    case input, output
+enum AudioDirection: String {
+    case input, output, camera
+
+    static let audio: [Self] = [.input, .output]
 }
 
 struct AudioDevice: Identifiable, Equatable {
@@ -30,12 +32,16 @@ enum AudioRoutingError: LocalizedError {
             tr("The audio input did not switch. Check the device and try again.")
         case .switchFailed(.output):
             tr("The audio output did not switch. Check the device and try again.")
+        case .switchFailed(.camera):
+            tr("Could not change the camera. Check the device and try again.")
+        case .competingRoute(.camera):
+            tr("Could not keep the selected camera. Check other video apps.")
         case .competingRoute(.input):
             tr("Could not keep the selected audio input. Check other audio apps.")
         case .competingRoute(.output):
             tr("Could not keep the selected audio output. Check other audio apps.")
         case .listener(let status):
-            tr("Cannot monitor audio changes (%@). Air will retry.", String(status))
+            tr("Cannot monitor device changes (%@). Air will retry.", String(status))
         }
     }
 }
@@ -58,6 +64,7 @@ final class AudioController {
         var error: Error?
     }
 
+    private let directions: [AudioDirection]
     private let defaults: UserDefaults
     private let now: () -> ContinuousClock.Instant
     private let routing: any AudioRouting
@@ -78,11 +85,17 @@ final class AudioController {
 
     init(
         defaults: UserDefaults = .standard, routing: any AudioRouting = CoreAudioRouting(),
+        directions: [AudioDirection] = AudioDirection.audio,
         now: @escaping () -> ContinuousClock.Instant = { .now }
     ) {
+        self.directions = directions
         self.now = now
         self.defaults = defaults
         self.routing = routing
+    }
+
+    func resumeIfConfigured() {
+        if directions.contains(where: { !ordered([], for: $0).isEmpty }) { start() }
     }
 
     func start() {
@@ -114,7 +127,7 @@ final class AudioController {
     func select(_ id: String, for direction: AudioDirection) throws {
         do {
             let available = try routing.read()[direction] ?? []
-            guard let device = available.first(where: { $0.id == id }) else {
+            guard let device = available.first(where: { $0.id == id && $0.isConnected }) else {
                 throw AudioRoutingError.disconnected
             }
             let active = ordered(available, for: direction).first { $0.priority != nil && $0.isConnected }
@@ -214,7 +227,7 @@ final class AudioController {
     }
 
     private func key(_ direction: AudioDirection) -> String {
-        "audio.\(direction.rawValue).pinned"
+        direction == .camera ? "camera.pinned" : "audio.\(direction.rawValue).pinned"
     }
 
     private func ordered(
@@ -245,7 +258,7 @@ final class AudioController {
     private func publish(_ live: [AudioDirection: [AudioDevice]]?, error: Error? = nil) {
         var updated = rows
         if let live {
-            for direction in AudioDirection.allCases {
+            for direction in directions {
                 updated[direction] = ordered(live[direction] ?? [], for: direction)
             }
         }
@@ -280,7 +293,7 @@ final class AudioController {
             }
             let failure = checkSelections(live)
             // Do not reapply the old pin while a manual switch is in flight.
-            for direction in AudioDirection.allCases where selections[direction] == nil {
+            for direction in directions where selections[direction] == nil {
                 let list = ordered(live[direction] ?? [], for: direction)
                 let preferred = list.first { $0.priority != nil && $0.isConnected }
                 if repairs[direction]?.id != preferred?.id { repairs[direction] = nil }

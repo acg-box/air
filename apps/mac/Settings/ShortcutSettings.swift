@@ -41,7 +41,7 @@ struct ShortcutSettings: View {
                         } label: {
                             Label(
                                 tr("Some shortcuts are unavailable"), systemImage: "exclamationmark.triangle")
-                            Text(tr("Release them in the other app or choose different keys."))
+                            Text(tr("Change the conflicting shortcuts in Air or another app."))
                                 .font(.callout).foregroundStyle(.secondary)
                         }
                     }

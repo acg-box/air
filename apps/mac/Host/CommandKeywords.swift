@@ -13,9 +13,15 @@ struct CommandKeywords: Equatable {
     }()
 
     private static let storageKey = "command.keywords"
+    static let disabledKey = "command.disabled"
     private(set) var table: [String: String]
 
     private init(table: [String: String]) { self.table = table }
+
+    static func disabledIDs(in defaults: UserDefaults) -> Set<String> {
+        let saved = defaults.object(forKey: disabledKey) as? [String] ?? []
+        return Set(saved).intersection(Self.defaults.table.keys)
+    }
 
     init(defaults: UserDefaults) {
         self = .defaults
@@ -47,7 +53,9 @@ struct CommandKeywords: Equatable {
             return
         }
         // Apply moves together so two commands can exchange keywords across a restart.
-        guard Set(next.values).count == next.count else { return }
+        let disabled = Self.disabledIDs(in: defaults)
+        let active = next.filter { !disabled.contains($0.key) }
+        guard Set(active.values).count == active.count else { return }
         table = next
         if saved is [String: [String]] { save(to: defaults) }
     }
@@ -62,15 +70,16 @@ struct CommandKeywords: Equatable {
     func replacing(_ id: String, with word: String, actions: [ShortcutAction]) throws -> Self {
         guard table[id] != nil else { throw MacActionFailure(tr("Choose a command first.")) }
         let keyword = try Self.validate(word, for: id)
-        if let owner = table.first(where: { $0.key != id && $0.value == keyword }) {
-            guard let action = actions.first(where: { $0.id == owner.key }) else {
-                throw MacActionFailure(tr("This keyword is already in use."))
-            }
-            throw MacActionFailure(tr("“%@” is in use by %@.", keyword, action.title))
+        if let owner = owner(of: keyword, excluding: id, among: actions) {
+            throw MacActionFailure(tr("“%@” is in use by %@.", keyword, owner.title))
         }
         var updated = self
         updated.table[id] = keyword
         return updated
+    }
+
+    func owner(of keyword: String, excluding id: String, among actions: [ShortcutAction]) -> ShortcutAction? {
+        actions.first { $0.id != id && self[$0.id] == keyword }
     }
 
     private static func validate(_ word: String, for id: String) throws -> String {
@@ -98,4 +107,5 @@ struct CommandKeywords: Equatable {
 
 extension Preferences {
     var keywordActions: [ShortcutAction] { actions.filter { $0.id != ShortcutAction.openAir.id } }
+    var activeCommands: [ShortcutAction] { keywordActions.filter { isCommandEnabled($0.id) } }
 }

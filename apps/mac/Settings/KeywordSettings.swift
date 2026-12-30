@@ -3,17 +3,23 @@ import SwiftUI
 struct KeywordSettings: View {
     let preferences: Preferences
     @State private var query = ""
+    @State private var enabled: Bool?
     @State private var confirmReset = false
 
     var body: some View {
-        let matches = preferences.keywordActions.filter(matchesSearch)
+        let matches = preferences.keywordActions.filter { action in
+            (enabled == nil || enabled == preferences.isCommandEnabled(action.id)) && matchesSearch(action)
+        }
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
                 SettingsSearchField(placeholder: tr("Search actions or keywords"), text: $query)
-                Text(tr("Type letters in order. By default, df matches define."))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Picker(tr("Show commands"), selection: $enabled) {
+                    Text(tr("All")).tag(Bool?.none)
+                    Text(tr("Enabled")).tag(Bool?.some(true))
+                    Text(tr("Disabled")).tag(Bool?.some(false))
+                }
+                .labelsHidden()
+                .frame(width: 108)
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 10)
@@ -23,14 +29,17 @@ struct KeywordSettings: View {
                 } description: {
                     Text(tr("Try a different action or keyword."))
                 } actions: {
-                    Button(tr("Clear Search")) { query = "" }
+                    Button(tr("Clear Search")) {
+                        query = ""
+                        enabled = nil
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 SettingsPage {
                     group(tr("Tools"), matches.filter(\.isTool))
                     group(tr("System"), matches.filter { !$0.isTool })
-                    if query.isEmpty && preferences.keywords != CommandKeywords.defaults {
+                    if enabled == nil && query.isEmpty && preferences.keywords != CommandKeywords.defaults {
                         Button(tr("Restore Default Keywords…")) { confirmReset = true }
                             .confirmationDialog(tr("Restore default keywords?"), isPresented: $confirmReset) {
                                 Button(tr("Restore Defaults"), role: .destructive) {
@@ -51,12 +60,25 @@ struct KeywordSettings: View {
 
     @ViewBuilder private func group(_ name: String, _ actions: [ShortcutAction]) -> some View {
         if !actions.isEmpty {
-            Section(name) {
+            Section {
                 ForEach(actions) { action in
-                    KeywordRow(preferences: preferences, action: action) {
+                    ShortcutRow(preferences: preferences, action: action, showKeyword: true) {
                         if !matchesSearch(action) { query = preferences.keywords[action.id] }
                     }
                 }
+            } header: {
+                HStack(spacing: 10) {
+                    Text(name).font(.callout.weight(.semibold)).foregroundStyle(.primary)
+                    Spacer(minLength: 0)
+                    Text(tr("Keyword")).frame(width: 112)
+                    Text(tr("Shortcut")).frame(width: 88)
+                    Text(tr("On")).frame(width: 32)
+                }
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .padding(.trailing, 8)
             }
         }
     }
@@ -65,102 +87,116 @@ struct KeywordSettings: View {
 struct KeywordRow: View {
     let preferences: Preferences
     let action: ShortcutAction
-    var inline = false
     var didSave: () -> Void = {}
+    @State private var draft = ""
+    @State private var selection: TextSelection?
     @State private var editing = false
+    @State private var hovered = false
+    @FocusState private var focused: Bool
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    private var word: String { preferences.keywords[action.id] }
+    private var preset: String { CommandKeywords.defaults[action.id] }
+    private var title: String { tr("Edit keyword for %@", action.title) }
 
     var body: some View {
-        let word = preferences.keywords[action.id]
-        Button {
-            editing = true
-        } label: {
-            HStack(spacing: 8) {
-                if !inline {
-                    SettingsIconLabel(action.title, action.symbol)
-                        .layoutPriority(1)
-                    Spacer(minLength: 4)
+        HStack(spacing: 0) {
+            TextField(tr("Keyword"), text: $draft, selection: $selection, axis: .horizontal)
+                .textFieldStyle(.plain)
+                .autocorrectionDisabled()
+                .padding(.leading, 7)
+                .padding(.trailing, 2)
+                .accessibilityLabel(title)
+                .help(tr("%@ · %@", title, word))
+                .focused($focused)
+                .onAppear { draft = word }
+                .onChange(of: focused) {
+                    if focused {
+                        editing = true
+                        selection = TextSelection(range: draft.startIndex..<draft.endIndex)
+                    } else if editing {
+                        save(draft)
+                    }
                 }
-                Text(verbatim: word)
-                    .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Image(systemName: "pencil").font(.caption).foregroundStyle(.secondary)
+                .onChange(of: draft) { if focused { clearProblem() } }
+                .onSubmit { save(draft) }
+                .onExitCommand {
+                    editing = false
+                    draft = word
+                    focused = false
+                    clearProblem()
+                }
+            if !focused {
+                if word == preset {
+                    Button {
+                        focused = true
+                    } label: {
+                        Image(systemName: "pencil").font(.system(size: 10)).foregroundStyle(.secondary)
+                            .frame(width: 22, height: 24)
+                            .contentShape(.rect)
+                    }
+                    .accessibilityHidden(true)
+                    .help(tr("%@ · %@", title, word))
+                } else {
+                    Button {
+                        save(preset)
+                    } label: {
+                        Image(systemName: "arrow.counterclockwise").font(.system(size: 10)).foregroundStyle(
+                            .secondary
+                        )
+                        .frame(width: 22, height: 24)
+                        .contentShape(.rect)
+                    }
+                    .accessibilityLabel(tr("Use %@ for %@", preset, action.title))
+                    .help(tr("%@ · %@", tr("Use Default"), preset))
+                }
             }
-            .frame(minHeight: 24)
-            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(tr("Edit keyword for %@", action.title))
-        .accessibilityValue(word)
-        .help(tr("Edit keyword for %@", action.title))
-        .sheet(isPresented: $editing) {
-            KeywordEditor(preferences: preferences, action: action, draft: word, didSave: didSave)
+        .font(.system(size: 12, design: .monospaced))
+        .frame(width: 112, height: 24)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+            let outline =
+                editing ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0.08)
+            shape.fill(
+                editing ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.10 : 0.055)
+            )
+            .overlay(shape.strokeBorder(outline, lineWidth: editing ? 1.5 : 1))
+            .frame(height: 22)
         }
-    }
-}
-
-private struct KeywordEditor: View {
-    let preferences: Preferences
-    let action: ShortcutAction
-    @State var draft: String
-    let didSave: () -> Void
-    @State private var problem: String?
-    @FocusState private var editing: Bool
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Label(action.title, systemImage: action.symbol)
-                .font(.headline)
-            TextField(tr("Keyword"), text: $draft)
-                .textFieldStyle(.roundedBorder)
-                .autocorrectionDisabled()
-                .focused($editing)
-                .onChange(of: draft) { problem = nil }
-                .onSubmit(save)
-            if let problem {
-                Label(problem, systemImage: "exclamationmark.triangle")
-                    .font(.callout)
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(
-                    action.id == "="
-                        ? tr("Enter one English keyword. The = sign always works.")
-                        : tr("Enter one English keyword without spaces.")
-                )
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack {
-                Button(tr("Use Default")) {
-                    draft = CommandKeywords.defaults[action.id]
-                    editing = true
-                }
-                .disabled(draft == CommandKeywords.defaults[action.id])
-                Spacer()
-                Button(tr("Cancel")) { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                Button(tr("Save"), action: save)
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(draft == preferences.keywords[action.id])
-            }
-            .padding(.top, 4)
-        }
-        .frame(width: 340)
-        .padding(20)
-        .defaultFocus($editing, true)
+        .onHover { hovered = $0 }
+        .onChange(of: word) { draft = word }
+        .onDisappear { if editing { save(draft) } }
     }
 
-    private func save() {
+    private func save(_ value: String) {
         do {
-            try preferences.setKeyword(draft, for: action.id)
-            didSave()
-            dismiss()
+            if value != word {
+                try preferences.setKeyword(value, for: action.id)
+                didSave()
+            }
+            editing = false
+            draft = word
+            focused = false
+            clearProblem()
         } catch {
-            problem = error.localizedDescription
-            editing = true
+            preferences.settingsIssue = .other(KeywordProblem(action: action, error: error))
+            editing = focused
+            if !focused { draft = word }
         }
+    }
+
+    private func clearProblem() {
+        if case .other(let issue as KeywordProblem) = preferences.settingsIssue, issue.action.id == action.id
+        {
+            preferences.settingsIssue = nil
+        }
+    }
+
+    private struct KeywordProblem: LocalizedError {
+        let action: ShortcutAction
+        let error: Error
+        var errorDescription: String? { tr("%@ · %@", action.title, error.localizedDescription) }
     }
 }

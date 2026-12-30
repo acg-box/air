@@ -21,7 +21,7 @@ import Carbon.HIToolbox
         precondition(!operation.matches(clip, shortcut: paste))
         precondition(ShortcutFilter(text: clip.title).matches(clip, shortcut: paste))
     }
-    for name in ["  AUDIO  ", "Microphone", "in", "mic", mic.title] {
+    for name in ["  AUDIO  ", "input", "in", mic.title] {
         precondition(ShortcutFilter(text: name).matches(mic, shortcut: nil))
     }
     precondition(ShortcutFilter(text: lock.title).matches(lock, shortcut: nil))
@@ -37,10 +37,8 @@ import Carbon.HIToolbox
             precondition(ShortcutFilter(text: name).matches(action, shortcut: nil))
         }
     }
-    for (id, word) in CommandKeywords.defaults.table {
-        let action = ShortcutAction(id, id, "star")
-        precondition(!action.synonyms.contains { $0.lowercased() == word })
-    }
+    precondition(!ShortcutFilter(text: "microphone").matches(mic, shortcut: nil))
+    precondition(!ShortcutFilter(text: "launcher").matches(.openAir, shortcut: .commandSpace))
     let dictionary = ShortcutAction("df", "Dictionary", "book")
     for abbreviation in ["df", "DFN", "df word"] {
         precondition(ShortcutFilter(text: abbreviation).matches(dictionary, shortcut: nil))

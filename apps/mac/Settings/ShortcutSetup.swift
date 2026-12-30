@@ -142,7 +142,7 @@ private struct ShortcutSetup: View {
                     HStack(spacing: 16) { alternatives }
                     VStack(alignment: .leading, spacing: 6) { alternatives }
                 }
-                .buttonStyle(.link)
+                .settingsAction()
             }
             .font(.callout)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -175,7 +175,7 @@ private struct ShortcutSetup: View {
             .background(.quaternary.opacity(0.45), in: .rect(cornerRadius: 16))
             .padding(.top, 12)
             Button(tr("How permissions work"), systemImage: "lock.shield") { showingPermissions = true }
-                .buttonStyle(.link).font(.callout)
+                .settingsAction()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 10)
         }

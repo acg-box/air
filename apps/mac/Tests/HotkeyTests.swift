@@ -109,6 +109,7 @@ func testHotkeys() throws {
     }
     try fixture.testMenu()
     try fixture.testConflictsAndReset()
+    try fixture.testDisabledShortcuts()
     try fixture.testSavedChoices()
 }
 
@@ -209,6 +210,41 @@ private struct ShortcutFixture {
         checkMenu()
         precondition(menu.items[0].keyEquivalent.isEmpty && driver.keys[clipKey] != nil)
         precondition(defaults.object(forKey: "menu.tools") as? [String] == oldTools)
+    }
+
+    func testDisabledShortcuts() throws {
+        let defaults = MemoryDefaults()
+        let (prefs, driver) = start(defaults)
+        let dictionary = prefs.actions.first { $0.id == "df" }!
+        let spelling = prefs.actions.first { $0.id == "sp" }!
+        try prefs.set(secondary, for: dictionary)
+        let old = driver.keys[secondary]!
+        var calls = [String]()
+        prefs.keys.onPress = { calls.append($0) }
+        prefs.setCommandEnabled(false, for: dictionary.id)
+        driver.onKey?(old)
+        precondition(calls.isEmpty && driver.keys[secondary] == nil)
+        precondition(prefs.shortcut(dictionary) == secondary && prefs.label(dictionary.id).isEmpty)
+        try prefs.set(optionSpace, for: dictionary)
+        precondition(driver.keys[optionSpace] == nil)
+        try prefs.set(optionSpace, for: spelling)
+        driver.press(optionSpace)
+        precondition(calls == ["sp"])
+        prefs.keys.stop()
+
+        let (restored, keys) = start(defaults)
+        precondition(!restored.isCommandEnabled(dictionary.id))
+        precondition(restored.shortcut(dictionary) == optionSpace && restored.conflicts.isEmpty)
+        restored.setCommandEnabled(true, for: dictionary.id)
+        precondition(!restored.isCommandEnabled(dictionary.id))
+        precondition(restored.conflicts.isEmpty && restored.settingsMessage?.contains(spelling.title) == true)
+        try restored.set(nil, for: spelling)
+        restored.setCommandEnabled(true, for: dictionary.id)
+        precondition(restored.isCommandEnabled(dictionary.id) && restored.settingsMessage == nil)
+        restored.keys.onPress = { calls.append($0) }
+        keys.press(optionSpace)
+        precondition(calls == ["sp", "df"] && restored.conflicts.isEmpty)
+        restored.keys.stop()
     }
 
     func testConflictsAndReset() throws {

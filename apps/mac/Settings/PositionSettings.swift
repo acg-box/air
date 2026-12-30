@@ -29,7 +29,8 @@ struct PositionSettings: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     Button(tr("Reset Position")) { preferences.position = LauncherPosition() }
-                        .buttonStyle(.link)
+                        .settingsAction()
+                        .padding(.trailing, 8)
                         .layoutPriority(1)
                 }
             }

@@ -68,16 +68,23 @@ shortcut. Click a shortcut to change it. Press Delete to clear it or
 Esc to cancel. Air keeps the
 old shortcut if the new one is unavailable.
 
-In **Settings → Keywords**, click an action to change its keyword. Each
-action has one keyword. Start with an English letter. You can also use
-digits, hyphens, and underscores. The limit is 32 characters. The calculator
-also accepts `=`. Choose **Use Default** to restore one keyword. Clipboard,
-Audio, Search, and Appearance also have controls for shortcuts and keywords.
+Use **Settings → Commands** to edit a keyword, assign a shortcut, or
+turn off a command in the same row. Select **Disabled** to see commands
+you turned off. Air hides these commands from the launcher and releases
+their keywords and shortcuts. It keeps your assignments. If another
+command now uses one, resolve the conflict before you turn the command
+back on. Clipboard recording and device priorities have separate controls.
 
-For example, Dictionary uses `define`. Type `df` to find it or `df apple`
-to look up a word. Air matches letters in order. If you change the keyword
-to `lookup`, use `lookup apple` instead. **Keywords** and **Shortcuts** also
-recognize abbreviations. An exact app name such as `Find My` takes priority.
+Each command has one keyword. Click the word, enter a new one, and press
+Return. Press Esc to cancel or click the reset arrow to restore the default.
+Start with an English letter. You can also use digits, hyphens, and
+underscores. The limit is 32 characters. The calculator also accepts `=`.
+Clipboard, Devices, Search, and Appearance show the same command controls.
+
+For example, Dictionary uses `define apple` by default. You can find the
+command with a partial match such as `df`. To look up a word directly
+with `df apple`, replace `define` with `df`. Only the configured keyword
+starts a lookup. An exact app name such as `Find My` takes priority.
 
 In **Settings → General → Language**, choose **Follow System** or select
 English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish,
@@ -101,7 +108,7 @@ item out of view, the selection moves to the nearest visible result.
 
 Type `pas` for Passwords or `clip` for Clipboard History. Air uses your
 choices to rank close matches. To use `paste` for Clipboard History,
-replace `clip` in **Settings → Keywords**.
+replace `clip` in **Settings → Commands**.
 Turn off **Learn from selections** to pause learning and ignore previous
 choices. **Reset Learning** deletes those choices.
 
@@ -128,7 +135,7 @@ Choose **Upper Center** or **Custom**. Drag the preview or adjust the
 two sliders. The search field stays in place as the list gets shorter.
 Air follows the macOS **Reduce Motion** setting.
 
-Type `glass` or go to **Settings → Appearance**. Select **System**,
+Type `Appearance Settings` or go to **Settings → Appearance**. Select **System**,
 **Light**, or **Dark** for Air. Choose a theme by name or click a swatch.
 The preview shows the active palette.
 
@@ -149,32 +156,38 @@ The examples use the default keywords.
 | --- | --- |
 | `200 + 10%`, `15% of 80`, `255 to hex`, `60 mph to km/h` | Press Return to copy the displayed result. The `≈` symbol marks a rounded preview. Press Tab to continue with the full value. |
 | `clip invoice` | Preview saved items. Use ⌥↑ or ⌥↓ to scroll, ⌘P to pin, ⌘C to copy, or ⌘⌫ to delete. |
-| `define apple`, `df apple`, `spell langauge`, `sp langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
+| `define apple`, `spell langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
-| `toggle`, `dark`, `light` | Change the macOS appearance. Use `glass` to change Air separately. |
+| `toggle`, `dark`, `light` | Change the macOS appearance. Use `Appearance Settings` to change Air separately. |
 | `quit Safari` | Request a normal exit from a running app. |
 | `axe 1234`, `axe helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID before you confirm. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
-| `empty`, `em` | Review the request. Confirmation permanently deletes the items in the Trash. |
+| `empty` | Review the request. Confirmation permanently deletes the items in the Trash. |
 | `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. |
-| `timestamp`, `ts 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
-| `example.org`, `g swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
+| `timestamp`, `timestamp 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
+| `example.org`, `google swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
 
-## Keep a microphone active
+## Set device priorities
 
-Air starts with no pinned devices. In **Settings → Audio → Input**, choose
-**Pin** on the current microphone or **Use & Pin** on another microphone.
-You can also type `in`, select a microphone, and press ⌘P. Air uses the first
-connected pin while it runs. The output can still change when headphones
-connect. To control output too, pin a speaker separately.
+Type `Device Settings` or open **Settings → Devices**. Select **Input**,
+**Output**, or **Camera**. Pin devices in the order you want. To change
+the order, drag a row or use its arrows. Air selects the first available
+device on each list. Offline devices keep their positions. If no device
+on a list is available, macOS chooses the default. All lists start empty.
 
-Air shows the current device first among unpinned devices. **Use & Pin**
-changes the default immediately. Press ⌘P on another device to add it as
-a fallback. Use **Settings → Audio** to order pins. If all pins are
-offline, macOS chooses the device. Air restores a pin when it reconnects.
-Selecting another device while a pin is active moves that device to the
-top of the list. Press ⌘P again to unpin it. These choices control
-system defaults. A call app can choose a device of its own.
+For example, pin a USB microphone for input. For output, pin Bluetooth
+headphones, a display, and the built-in speakers in that order. If you
+disconnect the headphones, sound goes to the display. The microphone
+stays on USB. When the headphones reconnect, only the output changes.
+
+You can also type `in` or `out` and press ⌘P to pin or unpin a device.
+The first pin becomes the default. Additional pins are fallbacks.
+**Use & Pin First** moves a device to the top after the switch succeeds.
+
+Air uses the devices macOS makes available, including compatible iPhones.
+It does not start an audio or video stream to keep a phone connected.
+The first use can take time. Apps that select their own microphone,
+speaker, or camera can ignore the system default.
 
 ## Clipboard and permissions
 

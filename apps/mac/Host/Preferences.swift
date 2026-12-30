@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, search, appearance, shortcuts, keywords, audio, clipboard, permissions
+    case general, search, appearance, keywords, shortcuts, audio, clipboard, permissions
 }
 
 struct ShortcutAction: Identifiable {
@@ -39,6 +39,7 @@ final class Preferences {
     let defaults: UserDefaults
     let pasteboard: NSPasteboard
     let audio: AudioController
+    let camera: AudioController
     let history: ClipboardHistory?
     let keys: HotkeyManager
     private(set) var needsShortcutSetup = true
@@ -80,6 +81,7 @@ final class Preferences {
     @ObservationIgnored var onMenuBarChange: (() -> Void)?
     private var shortcuts: [String: Hotkey] = [:]
     private(set) var keywords: CommandKeywords
+    private(set) var disabledCommands: Set<String>
 
     var language: InterfaceLanguage {
         didSet {
@@ -92,16 +94,51 @@ final class Preferences {
     }
 
     func setKeyword(_ word: String, for id: String) throws {
-        let next = try keywords.replacing(id, with: word, actions: keywordActions)
+        let next = try keywords.replacing(id, with: word, actions: activeCommands)
         guard next != keywords else { return }
         keywords = next
+        if case .keyword = settingsIssue { settingsIssue = nil }
         keywords.save(to: defaults)
         onUpdate?()
     }
 
     func resetKeywords() {
         keywords = .defaults
+        if case .keyword = settingsIssue { settingsIssue = nil }
         keywords.save(to: defaults)
+        onUpdate?()
+    }
+
+    func isCommandEnabled(_ id: String) -> Bool {
+        !disabledCommands.contains(id)
+    }
+
+    func setCommandEnabled(_ enabled: Bool, for id: String) {
+        guard isCommandEnabled(id) != enabled, keywords.table[id] != nil else { return }
+        if enabled {
+            if let owner = keywords.owner(of: keywords[id], excluding: id, among: activeCommands) {
+                settingsIssue = .keyword(keywords[id], owner)
+                return
+            }
+            if let key = shortcuts[id], let issue = shortcutConflict(key, excluding: id) {
+                settingsIssue = .shortcut(key, issue)
+                return
+            }
+            disabledCommands.remove(id)
+        } else {
+            disabledCommands.insert(id)
+        }
+        if disabledCommands.isEmpty {
+            defaults.removeObject(forKey: CommandKeywords.disabledKey)
+        } else {
+            defaults.set(disabledCommands.sorted(), forKey: CommandKeywords.disabledKey)
+        }
+        registerShortcut(id)
+        if case .keyword = settingsIssue { settingsIssue = nil }
+        if case .shortcut(let key, _) = settingsIssue, key == shortcuts[id] { settingsIssue = nil }
+        if let key = shortcuts[id], let error = conflicts[id] {
+            settingsIssue = .shortcut(key, error)
+        }
         onUpdate?()
     }
 
@@ -203,7 +240,8 @@ final class Preferences {
     init(
         defaults: UserDefaults = .standard, directory: URL? = nil,
         pasteboard: NSPasteboard = .general, keys: HotkeyManager = HotkeyManager(),
-        loginItem: any LoginItem = SMAppService.mainApp, routing: any AudioRouting = CoreAudioRouting()
+        loginItem: any LoginItem = SMAppService.mainApp, routing: any AudioRouting = CoreAudioRouting(),
+        cameraRouting: any AudioRouting = CameraRouting()
     ) {
         self.keys = keys
         self.defaults = defaults
@@ -214,6 +252,7 @@ final class Preferences {
         visibleRows = Self.boundedResultLimit(limit)
         self.pasteboard = pasteboard
         audio = AudioController(defaults: defaults, routing: routing)
+        camera = AudioController(defaults: defaults, routing: cameraRouting, directions: [.camera])
         do {
             history = try ClipboardHistory(directory: directory, defaults: defaults, pasteboard: pasteboard)
         } catch {
@@ -228,6 +267,7 @@ final class Preferences {
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
         position = LauncherPosition(defaults: defaults)
         keywords = CommandKeywords(defaults: defaults)
+        disabledCommands = CommandKeywords.disabledIDs(in: defaults)
         glass = LauncherGlass(defaults: defaults)
         let theme = defaults.string(forKey: "appearance") ?? "system"
         appearance = ["light", "dark"].contains(theme) ? theme : "system"
@@ -256,26 +296,46 @@ final class Preferences {
     func registerShortcuts() {
         guard !needsShortcutSetup else { return }
         conflicts = [:]
-        for action in actions {
-            do { try keys.set(shortcuts[action.id], for: action.id) } catch {
-                conflicts[action.id] = error
-            }
-        }
+        for action in actions { registerShortcut(action.id) }
         onUpdate?()
+    }
+
+    private func registerShortcut(_ id: String) {
+        conflicts[id] = nil
+        let active = !needsShortcutSetup && isCommandEnabled(id)
+        do { try keys.set(active ? shortcuts[id] : nil, for: id) } catch {
+            conflicts[id] = error
+        }
     }
 
     func shortcut(_ action: ShortcutAction) -> Hotkey? { shortcuts[action.id] }
 
     func label(_ id: String) -> String {
-        !needsShortcutSetup && conflicts[id] == nil ? shortcuts[id]?.displayString ?? "" : ""
+        !needsShortcutSetup && isCommandEnabled(id) && conflicts[id] == nil
+            ? shortcuts[id]?.displayString ?? "" : ""
+    }
+
+    private func shortcutOwner(_ key: Hotkey, excluding id: String) -> ShortcutAction? {
+        // A reserved combination still belongs to its saved action after a registration conflict.
+        actions.first { $0.id != id && isCommandEnabled($0.id) && shortcuts[$0.id] == key }
+    }
+
+    func shortcutConflict(_ key: Hotkey, excluding id: String) -> MacActionFailure? {
+        guard let owner = shortcutOwner(key, excluding: id) else { return nil }
+        return MacActionFailure(
+            tr("“%@” uses this shortcut. Clear it in Shortcuts or choose another.", owner.title))
     }
 
     func set(_ key: Hotkey?, for action: ShortcutAction) throws {
-        // A reserved combination still belongs to its saved action after a registration conflict.
-        if let key, actions.contains(where: { $0.id != action.id && shortcuts[$0.id] == key }) {
+        if let key, shortcutOwner(key, excluding: action.id) != nil {
             throw HotkeyError.duplicate
         }
-        try keys.set(key, for: action.id)
+        if isCommandEnabled(action.id) {
+            try keys.set(key, for: action.id)
+        } else if let key {
+            try HotkeyManager.validate(key)
+        }
+        if case .shortcut(let prior, _) = settingsIssue, prior == shortcuts[action.id] { settingsIssue = nil }
         shortcuts[action.id] = key
         conflicts[action.id] = nil
         save()

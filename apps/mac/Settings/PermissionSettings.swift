@@ -56,10 +56,16 @@ struct PermissionSettings: View {
                 ForEach(AutomationTarget.allCases, id: \.self) { target in
                     let access = automation[target] ?? .unknown
                     let isFinder = target == .finder
+                    let enabled =
+                        isFinder
+                        ? preferences.isCommandEnabled("emptyTrash")
+                        : ["toggleTheme", "lightMode", "darkMode"].contains {
+                            preferences.isCommandEnabled($0)
+                        }
                     permission(
-                        isFinder ? tr("Empty Trash") : tr("Toggle System Appearance"),
+                        isFinder ? tr("Empty Trash") : tr("System Appearance"),
                         symbol: isFinder ? "trash" : "circle.lefthalf.filled",
-                        status: access.label,
+                        status: enabled ? access.label : tr("Off"),
                         detail: isFinder
                             ? tr("Finder empties the Trash after you confirm.")
                             : tr("System Events changes the Mac’s light or dark appearance.")
@@ -67,18 +73,22 @@ struct PermissionSettings: View {
                         EmptyView()
                     }
                 }
-            } header: {
-                HStack {
-                    Text(tr("Automation"))
-                    Spacer()
+                HStack(alignment: .center, spacing: 12) {
+                    Text(
+                        tr(
+                            "macOS asks when you first use these actions. To restore access, enable the app under Air in Automation."
+                        )
+                    )
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     privacyButton(tr("Automation"), identifier: "Privacy_Automation")
-                        .buttonStyle(.link)
+                        .fixedSize()
                 }
-            } footer: {
-                Text(
-                    tr(
-                        "macOS asks when you first use these actions. To restore access, enable the app under Air in Automation."
-                    ))
+                .padding(.vertical, 3)
+            } header: {
+                Text(tr("Automation"))
             }
 
             if setup == nil {
@@ -141,23 +151,30 @@ struct PermissionSettings: View {
         @ViewBuilder control: () -> Control
     ) -> some View {
         HStack(alignment: .center, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.system(size: 14))
+                .foregroundStyle(.secondary)
+                .frame(width: 18)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    SettingsIconLabel(title, symbol)
-                    Text(status).font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium))
                 Text(detail)
-                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.leading, 26)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(.secondary)
             }
-            .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(status)
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
             control().fixedSize()
         }
-        .padding(.vertical, 3)
+        .accessibilityElement(children: .contain)
+        .padding(.vertical, 4)
     }
 
     private func privacyButton(_ title: String, identifier: String) -> some View {

@@ -36,8 +36,8 @@ struct DirectPaste: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Button(buttonTitle, action: request)
-                        .buttonStyle(.link)
-                        .foregroundStyle(Color.accentColor)
+                        .settingsAction()
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
         }

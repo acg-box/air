@@ -22,10 +22,12 @@ import AppKit
     var shown = false
     private var refreshing = false
     private var processes: [ProcessEntry]?
+    private var disabledCommands: Set<String>
     private(set) var editNumber = 0
 
     init(_ preferences: Preferences) {
         self.preferences = preferences
+        disabledCommands = preferences.disabledCommands
         commands = Commands(preferences: preferences)
         panel.onEdit = { [weak self] text in self?.edit(text) }
         panel.onKey = { [weak self] event in self?.handle(event) ?? false }
@@ -50,6 +52,7 @@ import AppKit
         panel.results.onOpen = { [weak self] in self?.activateRow($0, operation: $1) }
         panel.results.onSelect = { [weak self] in self?.selectRow($0, afterScroll: $1) }
         catalog.onChange = { [weak self] in self?.index() }
+        preferences.onUpdate = { [weak self] in self?.index() }
         preferences.onReset = { [weak self] in self?.index() }
         preferences.history?.onPasteFallback = { [weak self] in self?.notify?(.pasteFailure($0)) }
         preferences.history?.onChange = { [weak self] in self?.changed("clipboard") }
@@ -75,6 +78,13 @@ import AppKit
 
     func index() {
         commands.update(catalog.applications)
+        if disabledCommands != preferences.disabledCommands {
+            disabledCommands = preferences.disabledCommands
+            // Drop pending provider results and confirmations from the old command set.
+            guard shown else { return }
+            if panel.isComposing { hide() } else { edit(panel.search.stringValue) }
+            return
+        }
         guard shown, confirmation == nil, !panel.isComposing else { return }
         let text = panel.search.stringValue
         let updated = Query.parse(text)
@@ -124,6 +134,7 @@ import AppKit
     }
 
     func present(_ id: String = "search", toggle: Bool = false) {
+        guard preferences.isCommandEnabled(id) else { return }
         preferences.history?.cancelPaste()
         if toggle && shown && source == id {
             hide()
@@ -236,7 +247,7 @@ import AppKit
         case "processes", "applications":
             let appsOnly = query.scope == "applications"
             if let processes {
-                setRows(ResultItem.processes(processes, term: term, appsOnly: appsOnly))
+                setRows(processRows(processes, term: term, appsOnly: appsOnly))
                 return
             }
             setRows([.note(tr("Reading running processes…"), symbol: "waveform.path.ecg")])
@@ -244,7 +255,7 @@ import AppKit
                 let processes = await ProcessManager.list()
                 guard let self, self.shown, self.editNumber == revision else { return }
                 self.processes = processes
-                self.setRows(ResultItem.processes(processes, term: term, appsOnly: appsOnly))
+                self.setRows(self.processRows(processes, term: term, appsOnly: appsOnly))
             }
         case "dictionary", "spelling":
             lookup(term, spelling: query.scope == "spelling", revision: revision)
@@ -281,7 +292,8 @@ import AppKit
                                 id: $0.path, title: $0.lastPathComponent,
                                 detail: ($0.deletingLastPathComponent().path as NSString)
                                     .abbreviatingWithTildeInPath,
-                                icon: .file($0), action: .file($0, reveal: self.query.scope == "reveal"))
+                                icon: .file($0), action: .file($0, reveal: self.query.scope == "reveal"),
+                                revealEnabled: self.preferences.isCommandEnabled("find"))
                         }, keep: self.selected > 0)
                 }
             }
@@ -289,6 +301,11 @@ import AppKit
             setRows(term.isEmpty ? [.note(tr("Enter a Google search"), symbol: "globe")] : Commands.web(term))
         default: setRows(commands.results(for: query))
         }
+    }
+
+    private func processRows(_ processes: [ProcessEntry], term: String, appsOnly: Bool) -> [ResultItem] {
+        ResultItem.processes(
+            processes, term: term, appsOnly: appsOnly, showProcessHint: preferences.isCommandEnabled("axe"))
     }
 
     private func lookup(_ term: String, spelling: Bool, revision: Int) {

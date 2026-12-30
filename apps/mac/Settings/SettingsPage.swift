@@ -1,5 +1,15 @@
 import SwiftUI
 
+extension View {
+    func settingsAction() -> some View {
+        buttonStyle(.bordered)
+            .buttonBorderShape(.roundedRectangle(radius: 6))
+            .controlSize(.small)
+            .font(.system(size: 12))
+            .foregroundStyle(.primary)
+    }
+}
+
 /// The same section layout serves preference rows, searchable lists and permission guidance.
 struct SettingsPage<Content: View>: View {
     @ViewBuilder var content: Content
@@ -56,7 +66,7 @@ struct SettingsPage<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .controlSize(.small)
+        .settingsAction()
         .toggleStyle(.switch)
     }
 }

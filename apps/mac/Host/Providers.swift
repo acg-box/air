@@ -2,7 +2,7 @@ import AppKit
 
 extension ResultItem {
     @MainActor static func devices(_ audio: AudioController, query: Query) -> [ResultItem] {
-        let results = AudioDirection.allCases.filter { query.scope == "audio" || query.scope == $0.rawValue }
+        let results = AudioDirection.audio.filter { query.scope == "audio" || query.scope == $0.rawValue }
             .flatMap { direction in
                 let devices = audio.devices(direction)
                 let activePin = devices.first { $0.priority != nil && $0.isConnected }
@@ -31,18 +31,20 @@ extension ResultItem {
         guard results.isEmpty else { return results }
         // A failed switch on a live device does not explain a search miss.
         if let message = audio.errorMessage,
-            !AudioDirection.allCases.contains(where: { audio.devices($0).contains(where: \.isConnected) })
+            !AudioDirection.audio.contains(where: { audio.devices($0).contains(where: \.isConnected) })
         {
             return [
                 ResultItem(
-                    id: "audioSettings", title: tr("Audio Settings"), detail: message,
+                    id: "audioSettings", title: tr("Device Settings"), detail: message,
                     icon: .symbol("exclamationmark.triangle"), action: .settings(.audio))
             ]
         }
         return query.term.isEmpty ? [.note(tr("No devices connected"), symbol: "waveform")] : []
     }
 
-    static func processes(_ all: [ProcessEntry], term: String, appsOnly: Bool = false) -> [ResultItem] {
+    static func processes(
+        _ all: [ProcessEntry], term: String, appsOnly: Bool = false, showProcessHint: Bool = true
+    ) -> [ResultItem] {
         let pid = Int32(term)
         var exact = [ProcessEntry]()
         var partial = [ProcessEntry]()
@@ -64,7 +66,8 @@ extension ResultItem {
             return [
                 .note(
                     tr("No matching app is running"),
-                    tr("Use Quit a Process to include background processes."), symbol: "app.dashed")
+                    showProcessHint ? tr("Use Quit a Process to include background processes.") : "",
+                    symbol: "app.dashed")
             ]
         }
         return matching.map { item in

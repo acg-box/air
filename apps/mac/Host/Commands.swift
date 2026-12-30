@@ -33,9 +33,11 @@ struct ResultItem: Identifiable {
     let icon: Artwork
     let action: Destination
     var preview: String?
+    var revealEnabled = true
 
     var canReveal: Bool {
-        switch action {
+        guard revealEnabled else { return false }
+        return switch action {
         case .launch, .file: true
         default: false
         }
@@ -144,52 +146,46 @@ final class Commands {
             add(
                 ResultItem(
                     id: "app." + app.id, title: app.name, badge: app.isRunning ? tr("Running") : "",
-                    icon: .file(app.url), action: .launch(app)), app.aliases,
+                    icon: .file(app.url), action: .launch(app),
+                    revealEnabled: preferences.isCommandEnabled("find")), app.aliases,
                 favorites[app.bundleID ?? ""] ?? 0, pinyin: app.pinyin)
         }
-        func command(
-            _ id: String, _ title: String, _ symbol: String, _ aliases: [String],
-            _ priority: Int = 0, action: Destination? = nil
-        ) {
+        let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15, "df": 1]
+        var keywords = [String: String]()
+        for tool in preferences.activeCommands {
+            let id = tool.id
+            keywords[id] = preferences.keywords[id]
+            let destination =
+                SystemAction(rawValue: id).map(Destination.system)
+                ?? .input(preferences.keywords.prefix(for: id))
             add(
                 ResultItem(
-                    id: id, title: title, badge: preferences.label(id),
-                    icon: .symbol(symbol), action: action ?? .input(preferences.keywords.prefix(for: id))),
-                aliases, priority)
+                    id: id, title: tool.launcherTitle, badge: preferences.label(id),
+                    icon: .symbol(tool.symbol), action: destination),
+                tool.alternateTitles, priority[id] ?? 0)
         }
-        let priority = ["clip": 20, "in": 18, "toggleTheme": 17, "out": 15, "df": 1]
-        for tool in preferences.keywordActions {
-            command(
-                tool.id, tool.launcherTitle, tool.symbol, tool.searchAliases,
-                priority[tool.id] ?? 0,
-                action: SystemAction(rawValue: tool.id).map(Destination.system))
+        func settings(_ id: String, _ english: String, _ symbol: String, _ tab: SettingsTab) {
+            let title = tr(english)
+            add(
+                ResultItem(id: id, title: title, icon: .symbol(symbol), action: .settings(tab)),
+                title == english ? [] : [english])
         }
-        command(
-            "settings", tr("Air Settings"), "gearshape",
-            ["settings", "preferences"], action: .settings(.general))
-        command(
-            "appearanceSettings", tr("Appearance Settings"), "paintpalette",
-            ["appearance settings", "glass", "liquid glass", "tint"], action: .settings(.appearance))
-        command(
-            "shortcuts", tr("Global Shortcuts"), "keyboard",
-            ["shortcuts", "hotkeys", "keys"], action: .settings(.shortcuts))
-        command(
-            "keywords", tr("Command Keywords"), "tag",
-            ["keywords", "prefixes"], action: .settings(.keywords))
-        command(
-            "permissions", tr("Permissions"), "lock.shield",
-            ["permissions", "privacy", "accessibility", "automation"], action: .settings(.permissions))
-        command(
-            "searchSettings", tr("Search Settings"), "magnifyingglass",
-            ["search settings", "ranking", "results"], action: .settings(.search))
+        settings("settings", "Air Settings", "gearshape", .general)
+        settings("appearanceSettings", "Appearance Settings", "paintpalette", .appearance)
+        settings("shortcuts", "Global Shortcuts", "keyboard", .shortcuts)
+        settings("keywords", "Commands & Keywords", "list.bullet", .keywords)
+        settings("devices", "Device Settings", "hifispeaker.2", .audio)
+        settings("permissions", "Permissions", "lock.shield", .permissions)
+        settings("searchSettings", "Search Settings", "magnifyingglass", .search)
         // Keep the first screen useful before Air has learned enough choices.
         // Prefer running apps, then tools and settings. Skip direct system actions.
         suggestions = apps.filter(\.isRunning).map { "app." + $0.id }
         suggestions += [
             "=", "open", "sp", "ts", "find", "audio", "ip", "google", "quit", "axe",
-            "settings", "shortcuts", "keywords", "appearanceSettings", "searchSettings", "permissions",
+            "settings", "shortcuts", "keywords", "appearanceSettings", "searchSettings", "devices",
+            "permissions",
         ]
-        let catalog = Catalog(items: candidates, keywords: preferences.keywords.table)
+        let catalog = Catalog(items: candidates, keywords: keywords)
         guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
         else {
             preferences.settingsIssue = .search
@@ -230,7 +226,7 @@ final class Commands {
                     symbol: "plus.forwardslash.minus")
             ]
         }
-        if query.term.hasPrefix("=") || query.term.hasPrefix("＝") {
+        if preferences.isCommandEnabled("="), query.term.hasPrefix("=") || query.term.hasPrefix("＝") {
             return [
                 .note(
                     tr("Enter an expression"), tr("Try 19.99 × 3, 15% of 80 or 255 to hex"),
@@ -260,14 +256,14 @@ final class Commands {
                     icon: .symbol("globe"), action: .website(url)), at: 0)
         }
         if query.term.count < 2_048 {
-            if DictionaryLookup.url(for: query.term) != nil {
+            if preferences.isCommandEnabled("df"), DictionaryLookup.url(for: query.term) != nil {
                 results.append(
                     ResultItem(
                         id: "dictionary", title: tr("Define “%@”", query.term), badge: tr("Dictionary"),
                         icon: .symbol("book"),
                         action: .input(preferences.keywords.prefix(for: "df") + query.term + " ")))
             }
-            results += Self.web(query.term)
+            if preferences.isCommandEnabled("google") { results += Self.web(query.term) }
         }
         return results
     }
@@ -308,7 +304,7 @@ extension SystemAction {
     // A partial search or a newly assigned shorthand must not interrupt the session on one Return.
     func isExplicit(_ term: String, keywords: CommandKeywords = .defaults) -> Bool {
         let word = term.lowercased()
-        if description.0.lowercased() == word || englishTitle.lowercased() == word { return true }
+        if title.lowercased() == word || englishTitle.lowercased() == word { return true }
         return CommandKeywords.defaults[rawValue] == word && keywords[rawValue] == word
     }
 
@@ -324,16 +320,5 @@ extension SystemAction {
         }
     }
 
-    var description: (String, String, [String]) {
-        let title = tr(englishTitle)
-        return switch self {
-        case .lockScreen: (title, "lock", [])
-        case .sleep: (title, "powersleep", [])
-        case .sleepDisplay: (title, "display", ["screen off"])
-        case .emptyTrash: (title, "trash", ["trash"])
-        case .toggleTheme: (title, "circle.lefthalf.filled", ["theme", "appearance"])
-        case .lightMode: (title, "sun.max", ["light theme"])
-        case .darkMode: (title, "moon", ["dark theme"])
-        }
-    }
+    var title: String { tr(englishTitle) }
 }

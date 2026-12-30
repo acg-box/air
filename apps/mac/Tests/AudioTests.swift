@@ -11,8 +11,10 @@ final class TestAudioRouting: AudioRouting {
     var ignoresWrites = false
     var inputs = ["internal", "usb", "headset"]
     var outputs = ["speakers", "headset"]
+    var cameras: [String] = []
     var input = "internal"
     var output = "speakers"
+    var camera = "internal"
 
     func read() throws -> [AudioDirection: [AudioDevice]] {
         if unavailable { throw AudioRoutingError.disconnected }
@@ -22,6 +24,9 @@ final class TestAudioRouting: AudioRouting {
             },
             .output: outputs.map {
                 AudioDevice(id: $0, name: $0, symbol: "speaker", isCurrent: $0 == output)
+            },
+            .camera: cameras.map {
+                AudioDevice(id: $0, name: $0, symbol: "video", isCurrent: $0 == camera)
             },
         ]
     }
@@ -33,6 +38,7 @@ final class TestAudioRouting: AudioRouting {
         switch direction {
         case .input: input = id
         case .output: output = id
+        case .camera: camera = id
         }
     }
 
@@ -149,9 +155,92 @@ func testAudio() throws {
     precondition(routing.notify == nil)
 
     testRecovery(defaults: defaults, routing: routing)
+    try testDevicePriorities()
     try testDurablePins()
     try testManualSelection()
     try testAudioResults()
+}
+
+@MainActor private func testDevicePriorities() throws {
+    let defaults = MemoryDefaults()
+    let sound = TestAudioRouting()
+    let video = TestAudioRouting()
+    sound.inputs.append("phone")
+    sound.outputs.append("display")
+    video.cameras = ["internal", "phone", "display"]
+    let inputs = ["usb", "phone", "internal"]
+    let outputs = ["headset", "display", "speakers"]
+    let audio = AudioController(defaults: defaults, routing: sound)
+    let camera = AudioController(defaults: defaults, routing: video, directions: [.camera])
+    audio.start()
+    camera.resumeIfConfigured()
+    precondition(video.observeCount == 0 && video.selections.isEmpty)
+    camera.start()
+    for id in inputs { try audio.setPinned(true, id: id, for: .input) }
+    for id in outputs { try audio.setPinned(true, id: id, for: .output) }
+    for id in ["phone", "display", "internal"] { try camera.setPinned(true, id: id, for: .camera) }
+    precondition(sound.input == "usb" && sound.output == "headset" && video.camera == "phone")
+
+    sound.inputs.removeAll { $0 == "headset" }
+    sound.outputs.removeAll { $0 == "headset" }
+    sound.output = "speakers"
+    video.cameras = ["internal", "display"]
+    video.camera = "internal"
+    audio.refresh()
+    camera.refresh()
+    precondition(sound.input == "usb" && sound.output == "display" && video.camera == "display")
+
+    sound.inputs = ["phone", "internal"]
+    sound.outputs = ["speakers"]
+    video.cameras = ["internal"]
+    audio.refresh()
+    camera.refresh()
+    precondition(sound.input == "phone" && sound.output == "speakers" && video.camera == "internal")
+    sound.inputs = ["internal"]
+    audio.refresh()
+    precondition(sound.input == "internal")
+    // Change the camera order while both higher-priority cameras are offline.
+    try camera.movePinned("display", to: 0, for: .camera)
+    audio.stop()
+    camera.stop()
+
+    var instant = ContinuousClock.now
+    let restored = AudioController(defaults: defaults, routing: sound, now: { instant })
+    let restoredCamera = AudioController(defaults: defaults, routing: video, directions: [.camera])
+    restored.start()
+    restoredCamera.resumeIfConfigured()
+    defer {
+        restored.stop()
+        restoredCamera.stop()
+    }
+    let cameras = restoredCamera.devices(.camera)
+    precondition(cameras.map(\.id) == ["display", "phone", "internal"])
+    precondition(cameras.map(\.isConnected) == [false, false, true])
+    precondition(cameras.compactMap(\.priority) == [1, 2, 3])
+    precondition(restored.devices(.input).map(\.id) == inputs)
+    precondition(restored.devices(.output).map(\.id) == outputs)
+    precondition(restored.devices(.camera).isEmpty && restoredCamera.devices(.input).isEmpty)
+
+    sound.inputs += ["phone", "usb"]
+    sound.outputs.append("display")
+    video.cameras.append("phone")
+    restored.refresh()
+    restoredCamera.refresh()
+    precondition(sound.input == "usb" && sound.output == "display" && video.camera == "phone")
+
+    // Bluetooth changes both defaults. Only the microphone needs correction.
+    instant += .seconds(1)
+    let prior = sound.selections.count
+    sound.inputs.append("headset")
+    sound.outputs.append("headset")
+    sound.input = "headset"
+    sound.output = "headset"
+    video.cameras.append("display")
+    restored.refresh()
+    restoredCamera.refresh()
+    precondition(sound.input == "usb" && sound.output == "headset" && video.camera == "display")
+    precondition(sound.selections.dropFirst(prior).map(\.0) == [.input])
+    precondition(video.selections.allSatisfy { $0.0 == .camera })
 }
 
 @MainActor private func testAudioResults() throws {
@@ -173,7 +262,7 @@ func testAudio() throws {
         let rows = ResultItem.devices(audio, query: .parse(prefix))
         precondition(rows.count == 1 && rows[0].detail == audio.errorMessage)
         guard case .settings(.audio) = rows[0].action else {
-            preconditionFailure("A failed device read must offer Audio Settings.")
+            preconditionFailure("A failed device read must offer Device Settings.")
         }
     }
     routing.unavailable = false
@@ -184,7 +273,7 @@ func testAudio() throws {
 
     // An offline headset can be pinned at the same priority in both directions.
     routing.inputs = ["headset"]
-    for direction in AudioDirection.allCases {
+    for direction in AudioDirection.audio {
         try audio.setPinned(true, id: "headset", for: direction)
     }
     routing.inputs = []
@@ -193,7 +282,7 @@ func testAudio() throws {
     let rows = ResultItem.devices(audio, query: .parse("audio headset"))
     precondition(rows.map(\.detail) == ["Input · Disconnected", "Output · Disconnected"])
     precondition(rows[0].id != rows[1].id && rows[0].badge == rows[1].badge)
-    for (row, expected) in zip(rows, AudioDirection.allCases) {
+    for (row, expected) in zip(rows, AudioDirection.audio) {
         guard case .route(let direction, let device) = row.action else {
             preconditionFailure("An offline pin must remain available to unpin.")
         }

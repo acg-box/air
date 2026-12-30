@@ -62,8 +62,8 @@ struct AppearanceSettings: View {
                     Text(tr("Launcher"))
                     Spacer()
                     Button(tr("Reset Glass")) { preferences.glass = LauncherGlass() }
-                        .buttonStyle(.link)
-                        .font(.callout)
+                        .settingsAction()
+                        .padding(.trailing, 8)
                         .disabled(preferences.glass == LauncherGlass())
                 }
             } footer: {

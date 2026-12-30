@@ -108,7 +108,7 @@ extension NativeTests {
             precondition(preferences.settingsMessage?.contains(issue) == true)
             let first = commands.results(for: .parse("df")).first
             precondition(first?.id == "df" && first?.title == tr("Define a Word"))
-            precondition(Query.parse("df 空气").scope == "dictionary")
+            precondition(Query.parse("df 空气").scope == "all")
             precondition(Query.parse("define air").scope == "dictionary")
             precondition(Query.parse("查词 air").scope != "dictionary")
             precondition(Query.parse("em").matches.first == "emptyTrash")

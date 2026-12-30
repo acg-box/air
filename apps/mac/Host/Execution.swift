@@ -201,6 +201,7 @@ extension Launcher {
             return
         }
         let item = rows[selected]
+        if operation == .reveal && (!item.canReveal || !preferences.isCommandEnabled("find")) { return }
         if let confirmed = confirmation {
             guard operation == .run else { return }
             confirmation = nil
@@ -208,7 +209,8 @@ extension Launcher {
             case .process(let process):
                 let force = confirmed.operation == .force
                 perform { try await ProcessManager.terminate(process, force: force) }
-            case .system(let command): perform { try await SystemActions.perform(command) }
+            case .system(let command) where preferences.isCommandEnabled(command.rawValue):
+                perform { try await SystemActions.perform(command) }
             default: break
             }
             return
@@ -247,9 +249,10 @@ extension Launcher {
     func confirmEmptyTrash() {
         // Always ask about this exact action, independent of the user's keywords and ranking.
         let trash = SystemAction.emptyTrash
-        let (title, symbol, _) = trash.description
+        guard preferences.isCommandEnabled(trash.rawValue) else { return }
         ask(
-            ResultItem(id: trash.rawValue, title: title, icon: .symbol(symbol), action: .system(trash)),
+            ResultItem(
+                id: trash.rawValue, title: trash.title, icon: .symbol("trash"), action: .system(trash)),
             operation: .run, title: tr("Empty the Trash?"),
             detail: tr("Finder will permanently delete the items in the Trash."))
     }
@@ -284,6 +287,7 @@ extension Launcher {
             remember(item)
             complete(prefix, retry: item.id == "fileRetry")
         case .system(let command) where operation == .run:
+            guard preferences.isCommandEnabled(command.rawValue) else { return }
             if command == .emptyTrash {
                 confirmEmptyTrash()
             } else if [.sleep, .lockScreen, .sleepDisplay].contains(command),

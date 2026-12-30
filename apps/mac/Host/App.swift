@@ -45,7 +45,6 @@ import SwiftUI
         launcher.openSettings = { [weak self] in self?.showSettings($0) }
         launcher.notify = { [weak self] in self?.notify($0) }
         preferences.audio.onSelectionFailure = { [weak self] in self?.notify(.error($0)) }
-        preferences.onUpdate = { [weak self] in self?.launcher.index() }
         preferences.onLanguageChange = { [weak self] in
             guard let self else { return }
             self.installMenu()
@@ -62,7 +61,10 @@ import SwiftUI
         launcher.catalog.start()
         if !preferences.needsShortcutSetup && preferences.clipboardEnabled { preferences.history?.start() }
         if !loggedIn && !CommandLine.arguments.dropFirst().contains("--background") { openAir() }
-        Task { @MainActor in self.preferences.audio.start() }
+        Task { @MainActor in
+            self.preferences.audio.start()
+            self.preferences.camera.resumeIfConfigured()
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -81,6 +83,7 @@ import SwiftUI
         launcher.catalog.stop()
         preferences.keys.stop()
         preferences.audio.stop()
+        preferences.camera.stop()
         preferences.history?.stop()
         launcher.panel.results.stop()
     }
@@ -115,6 +118,7 @@ import SwiftUI
     }
 
     private func shortcut(_ id: String) {
+        guard preferences.isCommandEnabled(id) else { return }
         dismissFeedback()
         if preferences.needsShortcutSetup { return openAir() }
         if let command = SystemAction(rawValue: id) {

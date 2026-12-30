@@ -5,6 +5,7 @@ enum SettingsIssue {
     case login(Error)
     case clipboard(Error)
     case search
+    case keyword(String, ShortcutAction)
     case shortcut(Hotkey, Error)
     case reset(Hotkey, Error)
     case privacy
@@ -21,6 +22,8 @@ enum SettingsIssue {
             tr("Can’t open clipboard history. %@", error.localizedDescription)
         case .search:
             tr("Air couldn’t update search. Check for duplicate keywords in Settings.")
+        case .keyword(let word, let owner):
+            tr("“%@” is in use by %@.", word, owner.title)
         case .shortcut(let key, let error):
             tr("%@ · %@", key.displayString, error.localizedDescription)
         case .reset(let key, let error):

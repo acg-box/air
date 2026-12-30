@@ -21,6 +21,7 @@ enum NativeTests {
         testArtwork()
         testPosition()
         try testKeywords()
+        try testCommandSwitches()
         testSearchCursor()
         testLauncherMotion()
         testPreviewIdentity()
@@ -137,12 +138,12 @@ enum NativeTests {
     @MainActor private static func testCommandRoutes(_ commands: Commands) {
         for (query, id) in [
             ("light", "lightMode"), ("dark", "darkMode"), ("toggle", "toggleTheme"),
-            ("appearance", "toggleTheme"),
+            ("appearance", "appearanceSettings"),
             ("sleep", "sleep"), ("lock", "lockScreen"), ("em", "emptyTrash"),
         ] {
             precondition(commands.results(for: .parse(query)).first?.id == id)
         }
-        for query in ["appearance settings", "glass", "liquid glass", "tint"] {
+        for query in ["appearance settings", "appearance"] {
             guard case .settings(.appearance)? = commands.results(for: .parse(query)).first?.action else {
                 preconditionFailure("Expected Appearance Settings for \(query)")
             }
@@ -153,7 +154,7 @@ enum NativeTests {
             else { preconditionFailure("Missing settings route for \(query)") }
         }
         precondition(Query.parse("200+10%").value == "220")
-        precondition(Query.parse("df 苹果").term == "苹果")
+        precondition(Query.parse("define 苹果").term == "苹果")
         precondition(Query.parse("axe 203").scope == "processes")
         precondition(Query.parse("in desk").term == "desk")
         precondition(Query.parse("out").scope == "output")
@@ -173,8 +174,8 @@ enum NativeTests {
             launcher.enter("")
         }
         for (text, actionID) in [
-            ("df apple", "df"), ("sp word", "sp"), ("open ", "open"),
-            ("1+2", "="), ("ts ", "ts"), ("ip ", "ip"),
+            ("define apple", "df"), ("spell word", "sp"), ("open ", "open"),
+            ("1+2", "="), ("timestamp ", "ts"), ("ip ", "ip"),
         ] {
             launcher.shown = true
             launcher.enter(text)
@@ -233,7 +234,7 @@ enum NativeTests {
         precondition(launcher.footer(launcher.rows[0]).hints.map(\.command) == [.complete, .run])
         precondition(launcher.panel.frame.height == 120 && launcher.panel.frame.maxY == single.maxY)
         testResultViewport(launcher.panel, expanded: compact)
-        launcher.enter("g query")
+        launcher.enter("google query")
         precondition(launcher.panel.frame == single && launcher.footer(launcher.rows[0]).isEmpty)
     }
 

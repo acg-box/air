@@ -17,7 +17,6 @@ extension NativeTests {
             launcher.panel.results.stop()
             preferences.history?.stop()
         }
-        preferences.onUpdate = { [weak launcher] in launcher?.index() }
         launcher.index()
         let defaults = CommandKeywords.defaults
         precondition(Set(defaults.table.keys) == Set(preferences.keywordActions.map(\.id)))
@@ -29,7 +28,7 @@ extension NativeTests {
         try testClipboardKeyword(preferences)
         let short = Query.parse("df")
         precondition(short.scope == "all" && short.matches.contains("df"))
-        precondition(Query.parse("df apple").scope == "dictionary")
+        precondition(Query.parse("df apple").scope == "all")
         precondition(Query.parse("查词 apple").scope != "dictionary")
         precondition(Query.parse("em").matches.contains("emptyTrash"))
 
@@ -98,7 +97,7 @@ extension NativeTests {
         precondition(Query.parse("df studio").scope == "input")
         precondition(Query.parse("em").matches.first == "emptyTrash")
         precondition(!SystemAction.sleep.isExplicit("lock") && !SystemAction.lockScreen.isExplicit("sl"))
-        precondition(SystemAction.lockScreen.isExplicit(SystemAction.lockScreen.description.0))
+        precondition(SystemAction.lockScreen.isExplicit(SystemAction.lockScreen.title))
         precondition(SystemAction.sleep.isExplicit("sleep"))
         launcher.shown = true
         launcher.enter("em")
@@ -113,7 +112,8 @@ extension NativeTests {
         preferences.resetKeywords()
         precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
         precondition(storage.object(forKey: "command.keywords") == nil)
-        precondition(Query.parse("df air").scope == "dictionary")
+        precondition(Query.parse("df air").scope == "all")
+        precondition(Query.parse("define air").scope == "dictionary")
     }
 
     @MainActor private static func testClipboardKeyword(_ preferences: Preferences) throws {

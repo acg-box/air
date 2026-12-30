@@ -1,140 +1,217 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct AudioSettings: View {
     let preferences: Preferences
-    private var audio: AudioController { preferences.audio }
+    @State private var direction = AudioDirection.input
+    @State private var orderID = UUID()
+    @State private var dropTarget: String?
+
+    private var controller: AudioController {
+        direction == .camera ? preferences.camera : preferences.audio
+    }
 
     var body: some View {
-        SettingsPage {
-            // The controller publishes both failed user actions and automatic routing errors.
-            if let message = audio.errorMessage {
-                SettingsActionRow {
-                    Button(tr("Refresh")) { audio.refresh() }
-                } label: {
-                    Label {
-                        Text(message)
-                    } icon: {
-                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    }
-                }
-            }
-            devices(.input, title: tr("Input"))
-            devices(.output, title: tr("Output"))
-            CommandSection(preferences: preferences, ids: ["in", "out", "audio"])
-        }
-    }
-
-    private func devices(_ direction: AudioDirection, title: String) -> some View {
-        let devices = audio.devices(direction)
+        let devices = controller.devices(direction)
         let pinned = devices.filter { $0.priority != nil }
-        let preferred = pinned.first(where: \.isConnected)
-        return Section {
-            if devices.isEmpty {
-                Text(tr("No devices connected")).foregroundStyle(.secondary)
+        let available = devices.filter { $0.priority == nil }
+        VStack(spacing: 8) {
+            Picker(tr("Devices"), selection: $direction) {
+                Text(tr("Input")).tag(AudioDirection.input)
+                Text(tr("Output")).tag(AudioDirection.output)
+                Text(tr("Camera")).tag(AudioDirection.camera)
             }
-            ForEach(devices) { device in
-                let pin = device.pinAction(in: devices)
-                let promote = device.isConnected && preferred != nil && preferred?.id != device.id
-                HStack(spacing: 10) {
-                    selection(device, for: direction, promote: promote, pinCount: pinned.count)
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 18)
 
-                    Button(pin.title, systemImage: device.priority == nil ? "pin" : "pin.slash") {
-                        try? audio.setPinned(device.priority == nil, id: device.id, for: direction)
-                    }
-                    .fixedSize()
-                    .accessibilityLabel(pin.help)
-                    .help(pin.help)
-
-                    if let priority = device.priority, pinned.count > 1 {
-                        ControlGroup {
-                            Button(tr("Move %@ up", device.name), systemImage: "chevron.up") {
-                                try? audio.movePinned(device.id, to: priority - 2, for: direction)
-                            }
-                            .disabled(priority == 1)
-                            .help(tr("Increase priority"))
-                            Button(tr("Move %@ down", device.name), systemImage: "chevron.down") {
-                                try? audio.movePinned(device.id, to: priority, for: direction)
-                            }
-                            .disabled(priority == pinned.count)
-                            .help(tr("Decrease priority"))
-                        }
-                        .labelStyle(.iconOnly)
-                        .fixedSize()
+            SettingsPage {
+                if let message = controller.errorMessage {
+                    SettingsActionRow {
+                        Button(tr("Refresh")) { controller.refresh() }
+                    } label: {
+                        Label(message, systemImage: "exclamationmark.triangle")
                     }
                 }
-                .controlSize(.small)
+                Section {
+                    if pinned.isEmpty {
+                        Text(tr("macOS chooses the default until you pin a device."))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ForEach(pinned) { device in
+                        priorityRow(device, pinned: pinned)
+                    }
+                } header: {
+                    Text(tr("Priority order"))
+                } footer: {
+                    if direction == .camera {
+                        Text(
+                            tr(
+                                "Air sets the default camera without starting video. Apps can choose a different camera."
+                            ))
+                    } else if pinned.count > 1 {
+                        Text(
+                            tr(
+                                "Drag to reorder. Air uses the first connected device. Apps can choose a different device."
+                            ))
+                    } else if !pinned.isEmpty {
+                        Text(
+                            tr(
+                                "Air uses the first connected pin in each list as your Mac’s default. Apps can choose other devices."
+                            ))
+                    }
+                }
+                if !available.isEmpty || devices.isEmpty {
+                    Section(tr("Available devices")) {
+                        if available.isEmpty {
+                            Text(tr("No devices connected")).foregroundStyle(.secondary)
+                        }
+                        ForEach(available) { device in
+                            availableRow(device, pinned: pinned)
+                        }
+                    }
+                }
+                if direction != .camera {
+                    CommandSection(preferences: preferences, ids: ["in", "out", "audio"])
+                }
             }
-        } header: {
-            Text(title)
-        } footer: {
-            if direction == .input && !devices.isEmpty && pinned.isEmpty {
-                Text(
-                    tr("Select a microphone to use it now. Pin it to keep using it when headphones connect."))
-            } else if direction == .output {
-                Text(
-                    tr(
-                        "Air uses the first connected pin in each list as your Mac’s default. Apps can choose other devices."
-                    )
+            .id(direction)
+            .onChange(of: pinned.map(\.id)) { invalidateDrag() }
+            .onChange(of: direction) { invalidateDrag() }
+        }
+    }
+
+    private func invalidateDrag() {
+        dropTarget = nil
+        orderID = UUID()
+    }
+
+    private func availableRow(_ device: AudioDevice, pinned: [AudioDevice]) -> some View {
+        let pin = device.pinAction(in: pinned)
+        let promote = pinned.contains(where: \.isConnected)
+        return HStack(spacing: 8) {
+            deviceLabel(device)
+            if !device.isCurrent && device.isConnected {
+                Button(promote ? tr("Use & Pin First") : tr("Use")) {
+                    try? controller.select(device.id, for: direction)
+                }
+                .fixedSize()
+                .accessibilityLabel(
+                    promote ? tr("Use %@ and pin it first", device.name) : tr("Use %@", device.name))
+            }
+            Button(device.isConnected ? pin.title : tr("Pin"), systemImage: "pin") {
+                try? controller.setPinned(true, id: device.id, for: direction)
+            }
+            .fixedSize()
+            .accessibilityLabel(tr("%@ · %@", device.isConnected ? pin.title : tr("Pin"), device.name))
+            .accessibilityHint(
+                device.isConnected ? pin.help : tr("Keep using %@ when connected", device.name)
+            )
+            .help(device.isConnected ? pin.help : tr("Keep using %@ when connected", device.name))
+        }
+    }
+
+    @ViewBuilder private func priorityRow(_ device: AudioDevice, pinned: [AudioDevice]) -> some View {
+        if let rank = device.priority {
+            let pin = device.pinAction(in: pinned)
+            HStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    if pinned.count > 1 {
+                        Image(systemName: "line.3.horizontal")
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                    }
+                    Text(verbatim: String(rank))
+                        .font(.system(size: 12, weight: .medium).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                        .frame(minWidth: 14)
+                        .accessibilityLabel(tr("Priority %@", String(rank)))
+                    deviceLabel(device)
+                }
+                .contentShape(.rect)
+                .draggable(
+                    PriorityDrag.self, item: pinned.count > 1 ? PriorityDrag(order: orderID, rank: rank) : nil
                 )
+                .dragConfiguration(
+                    .init(
+                        operationsWithinApp: .init(allowCopy: false, allowMove: true),
+                        operationsOutsideApp: .init(allowCopy: false)
+                    ))
+                if pinned.count > 1 {
+                    ControlGroup {
+                        Button(tr("Move %@ up", device.name), systemImage: "chevron.up") {
+                            try? controller.movePinned(device.id, to: rank - 2, for: direction)
+                        }
+                        .disabled(rank == 1)
+                        .help(tr("Increase priority"))
+                        Button(tr("Move %@ down", device.name), systemImage: "chevron.down") {
+                            try? controller.movePinned(device.id, to: rank, for: direction)
+                        }
+                        .disabled(rank == pinned.count)
+                        .help(tr("Decrease priority"))
+                    }
+                    .labelStyle(.iconOnly)
+                    .fixedSize()
+                }
+                Button(pin.title, systemImage: "pin.slash") {
+                    try? controller.setPinned(false, id: device.id, for: direction)
+                }
+                .labelStyle(.iconOnly)
+                .accessibilityLabel(pin.help)
+                .help(pin.help)
+            }
+            .background {
+                if dropTarget == device.id {
+                    RoundedRectangle(cornerRadius: 6).fill(Color.accentColor.opacity(0.13))
+                        .padding(.horizontal, -6).padding(.vertical, -2)
+                }
+            }
+            .dropDestination(for: PriorityDrag.self, isEnabled: pinned.count > 1) { items, session in
+                dropTarget = nil
+                guard session.localSession != nil, items.count == 1, let item = items.first,
+                    item.order == orderID, item.rank != rank, (1...pinned.count).contains(item.rank)
+                else { return }
+                try? controller.movePinned(pinned[item.rank - 1].id, to: rank - 1, for: direction)
+            }
+            .dropConfiguration { .init(operation: $0.localSession == nil ? .forbidden : .move) }
+            .onDropSessionUpdated { session in
+                if session.localSession != nil, session.phase == .entering || session.phase == .active {
+                    dropTarget = device.id
+                } else if dropTarget == device.id {
+                    dropTarget = nil
+                }
             }
         }
     }
 
-    private func selection(
-        _ device: AudioDevice, for direction: AudioDirection, promote: Bool, pinCount: Int
-    ) -> some View {
-        let help =
-            if promote {
-                tr("Use %@ and pin it first", device.name)
-            } else if direction == .input {
-                tr("Use %@ for input", device.name)
-            } else {
-                tr("Use %@ for output", device.name)
+    private func deviceLabel(_ device: AudioDevice) -> some View {
+        HStack(spacing: 8) {
+            SettingsIconLabel(device.name, device.symbol)
+                .foregroundStyle(device.isConnected ? Color.primary : Color.secondary)
+                .help(device.name)
+            Spacer(minLength: 0)
+            if !device.isConnected {
+                Text(tr("Offline")).font(.callout).foregroundStyle(.secondary)
+            } else if device.isCurrent {
+                Label(tr("Default"), systemImage: "checkmark")
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.tint)
+                    .fixedSize()
             }
-        let state = !device.isConnected ? tr("Offline") : device.isCurrent ? tr("Default") : nil
-        let pin = device.priority.map { pinCount > 1 ? tr("Priority %@", String($0)) : tr("Pinned") }
-        let status = [state, pin].compactMap { $0 }.joined(separator: " · ")
-
-        return Button {
-            try? audio.select(device.id, for: direction)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: device.symbol)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(device.isCurrent ? Color.accentColor : .secondary)
-                    .frame(width: 18)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(device.name)
-                        .font(.body.weight(device.isCurrent ? .medium : .regular))
-                        .lineLimit(2)
-                        .multilineTextAlignment(.leading)
-                    if !status.isEmpty || promote {
-                        HStack(spacing: 6) {
-                            if device.isCurrent {
-                                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(.tint)
-                            }
-                            if !status.isEmpty {
-                                Text(status).foregroundStyle(.secondary)
-                            }
-                            if promote {
-                                Text(tr("Use & Pin First")).foregroundStyle(.tint)
-                            }
-                        }
-                        .font(.callout)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 24)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(!device.isConnected)
-        .accessibilityLabel(device.name)
-        .accessibilityValue(status)
-        .accessibilityHint(device.isConnected ? help : "")
-        .help(device.isConnected ? help : tr("%@ is offline", device.name))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// A drag cannot disclose a hardware UID or change a different list.
+private struct PriorityDrag: Identifiable, Codable, Transferable {
+    let order: UUID
+    let rank: Int
+    var id: Int { rank }
+
+    static var transferRepresentation: some TransferRepresentation {
+        CodableRepresentation(contentType: .json).visibility(.ownProcess)
     }
 }

@@ -9,8 +9,8 @@ extension SettingsTab {
         case .permissions: tr("Permissions")
         case .appearance: tr("Appearance")
         case .shortcuts: tr("Shortcuts")
-        case .keywords: tr("Keywords")
-        case .audio: tr("Audio")
+        case .keywords: tr("Commands")
+        case .audio: tr("Devices")
         case .clipboard: tr("Clipboard")
         }
     }
@@ -22,8 +22,8 @@ extension SettingsTab {
         case .permissions: "lock.shield"
         case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
-        case .keywords: "tag"
-        case .audio: "waveform"
+        case .keywords: "list.bullet"
+        case .audio: "hifispeaker.2"
         case .clipboard: "clipboard"
         }
     }
@@ -49,7 +49,8 @@ struct SettingsView: View {
                     case .shortcuts:
                         ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
                     case .keywords: KeywordSettings(preferences: preferences)
-                    case .audio: AudioSettings(preferences: preferences)
+                    case .audio:
+                        AudioSettings(preferences: preferences).onAppear { preferences.camera.start() }
                     case .clipboard: ClipboardSettings(preferences: preferences)
                     case .permissions: PermissionSettings(preferences: preferences)
                     }
@@ -97,7 +98,7 @@ private struct SettingsSidebar: View {
     var body: some View {
         VStack(spacing: 2) {
             ForEach(SettingsTab.allCases, id: \.self) { tab in
-                if tab == .shortcuts || tab == .audio || tab == .permissions {
+                if tab == .keywords || tab == .audio || tab == .permissions {
                     Divider().padding(.horizontal, 8).padding(.vertical, 5)
                 }
                 let selected = preferences.settingsTab == tab

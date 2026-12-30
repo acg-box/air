@@ -1,4 +1,4 @@
-//! Interpret shortcuts before ranking. Never send a partial query to an external service.
+//! Interpret active keywords before ranking. Never send a partial query to an external service.
 use std::{
 	collections::{HashMap, HashSet},
 	iter,
@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::calculator::{self, Problem};
 
-// The host displays these exact defaults and sends the complete edited table with its items.
+// The host displays these defaults and sends one keyword for each enabled command.
 pub(crate) const DEFAULT_KEYWORDS: &str = r#"{
 	"clip": "clip",
 	"in": "in",
@@ -74,6 +74,10 @@ impl Index {
 				return None;
 			}
 		}
+
+		// A disabled command must not reappear through a title or a learned match.
+		items.retain(|c| c.app || !DEFAULTS.contains_key(&c.id) || keywords.contains_key(&c.id));
+
 		for item in &mut items {
 			for word in &mut item.pinyin {
 				word.make_ascii_lowercase();
@@ -121,30 +125,38 @@ impl Index {
 			|| query.starts_with(['/', '~'])
 			|| query.starts_with("file://")
 		{
-			response.scope = "files";
-			response.term = query.strip_prefix('\'').unwrap_or(query).trim_start();
+			if self.keywords.contains_key("open") {
+				response.scope = "files";
+				response.term = query.strip_prefix('\'').unwrap_or(query).trim_start();
+			} else if query.len() <= 512 {
+				response.matches = self.ranked(query);
+			}
 
 			return response;
 		}
 
-		let (_, suffix) = query.split_once(char::is_whitespace).unwrap_or((query, ""));
-		let lower = query.to_lowercase();
-		let prefix = lower.split_whitespace().next().unwrap_or_default();
-		let exact = self.keywords.iter().find(|(_, word)| *word == prefix);
-		let custom = exact.is_some_and(|(id, word)| DEFAULTS.get(id) != Some(word));
+		let (prefix, suffix) = query.split_once(char::is_whitespace).unwrap_or((query, ""));
+		let exact = self.keywords.iter().find(|(_, word)| word.eq_ignore_ascii_case(prefix));
 
-		// An installed name such as Google Chrome or Find My wins over
-		// a plain-language keyword. A trailing space explicitly enters a mode.
-		if !lower.is_empty() && !raw.ends_with(char::is_whitespace) {
-			let mut apps = self.items.iter().filter(|c| c.app);
+		// An exact app name wins even over a custom keyword.
+		// A trailing space explicitly enters a mode.
+		if !query.is_empty() && !raw.ends_with(char::is_whitespace) {
+			let lower = query.to_lowercase();
+			let apps = self.items.iter().filter(|c| c.app);
 			let same_name = |c: &Candidate| c.name == lower || c.aliases.contains(&lower);
-			let named = apps.clone().any(same_name);
 
-			if let Some(base) = lower.strip_suffix(".app")
-				&& !named
-			{
+			if apps.clone().any(same_name) {
+				response.matches = self.ranked(query);
+
+				response.matches.sort_by_key(|id| {
+					!self.items.iter().any(|c| c.id == *id && c.app && same_name(c))
+				});
+
+				return response;
+			}
+
+			if let Some(base) = lower.strip_suffix(".app") {
 				response.matches = apps
-					.clone()
 					.filter(|c| c.name == base || c.aliases.iter().any(|a| a == base))
 					.map(|c| c.id.as_str())
 					.collect();
@@ -154,46 +166,23 @@ impl Index {
 				}
 			}
 
-			let starts = |name: &String| {
-				name.starts_with(&lower)
-					|| (exact.is_none() && prefix.len() > 1 && word_prefixes(name, &lower))
-			};
-
-			if named
-				|| (!custom
-					&& !suffix.is_empty()
-					&& apps.any(|c| starts(&c.name) || c.aliases.iter().any(starts)))
-			{
-				response.matches = self.ranked(&lower);
-
-				if named {
-					response.matches.sort_by_key(|id| {
-						!self.items.iter().any(|c| c.id == *id && c.app && same_name(c))
-					});
-				}
+			// Keep "Audio Input" searchable under the default "audio" keyword.
+			// A custom keyword or a command's own keyword keeps its argument.
+			if !suffix.is_empty()
+				&& let Some((id, word)) = exact
+				&& DEFAULTS.get(id) == Some(word)
+				&& self.items.iter().any(|c| {
+					if c.app {
+						c.name.starts_with(&lower)
+							|| c.aliases.iter().any(|a| a.starts_with(&lower))
+					} else {
+						&c.id != id && same_name(c)
+					}
+				}) {
+				response.matches = self.ranked(query);
 
 				return response;
 			}
-		}
-		// A custom keyword keeps its argument even when the two words form a search alias.
-		// A translated title can also carry its English name in the searchable labels.
-		if !custom
-			&& !suffix.is_empty()
-			&& !raw.ends_with(char::is_whitespace)
-			&& let Some(item) = self
-				.items
-				.iter()
-				.find(|c| !c.app && (c.name == lower || c.aliases.contains(&lower)))
-		{
-			if self.keywords.contains_key(&item.id)
-				&& let Some(scope) = mode(&item.id)
-			{
-				return Response { scope, ..Response::default() };
-			}
-
-			response.matches = self.ranked(&lower);
-
-			return response;
 		}
 
 		let explicit = query.starts_with(['=', '＝']);
@@ -204,56 +193,24 @@ impl Index {
 		{
 			return result;
 		}
-		if query.len() <= 4_096 {
-			response.calculate(query);
-		}
-		if explicit || response.value.is_some() || response.scope == "calculator" {
-			return response;
-		}
-		if exact.is_none()
-			&& response.error.is_none()
-			&& raw.contains(char::is_whitespace)
-			&& let Some(id) = self.abbreviation(prefix)
-			&& let Some(result) = self.keyword(id, raw, suffix.trim())
-		{
-			return result;
+		if self.keywords.contains_key("=") {
+			if query.len() <= 4_096 {
+				response.calculate(query);
+			}
+			if explicit || response.value.is_some() || response.scope == "calculator" {
+				return response;
+			}
 		}
 		if query.len() <= 512 {
-			response.matches = self.ranked(&lower);
+			response.matches = self.ranked(query);
 		}
 
 		response
 	}
 
-	// A space can complete an unambiguous shorthand. With no space, only rank the results.
-	fn abbreviation(&self, prefix: &str) -> Option<&str> {
-		if prefix.is_empty() || !prefix.bytes().all(|b| b.is_ascii_lowercase()) {
-			return None;
-		}
-
-		let mut best = 0;
-		let mut unique = None;
-
-		for (id, word) in &self.keywords {
-			let strength = shorthand(word, prefix);
-
-			if strength > best {
-				unique = Some(id.as_str());
-				best = strength;
-			} else if strength == best {
-				unique = None;
-			}
-		}
-
-		// Only web search accepts a unique single initial. Never complete a system action.
-		unique.filter(|id| {
-			(prefix.len() > 1 || *id == "google") && (mode(id).is_some() || *id == "=")
-		})
-	}
-
 	fn keyword<'a>(&'a self, id: &'a str, raw: &'a str, term: &'a str) -> Option<Response<'a>> {
-		match id {
-			"google" if !raw.contains(char::is_whitespace) => None,
+		let scope = match id {
+			"google" if !raw.contains(char::is_whitespace) => return None,
 			"=" => {
 				// Alternate calculator words have the same semantics as a leading '='.
 				let mut result = Response {
@@ -264,7 +221,7 @@ impl Index {
 
 				result.calculate(&format!("={term}"));
 
-				Some(result)
+				return Some(result);
 			},
 			"lockScreen" | "sleep" | "sleepDisplay" | "emptyTrash" | "toggleTheme"
 			| "lightMode" | "darkMode"
@@ -277,10 +234,30 @@ impl Index {
 				matches.retain(|candidate| *candidate != id);
 				matches.insert(0, id);
 
-				Some(Response { scope: "all", term: query, matches, ..Response::default() })
+				return Some(Response {
+					scope: "all",
+					term: query,
+					matches,
+					..Response::default()
+				});
 			},
-			_ => Some(Response { scope: mode(id)?, term, ..Response::default() }),
-		}
+			"clip" => "clipboard",
+			"in" => "input",
+			"out" => "output",
+			"audio" => "audio",
+			"axe" => "processes",
+			"quit" => "applications",
+			"df" => "dictionary",
+			"sp" => "spelling",
+			"open" => "files",
+			"find" => "reveal",
+			"ts" => "timestamp",
+			"ip" => "ip",
+			"google" => "google",
+			_ => return None,
+		};
+
+		Some(Response { scope, term, ..Response::default() })
 	}
 }
 
@@ -343,8 +320,8 @@ impl Candidate {
 			});
 		}
 
-		// An app's alternate names include the original bundle name. A
-		// command synonym gets a small penalty that learning can overcome.
+		// An app's alternate names include the original bundle name. For
+		// commands, prefer the displayed title over alternate labels.
 		let title = if self.app { NAME_PREFIX + 4 } else { NAME_PREFIX };
 		let primary = score(&self.name, query, title);
 		let alias = self
@@ -363,16 +340,11 @@ impl Candidate {
 			.map(|s| if s == query { 1_080 } else { 1_040 })
 			.max();
 		let command = keyword.and_then(|word| {
-			if query.len() >= 2 && word.starts_with(query) {
-				score(word, query, NAME_PREFIX).map(|n| n + 12)
-			} else if shorthand(word, query) == 2 {
-				Some(810 - i32::try_from(word.len()).ok()?)
-			} else {
-				score(word, query, NAME_PREFIX)
-			}
+			let value = score(word, query, NAME_PREFIX)?;
+
+			Some(if query.len() >= 2 && word.starts_with(query) { value + 12 } else { value })
 		});
-		// A built-in's default priority does not count as a learned preference
-		// for its synonyms.
+		// Apply default priority only to direct matches.
 		let direct =
 			primary.max(letters).max(command).map(|n| n + i32::from(self.priority.min(20)));
 		let quality = direct.max(alias)?;
@@ -380,61 +352,6 @@ impl Candidate {
 
 		Some(quality + frequency * 20)
 	}
-}
-
-fn mode(id: &str) -> Option<&'static str> {
-	Some(match id {
-		"clip" => "clipboard",
-		"in" => "input",
-		"out" => "output",
-		"audio" => "audio",
-		"axe" => "processes",
-		"quit" => "applications",
-		"df" => "dictionary",
-		"sp" => "spelling",
-		"open" => "files",
-		"find" => "reveal",
-		"ts" => "timestamp",
-		"ip" => "ip",
-		"google" => "google",
-		_ => return None,
-	})
-}
-
-// Prefer a contiguous start over skipped letters. Short vowel fragments are often
-// ordinary words in a phrase. Keep them in search instead of redirecting that phrase.
-fn shorthand(word: &str, needle: &str) -> u8 {
-	if needle.is_empty()
-		|| word.len() <= needle.len()
-		|| word.as_bytes().first() != needle.as_bytes().first()
-	{
-		return 0;
-	}
-	if needle.len() == 1 {
-		return 1;
-	}
-
-	let vowel = |b: u8| matches!(b, b'a' | b'e' | b'i' | b'o' | b'u');
-	let consonants = !needle.bytes().any(vowel);
-
-	if word.starts_with(needle) {
-		return if consonants
-			|| (needle.len() >= 3
-				&& (!needle.ends_with(['a', 'e', 'i', 'o', 'u'])
-					|| needle.len() * 3 >= word.len() * 2))
-		{
-			3
-		} else {
-			0
-		};
-	}
-	if !consonants {
-		return 0;
-	}
-
-	let mut letters = word.bytes().take(needle.len() * 2 + 1);
-
-	if needle.bytes().all(|b| letters.any(|letter| letter == b)) { 2 } else { 0 }
 }
 
 // Index initials once, before case folding removes camel-case boundaries.
@@ -525,7 +442,7 @@ fn score(label: &str, needle: &str, prefix: i32) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
-	use crate::search::{Candidate, Catalog, Index};
+	use crate::search::{Candidate, Catalog, DEFAULTS, Index};
 
 	fn entry(id: &str, aliases: &[&str], count: u32) -> Candidate {
 		Candidate {
@@ -573,9 +490,11 @@ mod tests {
 				.is_err()
 		);
 
-		let index = custom(vec![], r#"{"df":"Word_2-test"}"#);
+		let index = custom(vec![], r#"{"df":"Word_2-test","in":"k"}"#);
 
 		assert_eq!(index.query("word_2-test 词语").scope, "dictionary");
+		assert_eq!(index.query("K Air").scope, "input");
+		assert_eq!(index.query("K Air").scope, "all");
 	}
 
 	#[test]
@@ -632,7 +551,7 @@ mod tests {
 	#[test]
 	fn system_words_only_promote_an_existing_command() {
 		let index = custom(
-			vec![command("emptyTrash", "Empty Trash", &["clean"]), entry("Clean", &[], 0)],
+			vec![command("emptyTrash", "Empty Trash", &[]), entry("Clean", &[], 0)],
 			r#"{"emptyTrash":"Clean","lockScreen":"x"}"#,
 		);
 
@@ -653,111 +572,192 @@ mod tests {
 	fn custom_keywords_keep_arguments_that_complete_a_search_label() {
 		let index = custom(
 			vec![
-				command("google", "Search Google", &["Web Search"]),
-				command("in", "Audio Input", &["Sound Input"]),
+				command("google", "Search Google", &[]),
+				command("in", "音频输入", &["Audio Input"]),
 				command("df", "Define a Word", &[]),
-				entry("Sound Input Utility", &[], 0),
+				entry("Audio Input Utility", &[], 0),
 			],
-			r#"{"df":"sound","google":"web","in":"in"}"#,
+			r#"{"df":"audio","google":"search","in":"in"}"#,
 		);
 
 		for (query, scope, term) in [
-			("web Search", "google", "Search"),
-			("sound input", "dictionary", "input"),
-			("sound Input Ut", "dictionary", "Input Ut"),
+			("search Google", "google", "Google"),
+			("audio input", "dictionary", "input"),
+			("audio Input Ut", "dictionary", "Input Ut"),
 		] {
 			let result = index.query(query);
 
 			assert_eq!((result.scope, result.term), (scope, term), "{query}");
 		}
 
-		assert_eq!(index.query("Sound Input Utility").matches[0], "Sound Input Utility");
+		assert_eq!(index.query("Audio Input Utility").matches[0], "Audio Input Utility");
 	}
 
 	#[test]
-	fn ranks_short_forms_without_entering_a_tool_until_space() {
+	fn abbreviations_rank_results_but_never_start_a_tool() {
 		let index = Index::with_defaults(vec![
-			command("df", "Define a Word", &["define"]),
-			command("emptyTrash", "Empty Trash", &["empty"]),
-			command("sleep", "Sleep Mac", &["sleep"]),
+			command("df", "Define a Word", &[]),
+			command("emptyTrash", "Empty Trash", &[]),
+			command("sleep", "Sleep Mac", &[]),
 			entry("PDF Expert", &[], 90),
 			entry("Emacs", &[], 0),
 			entry("Instruments", &[], 0),
 		]);
 
-		for (query, first) in [
-			("df", "df"),
-			("DF", "df"),
-			("em", "emptyTrash"),
-			("em ", "emptyTrash"),
-			("sl ", "sleep"),
-			("ins", "Instruments"),
-		] {
+		for query in ["df", "DF", "df "] {
+			let result = index.query(query);
+
+			assert_eq!(result.scope, "all", "{query}");
+			assert!(result.matches.contains(&"df"), "{query}");
+		}
+		for (query, first) in
+			[("em", "emptyTrash"), ("em ", "emptyTrash"), ("sl ", "sleep"), ("ins", "Instruments")]
+		{
 			let result = index.query(query);
 
 			assert_eq!(result.scope, "all", "{query}");
 			assert_eq!(result.matches.first().copied(), Some(first), "{query}");
 		}
-		for (query, scope, term) in [
-			("IN   Desk", "input", "Desk"),
-			("out", "output", ""),
-			("define", "dictionary", ""),
-			("df ", "dictionary", ""),
-			("df 夜", "dictionary", "夜"),
-			("df Apple", "dictionary", "Apple"),
-			("dfn apple", "dictionary", "apple"),
-			("def APPLE", "dictionary", "APPLE"),
-			("axe Safari", "processes", "Safari"),
-			("quit Safari", "applications", "Safari"),
-			(" 查找", "files", "查找"),
-			("~/folder", "files", "~/folder"),
-			("sp apl", "spelling", "apl"),
-			("ts 1700000000", "timestamp", "1700000000"),
-			("g x", "google", "x"),
-			("g", "all", "g"),
+		for query in [
+			"df 夜",
+			"DF Apple",
+			"dfn apple",
+			"def APPLE",
+			"sp apl",
+			"ts 1700000000",
+			"g",
+			"g ",
+			"g x",
+			"goog air",
+			"clp text",
+			"go home",
+			"time flies",
+			"查词 air",
+			"mic desk",
 		] {
 			let result = index.query(query);
 
-			assert_eq!((result.scope, result.term), (scope, term), "{query}");
+			assert_eq!((result.scope, result.term), ("all", query.trim()), "{query}");
+		}
+
+		assert_eq!(index.query("sin (0)").value.as_deref(), Some("0"));
+	}
+
+	#[test]
+	fn only_the_active_keyword_accepts_arguments() {
+		for (id, short, default, scope) in [
+			("df", "df", "define", "dictionary"),
+			("google", "g", "google", "google"),
+			("sp", "sp", "spell", "spelling"),
+			("ts", "ts", "timestamp", "timestamp"),
+			("clip", "clp", "clip", "clipboard"),
+		] {
+			let short_query = format!("{short} Air");
+			let default_query = format!("{default} Air");
+			let mut keywords = DEFAULTS.clone();
+
+			assert_eq!(keywords[id], default);
+
+			for word in [Some(short), None, Some(short), Some(default)] {
+				if let Some(word) = word {
+					keywords.insert(id.into(), word.into());
+				} else {
+					keywords.remove(id);
+				}
+
+				let index = Index::build(Catalog { items: vec![], keywords: keywords.clone() })
+					.expect("Valid keywords");
+
+				for (query, keyword) in [(&short_query, short), (&default_query, default)] {
+					let result = index.query(query);
+					let expected = if word == Some(keyword) {
+						(scope, "Air")
+					} else {
+						("all", query.as_str())
+					};
+
+					assert_eq!((result.scope, result.term), expected, "{query} with {word:?}");
+				}
+			}
 		}
 	}
 
 	#[test]
-	fn avoids_unrelated_phrases_formulas_and_ambiguous_shorthand() {
-		let index = Index::default();
+	fn disabled_commands_cannot_be_dispatched_or_ranked() {
+		let mut items = vec![entry("Safari", &[], 0), command("settings", "Air Settings", &[])];
 
-		for query in [
-			"a walk",
-			"to sleep",
-			"go home",
-			"time flies",
-			"on hold",
-			"as usual",
-			"or not",
-			"is this",
-			"she said",
-			"do things",
-			"instruments",
-			"查词 air",
-			"剪贴板",
-			"mic desk",
-			"dict Air",
-			"cb copy",
-			"kill process",
-			"reveal path",
-			"ff apple",
-		] {
-			assert_eq!(index.query(query).scope, "all", "{query}");
+		for id in DEFAULTS.keys() {
+			items.push(Candidate { uses: 100, ..command(id, "Disabled", &[]) });
 		}
 
-		let ambiguous = custom(
-			vec![],
-			r#"{"df":"define","out":"draft","in":"gather","google":"google","sp":"single"}"#,
-		);
+		let index = custom(items, "{}");
 
-		assert_eq!(ambiguous.query("df apple").scope, "all");
-		assert_eq!(ambiguous.query("g apple").scope, "all");
-		assert_eq!(ambiguous.query("sin (0)").value.as_deref(), Some("0"));
+		assert!(index.query("").matches.is_empty());
+		assert!(index.query("Disabled").matches.is_empty());
+		assert_eq!(index.query("Safari").matches, ["Safari"]);
+		assert_eq!(index.query("settings").matches, ["settings"]);
+
+		for word in DEFAULTS.values() {
+			for query in [word.clone(), format!("{word} "), format!("{word} Air")] {
+				let result = index.query(&query);
+
+				assert_eq!((result.scope, result.term), ("all", query.trim()), "{query}");
+				assert!(result.matches.iter().all(|id| !DEFAULTS.contains_key(*id)), "{query}");
+			}
+		}
+	}
+
+	#[test]
+	fn calculator_and_file_syntax_require_the_corresponding_tool() {
+		let disabled = custom(vec![entry("Safari", &[], 0)], r#"{"find":"find","df":"define"}"#);
+
+		for query in [
+			"=",
+			"＝",
+			"=42",
+			"＝２＋３",
+			"2+3",
+			"1/0",
+			"=1/0",
+			"23*",
+			"sqrt(2)",
+			"calc 1+2",
+			" ",
+			" file",
+			" define file",
+			"'file",
+			"/tmp",
+			"~/folder",
+			"file:///Applications",
+		] {
+			let result = disabled.query(query);
+
+			assert_eq!((result.scope, result.term), ("all", query.trim()), "{query}");
+			assert!(result.error.is_none() && result.value.is_none(), "{query}");
+			assert!(result.continuation.is_none() && !result.rounded, "{query}");
+		}
+
+		assert_eq!(disabled.query(" Safari").matches, ["Safari"]);
+		assert_eq!(disabled.query("find /tmp").scope, "reveal");
+
+		let enabled = custom(vec![], r#"{"open":"files","=":"calc"}"#);
+
+		for (query, term) in [
+			(" 查找", "查找"),
+			("'file", "file"),
+			("/tmp", "/tmp"),
+			("~/folder", "~/folder"),
+			("file:///Applications", "file:///Applications"),
+			("files /tmp", "/tmp"),
+		] {
+			let result = enabled.query(query);
+
+			assert_eq!((result.scope, result.term), ("files", term), "{query}");
+		}
+
+		assert_eq!(enabled.query("find /tmp").scope, "all");
+		assert_eq!(enabled.query("open /tmp").scope, "all");
+		assert_eq!(enabled.query("＝２＋３").value.as_deref(), Some("5"));
 	}
 
 	#[test]
@@ -768,8 +768,8 @@ mod tests {
 			entry("Audio MIDI Setup", &[], 0),
 			entry("Safari", &[], 0),
 			entry("地图", &["Google Maps"], 0),
-			entry("Define", &["DF"], 0),
-			command("df", "Define a Word", &["define"]),
+			entry("Define", &[], 0),
+			command("df", "Define a Word", &[]),
 		]);
 
 		for (q, id) in [
@@ -782,7 +782,7 @@ mod tests {
 			("Safari.app", "Safari"),
 			("Google Maps", "地图"),
 			("define", "Define"),
-			("df", "Define"),
+			("g Chrome", "Google Chrome"),
 		] {
 			let result = index.query(q);
 
@@ -790,45 +790,58 @@ mod tests {
 			assert_eq!(result.matches[0], id);
 		}
 
-		assert_eq!(index.query("g Chrome").scope, "google");
-		assert_eq!(index.query("define a word ").term, "a word");
-		assert_eq!(index.query("df ").scope, "dictionary");
+		assert_eq!(index.query("google Chrome ").scope, "google");
+		assert_eq!(index.query("define ").scope, "dictionary");
 		assert_eq!(index.query("file:///Applications").scope, "files");
 	}
 
 	#[test]
-	fn displayed_titles_are_not_hidden_keywords() {
+	fn titles_rank_in_search_and_only_exact_keywords_take_arguments() {
 		let index = Index::with_defaults(vec![
-			command("in", "音频输入", &["in", "Audio Input"]),
-			command("out", "Audio Output", &["out"]),
-			command("audio", "Audio Devices", &["audio"]),
-			command("axe", "Quit a Process", &["axe"]),
-			command("quit", "Quit an App", &["quit"]),
-			command("find", "Reveal in Finder", &["find"]),
-			command("clip", "Clipboard History", &["clip"]),
-			command("df", "Define a Word", &["define"]),
-			command("settings", "Air Settings", &["preferences", "Audio Settings"]),
+			command("in", "音频输入", &["Audio Input"]),
+			command("out", "Audio Output", &[]),
+			command("audio", "Audio Devices", &[]),
+			command("axe", "Quit a Process", &[]),
+			command("quit", "Quit an App", &[]),
+			command("find", "Reveal in Finder", &[]),
+			command("clip", "Clipboard History", &[]),
+			command("df", "Define a Word", &["Dictionary"]),
+			command("google", "搜索 Google", &["Search Google"]),
 		]);
 
-		for (q, mode) in [
-			("Audio Input", "input"),
-			("audio output", "output"),
-			("Audio Devices", "audio"),
-			("Quit a Process", "processes"),
-			("Quit an App", "applications"),
-			("Reveal in Finder", "reveal"),
-			("clipboard history", "clipboard"),
-			("Define a Word", "dictionary"),
+		for (query, id) in [
+			("Audio Input", "in"),
+			("音频输入", "in"),
+			("audio output", "out"),
+			("Quit a Process", "axe"),
+			("Reveal in Finder", "find"),
+			("clipboard history", "clip"),
+			("Dictionary", "df"),
+			("Search Google", "google"),
+			("搜索 Google", "google"),
 		] {
-			let result = index.query(q);
+			let result = index.query(query);
 
-			assert_eq!((result.scope, result.term), (mode, ""), "{q}");
+			assert_eq!((result.scope, result.term), ("all", query), "{query}");
+			assert_eq!(result.matches.first().copied(), Some(id), "{query}");
+		}
+		for (query, scope, term) in [
+			("IN   Desk", "input", "Desk"),
+			("out", "output", ""),
+			("define", "dictionary", ""),
+			("Define a Word", "dictionary", "a Word"),
+			("axe Safari", "processes", "Safari"),
+			("quit Safari", "applications", "Safari"),
+			("audio input ", "audio", "input"),
+			("google ", "google", ""),
+		] {
+			let result = index.query(query);
+
+			assert_eq!((result.scope, result.term), (scope, term), "{query}");
 		}
 
-		assert_eq!(index.query("Audio Settings").matches[0], "settings");
-		assert_eq!(index.query("preferences").matches[0], "settings");
-		assert_eq!(index.query("preferences customize").scope, "all");
 		assert_eq!(index.query("音频输入 usb").scope, "all");
+		assert_eq!(index.query("Dictionary Air").scope, "all");
 	}
 
 	#[test]
@@ -888,7 +901,7 @@ mod tests {
 		let index = Index::with_defaults(vec![
 			voice,
 			entry("Passwords", &[], 0),
-			command("emptyTrash", "Empty Trash", &["trash"]),
+			command("emptyTrash", "Empty Trash", &[]),
 			entry("Apple Pay Service", &[], 0),
 			entry("Local IP Addresses", &[], 0),
 		]);
@@ -901,41 +914,39 @@ mod tests {
 	}
 
 	#[test]
-	fn learning_can_promote_a_close_synonym_but_not_displace_an_exact_app() {
+	fn learning_can_promote_an_alternate_title_but_not_displace_an_exact_app() {
 		for (uses, launches, first) in
 			[(0, 0, "Monitor"), (1, 0, "Monitor"), (10, 0, "in"), (10, 10, "Monitor")]
 		{
-			let mut sound = command("in", "Audio Input", &["microphone"]);
+			let mut sound = command("in", "音频输入", &["Audio Input"]);
 
 			sound.uses = uses;
 			sound.priority = 18;
 
 			let index = Index::with_defaults(vec![
 				sound,
-				entry("Monitor", &["Microphone Monitor"], launches),
+				entry("Monitor", &["Audio Input Monitor"], launches),
 			]);
 
-			assert_eq!(index.query("mic").matches[0], first);
-			assert_eq!(index.query("microphone").matches[0], "in");
-			assert_eq!(index.query("Microphone Monitor").matches[0], "Monitor");
+			assert_eq!(index.query("audi").matches[0], first);
+			assert_eq!(index.query("audio input").matches[0], "in");
+			assert_eq!(index.query("Audio Input Monitor").matches[0], "Monitor");
 		}
 	}
 
 	#[test]
 	fn prefers_a_close_app_prefix_until_the_user_chooses_a_command() {
 		let index = |uses| {
-			let mut command = entry("Calculate", &["=", "calculator", "math"], uses);
-
-			command.app = false;
+			let command = Candidate { uses, ..command("=", "Calculate", &["Calculator"]) };
 
 			Index::with_defaults(vec![command, entry("Calculator", &[], 0)])
 		};
 		let fresh = index(0);
 
-		assert_eq!(fresh.query("calc").matches, ["Calculator", "Calculate"]);
-		assert_eq!(fresh.query("calculate").matches[0], "Calculate");
+		assert_eq!(fresh.query("calc").matches, ["Calculator", "="]);
+		assert_eq!(fresh.query("calculate").matches[0], "=");
 		assert_eq!(fresh.query("calculator").matches[0], "Calculator");
-		assert_eq!(index(1).query("calc").matches[0], "Calculate");
+		assert_eq!(index(1).query("calc").matches[0], "=");
 	}
 
 	#[test]

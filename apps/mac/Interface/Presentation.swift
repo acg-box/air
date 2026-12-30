@@ -87,7 +87,8 @@ extension Launcher {
     }
 
     private func isCalculation(_ item: ResultItem) -> Bool {
-        guard query.scope == "all" || query.scope == "calculator" else { return false }
+        guard preferences.isCommandEnabled("="), query.scope == "all" || query.scope == "calculator"
+        else { return false }
         if item.id == "answer" { return true }
         guard item.id == "note" else { return false }
         return query.scope == "calculator" || query.error != nil || query.term.hasPrefix("=")
@@ -152,7 +153,8 @@ extension Launcher {
             }
             switch item.action {
             case .file(_, reveal: false):
-                hints = [Hint(tr("Show in Finder"), "⌘↩", .reveal), Hint(tr("Open"), "↩", .run)]
+                if item.canReveal { hints.append(Hint(tr("Show in Finder"), "⌘↩", .reveal)) }
+                hints.append(Hint(tr("Open"), "↩", .run))
             case .file(_, reveal: true): hints = [Hint(tr("Show in Finder"), "↩", .run)]
             case .dictionary:
                 if item.preview != nil { hints.append(Hint(tr("Copy"), "⌘C", .copy)) }
