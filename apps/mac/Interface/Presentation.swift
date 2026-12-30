@@ -57,7 +57,8 @@ extension Launcher {
         var reading = ReadingPane()
         if case .clip(let entry) = item.action {
             reading.entryID = entry.id
-            reading.title = entry.subtitle
+            // The list already formatted the relative time when it built this row.
+            reading.title = item.detail
             switch entry.kind {
             case .image:
                 reading.imageLabel = entry.title

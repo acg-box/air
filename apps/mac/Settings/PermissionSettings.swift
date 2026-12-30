@@ -115,7 +115,7 @@ struct PermissionSettings: View {
             return tr("Clipboard storage is unavailable. Check Air Settings after setup.")
         }
         guard savesHistory else { return tr("Air won’t save new copies.") }
-        if history.isPaused { return tr("Recording is paused. Resume from the menu bar.") }
+        if history.isPaused { return tr("Recording is paused. Resume in Air Settings → Clipboard.") }
         if !history.hasEnabledTypes { return tr("Turn on text, images or file links to save new items.") }
         return history.accessBehavior.historyGuidance
             ?? tr("History stays on this Mac. Turning off recording keeps saved items until they expire.")

@@ -31,11 +31,11 @@ private func sameTarget(_ lhs: ResultItem, _ rhs: ResultItem) -> Bool {
     }
 }
 
-private func hoverResult(_ generation: UInt64, _ index: UInt32, _ revision: UInt64) {
+private func selectResult(_ generation: UInt64, _ index: UInt32, _ revision: UInt64, _ afterScroll: Bool) {
     Task { @MainActor in
         guard let list = ResultList.live, list.generation == generation, list.hoverRevision == revision
         else { return }
-        list.onHover?(Int(index))
+        list.onSelect?(Int(index), afterScroll)
     }
 }
 
@@ -113,7 +113,7 @@ extension NSImageView {
     private let icons = NSCache<NSURL, NSImage>()
     var artwork: ((Int) -> Artwork?)?
     var onOpen: ((Int, Operation) -> Void)?
-    var onHover: ((Int) -> Void)?
+    var onSelect: ((Int, Bool) -> Void)?
     private let symbols = NSHashTable<NSImageView>.weakObjects()
     private(set) var selected = 0
     private var ink: LauncherInk?
@@ -121,7 +121,7 @@ extension NSImageView {
 
     init() {
         var raw: UnsafeMutableRawPointer?
-        owner = air_create(openResult, hoverResult, setImage, &raw)
+        owner = air_create(openResult, selectResult, setImage, &raw)
         guard let raw, owner != nil else { preconditionFailure("Could not create the Native Shell surface.") }
         view = Unmanaged<NSView>.fromOpaque(raw).takeUnretainedValue()
         icons.countLimit = 120

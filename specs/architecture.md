@@ -135,8 +135,9 @@ Use a persistent sidebar and one scrolling section layout for settings.
 Allow a 32-point row to grow for help text and long labels. Fit each
 shortcut control to its keys. Keep one native recorder mounted until
 capture ends. Put keyword and shortcut controls on the same tool row.
-The menu bar can show a subset of the tools. Keep the launcher, settings
-and quit actions available even when the user removes all tools.
+Keep only Open Air, Settings, and Quit Air in the menu bar after setup.
+The launcher and shortcuts provide direct access to the tools. Keep
+Pause and Resume next to the recording controls in Clipboard settings.
 
 ## Preserve the app identity and explain permissions
 
@@ -189,6 +190,9 @@ Move one highlight behind the results. Change the selected action and
 its accessibility state immediately. On a second move, start at the
 current position. Use the scroll view's live offset as the keyboard
 crosses an edge. Let manual scrolling move the highlight with its row.
+When that row leaves the viewport, select the nearest fully visible
+result. This keeps the preview and Return action on a visible item.
+Do not change the selection as a result of a keyboard animation.
 When a key interrupts a manual scroll, use the actual viewport. Reveal
 an offscreen selection at the nearest edge and move its background
 with the row. Skip the glide for distances greater than two pages.

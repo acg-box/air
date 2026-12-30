@@ -201,7 +201,6 @@ private struct GeneralSettings: View {
 
             Section {
                 PreferenceToggle(tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar)
-                if preferences.showInMenuBar { MenuTools(preferences: preferences) }
                 PreferenceToggle(tr("Show in Dock"), isOn: $preferences.showInDock)
             } header: {
                 Text(tr("Menu Bar & Dock"))
@@ -267,50 +266,6 @@ private struct SearchSettings: View {
             }
             CommandSection(
                 preferences: preferences, ids: ["df", "sp", "=", "open", "find", "ts", "ip", "google"])
-        }
-    }
-}
-
-private struct MenuTools: View {
-    let preferences: Preferences
-    @State private var expanded = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            Button {
-                expanded.toggle()
-            } label: {
-                HStack(spacing: 6) {
-                    Text(tr("Menu bar tools"))
-                    Spacer()
-                    Text(tr("%@ selected", String(preferences.menuTools.count)))
-                        .font(.callout).foregroundStyle(.secondary)
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                }
-                .frame(minHeight: 24).contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityValue(expanded ? tr("Expanded") : tr("Collapsed"))
-            if expanded {
-                LazyVGrid(
-                    columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: 2),
-                    alignment: .leading, spacing: 8
-                ) {
-                    ForEach(preferences.actions.filter(\.isTool)) { action in
-                        Toggle(
-                            action.title,
-                            isOn: Binding(
-                                get: { preferences.menuTools.contains { $0.id == action.id } },
-                                set: { preferences.setMenuTool(action, visible: $0) })
-                        )
-                        .toggleStyle(.checkbox)
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Button(tr("Restore Defaults")) { preferences.resetMenuTools() }
-                    .buttonStyle(.link).padding(.bottom, 4)
-            }
         }
     }
 }

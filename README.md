@@ -49,7 +49,7 @@ To restart an installed copy without taking keyboard focus, use
    Paste** and follow the system prompt.
 3. Select **How permissions work** to review access before continuing.
    Choose **Continue** or **Skip Shortcut**. Click the Air icon in the
-   menu bar for **Open Air**, **Settings**, tools, and **Quit Air**.
+   menu bar for **Open Air**, **Settings**, and **Quit Air**.
 
 Type an app name, initials, or a command. Move the pointer to a result or
 use ↑ or ↓ to select it. Click the row or press Return to act. Press Esc
@@ -85,10 +85,8 @@ French, or German. Changes take effect immediately. Keywords, shortcuts,
 and copied content stay the same.
 
 In **Settings → General**, choose whether Air opens at login and whether
-it appears in the Dock and menu bar. Expand **Menu bar tools** to choose
-which tools appear in the menu. Open Air, Settings, and Quit Air stay
-available. If you hide both icons, use the shortcut or open Air from
-Applications.
+it appears in the Dock and menu bar. If you hide both icons, use
+the shortcut or open Air from Applications.
 
 Open **Settings → Search** to choose **7 to 20 visible results**.
 The default is 7. Air fits the list to the available screen height.
@@ -98,7 +96,8 @@ Page Up, Page Down, or the mouse to reach other results.
 The highlight follows the arrow keys and the pointer. Air adapts
 its motion to the current display. You can press Return during the slide.
 Turn off **Select on hover** to keep the keyboard selection when the
-pointer crosses the list. Clicks still work.
+pointer crosses the list. Clicks still work. If you scroll the selected
+item out of view, the selection moves to the nearest visible result.
 
 Type `pas` for Passwords or `clip` for Clipboard History. Air uses your
 choices to rank close matches. To use `paste` for Clipboard History,
@@ -219,7 +218,7 @@ replay a request that could change data.
   Editing the query or closing the panel ends undo for that search.
 - Air skips marked private or temporary items. Apps can copy sensitive
   content without a marker. Exclude those apps in **Settings → Clipboard**
-  or pause recording from the menu bar before copying a secret.
+  or click **Pause** there before copying a secret.
 - History stays in `~/Library/Application Support/Air/Clipboard` in a
   local SQLite database without separate encryption. The default limit is
   5,000 items. You can select up to 50,000 items. Air also

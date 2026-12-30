@@ -209,7 +209,7 @@ private struct ShortcutSetup: View {
             return tr("Clipboard storage is unavailable. Check Air Settings after setup.")
         }
         if !saveHistory { return tr("Air won’t save new copies.") }
-        if history.isPaused { return tr("Recording is paused. Resume from the menu bar.") }
+        if history.isPaused { return tr("Recording is paused. Resume in Air Settings → Clipboard.") }
         if !history.hasEnabledTypes { return tr("Turn on text, images or file links to save new items.") }
         if ClipboardEntry.Kind.allCases.allSatisfy({ history.captures($0) }),
             history.retentionDays(for: .text) == 30,

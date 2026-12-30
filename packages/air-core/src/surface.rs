@@ -28,7 +28,7 @@ use serde_json::Value;
 
 type Action = extern "C" fn(u64, u32, bool);
 
-type Hover = extern "C" fn(u64, u32, u64);
+type Select = extern "C" fn(u64, u32, u64, bool);
 
 type Image = extern "C" fn(*mut c_void, u64, u32);
 
@@ -233,6 +233,27 @@ struct Results {
 	reserve_track: bool,
 }
 impl Results {
+	fn visible_replacement(&self, selected: usize, top: f32, height: f32) -> Option<usize> {
+		if self.rows.is_empty() || height < ROW_HEIGHT {
+			return None;
+		}
+
+		// Rubber-banding can report an offset beyond either end.
+		let top = top.clamp(0., (self.rows.len() as f32 * ROW_HEIGHT - height).max(0.));
+		let bottom = top + height;
+		let y = selected as f32 * ROW_HEIGHT;
+
+		if y + ROW_HEIGHT > top && y < bottom {
+			return None;
+		}
+
+		let first = ((top - 0.5) / ROW_HEIGHT).ceil() as usize;
+		let end = (((bottom + 0.5) / ROW_HEIGHT).floor() as usize).min(self.rows.len());
+		let mut visible = (first..end).filter(|&i| self.rows[i].enabled);
+
+		if y < top { visible.next() } else { visible.next_back() }
+	}
+
 	fn insets(&self) -> prelude::EdgeInsets {
 		let mut insets = ROW_INSETS;
 
@@ -338,8 +359,8 @@ impl Results {
 							let revision = p.revision;
 							let select = move || {
 								prelude::host_post(
-									"air.hover",
-									serde_json::json!([generation, index, revision]),
+									"air.select",
+									serde_json::json!([generation, index, revision, false]),
 								);
 							};
 
@@ -402,6 +423,28 @@ impl Selection {
 
 	fn target(self) -> f32 {
 		self.index.get_untracked() as f32 * ROW_HEIGHT - self.top.get()
+	}
+
+	fn keep_visible(self, top: f32, data: Signal<Results>, pointer: Stored<Pointer>) {
+		if self.input.get() != ScrollMode::Pointer {
+			return;
+		}
+
+		// Only a user scroll can move the selection. A keyboard glide must
+		// never overwrite its destination with a row that passes through.
+		let height = self.metrics.get().size.height.0;
+		let index = self.index.get_untracked();
+
+		data.with_untracked(|results| {
+			if let Some(target) = results.visible_replacement(index, top, height) {
+				let revision = pointer.with(|p| p.revision);
+
+				prelude::host_post(
+					"air.select",
+					serde_json::json!([results.generation, target, revision, true]),
+				);
+			}
+		});
 	}
 
 	fn rebase(self, origin: f32) {
@@ -574,7 +617,7 @@ pub extern "C" fn air_row_height() -> f64 {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn air_create(
 	event: Action,
-	hover: Hover,
+	select: Select,
 	image: Image,
 	view: *mut *mut c_void,
 ) -> *mut c_void {
@@ -606,11 +649,13 @@ pub unsafe extern "C" fn air_create(
 			event(version, index, reveal);
 		}
 	});
-	app.host().handle("air.hover", move |request| {
+	app.host().handle("air.select", move |request| {
 		let value = request.data();
 
-		if let (Some((version, index)), Some(revision)) = (row_id(value), value[2].as_u64()) {
-			hover(version, index, revision);
+		if let (Some((version, index)), Some(revision), Some(scrolled)) =
+			(row_id(value), value[2].as_u64(), value[3].as_bool())
+		{
+			select(version, index, revision, scrolled);
 		}
 	});
 
@@ -685,7 +730,7 @@ fn row_id(value: &Value) -> Option<(u64, u32)> {
 }
 
 fn launcher_root() -> Root {
-	Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open","air.hover"]}"#)
+	Root::of::<Launcher>().capabilities_json(r#"{"host":["air.open","air.select"]}"#)
 }
 
 fn scrollbar_theme(always: bool, contrast: bool) -> ScrollbarTheme {
@@ -730,11 +775,16 @@ fn Launcher() -> impl IntoElement {
 	let selection = Selection::new();
 	let pointer = prelude::stored(Pointer::default());
 	let scroll = prelude::element_ref();
+	let manual = move || {
+		pointer.with(Pointer::cancel);
+		selection.detach(ScrollMode::Pointer);
+	};
 
 	prelude::watch_scroll(
 		move || scroll.node(),
 		move |metrics| {
 			selection.metrics.replace(*metrics);
+			selection.keep_visible(metrics.offset.y.0, data, pointer);
 		},
 	);
 
@@ -807,9 +857,12 @@ fn Launcher() -> impl IntoElement {
 	prelude::scroll()
 		.element_ref(&scroll)
 		.scroll_value(&selection.scroll)
-		.on_scroll_drag_start(move |_: &Point<Points>| selection.detach(ScrollMode::Pointer))
-		.on_wheel(move |_: &WheelEvent| selection.detach(ScrollMode::Pointer))
-		.on_scroll_end(move |_: &Point<Points>| selection.detach(ScrollMode::Idle))
+		.on_scroll_drag_start(move |_: &Point<Points>| manual())
+		.on_wheel(move |_: &WheelEvent| manual())
+		.on_scroll_end(move |offset: &Point<Points>| {
+			selection.keep_visible(offset.y.0, data, pointer);
+			selection.detach(ScrollMode::Idle);
+		})
 		.smooth_wheel(motion_enabled)
 		.size_full()
 		.child(prelude::view().child(selection.background(data, appearance)).child(results))
@@ -1015,6 +1068,52 @@ mod tests {
             MountItem::Command {id, command: nsh_core::Command::ScrollTo {y, animated:false,..}}
                 if *id == parent && *y == prelude::px(2.*ROW_HEIGHT))));
 		assert!(timings(&back).is_empty());
+	}
+
+	#[test]
+	fn manual_scroll_selects_only_when_the_old_row_leaves_the_viewport() {
+		let mut results = super::Results {
+			rows: serde_json::from_value(choices()).unwrap(),
+			..Default::default()
+		};
+		let height = 7. * ROW_HEIGHT;
+
+		assert_eq!(results.visible_replacement(0, ROW_HEIGHT - 1., height), None);
+		assert_eq!(results.visible_replacement(0, ROW_HEIGHT, height), Some(1));
+		assert_eq!(results.visible_replacement(0, ROW_HEIGHT + 6., height), Some(2));
+		assert_eq!(results.visible_replacement(1, 500., height), Some(5));
+		assert_eq!(results.visible_replacement(11, -34., height), Some(6));
+		assert_eq!(results.visible_replacement(5, -34., height), None);
+		assert_eq!(results.visible_replacement(11, 4.5 * ROW_HEIGHT, height), None);
+		assert_eq!(results.visible_replacement(11, ROW_HEIGHT * 2.5, height), Some(8));
+
+		results.rows[5].enabled = false;
+
+		assert_eq!(results.visible_replacement(1, 500., height), Some(6));
+
+		let (mut core, parent) = scrollable_results();
+		let zero = prelude::point(prelude::px(0.), prelude::px(0.));
+
+		core.host_event("air.cancelHover", &Value::from(42));
+		core.component_event(parent, EventKind::ScrollDragStart, &EventPayload::Scroll(zero));
+
+		manual_scroll(&mut core, parent, 8.);
+
+		let mut requests = Vec::new();
+
+		core.take_host_requests(&mut requests);
+
+		assert!(matches!(requests.as_slice(), [HostRequest::Post { name, args }]
+			if name == "air.select" && args == &serde_json::json!([1, 8, 42, true])));
+
+		choose(&mut core, 8, None);
+		choose(&mut core, 9, Some(8));
+		manual_scroll(&mut core, parent, 3.);
+
+		requests.clear();
+		core.take_host_requests(&mut requests);
+
+		assert!(requests.is_empty());
 	}
 
 	#[test]

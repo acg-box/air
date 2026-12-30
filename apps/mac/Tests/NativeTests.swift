@@ -122,7 +122,7 @@ enum NativeTests {
         precondition(launcher.rows.first?.id == "emptyTrash")
         launcher.execute(.run)
         precondition(launcher.confirmation != nil)
-        launcher.hoverRow(1)
+        launcher.selectRow(1)
         precondition(launcher.selected == 0 && launcher.confirmation != nil)
         let confirmation = launcher.footer(launcher.rows[0])
         precondition(confirmation.warning && confirmation.hints.map(\.command) == [.cancel, .run])
@@ -200,12 +200,14 @@ enum NativeTests {
         precondition(!rows[0].canReveal && app.canReveal)
         for row in rows { precondition(launcher.footer(row).isEmpty) }
         launcher.preferences.selectsOnHover = false
-        launcher.hoverRow(6)
+        launcher.selectRow(6)
         precondition(launcher.selected == 0)
+        launcher.panel.results.onSelect?(7, true)
+        precondition(launcher.selected == 7 && launcher.shown)
         launcher.preferences.selectsOnHover = true
-        launcher.hoverRow(6)
+        launcher.selectRow(6)
         precondition(launcher.selected == 6 && launcher.panel.frame == compact && launcher.shown)
-        launcher.hoverRow(rows.count)
+        launcher.selectRow(rows.count)
         precondition(launcher.selected == 6)
         launcher.activateRow(0, operation: .reveal)
         precondition(launcher.selected == 6 && launcher.query.term.isEmpty && launcher.shown)
@@ -355,9 +357,17 @@ enum NativeTests {
         testSelectedCopy(launcher, board: board)
         launcher.execute(.pin)
         precondition(launcher.rows.first?.badge == "Pinned")
+        // Simulate an older list snapshot without waiting for the relative time to change.
+        var rows = launcher.rows
+        rows[1].detail = "TextEdit · 42 sec. ago"
+        launcher.setRows(rows)
         let priorChange = board.changeCount
-        launcher.hoverRow(1)
+        launcher.selectRow(1)
         precondition(launcher.selected == 1 && board.changeCount == priorChange && launcher.shown)
+        let preview = launcher.panel.search.superview?.subviews.compactMap {
+            $0 as? NSHostingView<ReadingPane>
+        }.first
+        precondition(preview?.rootView.title == rows[1].detail)
         launcher.execute(.run)
         precondition(board.string(forType: .string) == "first")
         precondition(!launcher.shown && launcher.previousApp == nil)

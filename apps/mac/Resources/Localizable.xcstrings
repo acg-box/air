@@ -372,59 +372,6 @@
         }
       }
     },
-    "%@ selected": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ selected"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已选 %@ 项"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已選 %@ 項"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@件を選択"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@개 선택됨"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selección: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sélection : %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ausgewählt"
-          }
-        }
-      }
-    },
     "%@ shortcut": {
       "extractionState": "manual",
       "localizations": {
@@ -6361,59 +6308,6 @@
         }
       }
     },
-    "Collapsed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collapsed"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已折叠"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收合"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "折りたたみ中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "접힘"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contraído"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réduit"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eingeklappt"
-          }
-        }
-      }
-    },
     "Command Keywords": {
       "extractionState": "manual",
       "localizations": {
@@ -9325,59 +9219,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgeschlossene Apps"
-          }
-        }
-      }
-    },
-    "Expanded": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expanded"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已展开"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已展開"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "展開中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "펼쳐짐"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expandido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Développé"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erweitert"
           }
         }
       }
@@ -12509,59 +12350,6 @@
         }
       }
     },
-    "Menu bar tools": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu bar tools"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "菜单栏工具"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選單列工具"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバーのツール"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "메뉴 막대 도구"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Herramientas de la barra de menús"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Outils de la barre des menus"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Werkzeuge in der Menüleiste"
-          }
-        }
-      }
-    },
     "Mode": {
       "extractionState": "manual",
       "localizations": {
@@ -14894,59 +14682,6 @@
         }
       }
     },
-    "Pause Clipboard History": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause Clipboard History"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂停记录剪贴板历史"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暫停剪貼板記錄"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "クリップボード履歴を一時停止"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "클립보드 기록 일시 정지"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausar historial del portapapeles"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suspendre l’historique du presse-papiers"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwischenablageverlauf pausieren"
-          }
-        }
-      }
-    },
     "Permission needed": {
       "extractionState": "manual",
       "localizations": {
@@ -16219,55 +15954,55 @@
         }
       }
     },
-    "Recording is paused. Resume from the menu bar.": {
+    "Recording is paused. Resume in Air Settings → Clipboard.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recording is paused. Resume from the menu bar."
+            "value": "Recording is paused. Resume in Air Settings → Clipboard."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已暂停记录。可从菜单栏恢复。"
+            "value": "已暂停记录。可在“Air 设置”→“剪贴板”中恢复。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已暫停記錄。可從選單列繼續記錄。"
+            "value": "已暫停記錄。可在「Air 設定」→「剪貼板」中繼續記錄。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "記録は一時停止中です。メニューバーから再開してください。"
+            "value": "記録は一時停止中です。Airの設定の「クリップボード」で再開できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기록이 일시 정지되었습니다. 메뉴 막대에서 재개하세요."
+            "value": "기록이 일시 정지되었습니다. Air 설정의 ‘클립보드’에서 재개하세요."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El registro está en pausa. Reanúdalo desde la barra de menús."
+            "value": "El registro está en pausa. Reanúdalo en Ajustes de Air → Portapapeles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’enregistrement est suspendu. Reprenez-le depuis la barre des menus."
+            "value": "L’enregistrement est suspendu. Reprenez-le dans Réglages d’Air → Presse-papiers."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Aufzeichnung ist pausiert. Setze sie über die Menüleiste fort."
+            "value": "Die Aufzeichnung ist pausiert. Setze sie in den Air-Einstellungen unter „Zwischenablage“ fort."
           }
         }
       }

@@ -149,18 +149,10 @@ private struct ShortcutFixture {
 
     func testMenu() throws {
         let defaults = MemoryDefaults()
-        let (preferences, _) = start(defaults)
+        let oldTools = ["clip", "in", "out", "df", "axe", "="]
+        defaults.set(oldTools, forKey: "menu.tools")
+        let (preferences, driver) = start(defaults)
         precondition(preferences.showInDock && preferences.showInMenuBar)
-        let standard = ["clip", "in", "out", "df", "axe"]
-        precondition(preferences.menuTools.map(\.id) == standard)
-        for tool in preferences.menuTools { preferences.setMenuTool(tool, visible: false) }
-        let empty = start(defaults).0
-        precondition(empty.menuTools.isEmpty)
-        empty.setMenuTool(empty.actions.first { $0.id == "lockScreen" }!, visible: true)
-        empty.setMenuTool(empty.actions.first { $0.id == "=" }!, visible: true)
-        precondition(start(defaults).0.menuTools.map(\.id) == ["="])
-        preferences.resetMenuTools()
-        precondition(start(defaults).0.menuTools.map(\.id) == standard)
         var visibilityChanges = 0
         preferences.onMenuBarChange = { visibilityChanges += 1 }
         preferences.showInMenuBar = false
@@ -171,28 +163,52 @@ private struct ShortcutFixture {
         precondition(visibilityChanges == 2 && start(defaults).0.showInMenuBar)
         let delegate = AppDelegate(preferences: preferences)
         let menu = NSMenu(title: "Air")
-        delegate.menuNeedsUpdate(menu)
-        precondition(menu.items.first?.title == "Set Up Air…" && menu.item(withTitle: "Settings…") == nil)
-        try preferences.set(optionSpace, for: .openAir)
+        func checkMenu(setup: Bool = false, openTitle: String = "Open Air") {
+            delegate.menuNeedsUpdate(menu)
+            let expected = setup ? ["Set Up Air…", "Quit Air"] : [openTitle, "Settings…", "Quit Air"]
+            let items = menu.items
+            precondition(items.count == expected.count + 1 && items[expected.count - 1].isSeparatorItem)
+            precondition(items.filter { !$0.isSeparatorItem }.map(\.title) == expected)
+            precondition(items[0].target === delegate && items[0].action != nil)
+            if !setup {
+                let settings = items[1]
+                precondition(settings.keyEquivalent == "," && settings.keyEquivalentModifierMask == .command)
+                precondition(settings.target === delegate && settings.action != nil)
+            }
+            let quit = items.last!
+            precondition(quit.keyEquivalent == "q" && quit.keyEquivalentModifierMask == .command)
+            precondition(quit.target === NSApp && quit.action == #selector(NSApplication.terminate(_:)))
+        }
+
+        checkMenu(setup: true)
+        precondition(menu.items[0].keyEquivalent.isEmpty)
+        try preferences.finishSetup(
+            shortcut: optionSpace, saveHistory: true, directPaste: false, atLogin: false)
         guard let history = preferences.history else { preconditionFailure("Missing clipboard history.") }
-        delegate.menuNeedsUpdate(menu)
-        precondition(menu.items[0].title == "Open Air" && menu.items[0].keyEquivalent == " ")
-        precondition(menu.items[0].keyEquivalentModifierMask == .option)
-        precondition(menu.items[1].title == "Settings…" && menu.items[1].keyEquivalent == ",")
-        precondition(menu.items[1].keyEquivalentModifierMask == .command && menu.items[1].target === delegate)
-        let commands = menu.items.compactMap { $0.representedObject as? String }
-        precondition(commands == ["search", "clip", "in", "out", "df", "axe"])
-        let quit = menu.items.last
-        precondition(quit?.title == "Quit Air" && quit?.keyEquivalent == "q" && quit?.target === NSApp)
-        precondition(
-            quit?.keyEquivalentModifierMask == .command
-                && quit?.action == #selector(NSApplication.terminate(_:)))
-        precondition(menu.item(withTitle: "Empty Trash") == nil)
-        precondition(menu.item(withTitle: "Pause Clipboard History") != nil)
+        let clip = preferences.actions.first { $0.id == "clip" }!
+        let clipKey = Hotkey(keyCode: UInt16(kVK_ANSI_C), modifiers: [.command, .shift])
+        try preferences.set(clipKey, for: clip)
+        precondition(history.isRunning && driver.keys[clipKey] != nil)
+        checkMenu()
+        precondition(menu.items[0].keyEquivalent == " " && menu.items[0].keyEquivalentModifierMask == .option)
         history.isPaused = true
-        delegate.menuNeedsUpdate(menu)
-        precondition(menu.item(withTitle: "Resume Clipboard History") != nil)
+        checkMenu()
         history.isPaused = false
+        preferences.clipboardEnabled = false
+        checkMenu()
+
+        // A saved shortcut can be unavailable after a restart. Do not advertise it.
+        preferences.keys.stop()
+        driver.occupied = optionSpace
+        preferences.registerShortcuts()
+        checkMenu()
+        precondition(menu.items[0].keyEquivalent.isEmpty && preferences.shortcut(.openAir) == optionSpace)
+        try preferences.set(secondary, for: .openAir)
+        checkMenu(openTitle: "Open Air    " + secondary.displayString)
+        try preferences.set(nil, for: .openAir)
+        checkMenu()
+        precondition(menu.items[0].keyEquivalent.isEmpty && driver.keys[clipKey] != nil)
+        precondition(defaults.object(forKey: "menu.tools") as? [String] == oldTools)
     }
 
     func testConflictsAndReset() throws {

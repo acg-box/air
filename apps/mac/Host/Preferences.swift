@@ -25,7 +25,6 @@ struct ShortcutAction: Identifiable {
     static let openAir = Self("search", "Open Air", "magnifyingglass", .commandSpace)
 
     var isTool: Bool { id != Self.openAir.id && SystemAction(rawValue: id) == nil }
-    var showsInMenu: Bool { ["clip", "in", "out", "df", "axe"].contains(id) }
 
     init(_ id: String, _ title: String, _ symbol: String, _ initial: Hotkey? = nil) {
         self.id = id
@@ -174,23 +173,6 @@ final class Preferences {
         }
     }
 
-    private var menuIDs: Set<String>?
-    var menuTools: [ShortcutAction] {
-        actions.filter { $0.isTool && (menuIDs?.contains($0.id) ?? $0.showsInMenu) }
-    }
-
-    func setMenuTool(_ action: ShortcutAction, visible: Bool) {
-        guard action.isTool else { return }
-        var ids = Set(menuTools.map(\.id))
-        if visible { ids.insert(action.id) } else { ids.remove(action.id) }
-        menuIDs = ids
-        defaults.set(ids.sorted(), forKey: "menu.tools")
-    }
-
-    func resetMenuTools() {
-        menuIDs = nil
-        defaults.removeObject(forKey: "menu.tools")
-    }
     private let loginItem: any LoginItem
     private(set) var loginStatus: SMAppService.Status
     var launchAtLogin: Bool {
@@ -244,7 +226,6 @@ final class Preferences {
         directPasteEnabled = defaults.object(forKey: "clipboard.directPaste") as? Bool ?? true
         showInDock = defaults.object(forKey: "showInDock") as? Bool ?? true
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
-        menuIDs = (defaults.object(forKey: "menu.tools") as? [String]).map { Set($0) }
         position = LauncherPosition(defaults: defaults)
         keywords = CommandKeywords(defaults: defaults)
         glass = LauncherGlass(defaults: defaults)

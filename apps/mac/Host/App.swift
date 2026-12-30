@@ -85,7 +85,7 @@ import SwiftUI
         launcher.panel.results.stop()
     }
 
-    private func openAir() {
+    @objc private func openAir() {
         dismissFeedback()
         guard preferences.needsShortcutSetup else {
             launcher.present()
@@ -162,54 +162,30 @@ import SwiftUI
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        func add(_ action: ShortcutAction) {
-            let item = menu.addItem(
-                withTitle: action.title, action: #selector(openItem(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = action.id
-            item.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+        let action = ShortcutAction.openAir
+        let title = preferences.needsShortcutSetup ? tr("Set Up Air…") : action.title
+        let open = menu.addItem(withTitle: title, action: #selector(openAir), keyEquivalent: "")
+        open.target = self
+        open.image = NSImage(systemSymbolName: action.symbol, accessibilityDescription: nil)
+        if !preferences.needsShortcutSetup {
             if !preferences.label(action.id).isEmpty, let key = preferences.shortcut(action) {
                 if let equivalent = key.menuEquivalent {
-                    item.keyEquivalent = equivalent
-                    item.keyEquivalentModifierMask = key.modifiers
+                    open.keyEquivalent = equivalent
+                    open.keyEquivalentModifierMask = key.modifiers
                 } else {
-                    item.title += "    " + key.displayString
+                    open.title += "    " + key.displayString
                 }
             }
-        }
-        add(.openAir)
-        if preferences.needsShortcutSetup {
-            menu.item(at: 0)?.title = tr("Set Up Air…")
-        } else {
             let settings = menu.addItem(
                 withTitle: tr("Settings…"), action: #selector(configure), keyEquivalent: ",")
             settings.target = self
             settings.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
-            let tools = preferences.menuTools
-            if !tools.isEmpty {
-                menu.addItem(.separator())
-                for action in tools { add(action) }
-            }
-            if preferences.clipboardEnabled, let history = preferences.history {
-                menu.addItem(.separator())
-                let label = history.isPaused ? tr("Resume Clipboard History") : tr("Pause Clipboard History")
-                let item = menu.addItem(withTitle: label, action: #selector(pause), keyEquivalent: "")
-                item.target = self
-                item.image = NSImage(
-                    systemSymbolName: history.isPaused ? "play" : "pause", accessibilityDescription: nil)
-            }
         }
         menu.addItem(.separator())
         menu.addItem(
             withTitle: tr("Quit Air"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"
         )
         .target = NSApp
-    }
-
-    @objc private func pause() { preferences.history?.isPaused.toggle() }
-
-    @objc private func openItem(_ sender: NSMenuItem) {
-        shortcut(sender.representedObject as? String ?? "search")
     }
 
     private func installMenu() {
@@ -219,8 +195,7 @@ import SwiftUI
             withTitle: tr("About Air"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: "")
         app.addItem(.separator())
-        app.addItem(withTitle: tr("Open Air"), action: #selector(openItem(_:)), keyEquivalent: "n").target =
-            self
+        app.addItem(withTitle: tr("Open Air"), action: #selector(openAir), keyEquivalent: "n").target = self
         app.addItem(withTitle: tr("Settings…"), action: #selector(configure), keyEquivalent: ",").target =
             self
         app.addItem(.separator())

@@ -48,7 +48,7 @@ import AppKit
             return item.icon
         }
         panel.results.onOpen = { [weak self] in self?.activateRow($0, operation: $1) }
-        panel.results.onHover = { [weak self] in self?.hoverRow($0) }
+        panel.results.onSelect = { [weak self] in self?.selectRow($0, afterScroll: $1) }
         catalog.onChange = { [weak self] in self?.index() }
         preferences.onReset = { [weak self] in self?.index() }
         preferences.history?.onPasteFallback = { [weak self] in self?.notify?(.pasteFailure($0)) }
@@ -335,8 +335,9 @@ import AppKit
         }
     }
 
-    func hoverRow(_ index: Int) {
-        guard preferences.selectsOnHover, shown, confirmation == nil, rows.indices.contains(index),
+    func selectRow(_ index: Int, afterScroll: Bool = false) {
+        guard afterScroll || preferences.selectsOnHover, shown, confirmation == nil,
+            rows.indices.contains(index),
             selected != index
         else { return }
         if case .none = rows[index].action { return }
