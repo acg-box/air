@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T13:08:05.443Z
+    at: 2026-12-30T14:07:23.076Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -23,6 +23,8 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
     resource: repo://apps/mac/Tests/ClipboardTests.swift
+  - id: openwiki-source-112da77e18ca80b5f113021e
+    resource: repo://apps/mac/Tests/CommandSwitchTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
@@ -63,7 +65,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
+generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
 ---
 
 # Build and test the Mac app
@@ -157,6 +159,12 @@ assigning `paste` to Clipboard History and restoring `clip`. In each
 interface language, the settings filters must find the translated
 command title and ignore the translated **Paste** action.
 
+The command tests check hidden synonyms, disabled commands and shortcut
+conflicts. They change Dictionary from `define` to `df` and check which
+prefix accepts an argument. Simulated device tests remove and restore
+headphones, a display, and a phone. The microphone priority stays
+independent of the output and camera orders.
+
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests
 use a striped pattern to detect a stretched thumbnail. They also check
@@ -175,7 +183,8 @@ For a manual check, use a disposable profile. Keep Spotlight assigned
 and choose **Skip Shortcut**. Open **Settings → Shortcuts**, assign a
 free key combination, then clear it and reopen Air. Check that the
 welcome window stays closed. Use **Listen** to find an assigned combination.
-Change the Dictionary keyword and check the field after opening that tool.
+In **Commands**, replace `define` with `df` and try `df apple`. Disable
+Dictionary and check that the same query no longer starts a lookup.
 Move the pointer over the results, then use the arrow keys. Check that
 the selection and preview agree. Scroll the selection out of view and
 check that Return acts on the newly highlighted item. Verify that the

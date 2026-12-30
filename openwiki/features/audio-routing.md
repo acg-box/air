@@ -1,22 +1,22 @@
 ---
 type: Workflow
 title: Keep a preferred microphone connected
-description: Configure separate input and output priorities and diagnose a device that does not stay selected.
-tags: [audio, microphone, core-audio, preferences]
+description: Set independent priorities for microphones, speakers, and cameras and check which device wins.
+tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T08:34:48.126Z
+    at: 2026-12-30T14:07:23.076Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
+  - id: openwiki-source-3badd33e572db54fcc1c8a83
+    resource: repo://apps/mac/Audio/CameraRouting.swift
   - id: openwiki-source-a7e31887b2d16b0d621e993e
     resource: repo://apps/mac/Audio/CoreAudioRouting.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
-  - id: openwiki-source-02c86059d7e93d5be1407a91
-    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-11028ed507172fdfd3426157
     resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f1180e536be95d117d82ff58
@@ -25,35 +25,38 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T08:34:48.126Z" }
+generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
 ---
 
 # Keep a preferred microphone connected
 
-Air starts without any pins. Open **Settings → Audio**. Under **Input**,
+Air starts without any pins. Open **Settings → Devices**. Under **Input**,
 choose **Pin** on the current microphone or **Use & Pin** on the USB
 microphone. You can also type `in` in Air, select a device, and press ⌘P.
-Check for **Default · Pinned** in Settings. With multiple pins, the
-number shows the priority.
+Look for **Default** next to the active device. The numbers in
+**Priority order** show which device Air tries first.
 
 To open the list directly, find **Audio Input** under **Keywords & Shortcuts**
-on the Audio page. Use **+** to record a shortcut. Select `in` to change
+on the Devices page. Use **+** to record a shortcut. Select `in` to change
 the keyword.
 The global shortcut and keyword lists show the same assignments.
 
-Leave output unpinned if headphones should take over the speakers
-automatically. Air controls the Mac defaults. A conferencing app can choose its own microphone.
+To use Bluetooth headphones with the USB microphone, keep the microphone
+first under **Input**. Under **Output**, pin the headphones, the display,
+then the built-in speakers. If you remove the headphones, the display
+takes over. Reconnect them to restore the first choice. A conferencing
+app can choose its own microphone.
 
 Air lists the current device first among unpinned devices. **Use & Pin**
-changes the default immediately. **Unpin & Switch** removes the current
-pin and switches to the next available one.
+changes the default immediately. Removing the current pin switches to
+the next available one.
 
 ## Add a fallback
 
 Use **Pin as Fallback** to add an input to the end of the saved order.
 If the earlier pins are offline, **Use & Pin as Fallback** selects that
-input immediately. In **Settings → Audio**, use the arrows to change the
-order. Air uses the first connected pin. If all pins disconnect, Air
+input immediately. In **Settings → Devices**, drag a row or use the
+arrows to change the order. Air uses the first connected pin. If all pins disconnect, Air
 leaves the Mac default alone. An offline pin keeps its position. You
 can remove a pin even if the audio service is unavailable.
 
@@ -66,6 +69,17 @@ If you select USB and immediately return to the built-in microphone,
 the USB change can arrive late. Air watches for one second and corrects
 each superseded choice once. This check does not create a pin.
 
+## Choose a camera
+
+Open **Camera** to set an independent order. Air uses AVFoundation to
+discover cameras and Core Media I/O to change the default. A suspended
+camera keeps its place until it becomes available. Apps that use their
+own camera settings can ignore the default.
+
+An iPhone can appear as a Continuity camera or microphone. Air does
+not open a stream to keep the phone awake. The first connection can
+take time.
+
 ## Check an unexpected switch
 
 1. Compare the **Default** input with the first connected pin. Confirm that
@@ -77,6 +91,6 @@ each superseded choice once. This check does not create a pin.
    [native tests](../operations/build-and-test.md). They cover delayed
    writes, lost notifications, reconnects, and competing switches.
 
-Air saves device UIDs separately for input and output. It resolves a UID
+Air saves device UIDs separately for input, output, and camera. It resolves a UID
 again before a write because a hardware object number can be reused.
 Return to the [keyboard guide](../quickstart.md).

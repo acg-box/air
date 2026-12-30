@@ -5,14 +5,10 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T13:08:05.443Z
+    at: 2026-12-30T14:07:23.076Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
-  - id: openwiki-source-4d5d882f686845ceaef5c2c5
-    resource: repo://apps/mac/Catalog/AppCatalog.swift
-  - id: openwiki-source-a2e4a66b67c689b4ff595fd1
-    resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
     resource: repo://apps/mac/Host/App.swift
   - id: openwiki-source-79d9a441ed36ebf8964bcf01
@@ -57,18 +53,16 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
-  - id: openwiki-source-02c86059d7e93d5be1407a91
-    resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-c62c274d4f9772eaf2b8d35f
     resource: repo://apps/mac/Settings/SettingsPage.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
-  - id: openwiki-source-11028ed507172fdfd3426157
-    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
     resource: repo://apps/mac/Settings/ShortcutSettings.swift
   - id: openwiki-source-2493aadc502091410642e33c
     resource: repo://apps/mac/Tests/ArtworkTests.swift
+  - id: openwiki-source-112da77e18ca80b5f113021e
+    resource: repo://apps/mac/Tests/CommandSwitchTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
@@ -91,7 +85,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
+generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
 ---
 
 # From a shortcut to a result
@@ -126,15 +120,14 @@ on the related feature page.
 ## Choose a result
 
 Rust supplies one English keyword per action. Preferences save changes by stable
-action ID. The host checks for duplicate keywords and submits the whole
-table with the current app index. A shortcut inserts the configured keyword.
+action ID. The host checks for conflicts and submits only active keywords
+with the app index. A shortcut inserts the configured keyword.
 During an upgrade the host reserves each action’s first valid word before
 it fills gaps in older settings.
 
-Typing `df` ranks `define` by letters in order. Adding a space can enter
-the tool when one abbreviation is strongest. A custom keyword keeps its
-argument even if the phrase matches a search label. Rust first checks for
-an exact app name.
+Typing `df` can find Dictionary. Use `define apple` by default. To use
+`df apple`, set the keyword to `df` in **Commands**. Only the complete
+active keyword routes an argument. Rust first checks for an exact app name.
 For example, an installed Find My can match its full name. A query such
 as `find report` starts Finder search. The index also evaluates arithmetic.
 Start a loose abbreviation at a word boundary. Continuous fragments
@@ -142,12 +135,16 @@ can match inside a name. Use prefixes for generated pinyin and its
 initials. App names in the current language and the original name
 have equal weight.
 
-The launcher and the **Shortcuts** and **Keywords** filters share the
-same names and aliases for each command. A shortcut search can also
+The launcher and the **Shortcuts** and **Commands** filters use the
+titles shown in Air and one keyword. A shortcut search can also
 match the assigned keys. Type `pas` to find Passwords. Air does not use
 the **Paste** action as a name for Clipboard History. To use `paste` in
 all three places, change the Clipboard History keyword from `clip` to
 `paste`. Change it back to remove that match.
+
+Turn off a command in its row to remove its launcher results and release
+its shortcut. Air keeps the assigned keyword and shortcut. Resolve any
+new conflicts before you turn it back on.
 
 Air learns how often and how recently you launch an app or choose an
 eligible command. Air excludes destructive actions from this learning.
@@ -265,8 +262,8 @@ Settings has eight pages in a resizable window. The sidebar stays in
 place when you scroll. The pages share a section layout. A single-line
 row needs 32 points and can grow to fit a longer translation.
 Open settings from an audio or clipboard search to see that tool’s page.
-Type `glass` for Appearance, `ranking` for Search, or `permissions` to
-check access.
+Type `Appearance Settings`, `Search Settings`, `Device Settings`, or
+`Permissions` to open those pages directly.
 
 ## Check the effect
 

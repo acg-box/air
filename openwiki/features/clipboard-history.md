@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T10:27:04.683Z
+    at: 2026-12-30T14:07:23.076Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -41,6 +41,8 @@ sources:
     resource: repo://apps/mac/Settings/PermissionSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-11028ed507172fdfd3426157
+    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
   - id: openwiki-source-63bd57d552ab25cab3f8a1cc
@@ -59,7 +61,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T10:27:04.683Z" }
+generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
 ---
 
 # Manage local clipboard history
@@ -113,8 +115,12 @@ recording is off. Use **Clear History** to remove items sooner.
 
 ## Find an item
 
-In **Settings → Clipboard**, you can change the shortcut and keyword
-for this search. Use the arrow keys to select a row. By default, the
+In **Settings → Clipboard**, edit the keyword or shortcut for this
+search. Its command switch also appears in **Commands**. Turning off
+the command hides the launcher entry and releases the shortcut. To stop
+recording, turn off **Save clipboard history**.
+
+Use the arrow keys to select a row. By default, the
 selection also follows the pointer. You can turn off **Select on hover**
 in **Settings → Search**. A new preview fades in unless Reduce Motion
 or VoiceOver is on. You can select the next item immediately.

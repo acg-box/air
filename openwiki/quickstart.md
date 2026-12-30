@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T13:08:05.443Z
+    at: 2026-12-30T14:07:23.076Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -21,24 +21,26 @@ sources:
     resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
-  - id: openwiki-source-188c15faa7927a0c032a14ff
-    resource: repo://apps/mac/Interface/LauncherGlass.swift
   - id: openwiki-source-e038c3999dcff0604f442879
     resource: repo://apps/mac/Settings/AppearanceSettings.swift
+  - id: openwiki-source-18cc3b0365e726625705149f
+    resource: repo://apps/mac/Settings/AudioSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-d43491481d1ce065a0c892e2
     resource: repo://apps/mac/Settings/PermissionSettings.swift
-  - id: openwiki-source-f83cec38e5df300860ec9f72
-    resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
+  - id: openwiki-source-11028ed507172fdfd3426157
+    resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
     resource: repo://apps/mac/Settings/ShortcutSettings.swift
   - id: openwiki-source-7285f07747726346ebe473e3
     resource: repo://apps/mac/Settings/ShortcutSetup.swift
+  - id: openwiki-source-112da77e18ca80b5f113021e
+    resource: repo://apps/mac/Tests/CommandSwitchTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
     resource: repo://apps/mac/Tests/HotkeyTests.swift
   - id: openwiki-source-f936d5a5efc50890dbf84ef8
@@ -49,11 +51,9 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
-  - id: openwiki-source-bfae76c84b534365a67ab03e
-    resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T13:08:05.443Z" }
+generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
 ---
 
 # Start using Air
@@ -84,7 +84,8 @@ Use your shortcut or choose **Open Air** from the menu bar icon.
 Type an app name. Move the pointer to a row or press ↑ or ↓ to select
 a result. Click it or press Return to open it. To locate an app or file,
 press ⌘Return. You can also right-click the result or use the VoiceOver
-**Show Menu** action, then choose **Show in Finder**.
+**Show Menu** action, then choose **Show in Finder**. The **Reveal in
+Finder** command must be on.
 
 Try `15% of 80` to calculate a percentage, `60 mph to km/h` to convert a
 speed, or `define apple` to look up a word. Press Return to copy a result.
@@ -101,6 +102,7 @@ select text as you move. Press ⌘Z to undo a change.
 | --- | --- | --- |
 | Choose the system microphone | `in` | [Set the input priority](features/audio-routing.md) |
 | Choose the system speakers | `out` | [Keep output independent](features/audio-routing.md) |
+| Set camera priorities | `Device Settings` | [Choose a camera](features/audio-routing.md) |
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `axe` | [Check the effect](architecture/launcher.md) |
@@ -117,10 +119,13 @@ to find its current assignment.
 If a key is unavailable, release it in the other app or choose a
 different key.
 
-In **Keywords**, set one English keyword for each action. For example,
-the default for Dictionary is `define`. Type `df` to find it. The letters
-match in order. Add a space and a word to look it up. If you change
-the keyword to `lookup`, the shortcut inserts `lookup` instead.
+In **Commands**, set a keyword, assign a shortcut, or turn off an action
+in its row. **Disabled** lists the commands you turned off. Air keeps
+their assignments but releases their shortcuts.
+
+Dictionary uses `define` by default. Typing `df` can find the command.
+For a direct lookup with `df apple`, replace `define` with `df`. Your
+shortcut now inserts `df`.
 
 In **General → Language**, follow macOS or select one of eight languages.
 Air updates immediately. The same command keywords still work.
@@ -133,8 +138,8 @@ at the center of the display that contains the pointer. Choose **Custom**
 under **Launcher position** to drag the preview or use the sliders.
 
 Type `pas` for Passwords and `clip` for Clipboard History. To use
-`paste`, change the Clipboard History keyword in **Keywords**. The new
-keyword works in the launcher and in the **Shortcuts** and **Keywords**
+`paste`, change the Clipboard History keyword in **Commands**. The new
+keyword works in the launcher and in the **Shortcuts** and **Commands**
 search fields. Changing it back to `clip` removes `paste` from all three.
 
 Open **Search** to show 7 to 20 results at a time. The default is 7.
@@ -146,7 +151,7 @@ You can also pause learning or reset the saved ranking.
 
 ## Change the appearance
 
-Type `glass` and press Return. In **Appearance**, use **Auto** for
+Type `Appearance Settings` and press Return. In **Appearance**, use **Auto** for
 the Mac accent and adaptive background, or select one of 12 themes.
 Choose **Regular** or **Clear** and adjust **Window tint**. Use
 **Reset Glass** to restore Auto, Regular, and 35% tint. This keeps the
