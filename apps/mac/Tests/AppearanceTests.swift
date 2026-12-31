@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 @MainActor func testAppearance() {
     let defaults = MemoryDefaults()
@@ -26,11 +27,17 @@ import AppKit
                 let color = glass.background(dark: dark, reduceTransparency: false)
                 precondition(abs(color.alphaComponent - tint / 100) < 0.0001)
                 let opaque = glass.background(dark: dark, reduceTransparency: true)
+                let surface = SettingsTheme(theme, dark: dark, increasedContrast: false)
+                let accessible = SettingsTheme(theme, dark: dark, increasedContrast: true)
+                precondition(accessible.accent == .accentColor && accessible.text == .primary)
                 if let palette = theme.palette(dark: dark) {
+                    precondition(surface.canvas == Color(nsColor: palette.fill))
+                    precondition(surface.accent == Color(nsColor: palette.highlight))
+                    precondition(surface.text == Color(nsColor: palette.text))
                     precondition(opaque == palette.fill)
                     precondition(palette != theme.palette(dark: !dark))
                 } else {
-                    precondition(theme == .auto)
+                    precondition(theme == .auto && surface.accent == .accentColor)
                 }
                 precondition(opaque.alphaComponent == 1)
             }

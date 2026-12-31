@@ -254,6 +254,9 @@ import SwiftUI
             window.isReleasedWhenClosed = false
             window.title = tr("Air Settings")
             let content = AirFormHost(rootView: SettingsView(preferences: preferences))
+            // The sidebar and title already reserve space for the window controls.
+            // Propose the full height even when the sidebar exceeds the safe area.
+            content.safeAreaRegions = []
             content.sizingOptions = []
             window.contentView = content
             window.setContentSize(size)

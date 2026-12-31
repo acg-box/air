@@ -51,9 +51,10 @@ struct ClipboardSettings: View {
                 }
 
                 CommandSection(preferences: preferences, ids: ["clip"])
-                HistoryLimits(history: history, enabled: preferences.clipboardEnabled) {
-                    preferences.settingsIssue = $0
-                }
+                HistoryLimits(
+                    history: history, enabled: preferences.clipboardEnabled,
+                    confirmations: preferences.confirmations
+                ) { preferences.settingsIssue = $0 }
                 ExcludedApps(history: history) { preferences.settingsIssue = $0 }
             } else {
                 ContentUnavailableView {
@@ -121,6 +122,7 @@ extension ClipboardEntry.Kind {
 private struct HistoryLimits: View {
     let history: ClipboardHistory
     let enabled: Bool
+    let confirmations: ConfirmationPreferences
     @Environment(\.locale) private var locale
     let report: (SettingsIssue) -> Void
 
@@ -152,22 +154,7 @@ private struct HistoryLimits: View {
                 if enabled && !history.isPaused && history.hasEnabledTypes {
                     Button(tr("Pause")) { history.isPaused = true }
                 }
-                Button(tr("Clear History…")) { confirmClear = true }
-                    .disabled(history.count == 0)
-                    .confirmationDialog(tr("Clear clipboard history?"), isPresented: $confirmClear) {
-                        Button(tr("Clear Unpinned Items"), role: .destructive) {
-                            clear(includingPinned: false)
-                        }
-                        Button(tr("Clear All, Including Pinned Items"), role: .destructive) {
-                            clear(includingPinned: true)
-                        }
-                    } message: {
-                        Text(
-                            tr(
-                                "This permanently deletes saved items from Air. It keeps the current clipboard and the original files."
-                            )
-                        )
-                    }
+                clearControl.disabled(history.count == 0)
             } label: {
                 HStack {
                     Text(tr("Saved items"))
@@ -183,7 +170,9 @@ private struct HistoryLimits: View {
                     selection: Binding(
                         get: { history.maxItems },
                         set: { count in
-                            if count < history.count && count < history.maxItems {
+                            if count < history.count && count < history.maxItems
+                                && confirmations[.reduceClipboard]
+                            {
                                 reduction = .count(count)
                             } else {
                                 history.maxItems = count
@@ -249,7 +238,9 @@ private struct HistoryLimits: View {
         let retention = Binding(
             get: { history.retentionDays(for: kind) },
             set: { days in
-                if days > 0 && (current == 0 || days < current) && history.count > 0 {
+                if days > 0 && (current == 0 || days < current) && history.count > 0
+                    && confirmations[.reduceClipboard]
+                {
                     reduction = .age(kind, days)
                 } else {
                     history.setRetentionDays(days, for: kind)
@@ -272,6 +263,28 @@ private struct HistoryLimits: View {
                 .labelsHidden()
                 .accessibilityAction { capture.wrappedValue.toggle() }
         }
+    }
+
+    @ViewBuilder private var clearControl: some View {
+        if confirmations[.clearClipboard] {
+            Button(tr("Clear History…")) { confirmClear = true }
+                .confirmationDialog(tr("Clear clipboard history?"), isPresented: $confirmClear) {
+                    clearActions
+                } message: {
+                    Text(
+                        tr(
+                            "This permanently deletes saved items from Air. It keeps the current clipboard and the original files."
+                        )
+                    )
+                }
+        } else {
+            Menu(tr("Clear History")) { clearActions }
+        }
+    }
+
+    @ViewBuilder private var clearActions: some View {
+        Button(tr("Clear Unpinned Items"), role: .destructive) { clear(includingPinned: false) }
+        Button(tr("Clear All, Including Pinned Items"), role: .destructive) { clear(includingPinned: true) }
     }
 
     private func clear(includingPinned: Bool) {

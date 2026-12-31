@@ -3,7 +3,6 @@ import SwiftUI
 struct ShortcutSettings: View {
     let preferences: Preferences
     @Binding var filter: ShortcutFilter
-    @State private var confirmReset = false
 
     private var query: Binding<String> {
         Binding(
@@ -55,15 +54,14 @@ struct ShortcutSettings: View {
                     group(tr("Tools"), matches.filter(\.isTool))
                     group(tr("System"), matches.filter { SystemAction(rawValue: $0.id) != nil })
                     if filter == ShortcutFilter() {
-                        Button(tr("Restore Default Shortcuts…")) { confirmReset = true }
-                            .confirmationDialog(tr("Restore default shortcuts?"), isPresented: $confirmReset)
-                        {
-                            Button(tr("Restore Defaults"), role: .destructive) {
-                                preferences.resetShortcuts()
-                            }
-                        } message: {
-                            Text(tr("Open Air will use ⌘Space. All other global shortcuts will be cleared."))
-                        }
+                        ConfirmationButton(
+                            title: tr("Restore Default Shortcuts…"),
+                            requiresConfirmation: preferences.confirmations[.resetShortcuts],
+                            prompt: tr("Restore default shortcuts?"),
+                            message: tr(
+                                "Open Air will use ⌘Space. All other global shortcuts will be cleared."),
+                            confirmTitle: tr("Restore Defaults")
+                        ) { preferences.resetShortcuts() }
                     }
                 }
             }

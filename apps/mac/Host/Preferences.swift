@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, search, appearance, keywords, shortcuts, audio, clipboard, permissions
+    case general, search, appearance, keywords, shortcuts, confirmations, audio, clipboard, permissions
 }
 
 struct ShortcutAction: Identifiable {
@@ -37,6 +37,7 @@ struct ShortcutAction: Identifiable {
 @MainActor @Observable
 final class Preferences {
     let defaults: UserDefaults
+    let confirmations: ConfirmationPreferences
     let pasteboard: NSPasteboard
     let audio: AudioController
     let camera: AudioController
@@ -156,10 +157,6 @@ final class Preferences {
         didSet { defaults.set(selectsOnHover, forKey: "search.selectsOnHover") }
     }
 
-    var confirmEmptyTrash: Bool {
-        didSet { defaults.set(confirmEmptyTrash, forKey: "commands.confirmEmptyTrash") }
-    }
-
     static let resultLimits = 7...20
     private static func boundedResultLimit(_ value: Int) -> Int {
         min(max(resultLimits.lowerBound, value), resultLimits.upperBound)
@@ -260,7 +257,7 @@ final class Preferences {
         language = InterfaceLanguage(defaults: defaults)
         learnSearch = defaults.object(forKey: "search.learn") as? Bool ?? true
         selectsOnHover = defaults.object(forKey: "search.selectsOnHover") as? Bool ?? true
-        confirmEmptyTrash = defaults.object(forKey: "commands.confirmEmptyTrash") as? Bool ?? true
+        confirmations = ConfirmationPreferences(defaults: defaults)
         let limit = defaults.object(forKey: "search.resultLimit") as? Int ?? Self.resultLimits.lowerBound
         visibleRows = Self.boundedResultLimit(limit)
         self.pasteboard = pasteboard

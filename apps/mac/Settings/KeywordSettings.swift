@@ -5,7 +5,6 @@ struct KeywordSettings: View {
     @Environment(\.keywordColumnWidth) private var keywordWidth
     @State private var query = ""
     @State private var enabled: Bool?
-    @State private var confirmReset = false
 
     var body: some View {
         let matches = preferences.keywordActions.filter { action in
@@ -41,14 +40,13 @@ struct KeywordSettings: View {
                     group(tr("Tools"), matches.filter(\.isTool))
                     group(tr("System"), matches.filter { !$0.isTool })
                     if enabled == nil && query.isEmpty && preferences.keywords != CommandKeywords.defaults {
-                        Button(tr("Restore Default Keywords…")) { confirmReset = true }
-                            .confirmationDialog(tr("Restore default keywords?"), isPresented: $confirmReset) {
-                                Button(tr("Restore Defaults"), role: .destructive) {
-                                    preferences.resetKeywords()
-                                }
-                            } message: {
-                                Text(tr("Air replaces custom keywords and keeps your shortcuts."))
-                            }
+                        ConfirmationButton(
+                            title: tr("Restore Default Keywords…"),
+                            requiresConfirmation: preferences.confirmations[.resetKeywords],
+                            prompt: tr("Restore default keywords?"),
+                            message: tr("Air replaces custom keywords and keeps your shortcuts."),
+                            confirmTitle: tr("Restore Defaults")
+                        ) { preferences.resetKeywords() }
                     }
                 }
             }
@@ -84,6 +82,7 @@ struct KeywordSettings: View {
 }
 
 struct KeywordRow: View {
+    @Environment(\.settingsTheme.accent) private var accent
     let preferences: Preferences
     @Environment(\.keywordColumnWidth) private var keywordWidth
     let action: ShortcutAction
@@ -162,9 +161,9 @@ struct KeywordRow: View {
         .background {
             let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
             let outline =
-                editing ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
+                editing ? accent : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
             shape.fill(
-                editing ? Color.accentColor.opacity(0.12) : Color.primary.opacity(hovered ? 0.09 : 0.04)
+                editing ? accent.opacity(0.12) : Color.primary.opacity(hovered ? 0.09 : 0.04)
             )
             .overlay(shape.strokeBorder(outline, lineWidth: editing ? 1.5 : 1))
             .padding(.vertical, 1)

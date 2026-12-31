@@ -174,6 +174,7 @@ final class Commands {
         settings("appearanceSettings", "Appearance Settings", "paintpalette", .appearance)
         settings("shortcuts", "Global Shortcuts", "keyboard", .shortcuts)
         settings("keywords", "Commands & Keywords", "list.bullet", .keywords)
+        settings("confirmations", "Confirmations", "checkmark.shield", .confirmations)
         settings("devices", "Device Settings", "hifispeaker.2", .audio)
         settings("permissions", "Permissions", "lock.shield", .permissions)
         settings("searchSettings", "Search Settings", "magnifyingglass", .search)
@@ -183,7 +184,7 @@ final class Commands {
         suggestions += [
             "=", "open", "sp", "ts", "find", "audio", "ip", "google", "quit", "axe",
             "settings", "shortcuts", "keywords", "appearanceSettings", "searchSettings", "devices",
-            "permissions",
+            "permissions", "confirmations",
         ]
         let catalog = Catalog(items: candidates, keywords: keywords)
         guard let data = try? JSONEncoder().encode(catalog), air_index(String(decoding: data, as: UTF8.self))
@@ -301,7 +302,7 @@ final class Commands {
 }
 
 extension SystemAction {
-    // A partial search or a newly assigned shorthand must not interrupt the session on one Return.
+    // Partial searches and custom shorthand ask before interrupting the session by default.
     func isExplicit(_ term: String, keywords: CommandKeywords = .defaults) -> Bool {
         let word = term.lowercased()
         if title.lowercased() == word || englishTitle.lowercased() == word { return true }

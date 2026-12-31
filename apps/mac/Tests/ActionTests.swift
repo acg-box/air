@@ -38,8 +38,24 @@ import Darwin
     // An app can ignore the SIGTERM that AppKit uses for forceTerminate().
     precondition(ProcessManager.signal(isApplication: true, force: false) == nil)
     precondition(ProcessManager.signal(isApplication: true, force: true) == SIGKILL)
-    try testChildTermination(force: false)
-    try testChildTermination(force: true)
+    let directory = URL.temporaryDirectory.appending(path: "AirActions-\(UUID())")
+    let board = NSPasteboard.withUniqueName()
+    let preferences = Preferences(
+        defaults: MemoryDefaults(), directory: directory, pasteboard: board,
+        routing: TestAudioRouting(), cameraRouting: TestAudioRouting())
+    let launcher = Launcher(preferences)
+    defer {
+        launcher.hide()
+        launcher.panel.results.stop()
+        preferences.history?.stop()
+        board.releaseGlobally()
+        try? FileManager.default.removeItem(at: directory)
+    }
+    launcher.index()
+    for command in ["kill", "quit"] {
+        try testChildTermination(launcher, command: command, force: false)
+        try testChildTermination(launcher, command: command, force: true)
+    }
 }
 
 // Exercise the status and error mappings without asking macOS about any installed app.
@@ -66,7 +82,7 @@ private func testAutomationAccess() {
     }
 }
 
-private func testChildTermination(force: Bool) throws {
+@MainActor private func testChildTermination(_ launcher: Launcher, command: String, force: Bool) throws {
     let child = Process()
     child.executableURL = URL(fileURLWithPath: "/bin/sleep")
     child.arguments = ["10"]
@@ -114,7 +130,33 @@ private func testChildTermination(force: Bool) throws {
         precondition(child.isRunning)
     }
 
-    try ProcessManager.requestTermination(target, force: force)
+    // Supply only our disposable child, including in the app-only scope.
+    func submit(_ operation: Operation, expectsPrompt: Bool) {
+        launcher.query = .parse("\(command) \(pid)")
+        precondition(launcher.query.scope == (command == "quit" ? "applications" : "processes"))
+        launcher.setRows(ResultItem.processes([target], term: launcher.query.term))
+        precondition(launcher.rows.first?.id == target.id)
+        let hint = launcher.footer(launcher.rows[0]).hints.first { $0.command == operation }
+        let title = operation == .force ? "Force Quit" : "Quit"
+        precondition(hint?.title == title + (expectsPrompt ? "…" : ""))
+        launcher.execute(operation)
+    }
+
+    let operation: Operation = force ? .force : .run
+    let otherOperation: Operation = force ? .run : .force
+    let rule: ConfirmationRule = force ? .forceQuit : .quit
+    launcher.shown = true
+    submit(operation, expectsPrompt: true)
+    precondition(launcher.confirmation?.operation == operation && child.isRunning)
+    launcher.execute(.cancel)
+    launcher.preferences.confirmations[rule] = false
+    defer { launcher.preferences.confirmations[rule] = true }
+    submit(otherOperation, expectsPrompt: true)
+    precondition(launcher.confirmation?.operation == otherOperation && child.isRunning)
+    launcher.execute(.cancel)
+    submit(operation, expectsPrompt: false)
+    precondition(!launcher.shown && launcher.confirmation == nil)
+    waitFor { !child.isRunning }
     child.waitUntilExit()
     precondition(child.terminationReason == .uncaughtSignal)
     precondition(child.terminationStatus == (force ? SIGKILL : SIGTERM))

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsSearchField: View {
+    @Environment(\.settingsTheme.accent) private var accent
     let placeholder: String
     @Binding var text: String
     @FocusState private var searching: Bool
@@ -49,7 +50,7 @@ struct SettingsSearchField: View {
         .overlay {
             let idle = Color.primary.opacity(contrast == .increased ? 0.5 : 0)
             Capsule()
-                .strokeBorder(searching ? Color.accentColor : idle, lineWidth: searching ? 1.5 : 1)
+                .strokeBorder(searching ? accent : idle, lineWidth: searching ? 1.5 : 1)
                 .allowsHitTesting(false)
         }
         .contentShape(.rect)

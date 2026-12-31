@@ -67,6 +67,7 @@ enum HotkeyInput: Equatable {
 }
 
 struct CaptureButton: View {
+    @Environment(\.settingsTheme.accent) private var accent
     let label: String
     let shortcut: Hotkey?
     let manager: HotkeyManager
@@ -103,10 +104,10 @@ struct CaptureButton: View {
             let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
             let empty = shortcut == nil && !lookup
             let outline =
-                recording ? Color.accentColor : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
+                recording ? accent : Color.primary.opacity(contrast == .increased ? 0.5 : 0)
             shape.fill(
                 recording
-                    ? Color.accentColor.opacity(0.12)
+                    ? accent.opacity(0.12)
                     : Color.primary.opacity(hovered ? 0.10 : (empty ? 0 : 0.06))
             )
             .overlay(shape.strokeBorder(outline, lineWidth: recording ? 1.5 : 1))

@@ -121,7 +121,7 @@ struct PermissionSettings: View {
     }
 
     private var trashDetail: String {
-        preferences.confirmEmptyTrash
+        preferences.confirmations[.emptyTrash]
             ? tr("Finder empties the Trash after you confirm.")
             : tr("Air sends the request to Finder immediately. Items are permanently deleted.")
     }

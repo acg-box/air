@@ -260,9 +260,17 @@ extension Launcher {
     // Global shortcuts and launcher results share the same confirmation policy.
     func runSystemAction(_ command: SystemAction, item: ResultItem? = nil) {
         guard preferences.isCommandEnabled(command.rawValue) else { return }
-        if command == .emptyTrash && preferences.confirmEmptyTrash {
+        let confirmations = preferences.confirmations
+        let confirmPartial =
+            switch command {
+            case .lockScreen: confirmations[.lockScreen]
+            case .sleep: confirmations[.sleep]
+            case .sleepDisplay: confirmations[.sleepDisplay]
+            default: false
+            }
+        if command == .emptyTrash && confirmations[.emptyTrash] {
             if shown { confirmEmptyTrash() } else { present(command.rawValue) }
-        } else if let item, [.sleep, .lockScreen, .sleepDisplay].contains(command),
+        } else if let item, confirmPartial,
             !command.isExplicit(query.term, keywords: preferences.keywords)
         {
             ask(
@@ -314,6 +322,10 @@ extension Launcher {
             }
         case .process(let process) where operation == .force || operation == .run:
             let force = operation == .force
+            guard preferences.confirmations[force ? .forceQuit : .quit] else {
+                perform { try await ProcessManager.terminate(process, force: force) }
+                return
+            }
             let question = force ? tr("Force Quit %@?", process.name) : tr("Quit %@?", process.name)
             let consequence =
                 force ? tr("Unsaved changes will be lost.") : tr("Air will request a normal exit.")

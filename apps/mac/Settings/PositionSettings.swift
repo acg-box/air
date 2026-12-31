@@ -51,6 +51,7 @@ struct PositionSettings: View {
 }
 
 private struct PositionChoice: View {
+    @Environment(\.settingsTheme.accent) private var accent
     let mode: LauncherPosition.Mode
     let title: String
     @Binding var position: LauncherPosition
@@ -81,7 +82,7 @@ private struct PositionChoice: View {
                 .padding(3)
                 .overlay {
                     RoundedRectangle(cornerRadius: 11)
-                        .strokeBorder(Color.accentColor, lineWidth: 2)
+                        .strokeBorder(accent, lineWidth: 2)
                         .opacity(selected ? 1 : 0)
                 }
                 .accessibilityHidden(true)
@@ -99,7 +100,7 @@ private struct PositionChoice: View {
     private var searchBar: some View {
         HStack(spacing: 3) {
             Image(systemName: "magnifyingglass")
-            Capsule().fill(Color.accentColor).frame(width: 1, height: 8)
+            Capsule().fill(accent).frame(width: 1, height: 8)
             Spacer(minLength: 0)
             if mode == .custom { Image(systemName: "arrow.up.and.down.and.arrow.left.and.right") }
         }
@@ -144,14 +145,15 @@ private struct PositionChoice: View {
 
 /// A shared backdrop for the position thumbnails and the full Liquid Glass preview.
 struct PreviewWallpaper: View {
+    @Environment(\.settingsTheme.accent) private var accent
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let dark = scheme == .dark
-        let sky = Color(red: 0.78, green: 0.89, blue: 0.99)
-        let blue = Color(red: 0.39, green: 0.62, blue: 0.84)
-        let slate = Color(red: 0.21, green: 0.37, blue: 0.59)
-        let ink = Color(red: 0.07, green: 0.13, blue: 0.25)
+        let sky = accent.mix(with: .white, by: 0.81)
+        let blue = accent.mix(with: .white, by: 0.28)
+        let slate = accent.mix(with: .black, by: 0.35)
+        let ink = accent.mix(with: .black, by: 0.76)
         Canvas { context, size in
             func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
                 CGPoint(x: size.width * x, y: size.height * y)

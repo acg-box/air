@@ -10,6 +10,7 @@ enum NativeTests {
         try testAudio()
         try testDeviceHistory()
         try testAudioSelection()
+        testConfirmationPreferences()
         try testActions()
         try testCatalog()
         try testClipboard()
@@ -150,7 +151,10 @@ enum NativeTests {
                 preconditionFailure("Expected Appearance Settings for \(query)")
             }
         }
-        for (query, tab) in [("permissions", SettingsTab.permissions), ("search settings", .search)] {
+        for (query, tab) in [
+            ("permissions", SettingsTab.permissions), ("search settings", .search),
+            ("confirmations", .confirmations),
+        ] {
             guard case .settings(let destination)? = commands.results(for: .parse(query)).first?.action,
                 destination == tab
             else { preconditionFailure("Missing settings route for \(query)") }

@@ -45,7 +45,7 @@ struct AppearanceSettings: View {
                 .disabled(reduceTransparency)
             } header: {
                 HStack {
-                    Text(tr("Launcher"))
+                    Text(tr("Theme & Glass"))
                     Spacer()
                     Button(tr("Reset Glass")) { preferences.glass = LauncherGlass() }
                         .settingsAction()
@@ -76,6 +76,7 @@ struct AppearanceSettings: View {
 }
 
 private struct ThemePicker: View {
+    @Environment(\.settingsTheme.accent) private var accent
     @Binding var selection: LauncherTheme
     @Environment(\.colorScheme) private var scheme
     @Environment(\.colorSchemeContrast) private var contrast
@@ -112,7 +113,7 @@ private struct ThemePicker: View {
                                 if selected {
                                     RoundedRectangle(cornerRadius: 7)
                                         .strokeBorder(
-                                            contrast == .increased ? Color.primary : .accentColor,
+                                            contrast == .increased ? Color.primary : accent,
                                             lineWidth: 2)
                                 }
                             }
@@ -141,7 +142,7 @@ private struct ThemePicker: View {
 }
 
 extension LauncherPalette {
-    fileprivate var swatch: NSImage {
+    var swatch: NSImage {
         NSImage(size: NSSize(width: 24, height: 16), flipped: false) { rect in
             let shape = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 4, yRadius: 4)
             self.fill.setFill()

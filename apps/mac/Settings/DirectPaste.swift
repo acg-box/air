@@ -24,7 +24,7 @@ struct DirectPaste: View {
                 }
                 Toggle(tr("Paste directly"), isOn: $enabled)
                     .labelsHidden()
-                    .toggleStyle(.switch)
+                    .toggleStyle(SettingsSwitchStyle())
                     .controlSize(.mini)
                     .accessibilityAction { enabled.toggle() }
             }

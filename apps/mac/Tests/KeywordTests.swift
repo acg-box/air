@@ -105,6 +105,7 @@ extension NativeTests {
         precondition(!SystemAction.sleep.isExplicit("lock") && !SystemAction.lockScreen.isExplicit("sl"))
         precondition(SystemAction.lockScreen.isExplicit(SystemAction.lockScreen.title))
         precondition(SystemAction.sleep.isExplicit("sleep"))
+        testSessionConfirmations(launcher)
         testTrashChoice(launcher)
         preferences.resetKeywords()
         precondition(preferences.keywords == defaults && CommandKeywords(defaults: storage) == defaults)
@@ -113,13 +114,55 @@ extension NativeTests {
         precondition(Query.parse("define air").scope == "dictionary")
     }
 
+    @MainActor private static func testSessionConfirmations(_ launcher: Launcher) {
+        let confirmations = launcher.preferences.confirmations
+        let original = launcher.performSystem
+        defer { launcher.performSystem = original }
+        var sent: [SystemAction] = []
+        launcher.performSystem = { sent.append($0) }
+        let choices: [(SystemAction, ConfirmationRule, String)] = [
+            (.lockScreen, .lockScreen, "loc"), (.sleep, .sleep, "sl"),
+            (.sleepDisplay, .sleepDisplay, "displaysl"),
+        ]
+        for (action, rule, partial) in choices {
+            func select(_ term: String) {
+                launcher.shown = true
+                launcher.enter(term)
+                guard let index = launcher.rows.firstIndex(where: { $0.id == action.rawValue }) else {
+                    preconditionFailure("Missing \(action) for \(term)")
+                }
+                launcher.activateRow(index)
+            }
+
+            sent.removeAll()
+            select(partial)
+            precondition(launcher.confirmation?.item.id == action.rawValue && sent.isEmpty)
+            launcher.execute(.cancel)
+            if action == .sleep {
+                select("zzz")
+                precondition(launcher.confirmation?.item.id == action.rawValue && sent.isEmpty)
+                launcher.execute(.cancel)
+            }
+            select(action.englishTitle)
+            waitFor { sent == [action] }
+            launcher.runSystemAction(action)
+            waitFor { sent == [action, action] }
+
+            confirmations[rule] = false
+            select(partial)
+            precondition(!launcher.shown && launcher.confirmation == nil)
+            waitFor { sent == [action, action, action] }
+            confirmations[rule] = true
+        }
+    }
+
     @MainActor private static func testTrashChoice(_ launcher: Launcher) {
         let preferences = launcher.preferences
         let original = launcher.performSystem
         defer { launcher.performSystem = original }
         var sent: [SystemAction] = []
         launcher.performSystem = { sent.append($0) }
-        precondition(preferences.confirmEmptyTrash)
+        precondition(preferences.confirmations[.emptyTrash])
         launcher.shown = true
         launcher.enter("em")
         launcher.execute(.run)
@@ -131,7 +174,7 @@ extension NativeTests {
         launcher.execute(.cancel)
         precondition(launcher.confirmation == nil && sent.isEmpty)
 
-        preferences.confirmEmptyTrash = false
+        preferences.confirmations[.emptyTrash] = false
         precondition(preferences.defaults.object(forKey: "commands.confirmEmptyTrash") as? Bool == false)
         launcher.enter("em")
         launcher.activateRow(0)
@@ -143,7 +186,7 @@ extension NativeTests {
         preferences.setCommandEnabled(false, for: "emptyTrash")
         launcher.runSystemAction(.emptyTrash)
         preferences.setCommandEnabled(true, for: "emptyTrash")
-        preferences.confirmEmptyTrash = true
+        preferences.confirmations[.emptyTrash] = true
         launcher.shown = true
         launcher.enter("em")
         launcher.execute(.run)

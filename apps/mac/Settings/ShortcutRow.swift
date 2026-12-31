@@ -12,8 +12,8 @@ enum CommandColumns {
         let cell = ("0" as NSString).size(withAttributes: [.font: font]).width
         let ideal = ceil(cell * CGFloat(length)) + 36
         // Leave room for the page margins, three column gaps, and a readable action label.
-        let available = paneWidth - shortcut - toggle - 2 * 22 - 3 * 10 - 146
-        return max(KeywordWidthKey.defaultValue, min(ideal, available))
+        let available = paneWidth - shortcut - toggle - 2 * 26 - 3 * 10 - 162
+        return max(106, min(max(KeywordWidthKey.defaultValue, ideal), available))
     }
 }
 
@@ -41,30 +41,6 @@ struct ShortcutRow: View {
     }
 
     var body: some View {
-        if action.id == SystemAction.emptyTrash.rawValue {
-            @Bindable var settings = preferences
-            VStack(alignment: .leading, spacing: 4) {
-                actionRow
-                Toggle(tr("Confirm before emptying the Trash"), isOn: $settings.confirmEmptyTrash)
-                    .toggleStyle(.checkbox)
-                    .controlSize(.small)
-                    .font(.settingsNote)
-                    .disabled(!enabled.wrappedValue)
-                    .padding(.leading, 26)
-                if enabled.wrappedValue && !preferences.confirmEmptyTrash {
-                    Text(tr("Air sends the request to Finder immediately. Items are permanently deleted."))
-                        .font(.settingsNote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.leading, 26)
-                }
-            }
-        } else {
-            actionRow
-        }
-    }
-
-    private var actionRow: some View {
         SettingsActionRow {
             if let preset = action.initial, preset != preferences.shortcut(action) {
                 Button(tr("Use %@", preset.displayString)) {
@@ -80,6 +56,7 @@ struct ShortcutRow: View {
                 .accessibilityLabel(tr("Use %@ for %@", preset.displayString, action.title))
                 .help(tr("Release this shortcut in other apps first."))
             }
+            CommandConfirmationButton(preferences: preferences, action: action)
             if showKeyword {
                 KeywordRow(preferences: preferences, action: action, didSave: didSave)
             }

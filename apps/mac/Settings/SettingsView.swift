@@ -10,6 +10,7 @@ extension SettingsTab {
         case .appearance: tr("Appearance")
         case .shortcuts: tr("Shortcuts")
         case .keywords: tr("Commands")
+        case .confirmations: tr("Confirmations")
         case .audio: tr("Devices")
         case .clipboard: tr("Clipboard")
         }
@@ -23,6 +24,7 @@ extension SettingsTab {
         case .appearance: "paintpalette"
         case .shortcuts: "keyboard"
         case .keywords: "list.bullet"
+        case .confirmations: "checkmark.shield"
         case .audio: "hifispeaker.2"
         case .clipboard: "clipboard"
         }
@@ -69,6 +71,7 @@ struct SettingsToolbar: View {
         .padding(.trailing, 22)
         .padding(.bottom, 12)
         .frame(width: 328, height: 40)
+        .modifier(SettingsSurface(theme: preferences.glass.theme, drawsBackground: false))
         .id(preferences.language)
         .environment(\.locale, AirL10n.locale)
     }
@@ -87,7 +90,7 @@ struct SettingsView: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
                 }
-                .padding(.horizontal, 22)
+                .padding(.horizontal, 28)
                 .frame(height: 54)
                 GeometryReader { pane in
                     Group {
@@ -98,6 +101,7 @@ struct SettingsView: View {
                         case .shortcuts:
                             ShortcutSettings(preferences: preferences, filter: $preferences.shortcutFilter)
                         case .keywords: KeywordSettings(preferences: preferences)
+                        case .confirmations: ConfirmationSettings(preferences: preferences)
                         case .audio:
                             AudioSettings(preferences: preferences, direction: preferences.deviceList)
                         case .clipboard: ClipboardSettings(preferences: preferences)
@@ -140,15 +144,17 @@ struct SettingsView: View {
                 }
             }
         }
-        .background(Color(nsColor: .textBackgroundColor).opacity(0.55))
+        .modifier(SettingsSurface(theme: preferences.glass.theme))
         .id(preferences.language)
         .environment(\.locale, AirL10n.locale)
-        .ignoresSafeArea(.container, edges: .top)
     }
 }
 
 private struct SettingsSidebar: View {
     let preferences: Preferences
+    @Environment(\.settingsTheme.glyph) private var glyph
+    @Environment(\.settingsTheme.accent) private var accent
+    @Environment(\.colorScheme) private var scheme
     @State private var hover: SettingsTab?
 
     var body: some View {
@@ -164,12 +170,26 @@ private struct SettingsSidebar: View {
                     HStack(spacing: 8) {
                         Image(systemName: tab.symbol)
                             .font(.settingsLabel.weight(.medium)).frame(width: 18)
-                            .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                            .foregroundStyle(selected ? glyph : Color.secondary)
                             .accessibilityHidden(true)
-                        Text(tab.title)
+                        let title = Text(tab.title)
                             .font(.settingsLabel.weight(selected ? .medium : .regular))
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        if tab == .appearance,
+                            let palette = preferences.glass.theme.palette(dark: scheme == .dark)
+                        {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 6) {
+                                    title.fixedSize()
+                                    Spacer(minLength: 0)
+                                    Image(nsImage: palette.swatch)
+                                        .resizable().frame(width: 18, height: 12)
+                                        .accessibilityHidden(true)
+                                }
+                                title.frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        } else {
+                            title.frame(maxWidth: .infinity, alignment: .leading)
+                        }
                         if tab == .shortcuts && !preferences.conflicts.isEmpty {
                             Image(systemName: "exclamationmark.circle")
                                 .accessibilityLabel(tr("Shortcut conflicts"))
@@ -177,7 +197,6 @@ private struct SettingsSidebar: View {
                     }
                     .padding(.horizontal, 11)
                     .frame(minHeight: 31)
-                    .foregroundStyle(.primary)
                     .background(
                         Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
                         in: .capsule
@@ -217,7 +236,7 @@ private struct SettingsSidebar: View {
         .padding(.top, 45)
         .padding(.horizontal, 7)
         .frame(width: 180)
-        .glassEffect(.regular, in: .rect(cornerRadius: 20))
+        .glassEffect(.regular.tint(accent.opacity(0.065)), in: .rect(cornerRadius: 20))
         .padding(.vertical, 6)
         .padding(.leading, 6)
     }
@@ -273,7 +292,6 @@ private struct GeneralSettings: View {
 
 private struct SearchSettings: View {
     @Bindable var preferences: Preferences
-    @State private var confirmReset = false
 
     var body: some View {
         SettingsPage {
@@ -305,16 +323,15 @@ private struct SearchSettings: View {
                     symbol: "chart.line.uptrend.xyaxis",
                     detail: tr("Frequently used results move to the top."))
                 SettingsActionRow {
-                    Button(tr("Reset Learning…")) { confirmReset = true }
-                        .confirmationDialog(tr("Reset search ranking?"), isPresented: $confirmReset) {
-                            Button(tr("Reset Learning"), role: .destructive) { preferences.resetLearning() }
-                        } message: {
-                            Text(
-                                tr(
-                                    "Air will forget your selections. Your shortcuts and clipboard history stay the same."
-                                )
-                            )
-                        }
+                    ConfirmationButton(
+                        title: tr("Reset Learning…"),
+                        requiresConfirmation: preferences.confirmations[.resetLearning],
+                        prompt: tr("Reset search ranking?"),
+                        message: tr(
+                            "Air will forget your selections. Your shortcuts and clipboard history stay the same."
+                        ),
+                        confirmTitle: tr("Reset Learning")
+                    ) { preferences.resetLearning() }
                 } label: {
                     SettingsIconLabel(tr("Search ranking"), "arrow.counterclockwise")
                 }

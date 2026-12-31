@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct AudioSettings: View {
+    @Environment(\.settingsTheme.accent) private var accent
     let preferences: Preferences
     let direction: AudioDirection
     @State private var orderID = UUID()
@@ -131,6 +132,7 @@ struct AudioSettings: View {
                     .help(tr("Manage Device History…"))
             }
             if showOffline {
+                let confirmForget = preferences.confirmations[.forgetDevice]
                 ForEach(offline) { device in
                     deviceRow(device) {
                         let pin = device.pinAction(in: pinned)
@@ -140,9 +142,18 @@ struct AudioSettings: View {
                         .fixedSize()
                         .accessibilityLabel(tr("%@ · %@", pin.title, device.name))
                         .help(pin.help)
-                        Button(tr("Forget %@", device.name), systemImage: "trash") { forgetting = device }
-                            .labelStyle(.iconOnly)
-                            .help(tr("Forget %@", device.name))
+                        Button(
+                            tr("Forget %@", device.name), systemImage: "trash",
+                            role: confirmForget ? nil : .destructive
+                        ) {
+                            if confirmForget {
+                                forgetting = device
+                            } else {
+                                controller.forget(device.id, for: direction)
+                            }
+                        }
+                        .labelStyle(.iconOnly)
+                        .help(tr("Forget %@", device.name))
                     }
                 }
             }
@@ -246,7 +257,7 @@ struct AudioSettings: View {
             }
             .background {
                 if dropTarget == device.id {
-                    RoundedRectangle(cornerRadius: 6).fill(Color.accentColor.opacity(0.13))
+                    RoundedRectangle(cornerRadius: 6).fill(accent.opacity(0.13))
                         .padding(.horizontal, -6).padding(.vertical, -2)
                 }
             }

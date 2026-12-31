@@ -189,7 +189,9 @@ extension Launcher {
                     hints.append(Hint(promote ? tr("Use & Pin First") : tr("Use"), "↩", .run))
                 }
             case .process:
-                hints = [Hint(tr("Force Quit…"), "⌥↩", .force), Hint(tr("Quit…"), "↩", .run)]
+                let force = preferences.confirmations[.forceQuit] ? tr("Force Quit…") : tr("Force Quit")
+                let quit = preferences.confirmations[.quit] ? tr("Quit…") : tr("Quit")
+                hints = [Hint(force, "⌥↩", .force), Hint(quit, "↩", .run)]
             case .launch, .input, .settings, .website, .system, .none: break
             }
         }

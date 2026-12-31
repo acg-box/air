@@ -29,7 +29,8 @@ struct SettingsSelection: NSViewRepresentable {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         defer { CATransaction.commit() }
-        highlight.backgroundColor = Color.accentColor.opacity(0.15).resolve(in: context.environment).cgColor
+        highlight.backgroundColor =
+            context.environment.settingsTheme.accent.opacity(0.18).resolve(in: context.environment).cgColor
         highlight.borderWidth = context.environment.colorSchemeContrast == .increased ? 1 : 0
         highlight.borderColor = Color.secondary.resolve(in: context.environment).cgColor
         if !LauncherMotion.allowed { highlight.removeAnimation(forKey: "position.y") }

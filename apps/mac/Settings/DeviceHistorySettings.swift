@@ -26,12 +26,27 @@ struct DeviceHistorySettings: View {
             get: { preferences.audio.historyRetentionDays },
             set: { days in
                 let expired = days == 0 ? [] : candidates(days)
-                if expired.isEmpty {
-                    for controller in controllers { controller.historyRetentionDays = days }
+                let change = Removal(days: days, entries: expired, changeRetention: true)
+                if !expired.isEmpty && preferences.confirmations[.reduceDevices] {
+                    removal = change
                 } else {
-                    removal = Removal(days: days, entries: expired, changeRetention: true)
+                    apply(change)
                 }
             })
+    }
+
+    private func apply(_ change: Removal) {
+        for controller in controllers {
+            if !change.entries.isEmpty {
+                controller.clearHistory(olderThan: change.days, matching: change.entries)
+            }
+            if change.changeRetention { controller.historyRetentionDays = change.days }
+        }
+    }
+
+    private func resetDevices() {
+        for controller in controllers { controller.resetDevices() }
+        dismiss()
     }
 
     private struct Preview: Identifiable {
@@ -121,11 +136,22 @@ struct DeviceHistorySettings: View {
             }
             Divider()
             HStack(spacing: 8) {
-                Button(tr("Reset Device Preferences…")) { reset = true }
+                let confirmReset = preferences.confirmations[.resetDevices]
+                Button(
+                    confirmationTitle(tr("Reset Device Preferences…"), required: confirmReset),
+                    role: confirmReset ? nil : .destructive
+                ) {
+                    if confirmReset { reset = true } else { resetDevices() }
+                }
                 Spacer()
                 if !items.isEmpty {
-                    Button(tr("Clear (%@)…", String(items.count))) {
-                        removal = Removal(days: age, entries: Set(items.map(\.id)), changeRetention: false)
+                    let confirmClear = preferences.confirmations[.clearDevices]
+                    Button(
+                        confirmationTitle(tr("Clear (%@)…", String(items.count)), required: confirmClear),
+                        role: confirmClear ? nil : .destructive
+                    ) {
+                        let change = Removal(days: age, entries: Set(items.map(\.id)), changeRetention: false)
+                        if confirmClear { removal = change } else { apply(change) }
                     }
                 }
                 Button(tr("Done")) { dismiss() }
@@ -137,6 +163,7 @@ struct DeviceHistorySettings: View {
         .font(.settingsLabel)
         .padding(20)
         .frame(width: 528)
+        .modifier(SettingsSurface(theme: preferences.glass.theme))
         .fixedSize(horizontal: false, vertical: true)
         .onExitCommand { dismiss() }
         .alert(
@@ -147,10 +174,7 @@ struct DeviceHistorySettings: View {
             presenting: removal
         ) { change in
             Button(change.changeRetention ? tr("Save and Clear") : tr("Clear History"), role: .destructive) {
-                for controller in controllers {
-                    controller.clearHistory(olderThan: change.days, matching: change.entries)
-                    if change.changeRetention { controller.historyRetentionDays = change.days }
-                }
+                apply(change)
             }
             Button(tr("Cancel"), role: .cancel) {}
         } message: { change in
@@ -167,10 +191,7 @@ struct DeviceHistorySettings: View {
             }
         }
         .alert(tr("Reset device preferences?"), isPresented: $reset) {
-            Button(tr("Reset Devices"), role: .destructive) {
-                for controller in controllers { controller.resetDevices() }
-                dismiss()
-            }
+            Button(tr("Reset Devices"), role: .destructive) { resetDevices() }
             Button(tr("Cancel"), role: .cancel) {}
         } message: {
             Text(

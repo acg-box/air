@@ -21,6 +21,7 @@ extension View {
 /// The same section layout serves preference rows, searchable lists and permission guidance.
 struct SettingsPage<Content: View>: View {
     @ViewBuilder var content: Content
+    @Environment(\.settingsTheme.group) private var group
     @State private var scrollerWidth: CGFloat = 0
     @Environment(\.colorSchemeContrast) private var contrast
 
@@ -28,20 +29,21 @@ struct SettingsPage<Content: View>: View {
         GeometryReader { viewport in
             let width = viewport.size.width
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     ForEach(sections: content) { section in
                         if !section.content.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 6) {
                                 if !section.header.isEmpty {
                                     section.header
                                         .font(.settingsSection)
-                                        .foregroundStyle(.primary)
                                         .accessibilityAddTraits(.isHeader)
                                 }
                                 VStack(alignment: .leading, spacing: 0) {
                                     ForEach(subviews: section.content) { row in
                                         if row.id != section.content.first?.id {
-                                            Divider().opacity(contrast == .increased ? 1 : 0.30)
+                                            Rectangle().fill(
+                                                .primary.opacity(contrast == .increased ? 0.32 : 0.075)
+                                            ).frame(height: 0.5)
                                         }
                                         row
                                             .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
@@ -49,6 +51,18 @@ struct SettingsPage<Content: View>: View {
                                     }
                                 }
                                 .font(.settingsLabel)
+                                .padding(.vertical, 3)
+                                .padding(.horizontal, 12)
+                                .background(group, in: .rect(cornerRadius: 13))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 13)
+                                        .strokeBorder(
+                                            .primary.opacity(contrast == .increased ? 0.35 : 0.065),
+                                            lineWidth: 0.75
+                                        )
+                                        .allowsHitTesting(false)
+                                }
+                                .padding(.horizontal, -12)
                                 if !section.footer.isEmpty {
                                     section.footer
                                         .font(.settingsNote)
@@ -59,10 +73,10 @@ struct SettingsPage<Content: View>: View {
                         }
                     }
                 }
-                .padding(.leading, 22)
-                .padding(.trailing, 22 - scrollerWidth)
+                .padding(.leading, 28)
+                .padding(.trailing, max(16, 28 - scrollerWidth))
                 .padding(.top, 4)
-                .padding(.bottom, 12)
+                .padding(.bottom, 18)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .onGeometryChange(for: CGFloat.self) { content in
                     min(16, max(0, width - content.size.width))
@@ -72,7 +86,7 @@ struct SettingsPage<Content: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize)
             .settingsAction()
-            .toggleStyle(.switch)
+            .toggleStyle(SettingsSwitchStyle())
         }
     }
 }
@@ -106,7 +120,6 @@ struct PreferenceToggle: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toggleStyle(.switch)
         .controlSize(.mini)
     }
 }
@@ -128,6 +141,7 @@ struct SettingsActionRow<Actions: View, Label: View>: View {
 }
 
 struct SettingsIconLabel: View {
+    @Environment(\.settingsTheme.glyph) private var glyph
     let title: String
     let symbol: String
 
@@ -139,7 +153,7 @@ struct SettingsIconLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).font(.settingsLabel).frame(width: 18)
-                .foregroundStyle(.primary.opacity(0.72)).accessibilityHidden(true)
+                .foregroundStyle(glyph.opacity(0.86)).accessibilityHidden(true)
             Text(title).font(.settingsLabel).fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
         }

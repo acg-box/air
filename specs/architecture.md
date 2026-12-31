@@ -33,13 +33,24 @@ find Passwords. Clipboard History only uses `paste` if the user assigns it.
 Use fuzzy matches to rank results. Require the exact active keyword to
 route an argument. Dictionary starts with `define`. Only an explicit
 change to `df` routes `df apple` to Dictionary. Give an exact installed
-app name priority. Require confirmation for partial matches to commands
-that interrupt the session.
+app name priority. Ask by default before a partial match or custom
+keyword interrupts the session. Keep a separate switch for each of
+Lock Screen, Sleep Mac, and Sleep Displays. Preserve the direct path
+for exact titles, unchanged default keywords, and global shortcuts.
 
 Ask before emptying the Trash by default. Use one preference for
 search results and the global shortcut. If the user turns it off,
 send the request directly to Finder. Keep the command enable switch
 and process termination confirmations independent of this preference.
+
+Use the same confirmation preferences in the launcher, the Confirmations
+page, and each command's shield. Base the choice on the operation.
+Both process lists support normal and forced exits. Store a separate
+choice for each exit method. Keep process identity checks in both paths.
+Start all prompts on and retain the previous Empty Trash preference.
+Allow users to restore all prompts in one step. An opt-out skips only
+the extra prompt. Keep required choices such as the scope of clipboard
+cleanup and keep system permission requests.
 
 Store disabled command IDs separately. Only active commands own a keyword
 or global shortcut. Retain assignments across restarts and check for
@@ -164,9 +175,11 @@ next line before reducing the space for the device name. Start with an
 680 × 440 point window on small displays. Size the keyword column from
 the saved values and available width so it stays still during a search.
 
-Keep navigation on a persistent glass sidebar. Use one flat section
-layout with shared margins so users can scan the labels and controls
-without nested panels. Show the launcher position on miniature displays.
+Keep navigation on a persistent glass sidebar. Use shared margins,
+subtle section backgrounds, and aligned control columns. Use the active
+launcher palette for Settings, its controls, and its previews. Keep the
+settings canvas opaque so launcher tint cannot reduce legibility. Use
+the system accent in Auto and system colors for increased contrast. Show the launcher position on miniature displays.
 Let users drag the custom preview or use the sliders for precise changes.
 Allow compact rows to grow for help text and long labels. Fit each
 shortcut control to its keys. Keep one native recorder mounted until
@@ -308,7 +321,7 @@ disconnect time. Keep unpinned history out of the launcher.
 Protect pinned and present devices from cleanup, including suspended
 devices. Expire other entries after 180 days by default. Allow 30 days,
 90 days, or no limit. Show the scope and device names across all lists
-before manual cleanup. At confirmation, remove only entries from the
+before manual cleanup. At execution, remove only entries from the
 preview that still qualify. Reserve removal of all pins for a separate
 reset. Do not change Bluetooth pairings or clear system caches.
 
