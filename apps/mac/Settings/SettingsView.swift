@@ -150,95 +150,133 @@ struct SettingsView: View {
     }
 }
 
+enum SettingsGroup: CaseIterable {
+    case launcher, actions, tools, privacy
+
+    var title: String {
+        switch self {
+        case .launcher: tr("Launcher")
+        case .actions: tr("Actions")
+        case .tools: tr("Tools")
+        case .privacy: tr("Privacy & Security")
+        }
+    }
+
+    var tabs: [SettingsTab] {
+        switch self {
+        case .launcher: [.general, .search, .appearance]
+        case .actions: [.shortcuts, .keywords]
+        case .tools: [.clipboard, .audio]
+        case .privacy: [.permissions, .confirmations]
+        }
+    }
+}
+
 private struct SettingsSidebar: View {
     let preferences: Preferences
     @Environment(\.settingsTheme.glyph) private var glyph
     @Environment(\.settingsTheme.accent) private var accent
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var hover: SettingsTab?
 
     var body: some View {
-        VStack(spacing: 2) {
-            ForEach(SettingsTab.allCases, id: \.self) { tab in
-                if tab == .keywords || tab == .audio || tab == .permissions {
-                    Color.clear.frame(height: 9).accessibilityHidden(true)
-                }
-                let selected = preferences.settingsTab == tab
-                Button {
-                    preferences.settingsTab = tab
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: tab.symbol)
-                            .font(.settingsLabel.weight(.medium)).frame(width: 18)
-                            .foregroundStyle(selected ? glyph : Color.secondary)
-                            .accessibilityHidden(true)
-                        let title = Text(tab.title)
-                            .font(.settingsLabel.weight(selected ? .medium : .regular))
-                        if tab == .appearance,
-                            let palette = preferences.glass.theme.palette(dark: scheme == .dark)
-                        {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 6) {
-                                    title.fixedSize()
-                                    Spacer(minLength: 0)
-                                    Image(nsImage: palette.swatch)
-                                        .resizable().frame(width: 18, height: 12)
-                                        .accessibilityHidden(true)
-                                }
-                                title.frame(maxWidth: .infinity, alignment: .leading)
+        GeometryReader { proxy in
+            let compact = proxy.size.height < 504
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: compact ? 6 : 14) {
+                    ForEach(SettingsGroup.allCases, id: \.self) { group in
+                        VStack(alignment: .leading, spacing: compact ? 1 : 2) {
+                            Text(group.title)
+                                .font(.settingsNote.weight(.medium))
+                                .foregroundStyle(.primary.opacity(contrast == .increased ? 1 : 0.68))
+                                .padding(.leading, 11)
+                                .padding(.bottom, compact ? 1 : 3)
+                                .accessibilityAddTraits(.isHeader)
+                            ForEach(group.tabs, id: \.self) { tab in
+                                row(tab, compact: compact)
                             }
-                        } else {
-                            title.frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        if tab == .shortcuts && !preferences.conflicts.isEmpty {
-                            Image(systemName: "exclamationmark.circle")
-                                .accessibilityLabel(tr("Shortcut conflicts"))
                         }
                     }
-                    .padding(.horizontal, 11)
-                    .frame(minHeight: 31)
-                    .background(
-                        Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
-                        in: .capsule
-                    )
-                    .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
-                .anchorPreference(key: SettingsSelection.Bounds.self, value: .bounds) { selected ? $0 : nil }
-                .onHover { inside in
-                    withAnimation(LauncherMotion.allowed ? .easeOut(duration: 0.08) : nil) {
-                        if inside { hover = tab } else if hover == tab { hover = nil }
+                .backgroundPreferenceValue(SettingsSelection.Bounds.self) { anchor in
+                    GeometryReader { proxy in
+                        if let anchor { SettingsSelection(row: proxy[anchor]) }
                     }
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
                 }
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
-            }
-            Spacer(minLength: 12)
-            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
-            {
-                Text(verbatim: "Air  " + version)
-                    .font(.settingsNote)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel("Air " + tr("Version %@", version))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 15)
-                    .padding(.bottom, 12)
-            }
-        }
-        .backgroundPreferenceValue(SettingsSelection.Bounds.self) { anchor in
-            GeometryReader { proxy in
-                if let anchor {
-                    SettingsSelection(row: proxy[anchor])
+                Spacer(minLength: 4)
+                if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+                    as? String
+                {
+                    Text(verbatim: "Air  " + version)
+                        .font(.settingsNote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("Air " + tr("Version %@", version))
+                        .padding(.leading, 11)
+                        .padding(.bottom, compact ? 6 : 12)
                 }
             }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            .padding(.top, 45)
+            .padding(.horizontal, 8)
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .padding(.top, 45)
-        .padding(.horizontal, 7)
         .frame(width: 180)
         .glassEffect(.regular.tint(accent.opacity(0.065)), in: .rect(cornerRadius: 20))
         .padding(.vertical, 6)
         .padding(.leading, 6)
+    }
+
+    private func row(_ tab: SettingsTab, compact: Bool) -> some View {
+        let selected = preferences.settingsTab == tab
+        return Button {
+            preferences.settingsTab = tab
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: tab.symbol)
+                    .font(.settingsLabel.weight(.medium)).frame(width: 18)
+                    .foregroundStyle(selected ? glyph : Color.secondary)
+                    .accessibilityHidden(true)
+                let title = Text(tab.title)
+                    .font(.settingsLabel.weight(selected ? .medium : .regular))
+                if tab == .appearance,
+                    let palette = preferences.glass.theme.palette(dark: scheme == .dark)
+                {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            title.fixedSize()
+                            Spacer(minLength: 0)
+                            Image(nsImage: palette.swatch)
+                                .resizable().frame(width: 18, height: 12)
+                                .accessibilityHidden(true)
+                        }
+                        title.frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    title.frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if tab == .shortcuts && !preferences.conflicts.isEmpty {
+                    Image(systemName: "exclamationmark.circle")
+                        .accessibilityLabel(tr("Shortcut conflicts"))
+                }
+            }
+            .padding(.horizontal, 11)
+            .frame(minHeight: compact ? 26 : 30)
+            .background(
+                Color.primary.opacity(!selected && hover == tab ? 0.045 : 0),
+                in: .rect(cornerRadius: SettingsSelection.cornerRadius)
+            )
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .anchorPreference(key: SettingsSelection.Bounds.self, value: .bounds) { selected ? $0 : nil }
+        .onHover { inside in
+            withAnimation(LauncherMotion.allowed ? .easeOut(duration: 0.08) : nil) {
+                if inside { hover = tab } else if hover == tab { hover = nil }
+            }
+        }
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 }
 
@@ -249,14 +287,6 @@ private struct GeneralSettings: View {
         SettingsPage {
             Section(tr("Launcher")) {
                 ShortcutRow(preferences: preferences, action: .openAir)
-                PreferenceToggle(tr("Open at login"), isOn: $preferences.launchAtLogin, symbol: "power")
-                if preferences.loginStatus == .requiresApproval {
-                    SettingsActionRow {
-                        Button(tr("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
-                    } label: {
-                        Text(tr("Allow Air in Login Items"))
-                    }
-                }
                 SettingsActionRow {
                     Picker(tr("Language"), selection: $preferences.language) {
                         ForEach(InterfaceLanguage.allCases, id: \.self) { language in
@@ -269,19 +299,27 @@ private struct GeneralSettings: View {
                 }
             }
 
+            PositionSettings(preferences: preferences)
+
             Section {
+                PreferenceToggle(tr("Open at login"), isOn: $preferences.launchAtLogin, symbol: "power")
+                if preferences.loginStatus == .requiresApproval {
+                    SettingsActionRow {
+                        Button(tr("Open Login Items…")) { SMAppService.openSystemSettingsLoginItems() }
+                    } label: {
+                        Text(tr("Allow Air in Login Items"))
+                    }
+                }
                 PreferenceToggle(
                     tr("Show in Menu Bar"), isOn: $preferences.showInMenuBar, symbol: "menubar.rectangle")
                 PreferenceToggle(tr("Show in Dock"), isOn: $preferences.showInDock, symbol: "dock.rectangle")
             } header: {
-                Text(tr("Menu Bar & Dock"))
+                Text(tr("Startup & Visibility"))
             } footer: {
                 if !preferences.showInMenuBar && !preferences.showInDock {
                     Text(tr("Open Air from Applications, then press ⌘, for Settings."))
                 }
             }
-
-            PositionSettings(preferences: preferences)
         }
         .onAppear { preferences.refreshLoginStatus() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
@@ -322,6 +360,10 @@ private struct SearchSettings: View {
                     tr("Learn from selections"), isOn: $preferences.learnSearch,
                     symbol: "chart.line.uptrend.xyaxis",
                     detail: tr("Frequently used results move to the top."))
+            }
+            CommandSection(
+                preferences: preferences, ids: ["=", "df", "sp", "ts", "ip", "open", "find", "google"])
+            Section {
                 SettingsActionRow {
                     ConfirmationButton(
                         title: tr("Reset Learning…"),
@@ -336,8 +378,6 @@ private struct SearchSettings: View {
                     SettingsIconLabel(tr("Search ranking"), "arrow.counterclockwise")
                 }
             }
-            CommandSection(
-                preferences: preferences, ids: ["df", "sp", "=", "open", "find", "ts", "ip", "google"])
         }
     }
 }

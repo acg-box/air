@@ -902,6 +902,59 @@
         }
       }
     },
+    "Actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동작"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktionen"
+          }
+        }
+      }
+    },
     "Add %@ as a fallback": {
       "extractionState": "manual",
       "localizations": {
@@ -3548,59 +3601,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Automatisch"
-          }
-        }
-      }
-    },
-    "Auto uses the Mac accent color and lets the glass reflect the background.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto uses the Mac accent color and lets the glass reflect the background."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“自动”使用 Mac 的强调色，玻璃效果会随背景变化。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「自動」會使用 Mac 的強調色，讓玻璃映出背景。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「自動」ではMacのアクセントカラーを使い、背景をガラスに反映します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘자동’을 선택하면 Mac의 강조 색상이 적용되고 유리 효과에 배경색이 반영됩니다."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El modo automático usa el color de contraste del Mac y deja que el cristal refleje el fondo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le mode Automatique reprend la couleur d’accentuation du Mac et laisse le verre refléter l’arrière-plan."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Automatisch“ verwendet die Akzentfarbe deines Mac. Das Glas spiegelt den Hintergrund wider."
           }
         }
       }
@@ -9541,6 +9541,59 @@
         }
       }
     },
+    "Files & Web": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files & Web"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件与网页"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案與網頁"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルとWeb"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일 및 웹"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivos y web"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers et Web"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien und Web"
+          }
+        }
+      }
+    },
     "Find": {
       "extractionState": "manual",
       "localizations": {
@@ -12615,6 +12668,59 @@
         }
       }
     },
+    "macOS Appearance Commands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS Appearance Commands"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 外观命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 外觀指令"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS の外観コマンド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS 화면 모드 명령"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comandos de apariencia de macOS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes d’apparence de macOS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Befehle für das macOS-Erscheinungsbild"
+          }
+        }
+      }
+    },
     "Maximum items": {
       "extractionState": "manual",
       "localizations": {
@@ -12664,59 +12770,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Maximale Anzahl"
-          }
-        }
-      }
-    },
-    "Menu Bar & Dock": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menu Bar & Dock"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "菜单栏与程序坞"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "選單列與 Dock"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "メニューバーとDock"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "메뉴 막대 및 Dock"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barra de menús y Dock"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barre des menus et Dock"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menüleiste und Dock"
           }
         }
       }
@@ -15844,6 +15897,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Priorität %@"
+          }
+        }
+      }
+    },
+    "Privacy & Security": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & Security"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐私与安全"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權與安全性"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーとセキュリティ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 보호 및 보안"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacidad y seguridad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confidentialité et sécurité"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz & Sicherheit"
           }
         }
       }
@@ -20402,6 +20508,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Beginne mit einem englischen Buchstaben. Verwende höchstens 32 Buchstaben, Ziffern, Binde- oder Unterstriche."
+          }
+        }
+      }
+    },
+    "Startup & Visibility": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startup & Visibility"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启动与显示"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟動與顯示"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動と表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작 및 표시"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio y visibilidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage et visibilité"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start und Sichtbarkeit"
           }
         }
       }
@@ -25331,6 +25490,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unter „Befehle“ deaktiviert"
+          }
+        }
+      }
+    },
+    "System follows the light or dark mode of your Mac. Auto uses neutral icons and the Mac accent for selections. The glass reflects the background.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System follows the light or dark mode of your Mac. Auto uses neutral icons and the Mac accent for selections. The glass reflects the background."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“系统”跟随 Mac 的深浅模式。“自动”使用中性图标，选中项跟随 Mac 强调色。玻璃效果随背景变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「系統」跟隨 Mac 的淺色或深色模式。「自動」使用中性色圖像，選取項目使用 Mac 輔色。玻璃效果會隨背景變化。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「システム」は Mac のライト／ダークモードに従います。「自動」ではアイコンは無彩色になり、選択項目には Mac のアクセントカラーが使われます。ガラスは背景を反映します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템은 Mac의 라이트 또는 다크 모드를 따릅니다. 자동은 아이콘에 무채색을, 선택 항목에 Mac 강조 색상을 사용합니다. 유리에 배경이 비칩니다."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sistema sigue el modo claro u oscuro del Mac. En Automático, los iconos son neutros y la selección usa el color de realce del Mac. El vidrio refleja el fondo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système suit le mode clair ou sombre du Mac. En mode Auto, les icônes sont neutres et la sélection utilise la couleur d’accentuation du Mac. Le verre reflète le fond."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System folgt dem hellen oder dunklen Modus des Mac. Automatisch verwendet neutrale Symbole und die Mac-Akzentfarbe für die Auswahl. Das Glas reflektiert den Hintergrund."
           }
         }
       }

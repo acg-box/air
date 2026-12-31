@@ -37,8 +37,9 @@ struct KeywordSettings: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 SettingsPage {
-                    group(tr("Tools"), matches.filter(\.isTool))
-                    group(tr("System"), matches.filter { !$0.isTool })
+                    ForEach(SettingsActionGroup.allCases, id: \.self) { section in
+                        group(section.title, section.actions(in: matches))
+                    }
                     if enabled == nil && query.isEmpty && preferences.keywords != CommandKeywords.defaults {
                         ConfirmationButton(
                             title: tr("Restore Default Keywords…"),

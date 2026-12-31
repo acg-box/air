@@ -2,6 +2,19 @@ import AppKit
 import SwiftUI
 
 @MainActor func testAppearance() {
+    precondition(SettingsGroup.allCases.flatMap(\.tabs) == SettingsTab.allCases)
+    precondition(SettingsSelection.cornerRadius < 13)
+    let auto = LauncherInk(theme: .auto, dark: false, contrast: false)
+    for dark in [false, true] {
+        let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)!
+        appearance.performAsCurrentDrawingAppearance {
+            for icon in [auto.idleIcon, auto.selectedIcon] {
+                let shade = icon.usingColorSpace(.sRGB)!
+                precondition((shade.redComponent > 0.5) == dark)
+                precondition(abs(shade.redComponent - shade.blueComponent) < 0.01)
+            }
+        }
+    }
     let defaults = MemoryDefaults()
     defaults.set("unknown", forKey: "glass.style")
     defaults.set("unknown", forKey: "glass.theme")
@@ -34,10 +47,14 @@ import SwiftUI
                     precondition(surface.canvas == Color(nsColor: palette.fill))
                     precondition(surface.accent == Color(nsColor: palette.highlight))
                     precondition(surface.text == Color(nsColor: palette.text))
+                    precondition(colors.selectedIcon == colors.accent)
                     precondition(opaque == palette.fill)
                     precondition(palette != theme.palette(dark: !dark))
                 } else {
                     precondition(theme == .auto && surface.accent == .accentColor)
+                    precondition(colors.idleIcon == .secondaryLabelColor)
+                    precondition(colors.selectedIcon == .labelColor)
+                    precondition(colors.selection == colors.accent.withAlphaComponent(0.20))
                 }
                 precondition(opaque.alphaComponent == 1)
             }

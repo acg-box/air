@@ -339,14 +339,14 @@ private final class Canvas: NSView {
         self.ink = ink
         results.refreshAppearance(ink)
         search.textColor = ink.primary
-        lens.contentTintColor = ink.selectedIcon
+        lens.contentTintColor = ink.idleIcon
         gear.contentTintColor = ink.idleIcon
         updateCaret()
     }
 
     private func updateCaret() {
         (search.currentEditor() as? NSTextView)?.insertionPointColor =
-            ink?.selectedIcon ?? .controlAccentColor
+            ink?.accent ?? .controlAccentColor
     }
 
     @objc private func displayOptionsChanged() {

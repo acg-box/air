@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Only the highlight moves. The buttons keep their SwiftUI layout and hit areas.
 struct SettingsSelection: NSViewRepresentable {
+    static let cornerRadius: CGFloat = 8
+
     struct Bounds: PreferenceKey {
         static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
             value = nextValue() ?? value
@@ -18,7 +20,7 @@ struct SettingsSelection: NSViewRepresentable {
     func makeNSView(context: Context) -> Surface {
         let view = Surface()
         view.wantsLayer = true
-        view.highlight.cornerRadius = row.height / 2
+        view.highlight.cornerRadius = Self.cornerRadius
         view.highlight.cornerCurve = .continuous
         view.layer?.addSublayer(view.highlight)
         return view

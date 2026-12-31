@@ -187,7 +187,14 @@ next line before reducing the space for the device name. Start with an
 680 × 440 point window on small displays. Size the keyword column from
 the saved values and available width so it stays still during a search.
 
-Keep navigation on a persistent glass sidebar. Use shared margins,
+Group the glass sidebar by task. Put Launcher first, then Actions,
+Tools, and Privacy & Security. Give each group a heading so users can
+scan the sidebar even at the minimum window height. Use the same action
+order in Shortcuts and Commands. Keep this display order independent
+of shortcut registration so navigation changes cannot affect conflicts.
+Put frequent controls first and cleanup or reset actions last.
+
+Use shared margins,
 subtle section backgrounds, and aligned control columns. Use the active
 launcher palette for Settings, its controls, and its previews. Keep the
 settings canvas opaque so launcher tint cannot reduce legibility. Use
@@ -287,7 +294,9 @@ text previews, setup, and settings. Keep a wider drag target. Follow the
 system visibility preference. Leave the edge of a short list clickable.
 
 Use system Liquid Glass for Auto so the background can affect the material
-without screen capture. Follow the Mac accent color for the selection.
+without screen capture. Give the search and settings symbols neutral
+label colors so the focus indicator stands out. Use the Mac accent for
+the selection background and text cursor.
 Use the same light or dark palette in the preview, the AppKit controls,
 and the Native Shell rows. Keep the original app icons from NSWorkspace.
 Use an opaque background for Reduce Transparency and system label colors

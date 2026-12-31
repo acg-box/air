@@ -51,8 +51,9 @@ struct ShortcutSettings: View {
                             Text(tr("Click a shortcut to change it. Esc cancels and Delete clears it."))
                         }
                     }
-                    group(tr("Tools"), matches.filter(\.isTool))
-                    group(tr("System"), matches.filter { SystemAction(rawValue: $0.id) != nil })
+                    ForEach(SettingsActionGroup.allCases, id: \.self) { section in
+                        group(section.title, section.actions(in: matches))
+                    }
                     if filter == ShortcutFilter() {
                         ConfirmationButton(
                             title: tr("Restore Default Shortcuts…"),

@@ -159,14 +159,16 @@ struct CaptureButton: View {
             let adding = monitor == nil && !owner.lookup && owner.shortcut == nil
             title = adding ? "" : value
             if monitor == nil && (owner.lookup || adding) {
-                image = NSImage(systemSymbolName: adding ? "plus" : "keyboard", accessibilityDescription: nil)
+                image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
                 imagePosition = adding ? .imageOnly : .imageLeading
             } else {
                 image = nil
                 imagePosition = .noImage
             }
             contentTintColor = adding ? .secondaryLabelColor : .labelColor
-            toolTip = owner.allowsClear ? tr("Press a shortcut. Esc cancels and Delete clears it.") : nil
+            toolTip =
+                adding
+                ? idle : (owner.allowsClear ? tr("Press a shortcut. Esc cancels and Delete clears it.") : nil)
             setAccessibilityLabel(owner.lookup ? tr("Find by shortcut") : tr("%@ shortcut", owner.label))
             setAccessibilityValue(value)
         }

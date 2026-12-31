@@ -8,8 +8,8 @@ struct AppearanceSettings: View {
     var body: some View {
         SettingsPage {
             Section {
-                LauncherPreview(glass: preferences.glass)
                 ThemePicker(selection: $preferences.glass.theme)
+                LauncherPreview(glass: preferences.glass)
                 HStack {
                     Text(tr("Liquid Glass")).accessibilityHidden(true)
                     Spacer()
@@ -54,7 +54,9 @@ struct AppearanceSettings: View {
             } footer: {
                 Text(glassHelp)
             }
-            CommandSection(preferences: preferences, ids: ["toggleTheme", "lightMode", "darkMode"])
+            CommandSection(
+                preferences: preferences, ids: ["toggleTheme", "lightMode", "darkMode"],
+                title: tr("macOS Appearance Commands"))
         }
     }
 
@@ -68,7 +70,9 @@ struct AppearanceSettings: View {
         } else if preferences.glass.style == .clear {
             tr("Clear shows more behind Air. Increase the tint or choose Regular over busy backgrounds.")
         } else if preferences.glass.theme == .auto {
-            tr("Auto uses the Mac accent color and lets the glass reflect the background.")
+            tr(
+                "System follows the light or dark mode of your Mac. Auto uses neutral icons and the Mac accent for selections. The glass reflects the background."
+            )
         } else {
             tr("Each theme has a light and a dark palette. App icons follow macOS.")
         }
@@ -171,7 +175,7 @@ private struct LauncherPreview: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
-                    .fontWeight(.medium).foregroundStyle(Color(nsColor: ink.selectedIcon))
+                    .fontWeight(.medium).foregroundStyle(Color(nsColor: ink.idleIcon))
                     .frame(width: 18)
                 Text(tr("Search"))
                 Spacer()

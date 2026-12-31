@@ -2,6 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 @MainActor func testShortcutFilter() {
+    testSettingsActionGroups()
     let clip = ShortcutAction("clip", "Clipboard History", "clipboard")
     let mic = ShortcutAction("in", "Audio Input", "mic")
     let lock = ShortcutAction("lockScreen", "Lock Screen", "lock")
@@ -89,4 +90,17 @@ import Carbon.HIToolbox
     precondition(!ShortcutFilter(scope: .assigned).matches(clip, shortcut: nil))
     precondition(ShortcutFilter(scope: .unassigned).matches(.openAir, shortcut: nil))
     precondition(!ShortcutFilter(scope: .unassigned).matches(clip, shortcut: paste))
+}
+
+private func testSettingsActionGroups() {
+    let ids = Set(CommandKeywords.defaults.table.keys)
+    let actions = ids.sorted().map { ShortcutAction($0, $0, "star") } + [.openAir]
+    let groups = SettingsActionGroup.allCases
+    let displayed = groups.flatMap { $0.actions(in: actions) }.map(\.id)
+    precondition(Set(displayed) == ids && displayed.count == ids.count)
+
+    let filtered = actions.filter { ["axe", "clip", "quit", "in", "open"].contains($0.id) }
+    precondition(
+        groups.flatMap { $0.actions(in: filtered) }.map(\.id) == ["clip", "open", "in", "quit", "axe"])
+    precondition(SettingsActionGroup.system.actions(in: filtered).isEmpty)
 }

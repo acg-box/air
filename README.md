@@ -63,10 +63,10 @@ menu. Right-click the result or use the VoiceOver **Show Menu** action.
 
 In **Settings → Shortcuts**, press ⌘F to search by action, keyword, or
 key name. Choose **Listen** and press a combination to find its action.
-Filter the list by **Assigned** or **Unassigned**. Click **+** to add a
-shortcut. Click a shortcut to change it. Press Delete to clear it or
-Esc to cancel. Air keeps the
-old shortcut if the new one is unavailable.
+Filter the list by **Assigned** or **Unassigned**. Click the keyboard
+icon to add a shortcut. Click a shortcut to change it. Press Delete to
+clear it or Esc to cancel. Air keeps the old shortcut if the new one
+is unavailable.
 
 Use **Settings → Commands** to edit a keyword, assign a shortcut, or
 turn off a command in the same row. Select **Disabled** to see commands
@@ -158,8 +158,14 @@ The preview and Settings change as soon as you select a theme.
 The glass controls affect the launcher. Settings keeps a solid reading
 surface and uses system colors when you increase contrast.
 
-- **Auto** uses the Mac accent color and the background behind the glass.
-  The 12 preset themes each have a light and a dark palette.
+- Select **System** to follow the light or dark mode of your Mac.
+  With **Auto**, the search and settings icons use neutral shades that
+  adapt to this mode. The selection and text cursor use the Mac accent.
+  The glass reflects what is behind the launcher. Air does not sample
+  wallpaper colors.
+- The 12 preset themes each have a light and a dark palette. The
+  commands under **macOS Appearance Commands** change the mode of
+  your Mac.
 - **Regular** softens details behind the text. **Clear** shows more of
   the background. Increase **Window tint** if text is hard to read.
   The default is **Regular** at 35%. The slider changes the opacity of

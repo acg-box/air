@@ -10,14 +10,8 @@ struct ClipboardSettings: View {
             if let history = preferences.history {
                 Section {
                     PreferenceToggle(tr("Save clipboard history"), isOn: $preferences.clipboardEnabled)
-                    if preferences.clipboardEnabled {
-                        if history.isPaused {
-                            SettingsActionRow {
-                                Button(tr("Resume")) { history.isPaused = false }
-                            } label: {
-                                Text(tr("Recording is paused"))
-                            }
-                        } else if !history.hasEnabledTypes {
+                    if preferences.clipboardEnabled && !history.isPaused {
+                        if !history.hasEnabledTypes {
                             Label(
                                 tr("No new copies will be saved. Turn on a content type below."),
                                 systemImage: "info.circle"
@@ -41,7 +35,22 @@ struct ClipboardSettings: View {
                     }
                     DirectPaste(enabled: $preferences.directPasteEnabled)
                 } header: {
-                    Text(tr("Clipboard History"))
+                    HStack {
+                        Text(tr("Clipboard History"))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if preferences.clipboardEnabled && (history.isPaused || history.hasEnabledTypes) {
+                            if history.isPaused {
+                                Text(tr("Recording is paused"))
+                                    .font(.settingsNote)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Button(history.isPaused ? tr("Resume") : tr("Pause")) {
+                                history.isPaused.toggle()
+                            }
+                            .settingsAction().fixedSize()
+                        }
+                    }
                 } footer: {
                     Text(
                         tr(
@@ -51,11 +60,9 @@ struct ClipboardSettings: View {
                 }
 
                 CommandSection(preferences: preferences, ids: ["clip"])
-                HistoryLimits(
-                    history: history, enabled: preferences.clipboardEnabled,
-                    confirmations: preferences.confirmations
-                ) { preferences.settingsIssue = $0 }
-                ExcludedApps(history: history) { preferences.settingsIssue = $0 }
+                HistoryManagement(history: history, confirmations: preferences.confirmations) {
+                    preferences.settingsIssue = $0
+                }
             } else {
                 ContentUnavailableView {
                     Label(tr("Clipboard History Unavailable"), systemImage: "clipboard")
@@ -119,9 +126,8 @@ extension ClipboardEntry.Kind {
     }
 }
 
-private struct HistoryLimits: View {
+private struct HistoryManagement: View {
     let history: ClipboardHistory
-    let enabled: Bool
     let confirmations: ConfirmationPreferences
     @Environment(\.locale) private var locale
     let report: (SettingsIssue) -> Void
@@ -149,21 +155,9 @@ private struct HistoryLimits: View {
             )
         }
 
+        ExcludedApps(history: history, report: report)
+
         Section {
-            SettingsActionRow {
-                if enabled && !history.isPaused && history.hasEnabledTypes {
-                    Button(tr("Pause")) { history.isPaused = true }
-                }
-                clearControl.disabled(history.count == 0)
-            } label: {
-                HStack {
-                    Text(tr("Saved items"))
-                    Spacer()
-                    Text(history.count, format: .number)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                }
-            }
             SettingsActionRow {
                 Picker(
                     tr("Maximum items"),
@@ -188,6 +182,17 @@ private struct HistoryLimits: View {
                 .labelsHidden().fixedSize()
             } label: {
                 Text(tr("Maximum items"))
+            }
+            SettingsActionRow {
+                clearControl.disabled(history.count == 0)
+            } label: {
+                HStack {
+                    Text(tr("Saved items"))
+                    Spacer()
+                    Text(history.count, format: .number)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
             }
         } header: {
             Text(tr("Storage"))

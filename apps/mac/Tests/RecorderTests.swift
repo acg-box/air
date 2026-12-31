@@ -47,6 +47,7 @@ import SwiftUI
     precondition(welcome.title == assigned.title && panel.contentView!.fittingSize.width < size.width)
     let empty = mount(nil)
     precondition(empty.imagePosition == .imageOnly && empty.image != nil)
+    precondition(empty.toolTip == tr("Record Shortcut"))
     precondition(empty.intrinsicContentSize.width < welcome.intrinsicContentSize.width)
     empty.toggle()
     precondition(empty.title == tr("Press keys…") && empty.imagePosition == .noImage)

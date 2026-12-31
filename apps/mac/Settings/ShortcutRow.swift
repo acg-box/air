@@ -109,6 +109,7 @@ struct ShortcutRow: View {
 struct CommandSection: View {
     let preferences: Preferences
     let ids: [String]
+    var title: String = tr("Keywords & Shortcuts")
 
     var body: some View {
         Section {
@@ -118,7 +119,7 @@ struct CommandSection: View {
                 }
             }
         } header: {
-            Text(tr("Keywords & Shortcuts"))
+            Text(title)
         }
     }
 }

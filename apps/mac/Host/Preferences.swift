@@ -12,7 +12,7 @@ protocol LoginItem {
 extension SMAppService: LoginItem {}
 
 enum SettingsTab: CaseIterable, Hashable {
-    case general, search, appearance, keywords, shortcuts, confirmations, audio, clipboard, permissions
+    case general, search, appearance, shortcuts, keywords, clipboard, audio, permissions, confirmations
 }
 
 struct ShortcutAction: Identifiable {
@@ -23,8 +23,6 @@ struct ShortcutAction: Identifiable {
     let initial: Hotkey?
 
     static let openAir = Self("search", "Open Air", "magnifyingglass", .commandSpace)
-
-    var isTool: Bool { id != Self.openAir.id && SystemAction(rawValue: id) == nil }
 
     init(_ id: String, _ title: String, _ symbol: String, _ initial: Hotkey? = nil) {
         self.id = id
@@ -56,7 +54,7 @@ final class Preferences {
         ShortcutAction("=", "Calculator", "plus.forwardslash.minus"),
         ShortcutAction("open", "File Search", "doc.text.magnifyingglass"),
         ShortcutAction("find", "Reveal in Finder", "folder"),
-        ShortcutAction("sp", "Spelling", "textformat.abc"),
+        ShortcutAction("sp", "Spelling", "text.badge.checkmark"),
         ShortcutAction("ts", "Convert Timestamp", "clock"),
         ShortcutAction("ip", "Local IP Addresses", "network"),
         ShortcutAction("google", "Search Google", "globe"),

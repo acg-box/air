@@ -66,7 +66,7 @@ struct SettingsPage<Content: View>: View {
                                 if !section.footer.isEmpty {
                                     section.footer
                                         .font(.settingsNote)
-                                        .foregroundStyle(.secondary)
+                                        .foregroundStyle(.primary.opacity(contrast == .increased ? 1 : 0.68))
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }

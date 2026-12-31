@@ -73,10 +73,10 @@ struct ConfirmationSettings: View {
             }
 
             Section {
-                row(.emptyTrash)
                 row(.lockScreen)
-                row(.sleep)
                 row(.sleepDisplay)
+                row(.sleep)
+                row(.emptyTrash)
             } header: {
                 Text(tr("System"))
             } footer: {
@@ -97,8 +97,8 @@ struct ConfirmationSettings: View {
             }
             Section(tr("Restore Defaults")) {
                 row(.resetLearning)
-                row(.resetKeywords)
                 row(.resetShortcuts)
+                row(.resetKeywords)
             }
         }
     }

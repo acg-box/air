@@ -335,7 +335,7 @@ import AppKit
         let fallback = ResultItem(
             id: "define", title: term, detail: tr("Open in Dictionary"), icon: icon, action: .dictionary(term)
         )
-        setRows(spelling ? [.note(tr("Checking spelling…"), symbol: "textformat.abc")] : [fallback])
+        setRows(spelling ? [.note(tr("Checking spelling…"), symbol: "text.badge.checkmark")] : [fallback])
         pending = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(85)) } catch { return }
             if spelling {

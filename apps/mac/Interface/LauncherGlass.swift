@@ -61,6 +61,7 @@ enum LauncherTheme: String, CaseIterable {
 @MainActor struct LauncherInk {
     let palette: LauncherPalette?
     let primary: NSColor
+    let accent: NSColor
     let selectedIcon: NSColor
     let idleIcon: NSColor
     let selection: NSColor
@@ -69,6 +70,7 @@ enum LauncherTheme: String, CaseIterable {
         if contrast {
             palette = nil
             primary = .labelColor
+            accent = .labelColor
             selectedIcon = .labelColor
             idleIcon = .labelColor
             selection = NSColor.labelColor.withAlphaComponent(0.24)
@@ -80,11 +82,14 @@ enum LauncherTheme: String, CaseIterable {
             ?? LauncherPalette(
                 dark ? 0x1B1B1B : 0xFBFBFB, dark ? 0xFAFAFA : 0x141414, Self.systemAccent(dark: dark))
         primary = colors.text
-        let accent = colors.highlight
-        selectedIcon = accent.blended(withFraction: dark ? 0.14 : 0.36, of: colors.text) ?? accent
-        idleIcon = preset == nil ? .secondaryLabelColor : selectedIcon.withAlphaComponent(0.84)
-        selection = selectedIcon.withAlphaComponent(0.20)
-        palette = LauncherPalette(colors.background, colors.foreground, Self.rgb(selectedIcon))
+        let highlight = colors.highlight
+        accent = highlight.blended(withFraction: dark ? 0.14 : 0.36, of: colors.text) ?? highlight
+        // Auto reserves the system accent for focus and selection. Template symbols
+        // resolve their own semantic colors against the current AppKit appearance.
+        selectedIcon = preset == nil ? .labelColor : accent
+        idleIcon = preset == nil ? .secondaryLabelColor : accent.withAlphaComponent(0.84)
+        selection = accent.withAlphaComponent(0.20)
+        palette = LauncherPalette(colors.background, colors.foreground, Self.rgb(accent))
     }
 
     private static func systemAccent(dark: Bool) -> UInt32 {
