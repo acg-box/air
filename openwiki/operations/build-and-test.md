@@ -5,10 +5,8 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T03:19:30.555Z
+    at: 2026-12-31T03:33:39.593Z
 sources:
-  - id: openwiki-source-e05e3253cc972e8bd548b5cf
-    resource: repo://.github/workflows/check.yml
   - id: openwiki-source-221fbcadfaee50736b8d2109
     resource: repo://.github/workflows/dependencies.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
@@ -69,7 +67,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
+generated: { by: "codex", at: "2026-12-31T03:33:39.593Z" }
 ---
 
 # Build and test the Mac app
@@ -220,6 +218,6 @@ Run `npm ci` and then `cargo make check`. Review the diff because this
 task can fix and format files. The separate `cargo make check-deps`
 task checks for unused dependencies and evaluates Rust and npm policies.
 
-GitHub runs Clippy, Rust tests, native tests, and the release build on a
-Mac for pull requests and pushes to main. Dependency checks have their own
-schedule. For the interaction contract, see [the launcher](../architecture/launcher.md).
+Run build and test checks locally. Pushes and pull requests do not
+start a Mac build. GitHub runs the dependency audit each Monday.
+For the interaction contract, see [the launcher](../architecture/launcher.md).
