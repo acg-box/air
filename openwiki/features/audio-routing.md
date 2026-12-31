@@ -5,7 +5,7 @@ description: Set independent priorities for microphones, speakers, and cameras a
 tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:33:12.271Z
+    at: 2026-12-31T03:19:30.555Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -15,8 +15,12 @@ sources:
     resource: repo://apps/mac/Audio/CoreAudioRouting.swift
   - id: openwiki-source-260aaa016a8669f4fc08f426
     resource: repo://apps/mac/Audio/DeviceHistory.swift
+  - id: openwiki-source-fbe6edabdc4624df96dc35dd
+    resource: repo://apps/mac/Hotkeys/HotkeyRecorder.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
+  - id: openwiki-source-cc2ee959d37aec9cdb5e24b2
+    resource: repo://apps/mac/Settings/ActionGroups.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
   - id: openwiki-source-a465db0e78a6188a010c3bdd
@@ -31,7 +35,7 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
+generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -43,9 +47,9 @@ Look for **Default** next to the active device. The numbers in
 **Priority order** show which device Air tries first.
 
 To open the list directly, find **Audio Input** under **Keywords & Shortcuts**
-on the Devices page. Use **+** to record a shortcut. Select `in` to change
-the keyword.
-The global shortcut and keyword lists show the same assignments.
+on the Devices page. Click the keyboard icon to record a shortcut.
+Select `in` to change the keyword. Shortcuts and Commands show the
+same assignments under **Devices**.
 
 To use Bluetooth headphones with the USB microphone, keep the microphone
 first under **Input**. Under **Output**, pin the headphones, the display,

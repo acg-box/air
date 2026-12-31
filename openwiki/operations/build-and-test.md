@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:57:39.081Z
+    at: 2026-12-31T03:19:30.555Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
+generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
 ---
 
 # Build and test the Mac app
@@ -149,7 +149,10 @@ that disabling learning preserves the ranking until a reset. The
 automation test maps consent and unavailable targets to distinct states.
 
 Appearance tests check both light and dark palettes for the launcher
-and Settings, increased contrast, and glass opacity. Artwork
+and Settings, increased contrast, and glass opacity. They check that
+Auto icons adapt to both modes and that each sidebar page occurs
+once. The shortcut filter test checks group order and coverage of
+all default commands. Artwork
 tests measure the margins of the Dock layers and the menu bar template.
 Offscreen editor tests check caret motion, marked text, editing
 shortcuts, and undo after the last history result is gone. A simulated

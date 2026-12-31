@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:57:39.081Z
+    at: 2026-12-31T03:19:30.555Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -23,6 +23,8 @@ sources:
     resource: repo://apps/mac/Host/Preferences.swift
   - id: openwiki-source-8e149a209e4c77d25b2ab544
     resource: repo://apps/mac/Host/Providers.swift
+  - id: openwiki-source-fbe6edabdc4624df96dc35dd
+    resource: repo://apps/mac/Hotkeys/HotkeyRecorder.swift
   - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-e038c3999dcff0604f442879
@@ -61,7 +63,7 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
+generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
 ---
 
 # Start using Air
@@ -132,7 +134,12 @@ controls both `kill` and ⌥ Return in `quit`. **Quit Normally** controls
 Return in `quit`. Both prompts start on. Use **Turn All On** to restore
 all prompts.
 
-In **Shortcuts**, click **+** to record a shortcut for an action.
+Press ⌘, to open Settings. Under **Launcher**, start with General,
+Search, or Appearance. Under **Actions**, choose Shortcuts or Commands.
+Find Clipboard and Devices under **Tools**. Permissions and
+Confirmations are under **Privacy & Security**.
+
+In **Shortcuts**, click the keyboard icon to record a shortcut.
 Click an assigned shortcut to change it. Click **×** to clear it.
 Air keeps editing keys available. If you try to assign a key such as ⌃A,
 your current shortcut stays active.
@@ -173,8 +180,11 @@ You can also pause learning or reset the saved ranking.
 
 ## Change the appearance
 
-Type `Appearance Settings` and press Return. In **Appearance**, use **Auto** for
-the Mac accent and adaptive background, or select one of 12 themes.
+Type `Appearance Settings` and press Return. Choose **System** to
+follow the light or dark mode of macOS. **Auto** uses neutral icons
+that adapt to the mode. The cursor and selection use the Mac accent.
+The glass reflects the background. You can also select one of
+12 themes.
 Settings follows the same palette. Glass and tint affect the launcher.
 Choose **Regular** or **Clear** and adjust **Window tint**. Use
 **Reset Glass** to restore Auto, Regular, and 35% tint. This keeps the

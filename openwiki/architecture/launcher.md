@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:57:39.081Z
+    at: 2026-12-31T03:19:30.555Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -39,6 +39,8 @@ sources:
     resource: repo://apps/mac/Interface/DisplayCadence.swift
   - id: openwiki-source-619ee850d5a78da734243379
     resource: repo://apps/mac/Interface/Footer.swift
+  - id: openwiki-source-188c15faa7927a0c032a14ff
+    resource: repo://apps/mac/Interface/LauncherGlass.swift
   - id: openwiki-source-6712e7b3f9c1e2d0cd7401d8
     resource: repo://apps/mac/Interface/LauncherMotion.swift
   - id: openwiki-source-c8cd399b7563bed43ba759d1
@@ -55,6 +57,8 @@ sources:
     resource: repo://apps/mac/Resources/Air.icon/icon.json
   - id: openwiki-source-4fcd447a65fc37ef4d03b500
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
+  - id: openwiki-source-cc2ee959d37aec9cdb5e24b2
+    resource: repo://apps/mac/Settings/ActionGroups.swift
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
   - id: openwiki-source-a465db0e78a6188a010c3bdd
@@ -103,7 +107,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
+generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
 ---
 
 # From a shortcut to a result
@@ -273,9 +277,12 @@ A single contour clips the glass and the tint. Air applies the tint
 before it shows the panel. The search icon, previews and footer can
 fade independently so the top edge stays at the selected opacity.
 
-Auto uses the system accent. The host passes the active theme colors
-to the list. Increase Contrast uses system colors instead. App icons
-use the Mac appearance in every theme.
+**System** follows the light or dark mode of macOS. In **Auto**, the
+search and settings icons use neutral label colors that adapt to the
+current mode. The selection background and text cursor use the Mac
+accent. The glass shows the background without sampling the wallpaper.
+Increase Contrast uses system colors. App icons retain their Mac
+appearance in every theme.
 
 The Dock and menu bar can be hidden independently. Opening Air from
 Applications brings up the launcher even if both icons are hidden.
@@ -291,6 +298,10 @@ The nine settings pages share a resizable window. Air starts at
 840 × 628 points and remembers the frame. The sidebar stays in place
 when you scroll. The title bar holds the mode switch on Appearance
 and the list selector on Devices.
+
+The sidebar groups the pages under Launcher, Actions, Tools, and
+Privacy & Security. Shortcuts and Commands use the same order for
+actions. This order does not change which shortcut wins a conflict.
 
 The launcher and Settings use the same theme. The sidebar selection,
 switches, search field, and previews use the active palette. The

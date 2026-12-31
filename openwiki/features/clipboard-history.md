@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:33:12.271Z
+    at: 2026-12-31T03:19:30.555Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -63,7 +63,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
+generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
 ---
 
 # Manage local clipboard history
@@ -91,7 +91,9 @@ if you keep only images, Air suggests copying an image in another app.
 If you turn off every type, Air explains that it will save no new
 copies. Turn one type back on to capture future copies. To suspend
 all recording without changing the selected types, choose **Pause**
-in **Settings → Clipboard**. Use **Resume** there to start again.
+beside **Clipboard History**. Use **Resume** in the same place to
+start again. The storage limit and **Clear History** are below the
+content types and excluded apps.
 
 New profiles keep text for 30 days, images for 7 days,
 and file links for 7 days. Existing histories keep their old limit,
