@@ -339,6 +339,11 @@ symbol, and last observation of a connected device. Only reconcile a
 complete inventory. A failed read or a wake event cannot establish a
 disconnect time. Keep unpinned history out of the launcher.
 
+Refresh each active device list on the main actor when the calendar day
+changes. Foundation can deliver this notification on a background thread.
+Stop observing when the device controller stops and ignore pending
+notifications after shutdown.
+
 Protect pinned and present devices from cleanup, including suspended
 devices. Expire other entries after 180 days by default. Allow 30 days,
 90 days, or no limit. Show the scope and device names across all lists

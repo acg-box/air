@@ -76,6 +76,7 @@ final class AudioController {
     @ObservationIgnored var onSelectionFailure: ((String) -> Void)?
 
     @ObservationIgnored private var running = false
+    @ObservationIgnored private var dayChange: NotificationCenter.ObservationToken?
     @ObservationIgnored private var monitorError: Error?
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var settling: Task<Void, Never>?
@@ -143,15 +144,26 @@ final class AudioController {
         refresh()
     }
 
-    func start() {
+    func start(notificationCenter: NotificationCenter = .default) {
         guard !running else { return }
         running = true
+        // Foundation can post the midnight notification from a worker thread.
+        dayChange = notificationCenter.addObserver(of: Calendar.self, for: .calendarDayChanged) {
+            [weak self] _ in
+            await self?.refreshForNewDay()
+        }
         listen()
+        refresh()
+    }
+
+    private func refreshForNewDay() {
+        guard running else { return }
         refresh()
     }
 
     func stop() {
         running = false
+        dayChange = nil
         routing.stop()
         monitorError = nil
         pending?.cancel()

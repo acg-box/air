@@ -3,10 +3,48 @@ import Foundation
 @MainActor func testDeviceHistory() throws {
     try testOfflinePriorities()
     try testHistoryCleanup()
+    try testBackgroundDayChange()
     try testHistoryReset()
     testRenamedDevice()
     try testDeviceCleanupPreview()
     testCameraHistory()
+}
+
+@MainActor private func testBackgroundDayChange() throws {
+    let midnight = try Date("2027-01-01T00:00:00Z", strategy: .iso8601)
+    var date = midnight.addingTimeInterval(-30 * 86_400)
+    let center = NotificationCenter()
+    let defaults = MemoryDefaults()
+    let sound = TestAudioRouting()
+    let video = TestAudioRouting()
+    let audio = AudioController(defaults: defaults, routing: sound, date: { date })
+    let camera = AudioController(defaults: defaults, routing: video, directions: [.camera], date: { date })
+    audio.historyRetentionDays = 30
+    audio.start(notificationCenter: center)
+    camera.start(notificationCenter: center)
+    defer {
+        audio.stop()
+        camera.stop()
+    }
+
+    sound.inputs = ["internal"]
+    date = midnight.addingTimeInterval(-1)
+    audio.refresh()
+    precondition(audio.lastSeen("headset", for: .input) != nil)
+    sound.inputs.append("mic")
+    sound.outputs.append("monitor")
+    video.cameras = ["phone"]
+    date = midnight.addingTimeInterval(1)
+    DispatchQueue.global(qos: .userInteractive).async {
+        precondition(!Thread.isMainThread)
+        center.post(name: .NSCalendarDayChanged, object: nil)
+    }
+    waitFor {
+        audio.isPresent("mic", for: .input) && audio.isPresent("monitor", for: .output)
+            && camera.isPresent("phone", for: .camera)
+    }
+    precondition(audio.lastSeen("headset", for: .input) == nil)
+    precondition(camera.lastSeen("phone", for: .camera) == date)
 }
 
 @MainActor private func testOfflinePriorities() throws {

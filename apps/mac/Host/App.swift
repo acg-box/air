@@ -56,8 +56,6 @@ import SwiftUI
         }
         preferences.onMenuBarChange = { [weak self] in self?.installStatus() }
         preferences.keys.onPress = { [weak self] in self?.shortcut($0) }
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(refreshDevices), name: .NSCalendarDayChanged, object: nil)
         preferences.registerShortcuts()
         if preferences.needsShortcutSetup { launcher.index() }
         installStatus()
@@ -89,11 +87,6 @@ import SwiftUI
         preferences.camera.stop()
         preferences.history?.stop()
         launcher.panel.results.stop()
-    }
-
-    @objc private func refreshDevices() {
-        preferences.audio.refresh()
-        preferences.camera.refresh()
     }
 
     @objc private func openAir() {

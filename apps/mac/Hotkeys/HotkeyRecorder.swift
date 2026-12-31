@@ -226,7 +226,7 @@ struct CaptureButton: View {
             return super.resignFirstResponder()
         }
 
-        @objc func cancel() {
+        @objc func cancel(_ notification: Notification? = nil) {
             guard let monitor else { return }
             NSEvent.removeMonitor(monitor)
             self.monitor = nil

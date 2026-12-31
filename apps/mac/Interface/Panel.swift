@@ -349,7 +349,7 @@ private final class Canvas: NSView {
             ink?.accent ?? .controlAccentColor
     }
 
-    @objc private func displayOptionsChanged() {
+    @objc private func displayOptionsChanged(_ notification: Notification? = nil) {
         if !LauncherMotion.allowed {
             cancelMotion()
             search.resetCursor()
@@ -374,7 +374,7 @@ private final class Canvas: NSView {
         locate(on: NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? .main)
     }
 
-    @objc private func screenLayoutChanged() {
+    @objc private func screenLayoutChanged(_ notification: Notification) {
         guard isVisible, (screen ?? .main)?.visibleFrame != anchorArea else { return }
         resize.stop()
         locate(on: screen ?? .main)
