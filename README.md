@@ -310,6 +310,13 @@ runtime. For an existing signed installation it also checks the
 in both directions. The first update from an ad hoc build starts a new
 identity. The script does not install or publish Air.
 
+## Releases
+
+The [release workflow](.github/workflows/release.yml) runs only on
+version tags. It packages a signed and notarized `Air.app` for Apple
+Silicon. The [release guide](specs/release.md) covers tag validation,
+publication and download verification.
+
 ## Development
 
 Rust handles search, calculation, and the [Native Shell](https://nsh.dev/)

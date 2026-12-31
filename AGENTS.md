@@ -3,8 +3,8 @@
 Keep a single editable command field and direct shortcuts. See
 [architecture](specs/architecture.md) for the Rust and Mac boundaries.
 
-- Keep build and test checks local so pushes and pull requests do not
-  wait for hosted runners. Run `cargo test --locked --workspace` for core changes and
+- Keep routine checks local. Only [release tags](specs/release.md) start
+  hosted builds. Run `cargo test --locked --workspace` for core changes and
   `./script/build_and_run.sh --test` for Mac integration. Check the
   signed bundle with `./script/build_and_run.sh --release` after changes
   to the native surface, resources, or build.
