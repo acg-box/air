@@ -1,8 +1,8 @@
 # Release Air for macOS
 
 Routine branch pushes and pull requests use local checks. Only a new
-annotated stable tag can start a release. The weekly dependency audit
-also runs for a new release. GitHub serializes releases to keep two
+annotated stable tag can start a release. The release workflow runs its own
+dependency checks before it builds the app. GitHub serializes releases to keep two
 publishers from changing the latest version at the same time.
 
 ## Prepare the release
