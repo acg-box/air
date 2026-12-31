@@ -5,7 +5,7 @@ description: Set independent priorities for microphones, speakers, and cameras a
 tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T16:01:43.345Z
+    at: 2026-12-31T02:33:12.271Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -19,6 +19,8 @@ sources:
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
+  - id: openwiki-source-a465db0e78a6188a010c3bdd
+    resource: repo://apps/mac/Settings/ConfirmationSettings.swift
   - id: openwiki-source-11c50f7fc4c6644f4b1918fc
     resource: repo://apps/mac/Settings/DeviceHistorySettings.swift
   - id: openwiki-source-11028ed507172fdfd3426157
@@ -29,7 +31,7 @@ sources:
     resource: repo://apps/mac/Tests/AudioTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T14:55:52.854Z" }
+generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -83,10 +85,15 @@ in the selected list.
 
 Choose **Manage** to review unpinned offline devices across all three
 lists. Select an age or **Any time** and check the names before you
-clear them. Air checks the preview again at confirmation. Connected
+clear them. Air checks eligibility again before removal. Connected
 devices and pins stay in place. Auto-cleanup defaults to 180 days.
 Choose 30 or 90 days to shorten the period, or **No time limit** to
 turn off automatic cleanup.
+
+Open **Settings → Confirmations → Devices** to choose which changes need
+a second step. Forgetting one device, clearing offline history, shortening
+the retention period with expired entries, and resetting the device
+preferences each have a switch.
 
 **Reset Device Preferences** clears all three orders and their history,
 restores the 180-day period and leaves device selection to macOS.

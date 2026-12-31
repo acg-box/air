@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T17:23:34.733Z
+    at: 2026-12-31T02:33:12.271Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -35,6 +35,8 @@ sources:
     resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-a465db0e78a6188a010c3bdd
+    resource: repo://apps/mac/Settings/ConfirmationSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-d43491481d1ce065a0c892e2
@@ -61,7 +63,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T14:07:23.076Z" }
+generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
 ---
 
 # Manage local clipboard history
@@ -112,6 +114,11 @@ History stays in a local SQLite database under
 permissions and excludes the folder from backups. The database has no
 separate encryption. Expiry runs at startup and hourly, including while
 recording is off. Use **Clear History** to remove items sooner.
+
+In **Settings → Confirmations → Clipboard**, choose whether Air asks when
+you clear history or lower a limit that could remove items. These are
+separate choices. If you turn off the prompt for clearing history,
+a menu still lets you choose between unpinned items and all items.
 
 ## Find an item
 

@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T17:23:34.733Z
+    at: 2026-12-31T02:33:12.271Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -15,6 +15,8 @@ sources:
     resource: repo://apps/mac/Host/CommandKeywords.swift
   - id: openwiki-source-51a0c08d333cec5e33423622
     resource: repo://apps/mac/Host/Commands.swift
+  - id: openwiki-source-8931836aef46aab55352e1d2
+    resource: repo://apps/mac/Host/ConfirmationPreferences.swift
   - id: openwiki-source-fa90abeb90f0033d0291d50a
     resource: repo://apps/mac/Host/Execution.swift
   - id: openwiki-source-3b51620a19f0a1b5b4a44763
@@ -53,18 +55,24 @@ sources:
     resource: repo://apps/mac/Resources/AirMenuTemplate.svg
   - id: openwiki-source-098d47a343bb6306d80233ca
     resource: repo://apps/mac/Settings/ClipboardSettings.swift
+  - id: openwiki-source-a465db0e78a6188a010c3bdd
+    resource: repo://apps/mac/Settings/ConfirmationSettings.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-f83cec38e5df300860ec9f72
     resource: repo://apps/mac/Settings/PositionSettings.swift
   - id: openwiki-source-c62c274d4f9772eaf2b8d35f
     resource: repo://apps/mac/Settings/SettingsPage.swift
+  - id: openwiki-source-04bfe8cbc26e8b4bca4a91c3
+    resource: repo://apps/mac/Settings/SettingsTheme.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-11028ed507172fdfd3426157
     resource: repo://apps/mac/Settings/ShortcutRow.swift
   - id: openwiki-source-f9a3eebf66e6a4e4ce701fe9
     resource: repo://apps/mac/Settings/ShortcutSettings.swift
+  - id: openwiki-source-6ea2c621089d34a78bbd0799
+    resource: repo://apps/mac/Tests/ActionTests.swift
   - id: openwiki-source-2493aadc502091410642e33c
     resource: repo://apps/mac/Tests/ArtworkTests.swift
   - id: openwiki-source-112da77e18ca80b5f113021e
@@ -93,7 +101,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
+generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
 ---
 
 # From a shortcut to a result
@@ -277,10 +285,14 @@ source leaves 224 units on all sides of a 1024-unit square. The
 18-point menu bar template leaves one point on each side. macOS
 sets its color.
 
-The eight settings pages share a resizable window. Air starts at
+The nine settings pages share a resizable window. Air starts at
 840 × 628 points and remembers the frame. The sidebar stays in place
 when you scroll. The title bar holds the mode switch on Appearance
 and the list selector on Devices.
+
+The launcher and Settings use the same theme. The sidebar selection,
+switches, search field, and previews use the active palette. The
+settings background stays opaque even when the launcher glass is clear.
 
 The pages share section margins and text styles. Section headings
 use a heavier weight than labels. Values and controls use the same
@@ -290,7 +302,8 @@ its width. Long labels can wrap when you narrow the window.
 
 Open settings from an audio or clipboard search to see that tool’s page.
 Type `Appearance Settings`, `Search Settings`, `Device Settings`, or
-`Permissions` to open those pages directly.
+`Permissions` to open those pages directly. Type `Confirmations` to
+change when Air asks before it acts.
 
 ## Check the effect
 
@@ -298,14 +311,17 @@ Opening the launcher cancels a pending paste. The panel can take
 keyboard input while the previous app still has focus. Checking that
 app alone would leave a delayed paste active after you start a new search.
 
-Air asks before emptying the Trash by default. Clear **Confirm before
-emptying the Trash** in **Commands** or **Shortcuts** to send the
-request directly to Finder. Both entry points use the same setting.
-Finder deletes the items permanently.
+Open **Settings → Confirmations** or click the shield beside a command.
+Air asks by default before it empties the Trash. Turn off **Empty Trash**
+to send the request directly to Finder from a search or global shortcut.
+Finder deletes the items permanently. For lock and sleep commands,
+confirmation applies only to partial matches and custom keywords.
 
-Use `kill` with a process name or PID. Air always asks before it stops
-a process. Press Esc to cancel. A normal app quit lets the app handle
-unsaved work. Before it sends a process signal, Air checks the process
+Use `kill` with a process name or PID. Both `kill` and `quit` use the same
+two switches. **Quit Normally** controls Return. **Force Quit** controls
+⌥ Return. Both prompts start on. Press Esc to cancel a prompt. A normal
+app quit lets the app handle unsaved work. A force quit can discard it.
+Before it sends a process signal, Air checks the process
 identity again and uses the kernel audit token. Do not retry with a
 numeric PID alone if the process has changed.
 

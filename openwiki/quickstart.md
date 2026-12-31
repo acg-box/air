@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T17:23:34.733Z
+    at: 2026-12-31T02:33:12.271Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -25,12 +25,16 @@ sources:
     resource: repo://apps/mac/Settings/AppearanceSettings.swift
   - id: openwiki-source-18cc3b0365e726625705149f
     resource: repo://apps/mac/Settings/AudioSettings.swift
+  - id: openwiki-source-a465db0e78a6188a010c3bdd
+    resource: repo://apps/mac/Settings/ConfirmationSettings.swift
   - id: openwiki-source-8f5efdf9c17c08b3f853e4a4
     resource: repo://apps/mac/Settings/DirectPaste.swift
   - id: openwiki-source-02c86059d7e93d5be1407a91
     resource: repo://apps/mac/Settings/KeywordSettings.swift
   - id: openwiki-source-d43491481d1ce065a0c892e2
     resource: repo://apps/mac/Settings/PermissionSettings.swift
+  - id: openwiki-source-04bfe8cbc26e8b4bca4a91c3
+    resource: repo://apps/mac/Settings/SettingsTheme.swift
   - id: openwiki-source-5b5fb812467d3cb3d1a288a0
     resource: repo://apps/mac/Settings/SettingsView.swift
   - id: openwiki-source-11028ed507172fdfd3426157
@@ -55,7 +59,7 @@ sources:
     resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
+generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
 ---
 
 # Start using Air
@@ -109,10 +113,17 @@ select text as you move. Press ⌘Z to undo a change.
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
 | Quit a process | `kill` | [Check the effect](architecture/launcher.md) |
+| Change action prompts | `Confirmations` | [Choose which actions ask first](architecture/launcher.md#check-the-effect) |
 | Empty the Trash | `empty` | [Change confirmation](architecture/launcher.md#check-the-effect) |
 
 Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
 to quit Air when the launcher or settings window has focus.
+
+Open **Confirmations** to control the prompts for normal quit (Return)
+and force quit (⌥ Return) separately. Both `quit` and `kill` use these
+choices. Both prompts start on. To edit the same choices in **Commands**
+or **Shortcuts**, click the shield next to either action. Use
+**Turn All On** in **Confirmations** to restore all prompts.
 
 In **Shortcuts**, click **+** to record a shortcut for an action.
 Click an assigned shortcut to change it. Click **×** to clear it.
@@ -157,6 +168,7 @@ You can also pause learning or reset the saved ranking.
 
 Type `Appearance Settings` and press Return. In **Appearance**, use **Auto** for
 the Mac accent and adaptive background, or select one of 12 themes.
+Settings follows the same palette. Glass and tint affect the launcher.
 Choose **Regular** or **Clear** and adjust **Window tint**. Use
 **Reset Glass** to restore Auto, Regular, and 35% tint. This keeps the
 current light, dark, or system mode.

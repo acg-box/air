@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-30T17:23:34.733Z
+    at: 2026-12-31T02:33:12.271Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Tests/ClipboardTests.swift
   - id: openwiki-source-112da77e18ca80b5f113021e
     resource: repo://apps/mac/Tests/CommandSwitchTests.swift
+  - id: openwiki-source-f17b286e11ad8e9b1e51430a
+    resource: repo://apps/mac/Tests/ConfirmationTests.swift
   - id: openwiki-source-58ec78408baa6d7e1bb64a2b
     resource: repo://apps/mac/Tests/DeviceHistoryTests.swift
   - id: openwiki-source-55ada0936eea57145ae356be
@@ -67,7 +69,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-30T17:23:34.733Z" }
+generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
 ---
 
 # Build and test the Mac app
@@ -123,6 +125,12 @@ Trash confirmation settings. They do not empty the Trash or change
 the Mac appearance. The launcher tests check prepared rows and reject
 clicks from a previous opening.
 
+The tests use disposable children for normal and forced exits through
+both `kill` and `quit`. They cancel a prompt, turn off one prompt, and
+verify the other still appears. They check the signal sent to the child.
+Separate tests reload each switch, retain an existing Trash choice,
+and restore all prompts. Lock and sleep tests use a simulated handler.
+
 The setup tests simulate login registration and keyboard conflicts.
 They check that a rejected shortcut leaves capture off, that the first
 recording skips earlier clipboard data, and that a reset can transfer
@@ -138,7 +146,8 @@ restore the visible row count and the hover preference. They also check
 that disabling learning preserves the ranking until a reset. The
 automation test maps consent and unavailable targets to distinct states.
 
-Appearance tests check palette selection and transparency. Artwork
+Appearance tests check both light and dark palettes for the launcher
+and Settings, increased contrast, and glass opacity. Artwork
 tests measure the margins of the Dock layers and the menu bar template.
 Offscreen editor tests check caret motion, marked text, editing
 shortcuts, and undo after the last history result is gone. A simulated
