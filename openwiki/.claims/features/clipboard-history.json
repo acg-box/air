@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:db999062224c517259ac03c493bfd4459a40cfc51b99065b7d1d32c3ba1304bf",
+  "pageVersion": "sha256:c6943c0284542dbd85ea5a1d2ef7362b58aaab362f39ee01224bfb91c66814fc",
   "claims": [
     {
       "id": "claim_b4c0787793bc4ebfa917290e52a9dcb8",
@@ -15,8 +15,8 @@
           "version": "repo-lines-v1:sha256:233db1d4fa7e61440b19f930ea2e30dc0c6f0e7d1a1aa0e74d939a98c9a3307a:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzcwZjc0ZmRiOGQ4Nzg3ODc5YWQ3NmVmZDI2NDhjN2UxNzY4ZTI3ODU3ZGZkZDZkNDJmOThlMmFkOGNiM2IzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEyODgxMjA1YzU5OTI5NTYxYzk0YzJkMGEzMTAwOTcxNWMzYWM0Njg0NjIwMDZjMWFiZDhlNmU0ZjFjMzUxOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWQ3N2I5MjgwZTlkMjU4ZTZhODE0NjVlMzAzY2M2ZGQ2MTc4NWVmZGZhYjJmZGNiMTkyZDAwNzNlMzZjZjk2MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzYzMTYxYzc1OGYxOGQxYTE4MzQ1YmVmOTk1MjAzZGY0YWZkMzczMzY0ZDljN2JhN2VmZjJlYjZjNTU2YWY4OSJ9"
         },
         {
-          "resource": "repo://apps/mac/Host/App.swift#L59-L71",
-          "version": "repo-lines-v1:sha256:d7b3cb0550d83738668a017eb9a079ed3b3e4044557b9dd50e94b5f5ac4e0683:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRmN2IxNzI2OGIwMjZlMmI5ZTA4MDUwMTcyM2QzMmViMzYyMzg1N2NlMjBiNzljM2NiZWIxMGJjY2JhZjlmNTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwM2U2OGY3ZmFlOWY5MWM1ZmIyZGI1NGJjZTEyZDQ2YzM1MmM4NDhhYWI0NDUwODU0MTY1NTVlNzY1M2UxMzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2ZDQxYWFlMGVhOTUyMTIxZWQ1MDVhMTQwZjdkMjYxMDBhNjk0MjE2NzhhNTAzNTQ4ZWQzZjFiOWRlNGNjOGQifQ"
+          "resource": "repo://apps/mac/Host/App.swift#L59-L64",
+          "version": "repo-lines-v1:sha256:bc58c439c3b312f1f8b6f3de4e2ea4510e55c7f4329b768b50497b8c4318a14b:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmEzMzliODgwYzgyMWY3YWUwMDdjNzBjOTg5ZTgwNjk2NTgyN2ZhMzgyNDU1ZDFlMDdjZWRkZjdjOTc2NWNkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE1NjBhZGNkN2IwZThkMmUzMzdiNmFmOTAwNzljYjFlMWE1NGQyNDdmYzdlM2MyZGIyZDg1ZjRmNjkyODAzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzAzZTY4ZjdmYWU5ZjkxYzVmYjJkYjU0YmNlMTJkNDZjMzUyYzg0OGFhYjQ0NTA4NTQxNjU1NWU3NjUzZTEzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzg1ZTcwMmY5NzVkY2VhY2QxMzgwMGM0MjQ0OTc2MTMyZWQ2N2Y0YTE2NDI3ZTEzYTgyYjk1M2NjODIxZjIwMSJ9"
         },
         {
           "resource": "repo://apps/mac/Host/Preferences.swift#L240-L247",
@@ -51,7 +51,7 @@
       "statement": "History uses a local SQLite database with owner-only permissions and a backup exclusion, without separate database encryption.",
       "evidence": [
         {
-          "resource": "repo://README.md#L285-L291",
+          "resource": "repo://README.md#L283-L289",
           "version": "repo-lines-v1:sha256:d5750f7780e6ffb52293e0f4aa9bbc05a6844059d0b015f14682a76428a93e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmYzBkNjRkN2EzN2I3M2VmMjg5YWJiMzczMTYwZjY1ZjE1OGU0Y2YwOTA0NWE0NTE1MDM0ZWI5NmVkNGM4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ0MDQyZmU1YjlhNTVjNTNjNGIyZDM3OGU0MzJhY2RiNjE3OGEzNGIyYjAyMzE2Y2E2NGE3MTFlNDYwNWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQxZTFkZDNkNjFjOGFmOTU1MzBjNGExN2YxNGMzYjRjOTU0MjdjMTBkY2M4NjIwNWE0OGZlNDU2ZWI4OTA2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc2YjU0YzViNWRiNzE3ZDM1YjZmZDljMTlhMmQ3YWVkYjVmY2MwNDNkYjAyMzRkMjFlY2M0Zjg3NGExOTZjYSJ9"
         },
         {
@@ -97,7 +97,7 @@
       "statement": "Age, count and byte limits prune unpinned records while pins can prevent a new copy from fitting.",
       "evidence": [
         {
-          "resource": "repo://README.md#L285-L291",
+          "resource": "repo://README.md#L283-L289",
           "version": "repo-lines-v1:sha256:d5750f7780e6ffb52293e0f4aa9bbc05a6844059d0b015f14682a76428a93e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmYzBkNjRkN2EzN2I3M2VmMjg5YWJiMzczMTYwZjY1ZjE1OGU0Y2YwOTA0NWE0NTE1MDM0ZWI5NmVkNGM4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ0MDQyZmU1YjlhNTVjNTNjNGIyZDM3OGU0MzJhY2RiNjE3OGEzNGIyYjAyMzE2Y2E2NGE3MTFlNDYwNWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQxZTFkZDNkNjFjOGFmOTU1MzBjNGExN2YxNGMzYjRjOTU0MjdjMTBkY2M4NjIwNWE0OGZlNDU2ZWI4OTA2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc2YjU0YzViNWRiNzE3ZDM1YjZmZDljMTlhMmQ3YWVkYjVmY2MwNDNkYjAyMzRkMjFlY2M0Zjg3NGExOTZjYSJ9"
         },
         {
@@ -111,7 +111,7 @@
       "statement": "Undo can restore recent clipboard deletions in reverse order within the current search, with a limit of eight seconds per entry, 20 entries and 32 MiB.",
       "evidence": [
         {
-          "resource": "repo://README.md#L278-L282",
+          "resource": "repo://README.md#L276-L280",
           "version": "repo-lines-v1:sha256:9ee6a9f66ead5d20871f60826414567d72fbba83485901abeeecaefec3c045ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYyMTdiMDZmMDQyYzdiN2QzZGQxM2VjNmJjOTZkYzRjYjVlYzk2M2UxNjE3ZjA3NzhhMzZkMzliMGI0YmQ4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA0Njg4NzE3ZGZhMDkzMDlhN2M5NDQ3YmJlNjhhNTY0OThkMDExNzhjYmZlY2UyNTdlMTEyNzNiMmMxYTVjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI5M2VjZjcxMzNlZjhjN2Y5YTg0ZjhmOGFiODIzZTAyMzA5MGRlZGQzOGRlZGVkMmE0MzU5NTI3NGFmZTE3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUyZWViZDU2ZGY3YTAwOTU4MzUzMzNjZTAxYTNhM2I5MGYxODE3NmUzYmMzNjRkNDIyM2I5ZWVlZTQ2Y2Y2MCJ9"
         },
         {
@@ -693,6 +693,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-31T03:19:30.555Z"
+    "at": "2026-12-31T08:09:59.868Z"
   }
 }

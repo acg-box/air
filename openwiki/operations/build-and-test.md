@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T03:45:48.156Z
+    at: 2026-12-31T08:09:59.868Z
 sources:
   - id: openwiki-source-221fbcadfaee50736b8d2109
     resource: repo://.github/workflows/dependencies.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T03:45:48.156Z" }
+generated: { by: "codex", at: "2026-12-31T08:09:59.868Z" }
 ---
 
 # Build and test the Mac app
@@ -186,6 +186,11 @@ independent of the output and camera orders.
 The history tests pin a device while it is offline, restart the
 controller, and check the result after reconnection. They also check
 expiry, renaming, reset, and changes to the list during confirmation.
+
+The day-change test advances a simulated clock across New Year's midnight.
+A background thread sends the notification to a private notification
+center. Check that all three device lists update and that an expired
+offline entry disappears. The test leaves the Mac clock unchanged.
 
 The native suite checks renamed keywords, conflicts, search by recorded
 combination, panel placement, and clipboard previews. The image tests

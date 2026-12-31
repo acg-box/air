@@ -5,7 +5,7 @@ description: Set independent priorities for microphones, speakers, and cameras a
 tags: [audio, microphone, camera, continuity, core-audio, preferences]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T03:19:30.555Z
+    at: 2026-12-31T08:09:59.868Z
 sources:
   - id: openwiki-source-16ad7bd613b78ce2e4eb9856
     resource: repo://apps/mac/Audio/AudioController.swift
@@ -33,9 +33,11 @@ sources:
     resource: repo://apps/mac/Tests/AudioSelectionTests.swift
   - id: openwiki-source-4538fad8e25558f5605921af
     resource: repo://apps/mac/Tests/AudioTests.swift
+  - id: openwiki-source-58ec78408baa6d7e1bb64a2b
+    resource: repo://apps/mac/Tests/DeviceHistoryTests.swift
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
+generated: { by: "codex", at: "2026-12-31T08:09:59.868Z" }
 ---
 
 # Keep a preferred microphone connected
@@ -93,6 +95,10 @@ clear them. Air checks eligibility again before removal. Connected
 devices and pins stay in place. Auto-cleanup defaults to 180 days.
 Choose 30 or 90 days to shorten the period, or **No time limit** to
 turn off automatic cleanup.
+
+When macOS reports a new calendar day, Air refreshes the input, output,
+and camera lists. It checks offline history against the retention period
+as each list updates.
 
 Open **Settings → Confirmations → Devices** to choose which changes need
 a second step. Forgetting one device, clearing offline history, shortening
