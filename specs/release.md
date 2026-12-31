@@ -21,7 +21,7 @@ version format. Publication is automatic after the checks pass.
    `Cargo.lock`, and `CFBundleShortVersionString` in
    `apps/mac/Resources/Info.plist`. Increase `CFBundleVersion`.
 2. Run the [local checks](../README.md#development) and
-   `python3 -B -m unittest discover -s script/release`. Review the
+   `python3 -B -m unittest discover -s scripts/release`. Review the
    changes and merge them into `main`.
 3. Check out the approved commit. Use Python 3.11 or later and the
    authenticated GitHub CLI for the preflight. Set `version` to the
@@ -32,7 +32,7 @@ version format. Publication is automatic after the checks pass.
 ```sh
 tag="v${version:?Set the approved version}"
 git tag -a "$tag" -m "Release Air $version"
-python3 -B script/release/release.py --preflight "$tag"
+python3 -B scripts/release/release.py --preflight "$tag"
 ```
 
 After preflight succeeds, push only the approved tag with
@@ -62,7 +62,7 @@ spctl --assess --type execute --verbose=4 Air.app
 
 To check the two files offline against the tagged checkout, put only
 those files in `dist/` and run
-`python3 -B script/release/release.py --dry-run "$tag"`.
+`python3 -B scripts/release/release.py --dry-run "$tag"`.
 This checks the archive, version and checksum. Run the Mac checks above
 to verify the signature and ticket.
 
@@ -72,7 +72,7 @@ to verify the signature and ticket.
   ID. Check the submission with `xcrun notarytool info` and read the log
   before a retry. If the ID is missing, reconcile the upload against
   Apple's submission history. Stop if its status is uncertain.
-- On a retained signing host, `python3 -B script/release/notarize.py --resume`
+- On a retained signing host, `python3 -B scripts/release/notarize.py --resume`
   requires the same signed app, upload ZIP and receipt in `build/release`.
   A fresh GitHub runner has none of those files. Rerunning the full Mac
   job creates a new submission. Never publish the upload ZIP.

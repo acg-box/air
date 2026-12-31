@@ -41,7 +41,7 @@ def run(tool, *args, timeout=180, env=None):
 
 
 def verify_app(app):
-    run("./script/sign_update.sh", "--verify", app)
+    run("./scripts/sign_update.sh", "--verify", app)
     run("/usr/bin/codesign", "--verify", "--deep", "--strict", "--verbose=2",
         f'-R=certificate leaf[subject.OU] = "{TEAM}"', app)
     permissions = run("/usr/bin/codesign", "--display", "--entitlements", "-", "--xml", app)
@@ -94,7 +94,7 @@ def sign():
         matches = re.findall(r'^\s*\d+\) ([0-9A-Fa-f]{40}) "([^"]+)"', identities, re.M)
         if len(matches) != 1 or not re.fullmatch(rf"Developer ID Application: .+ \({TEAM}\)", matches[0][1]):
             raise SystemExit(f"Expected one Developer ID Application identity for team {TEAM}")
-        run("./script/sign_update.sh", env=dict(os.environ, AIR_SIGN_IDENTITY=matches[0][0],
+        run("./scripts/sign_update.sh", env=dict(os.environ, AIR_SIGN_IDENTITY=matches[0][0],
                                                 AIR_SIGN_KEYCHAIN=store))
     finally:
         certificate.unlink(missing_ok=True)

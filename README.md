@@ -27,7 +27,7 @@ Use a Mac with Xcode 26 or later, the macOS SDK, and stable Rust.
 ```sh
 git clone https://github.com/acg-box/air.git
 cd air
-./script/build_and_run.sh --release
+./scripts/build_and_run.sh --release
 open build/release/Air.app
 ```
 
@@ -314,26 +314,25 @@ the bundled dependencies.
 
 ```sh
 cargo test --locked --workspace
-./script/build_and_run.sh --test
-./script/build_and_run.sh
+./scripts/build_and_run.sh --test
+./scripts/build_and_run.sh
 ```
 
-Use the Node and npm versions in `package.json` for repository tools.
-Run `npm ci` before `cargo make check`. This additional check uses
+Run `cargo make check` for local checks. This command uses
 cargo-nextest, vstyle, Taplo, and nightly rustfmt. It can format and fix
 source files. Use `cargo make check-deps` for dependency checks.
 
 ### Local updates
 
-Run the tests and build with `./script/build_and_run.sh --release`.
+Run the tests and build with `./scripts/build_and_run.sh --release`.
 Set `AIR_SIGN_IDENTITY` to the fingerprint of a Developer ID Application
 certificate in your keychain. If you use a separate signing keychain, set
 `AIR_SIGN_KEYCHAIN` to its path. Run the following commands before you
 replace the installed copy.
 
 ```sh
-./script/sign_update.sh
-./script/sign_update.sh --verify build/release/Air.app
+./scripts/sign_update.sh
+./scripts/sign_update.sh --verify build/release/Air.app
 ```
 
 The script checks the signature, bundle ID, timestamp, and hardened
