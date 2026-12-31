@@ -27,7 +27,7 @@ struct CommandKeywords: Equatable {
         self = .defaults
         guard let saved = defaults.object(forKey: Self.storageKey) else { return }
         var next = table
-        // Another command may already use the new default for Quit a Process.
+        // Another command may already use the new default for Kill Process.
         // Reserve saved assignments before assigning that default.
         next["axe"] = nil
         var migrate = false

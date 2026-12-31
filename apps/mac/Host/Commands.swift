@@ -6,7 +6,7 @@ enum Destination {
     case input(String)
     case settings(SettingsTab)
     case route(AudioDirection, AudioDevice)
-    case process(ProcessEntry)
+    case process(ProcessEntry, force: Bool)
     case dictionary(String)
     case file(URL, reveal: Bool)
     case copy(String)

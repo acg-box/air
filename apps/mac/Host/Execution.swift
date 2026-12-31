@@ -206,7 +206,7 @@ extension Launcher {
             guard operation == .run else { return }
             confirmation = nil
             switch confirmed.item.action {
-            case .process(let process):
+            case .process(let process, _):
                 let force = confirmed.operation == .force
                 perform { try await ProcessManager.terminate(process, force: force) }
             case .system(let command) where preferences.isCommandEnabled(command.rawValue):
@@ -320,17 +320,21 @@ extension Launcher {
                 try preferences.audio.select(device.id, for: direction)
                 hide()
             }
-        case .process(let process) where operation == .force || operation == .run:
-            let force = operation == .force
+        case .process(let process, let kill) where operation == .force || operation == .run:
+            // Bind the action to the displayed row. A click, Return and ⌘1 must agree.
+            let force = kill || operation == .force
             guard preferences.confirmations[force ? .forceQuit : .quit] else {
                 perform { try await ProcessManager.terminate(process, force: force) }
                 return
             }
-            let question = force ? tr("Force Quit %@?", process.name) : tr("Quit %@?", process.name)
+            let question =
+                kill
+                ? tr("Kill %@?", process.name)
+                : force ? tr("Force Quit %@?", process.name) : tr("Quit %@?", process.name)
             let consequence =
                 force ? tr("Unsaved changes will be lost.") : tr("Air will request a normal exit.")
             ask(
-                item, operation: operation, title: question,
+                item, operation: force ? .force : .run, title: question,
                 detail: tr("PID %@ · %@", String(process.pid), consequence))
         case .dictionary(let word) where operation == .run:
             perform { try await DictionaryLookup.open(word) }

@@ -14,7 +14,7 @@ Use stable command IDs for shortcuts and ranking. Give each action one
 English keyword. Rust supplies the defaults. Save only changed values.
 When migrating older lists, reserve the first valid English keyword per
 action before filling any gaps. If another active command already uses
-`kill`, keep its assignment. Give Quit a Process the first available
+`kill`, keep its assignment. Give Kill Process the first available
 keyword in the sequence `kill2`, `kill3`, and so on. Reject duplicates
 before saving. Replace the search index and keyword table together.
 
@@ -45,8 +45,20 @@ and process termination confirmations independent of this preference.
 
 Use the same confirmation preferences in the launcher, the Confirmations
 page, and each command's shield. Base the choice on the operation.
-Both process lists support normal and forced exits. Store a separate
-choice for each exit method. Keep process identity checks in both paths.
+Use separate choices for normal and forced exits. In `quit`, list regular
+apps. Return asks the app to quit. Option-Return requests a forced exit.
+In `kill`, include eligible background processes. Match the app name,
+executable name, or PID. Bind forced termination to the result so a
+click, Return, and a numbered shortcut all use the same action. Reject
+queued clicks if the action changes for the same process.
+
+A normal app quit can offer to save changes. An unresponsive process
+can ignore SIGTERM. Use SIGKILL with an audit token for forced exits.
+Recheck the owner, start time, and command before acting. If an app
+search only matches background processes, offer to change the search
+using the active process keyword. This action only changes the field.
+Hide this option when Kill Process is disabled.
+
 Start all prompts on and retain the previous Empty Trash preference.
 Allow users to restore all prompts in one step. An opt-out skips only
 the extra prompt. Keep required choices such as the scope of clipboard

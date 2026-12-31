@@ -36,7 +36,8 @@ extension Launcher {
             case "input": "mic"
             case "output", "audio": "speaker.wave.2"
             case "clipboard": "clipboard"
-            case "processes", "applications": "waveform.path.ecg"
+            case "processes": "stop.circle"
+            case "applications": "app.dashed"
             case "dictionary", "spelling": "book"
             case "files", "reveal": "folder"
             case "timestamp": "clock"
@@ -135,8 +136,8 @@ extension Launcher {
             status = tr("Confirm action")
             warning = true
             let action: String
-            if case .process = confirmation.item.action {
-                action = confirmation.operation == .force ? tr("Force Quit") : tr("Quit")
+            if case .process(_, let kill) = confirmation.item.action {
+                action = kill ? tr("Kill") : confirmation.operation == .force ? tr("Force Quit") : tr("Quit")
             } else {
                 action = confirmation.item.title
             }
@@ -188,7 +189,10 @@ extension Launcher {
                     let promote = pin != nil && pin?.id != device.id
                     hints.append(Hint(promote ? tr("Use & Pin First") : tr("Use"), "↩", .run))
                 }
-            case .process:
+            case .process(_, true):
+                let kill = preferences.confirmations[.forceQuit] ? tr("Kill…") : tr("Kill")
+                hints = [Hint(kill, "↩", .run)]
+            case .process(_, false):
                 let force = preferences.confirmations[.forceQuit] ? tr("Force Quit…") : tr("Force Quit")
                 let quit = preferences.confirmations[.quit] ? tr("Quit…") : tr("Quit")
                 hints = [Hint(force, "⌥↩", .force), Hint(quit, "↩", .run)]

@@ -43,32 +43,47 @@ extension ResultItem {
     }
 
     static func processes(
-        _ all: [ProcessEntry], term: String, appsOnly: Bool = false, showProcessHint: Bool = true
+        _ all: [ProcessEntry], term: String, appsOnly: Bool = false, processKeyword: String? = nil
     ) -> [ResultItem] {
         let pid = Int32(term)
         var exact = [ProcessEntry]()
         var partial = [ProcessEntry]()
-        for item in all where !appsOnly || item.isForegroundApp {
+        var backgroundMatch = false
+        for item in all {
+            let matchesExactly: Bool
             if let pid {
-                if item.pid == pid { exact.append(item) }
+                guard item.pid == pid else { continue }
+                matchesExactly = true
             } else if term.isEmpty {
+                matchesExactly = false
+            } else {
+                guard
+                    item.name.localizedStandardContains(term) || item.command.localizedStandardContains(term)
+                else { continue }
+                matchesExactly =
+                    item.name.localizedCaseInsensitiveCompare(term) == .orderedSame
+                    || item.command.localizedCaseInsensitiveCompare(term) == .orderedSame
+            }
+            if appsOnly && !item.isForegroundApp {
+                backgroundMatch = true
+            } else if matchesExactly {
+                exact.append(item)
+            } else {
                 partial.append(item)
-            } else if item.name.localizedStandardContains(term) {
-                if item.name.localizedCaseInsensitiveCompare(term) == .orderedSame {
-                    exact.append(item)
-                } else {
-                    partial.append(item)
-                }
             }
         }
         let matching = exact + partial
         if appsOnly && matching.isEmpty {
-            return [
-                .note(
-                    tr("No matching app is running"),
-                    showProcessHint ? tr("Use Quit a Process to include background processes.") : "",
-                    symbol: "app.dashed")
-            ]
+            // Switching searches must never terminate the first match on the same keypress.
+            if backgroundMatch, !term.isEmpty, let processKeyword {
+                return [
+                    ResultItem(
+                        id: "searchProcesses", title: tr("Search processes for “%@”", term),
+                        detail: tr("Only background processes match."), key: "↩",
+                        icon: .symbol("magnifyingglass"), action: .input(processKeyword + " " + term))
+                ]
+            }
+            return [.note(tr("No matching app is running"), symbol: "app.dashed")]
         }
         return matching.map { item in
             let icon: Artwork = item.appURL.map { .file($0) } ?? .symbol("terminal")
@@ -78,7 +93,7 @@ extension ResultItem {
                 id: item.id, title: item.name,
                 detail: item.isForegroundApp
                     ? tr("PID %@", String(item.pid)) : tr("Background process · PID %@", String(item.pid)),
-                badge: memory, icon: icon, action: .process(item))
+                badge: memory, icon: icon, action: .process(item, force: !appsOnly))
         }
     }
 

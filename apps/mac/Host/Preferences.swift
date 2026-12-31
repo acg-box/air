@@ -51,7 +51,7 @@ final class Preferences {
         ShortcutAction("out", "Audio Output", "speaker.wave.2"),
         ShortcutAction("audio", "Audio Devices", "waveform"),
         ShortcutAction("df", "Dictionary", "book"),
-        ShortcutAction("axe", "Quit a Process", "xmark.app"),
+        ShortcutAction("axe", "Kill Process", "stop.circle"),
         ShortcutAction("quit", "Quit an App", "app.dashed"),
         ShortcutAction("=", "Calculator", "plus.forwardslash.minus"),
         ShortcutAction("open", "File Search", "doc.text.magnifyingglass"),

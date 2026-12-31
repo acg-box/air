@@ -79,8 +79,10 @@ Open **Settings → Confirmations** to choose when Air asks before it
 acts. All switches start on. **Turn All On** restores these prompts.
 You can also click the shield beside a command in Commands or Shortcuts.
 
-- For both `quit` and `kill`, set **Quit Normally** (Return) and **Force
-  Quit** (⌥ Return) separately. A force quit can discard unsaved changes.
+- **Quit Normally** applies to Return in `quit`. **Force Quit** applies
+  to `kill` and to ⌥ Return in `quit`. If you turn off **Force Quit**
+  confirmation, one click or Return in `kill` immediately ends the
+  selected process. You can lose unsaved changes.
 - **Empty Trash** applies to results and the global shortcut. If you turn
   it off, Air immediately asks Finder to delete the items permanently.
 - For lock and sleep commands, the switches apply to partial matches and
@@ -176,13 +178,18 @@ The examples use the default keywords.
 | `define apple`, `spell langauge` | Read a definition or copy a spelling suggestion. Return opens a definition in Dictionary. |
 | `in`, `out`, `audio` | Search input devices, output devices, or both. |
 | `toggle`, `dark`, `light` | Change the macOS appearance. Use `Appearance Settings` to change Air separately. |
-| `quit Safari` | Request a normal exit from a running app. |
-| `kill 1234`, `kill helper` | Include your background processes. Use Return for Quit or ⌥ Return for Force Quit. Check the name and PID first. |
+| `quit Safari` | Press Return to request a normal app exit. Use ⌥ Return to force quit. |
+| `kill 1234`, `kill helper` | Find an app or background process by name or PID. Check the PID. Click or press Return to force termination. |
 | `lock`, `sleep`, `displaysleep` | Lock the session, put the Mac to sleep, or turn off the displays. |
 | `empty` | Empty the Trash. Air asks for confirmation by default. |
 | `open report`, `~/Downloads/`, `find report` | Open a file or reveal it in Finder. A leading space starts file search. |
 | `timestamp`, `timestamp 1700000000`, `ip` | Copy a date, a Unix timestamp, or a local IPv4 address. |
 | `example.org`, `google swift` | Open a site or search Google in the default browser. Air sends no query to a search service as you type. |
+
+If only background processes match an app search, Air offers to search
+for the same text in **Kill Process**. Return switches the search. Check
+the selected process before you press Return again. Air only lists
+eligible processes owned by your user account.
 
 ## Set device priorities
 

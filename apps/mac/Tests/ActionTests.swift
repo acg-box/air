@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Darwin
 
 @MainActor func testActions() throws {
@@ -35,9 +36,6 @@ import Darwin
         precondition(DictionaryLookup.url(for: invalid) == nil)
     }
 
-    // An app can ignore the SIGTERM that AppKit uses for forceTerminate().
-    precondition(ProcessManager.signal(isApplication: true, force: false) == nil)
-    precondition(ProcessManager.signal(isApplication: true, force: true) == SIGKILL)
     let directory = URL.temporaryDirectory.appending(path: "AirActions-\(UUID())")
     let board = NSPasteboard.withUniqueName()
     let preferences = Preferences(
@@ -52,10 +50,9 @@ import Darwin
         try? FileManager.default.removeItem(at: directory)
     }
     launcher.index()
-    for command in ["kill", "quit"] {
-        try testChildTermination(launcher, command: command, force: false)
-        try testChildTermination(launcher, command: command, force: true)
-    }
+    try testChildTermination(launcher, confirm: true)
+    try preferences.setKeyword("stop", for: "axe")
+    try testChildTermination(launcher, confirm: false)
 }
 
 // Exercise the status and error mappings without asking macOS about any installed app.
@@ -82,7 +79,7 @@ private func testAutomationAccess() {
     }
 }
 
-@MainActor private func testChildTermination(_ launcher: Launcher, command: String, force: Bool) throws {
+@MainActor private func testChildTermination(_ launcher: Launcher, confirm: Bool) throws {
     let child = Process()
     child.executableURL = URL(fileURLWithPath: "/bin/sleep")
     child.arguments = ["10"]
@@ -100,7 +97,7 @@ private func testAutomationAccess() {
     }
     precondition(target.name == "sleep" && !target.isApplication && target.memoryBytes > 0)
     precondition(ResultItem.processes([target], term: "sleep", appsOnly: true).first?.id == "note")
-    precondition(ResultItem.processes([target], term: String(target.pid)).first?.id == target.id)
+    precondition(ResultItem.processes([target], term: "sleep").first?.id == target.id)
     var info = proc_taskallinfo()
     let size = Int32(MemoryLayout<proc_taskallinfo>.size)
     guard proc_pidinfo(pid, PROC_PIDTASKALLINFO, 0, &info, size) == size,
@@ -124,40 +121,98 @@ private func testAutomationAccess() {
     }
     precondition(stale.id != target.id)
     do {
-        try ProcessManager.requestTermination(stale, force: force)
+        try ProcessManager.requestTermination(stale, force: true)
         preconditionFailure("The stale process identity was accepted")
     } catch is MacActionFailure {
         precondition(child.isRunning)
     }
 
-    // Supply only our disposable child, including in the app-only scope.
-    func submit(_ operation: Operation, expectsPrompt: Bool) {
-        launcher.query = .parse("\(command) \(pid)")
-        precondition(launcher.query.scope == (command == "quit" ? "applications" : "processes"))
-        launcher.setRows(ResultItem.processes([target], term: launcher.query.term))
-        precondition(launcher.rows.first?.id == target.id)
-        let hint = launcher.footer(launcher.rows[0]).hints.first { $0.command == operation }
-        let title = operation == .force ? "Force Quit" : "Quit"
-        precondition(hint?.title == title + (expectsPrompt ? "…" : ""))
-        launcher.execute(operation)
+    do {
+        try ProcessManager.requestTermination(target, force: false)
+        preconditionFailure("A normal app quit reached a background process")
+    } catch is MacActionFailure {
+        precondition(child.isRunning)
     }
 
-    let operation: Operation = force ? .force : .run
-    let otherOperation: Operation = force ? .run : .force
-    let rule: ConfirmationRule = force ? .forceQuit : .quit
     launcher.shown = true
-    submit(operation, expectsPrompt: true)
-    precondition(launcher.confirmation?.operation == operation && child.isRunning)
-    launcher.execute(.cancel)
-    launcher.preferences.confirmations[rule] = false
-    defer { launcher.preferences.confirmations[rule] = true }
-    submit(otherOperation, expectsPrompt: true)
-    precondition(launcher.confirmation?.operation == otherOperation && child.isRunning)
-    launcher.execute(.cancel)
-    submit(operation, expectsPrompt: false)
+    testProcessActions(launcher, target: target, info: info)
+    let policy = launcher.preferences.confirmations
+    policy[.quit] = !confirm
+    policy[.forceQuit] = confirm
+    defer { policy.enableAll() }
+
+    let keyword = launcher.preferences.keywords["axe"]
+    let input = "\(keyword) \(pid)"
+    launcher.enter("quit \(pid)")
+    precondition(launcher.query.scope == "applications")
+    waitFor {
+        guard case .input(let value)? = launcher.rows.first?.action else { return false }
+        return value == input
+    }
+    launcher.execute(.run)
+    precondition(launcher.shown && launcher.confirmation == nil && child.isRunning)
+    precondition(launcher.query.scope == "processes" && launcher.query.term == String(pid))
+
+    func checkTarget() {
+        guard launcher.rows.count == 1, case .process(let entry, true) = launcher.rows[0].action,
+            entry.id == target.id, child.isRunning
+        else { preconditionFailure("Only the disposable child can be killed") }
+        let hints = launcher.footer(launcher.rows[0]).hints
+        precondition(hints == [Hint(confirm ? "Kill…" : "Kill", "↩", .run)])
+    }
+
+    checkTarget()
+    if confirm {
+        launcher.execute(.force)
+        precondition(launcher.confirmation?.operation == .force && child.isRunning)
+        launcher.execute(.cancel)
+        checkTarget()
+        pressReturn(launcher)
+        precondition(launcher.confirmation?.operation == .force && child.isRunning)
+        precondition(launcher.confirmation?.item.id == target.id)
+        precondition(launcher.footer(launcher.rows[0]).hints.last == Hint("Kill", "↩", .run))
+        pressReturn(launcher)
+    } else {
+        let list = launcher.panel.results
+        list.open(0, generation: list.generation, reveal: false)
+    }
     precondition(!launcher.shown && launcher.confirmation == nil)
     waitFor { !child.isRunning }
     child.waitUntilExit()
-    precondition(child.terminationReason == .uncaughtSignal)
-    precondition(child.terminationStatus == (force ? SIGKILL : SIGTERM))
+    precondition(child.terminationReason == .uncaughtSignal && child.terminationStatus == SIGKILL)
+}
+
+@MainActor private func pressReturn(_ launcher: Launcher, flags: NSEvent.ModifierFlags = []) {
+    let event = NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0,
+        windowNumber: launcher.panel.windowNumber, context: nil, characters: "\r",
+        charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: UInt16(kVK_Return))!
+    precondition(launcher.handle(event))
+}
+
+// Simulate an app row for prompt and click handling only. Never confirm a quit on an app.
+@MainActor private func testProcessActions(
+    _ launcher: Launcher, target: ProcessEntry, info: proc_taskallinfo
+) {
+    guard let app = ProcessEntry(pid: target.pid, info: info, application: .current) else {
+        preconditionFailure("Missing test app row")
+    }
+    guard let kill = ResultItem.processes([app], term: target.command).first,
+        case .process(_, true) = kill.action
+    else { preconditionFailure("The executable name must also find an app") }
+    let quit = ResultItem(id: app.id, title: kill.title, icon: kill.icon, action: .process(app, force: false))
+    let list = launcher.panel.results
+    launcher.query = .parse("quit Test")
+    launcher.setRows([quit])
+    let pendingClick = list.generation
+    launcher.setRows([kill])
+    list.open(0, generation: pendingClick, reveal: false)
+    precondition(launcher.confirmation == nil && launcher.shown)
+    for force in [false, true] {
+        launcher.query = .parse("quit Test")
+        launcher.setRows([quit])
+        pressReturn(launcher, flags: force ? .option : [])
+        precondition(launcher.confirmation?.operation == (force ? .force : .run))
+        launcher.execute(.cancel)
+    }
 }

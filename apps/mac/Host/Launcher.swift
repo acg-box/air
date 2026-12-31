@@ -317,7 +317,8 @@ import AppKit
 
     private func processRows(_ processes: [ProcessEntry], term: String, appsOnly: Bool) -> [ResultItem] {
         ResultItem.processes(
-            processes, term: term, appsOnly: appsOnly, showProcessHint: preferences.isCommandEnabled("axe"))
+            processes, term: term, appsOnly: appsOnly,
+            processKeyword: preferences.isCommandEnabled("axe") ? preferences.keywords["axe"] : nil)
     }
 
     private func lookup(_ term: String, spelling: Bool, revision: Int) {

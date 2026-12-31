@@ -15,7 +15,7 @@ private func sameTarget(_ lhs: ResultItem, _ rhs: ResultItem) -> Bool {
     return switch (lhs.action, rhs.action) {
     case (.clip(let a), .clip(let b)): a.id == b.id
     case (.launch(let a), .launch(let b)): a.url == b.url
-    case (.process(let a), .process(let b)): a.id == b.id
+    case (.process(let a, let forceA), .process(let b, let forceB)): a.id == b.id && forceA == forceB
     case (.file(let a, let revealA), .file(let b, let revealB)): a == b && revealA == revealB
     case (.website(let a), .website(let b)): a == b
     case (.system(let a), .system(let b)): a == b

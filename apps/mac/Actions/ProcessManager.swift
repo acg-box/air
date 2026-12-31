@@ -6,7 +6,7 @@ struct ProcessEntry: Identifiable, Sendable {
     let name: String
     let memoryBytes: UInt64
     fileprivate let application: NSRunningApplication?
-    fileprivate let command: String
+    let command: String
     fileprivate let started: UInt64
 
     var id: String { "\(pid):\(started)" }
@@ -82,21 +82,16 @@ enum ProcessManager {
         return ProcessEntry(pid: pid, info: info, application: application)
     }
 
-    // A normal app quit uses AppKit so the app can ask about unsaved work.
-    // AppKit's forceTerminate can send SIGTERM, which an app can ignore.
-    static func signal(isApplication: Bool, force: Bool) -> Int32? {
-        if force { return SIGKILL }
-        return isApplication ? nil : SIGTERM
-    }
-
     static func requestTermination(_ entry: ProcessEntry, force: Bool) throws {
         if let app = entry.application {
             guard !app.isTerminated, app.isEqual(NSRunningApplication(processIdentifier: entry.pid))
             else { throw stale }
         }
-        guard let signal = signal(isApplication: entry.isApplication, force: force) else {
+        if !force {
+            // Only regular apps can handle a normal quit and offer to save changes.
+            guard entry.isForegroundApp, let app = entry.application else { throw stale }
             try revalidate(entry)
-            guard entry.application?.terminate() == true else {
+            guard app.terminate() else {
                 throw MacActionFailure(tr("macOS refused the quit request for %@.", entry.name))
             }
             return
@@ -106,7 +101,8 @@ enum ProcessManager {
         // between a successful userspace check and signal delivery.
         var token = try auditToken(for: entry.pid)
         try revalidate(entry)
-        let status = proc_signal_with_audittoken(&token, signal)
+        // An app can ignore SIGTERM, including one sent by AppKit's forceTerminate().
+        let status = proc_signal_with_audittoken(&token, SIGKILL)
         guard status != 0 else { return }
         let code = status < 0 ? errno : status
         if code == ESRCH { throw stale }

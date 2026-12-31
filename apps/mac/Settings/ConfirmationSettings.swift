@@ -30,7 +30,8 @@ extension ConfirmationRule {
 
     static func rules(for command: String) -> [Self] {
         switch command {
-        case "axe", "quit": [.quit, .forceQuit]
+        case "axe": [.forceQuit]
+        case "quit": [.quit, .forceQuit]
         case SystemAction.emptyTrash.rawValue: [.emptyTrash]
         case SystemAction.lockScreen.rawValue: [.lockScreen]
         case SystemAction.sleep.rawValue: [.sleep]
@@ -67,15 +68,7 @@ struct ConfirmationSettings: View {
                             .settingsAction().fixedSize()
                             .disabled(policy.allEnabled)
                     }
-                    HStack(spacing: 10) {
-                        Text(tr("Apps & Processes"))
-                        Text(
-                            [preferences.keywords["quit"], preferences.keywords["axe"]].joined(
-                                separator: " · ")
-                        )
-                        .font(.settingsNote.monospaced()).foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    }
+                    Text(tr("Apps & Processes"))
                 }
             }
 
@@ -111,13 +104,26 @@ struct ConfirmationSettings: View {
     }
 
     private func row(_ rule: ConfirmationRule) -> some View {
-        ConfirmationSwitch(policy: policy, rule: rule)
+        ConfirmationSwitch(preferences: preferences, rule: rule)
     }
 }
 
 private struct ConfirmationSwitch: View {
-    let policy: ConfirmationPreferences
+    let preferences: Preferences
     let rule: ConfirmationRule
+    var command: String?
+    private var policy: ConfirmationPreferences { preferences.confirmations }
+
+    @ViewBuilder private func keys(_ id: String, _ key: String) -> some View {
+        if command == id || (command == nil && preferences.isCommandEnabled(id)) {
+            HStack(spacing: 6) {
+                Text(preferences.keywords[id]).font(.settingsNote.monospaced())
+                Text(key).font(.settingsNote.weight(.medium))
+                    .frame(minWidth: 32, minHeight: 19)
+                    .background(.primary.opacity(0.06), in: .rect(cornerRadius: 5))
+            }
+        }
+    }
 
     var body: some View {
         Toggle(isOn: policy.binding(rule)) {
@@ -130,10 +136,19 @@ private struct ConfirmationSwitch: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if rule == .quit || rule == .forceQuit {
-                    Text(rule == .quit ? "↩" : "⌥↩").font(.settingsNote.weight(.medium))
-                        .frame(minWidth: 32, minHeight: 19)
-                        .background(.primary.opacity(0.06), in: .rect(cornerRadius: 5))
+                if rule == .quit {
+                    keys("quit", "↩")
+                } else if rule == .forceQuit {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 14) {
+                            keys("quit", "⌥↩")
+                            keys("axe", "↩")
+                        }
+                        VStack(alignment: .trailing, spacing: 4) {
+                            keys("quit", "⌥↩")
+                            keys("axe", "↩")
+                        }
+                    }
                 }
             }
             .padding(.trailing, 6)
@@ -167,14 +182,14 @@ struct CommandConfirmationButton: View {
             .popover(isPresented: $showing) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(tr("Confirmations")).font(.settingsSection)
-                    if rules.first == .quit {
-                        Text(tr("Apps & Processes")).font(.settingsNote).foregroundStyle(.secondary)
+                    if rules.first == .quit || rules.first == .forceQuit {
+                        Text(action.title).font(.settingsNote).foregroundStyle(.secondary)
                     } else if rules.first != .emptyTrash {
                         Text(tr("Partial matches or custom keywords")).font(.settingsNote).foregroundStyle(
                             .secondary)
                     }
                     ForEach(rules, id: \.self) { rule in
-                        ConfirmationSwitch(policy: policy, rule: rule)
+                        ConfirmationSwitch(preferences: preferences, rule: rule, command: action.id)
                     }
                     Divider()
                     Button(tr("All Confirmations")) {

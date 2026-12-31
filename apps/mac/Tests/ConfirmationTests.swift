@@ -19,7 +19,7 @@ import SwiftUI
     precondition(!rules.contains { upgraded[$0] })
     upgraded.enableAll()
     precondition(ConfirmationPreferences(defaults: defaults).allEnabled)
-    precondition(ConfirmationRule.rules(for: "axe") == [.quit, .forceQuit])
+    precondition(ConfirmationRule.rules(for: "axe") == [.forceQuit])
     precondition(ConfirmationRule.rules(for: "quit") == [.quit, .forceQuit])
     precondition(ConfirmationRule.rules(for: "emptyTrash") == [.emptyTrash])
     precondition(ConfirmationRule.rules(for: "toggleTheme").isEmpty)
