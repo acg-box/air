@@ -6,7 +6,7 @@ resolver = "3"
 authors     = ["acgxv <xv@acg.box>"]
 description = "A keyboard-first native launcher for macOS"
 edition     = "2024"
-license     = "GPL-3.0-only"
+license     = "GPL-3.0-or-later"
 repository  = "https://github.com/acg-box/air"
 version     = "0.1.4"
 

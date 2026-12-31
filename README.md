@@ -1,6 +1,8 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/air-dark.png">
-  <img align="right" width="96" height="96" src="docs/assets/air.png" alt="Air app icon">
+  <img width="96" height="96" src="docs/assets/air.png" alt="Air app icon">
 </picture>
 
 # Air
@@ -9,7 +11,16 @@ Air is a keyboard launcher for macOS 26 and later. Open an app, paste an
 earlier copy, or keep your USB microphone active when headphones connect.
 Each shortcut opens the same search field with the command ready to edit.
 
-## Build and open Air
+[![License](https://img.shields.io/badge/License-GPLv3%20or%20later-blue.svg)](LICENSE)
+[![macOS](https://img.shields.io/badge/macOS-26%2B-555.svg)](specs/architecture.md)
+
+[Quick start](#quick-start) · [Use Air](#use-air) · [Development](#development)
+
+</div>
+
+## Quick Start
+
+<a id="build-and-open-air"></a>
 
 Use a Mac with Xcode 26 or later, the macOS SDK, and stable Rust.
 
@@ -31,7 +42,7 @@ login**. A local build has no Apple notarization.
 To restart an installed copy without taking keyboard focus, use
 `open -g /Applications/Air.app --args --background`.
 
-## Set up Air
+### Set up Air
 
 1. Open Air. The only suggested global shortcut is **⌘Space**. To keep
    Spotlight on that key, record a different shortcut. To use ⌘Space for
@@ -57,7 +68,9 @@ Settings, ⌘W to close the window, or ⌘Q to quit Air. To locate an app or fil
 press ⌘Return or choose **Show in Finder** from the result's context
 menu. Right-click the result or use the VoiceOver **Show Menu** action.
 
-## Set shortcuts and keywords
+## Use Air
+
+### Set shortcuts and keywords
 
 In **Settings → Shortcuts**, press ⌘F to search by action, keyword, or
 key name. Choose **Listen** and press a combination to find its action.
@@ -127,7 +140,7 @@ replace `clip` in **Settings → Commands**.
 Turn off **Learn from selections** to pause learning and ignore previous
 choices. **Reset Learning** deletes those choices.
 
-## Edit a search
+### Edit a search
 
 Use ⌘A, ⌘X, ⌘C, and ⌘V to select all, cut, copy, and paste. With no text
 selected, ⌘C copies the result if it supports copying. Use ⌃A or ⌃E to
@@ -142,7 +155,7 @@ calculator, press Tab or click **Continue** to put the result in the
 search field. You can type the next operator immediately. For example,
 type `21*2`, press Tab, then type `+1` to get `43`.
 
-## Change the launcher
+### Change the launcher
 
 Air opens in the center of the display that contains the pointer.
 To change this, go to **Settings → General → Launcher position**.
@@ -171,7 +184,7 @@ surface and uses system colors when you increase contrast.
 - **Reset Glass** restores Auto, Regular, and 35%. It keeps the current
   mode. App icons follow macOS in every theme.
 
-## Commands
+### Commands
 
 The examples use the default keywords.
 
@@ -195,7 +208,7 @@ for the same text in **Kill Process**. Return switches the search. Check
 the selected process before you press Return again. Air only lists
 eligible processes owned by your user account.
 
-## Set device priorities
+### Set device priorities
 
 Type `Device Settings` or open **Settings → Devices**. Select **Input**,
 **Output**, or **Camera**. Pin devices in the order you want. To change
@@ -217,7 +230,7 @@ It does not start an audio or video stream to keep a phone connected.
 The first use can take time. Apps that select their own microphone,
 speaker, or camera can ignore the system default.
 
-### Manage device history
+#### Manage device history
 
 Air remembers devices it sees on this Mac, starting with this update.
 Existing pins stay in order. Air cannot show the last connection date
@@ -237,7 +250,7 @@ for a device it has not seen yet.
 
 These actions affect only Air. They keep your Bluetooth pairings intact.
 
-## Clipboard and permissions
+### Clipboard and permissions
 
 Type `permissions` in Air or open **Settings → Permissions**. The page
 shows how to grant clipboard access, how direct paste works, and which
@@ -291,32 +304,6 @@ replay a request that could change data.
   for System Events to change the appearance. Lock Screen uses a private
   macOS function. If it is unavailable, press ⌃ ⌘ Q.
 
-## Local updates
-
-Run the tests and build with `./script/build_and_run.sh --release`.
-Set `AIR_SIGN_IDENTITY` to the fingerprint of a Developer ID Application
-certificate in your keychain. If you use a separate signing keychain, set
-`AIR_SIGN_KEYCHAIN` to its path. Run the following commands before you
-replace the installed copy.
-
-```sh
-./script/sign_update.sh
-./script/sign_update.sh --verify build/release/Air.app
-```
-
-The script checks the signature, bundle ID, timestamp, and hardened
-runtime. For an existing signed installation it also checks the
-[designated requirements](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/)
-in both directions. The first update from an ad hoc build starts a new
-identity. The script does not install or publish Air.
-
-## Releases
-
-The [release workflow](.github/workflows/release.yml) runs only on
-version tags. It packages a signed and notarized `Air.app` for Apple
-Silicon. The [release guide](specs/release.md) covers tag validation,
-publication and download verification.
-
 ## Development
 
 Rust handles search, calculation, and the [Native Shell](https://nsh.dev/)
@@ -336,4 +323,61 @@ Run `npm ci` before `cargo make check`. This additional check uses
 cargo-nextest, vstyle, Taplo, and nightly rustfmt. It can format and fix
 source files. Use `cargo make check-deps` for dependency checks.
 
-Air uses the [GNU General Public License v3.0](LICENSE).
+### Local updates
+
+Run the tests and build with `./script/build_and_run.sh --release`.
+Set `AIR_SIGN_IDENTITY` to the fingerprint of a Developer ID Application
+certificate in your keychain. If you use a separate signing keychain, set
+`AIR_SIGN_KEYCHAIN` to its path. Run the following commands before you
+replace the installed copy.
+
+```sh
+./script/sign_update.sh
+./script/sign_update.sh --verify build/release/Air.app
+```
+
+The script checks the signature, bundle ID, timestamp, and hardened
+runtime. For an existing signed installation it also checks the
+[designated requirements](https://developer.apple.com/documentation/xcode/creating-distribution-signed-code-for-the-mac/)
+in both directions. The first update from an ad hoc build starts a new
+identity. The script does not install or publish Air.
+
+### Releases
+
+The [release workflow](.github/workflows/release.yml) runs only on
+version tags. It packages a signed and notarized `Air.app` for Apple
+Silicon. The [release guide](specs/release.md) covers tag validation,
+publication and download verification.
+
+## Acknowledgements
+
+[Native Shell](https://nsh.dev/) renders the result list. See the [bundled notices](apps/mac/Resources/Notices.txt) for other contributors and licenses.
+
+## Support Me
+
+If you find this project helpful and would like to support its development, you can buy me a coffee!
+
+Your support is greatly appreciated and motivates me to keep improving this project.
+
+- **Fiat**
+    - [Ko-fi](https://ko-fi.com/hack_ink)
+    - [Afdian](https://afdian.com/a/hack_ink)
+- **Crypto**
+    - **Bitcoin**
+        - `bc1pedlrf67ss52md29qqkzr2avma6ghyrt4jx9ecp9457qsl75x247sqcp43c`
+    - **Ethereum**
+        - `0x3e25247CfF03F99a7D83b28F207112234feE73a6`
+    - **Polkadot**
+        - `156HGo9setPcU2qhFMVWLkcmtCEGySLwNqa3DaEiYSWtte4Y`
+
+Thank you for your support!
+
+---
+
+<div align="right">
+
+### License
+
+<sup>Licensed under [GPL-3.0-or-later](LICENSE).</sup>
+
+</div>
