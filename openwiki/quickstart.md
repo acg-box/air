@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:33:12.271Z
+    at: 2026-12-31T02:57:39.081Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -21,6 +21,10 @@ sources:
     resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-8e149a209e4c77d25b2ab544
+    resource: repo://apps/mac/Host/Providers.swift
+  - id: openwiki-source-cb1f2ccebcd5def1e70ea1a4
+    resource: repo://apps/mac/Interface/Presentation.swift
   - id: openwiki-source-e038c3999dcff0604f442879
     resource: repo://apps/mac/Settings/AppearanceSettings.swift
   - id: openwiki-source-18cc3b0365e726625705149f
@@ -55,11 +59,9 @@ sources:
     resource: repo://apps/mac/Tests/SearchEditingTests.swift
   - id: openwiki-source-c8b1a2a9f2113ec43d4066da
     resource: repo://Makefile.toml
-  - id: openwiki-source-122645cba3c770db7f28ad43
-    resource: repo://packages/air-core/src/search.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
+generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
 ---
 
 # Start using Air
@@ -112,18 +114,23 @@ select text as you move. Press ⌘Z to undo a change.
 | Review or forget offline devices | `Device Settings` | [Manage device history](features/audio-routing.md#manage-offline-devices) |
 | Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
-| Quit a process | `kill` | [Check the effect](architecture/launcher.md) |
+| Quit an app normally | `quit Safari` | [Check the effect](architecture/launcher.md#check-the-effect) |
+| Force a process to stop | `kill` | [Check the PID](architecture/launcher.md#check-the-effect) |
 | Change action prompts | `Confirmations` | [Choose which actions ask first](architecture/launcher.md#check-the-effect) |
 | Empty the Trash | `empty` | [Change confirmation](architecture/launcher.md#check-the-effect) |
 
 Press ⌘, or choose **Settings** from the Air menu bar icon. Press ⌘Q
 to quit Air when the launcher or settings window has focus.
 
-Open **Confirmations** to control the prompts for normal quit (Return)
-and force quit (⌥ Return) separately. Both `quit` and `kill` use these
-choices. Both prompts start on. To edit the same choices in **Commands**
-or **Shortcuts**, click the shield next to either action. Use
-**Turn All On** in **Confirmations** to restore all prompts.
+Use `quit` and Return to ask an app to exit normally. If only background
+processes match, Return changes the search to `kill`. Check the name and
+PID. In `kill`, click a result or press Return to force the process to stop.
+Unsaved changes can be lost.
+
+Open **Confirmations** or click the shield beside a command. **Force Quit**
+controls both `kill` and ⌥ Return in `quit`. **Quit Normally** controls
+Return in `quit`. Both prompts start on. Use **Turn All On** to restore
+all prompts.
 
 In **Shortcuts**, click **+** to record a shortcut for an action.
 Click an assigned shortcut to change it. Click **×** to clear it.

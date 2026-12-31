@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:33:12.271Z
+    at: 2026-12-31T02:57:39.081Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -25,6 +25,8 @@ sources:
     resource: repo://apps/mac/Host/Localization.swift
   - id: openwiki-source-24547b275fdef62e7c5d52e8
     resource: repo://apps/mac/Host/Preferences.swift
+  - id: openwiki-source-8e149a209e4c77d25b2ab544
+    resource: repo://apps/mac/Host/Providers.swift
   - id: openwiki-source-79cc134752d52102a0544d44
     resource: repo://apps/mac/Hotkeys/Hotkey.swift
   - id: openwiki-source-a2255a07467eb18de9569116
@@ -101,7 +103,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
+generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
 ---
 
 # From a shortcut to a result
@@ -317,13 +319,20 @@ to send the request directly to Finder from a search or global shortcut.
 Finder deletes the items permanently. For lock and sleep commands,
 confirmation applies only to partial matches and custom keywords.
 
-Use `kill` with a process name or PID. Both `kill` and `quit` use the same
-two switches. **Quit Normally** controls Return. **Force Quit** controls
-⌥ Return. Both prompts start on. Press Esc to cancel a prompt. A normal
-app quit lets the app handle unsaved work. A force quit can discard it.
-Before it sends a process signal, Air checks the process
-identity again and uses the kernel audit token. Do not retry with a
-numeric PID alone if the process has changed.
+Use `quit` to find regular apps. Return requests a normal exit through
+AppKit. The app can still ask to save changes. If only background
+processes match, Return switches to the process search with the same
+term. This step cannot stop a process.
+
+Use `kill` to find an app or background process by name or PID. Air checks
+the display name and the executable name. Click a result or press Return
+to force termination. The result stores the intended action. Air discards
+a pending click if the action changes for the same process.
+
+**Quit Normally** controls the normal exit prompt. **Force Quit** controls
+the prompt for `kill` and for ⌥ Return in `quit`. Both prompts start on.
+Press Esc to cancel. A forced exit can discard unsaved work. Air checks
+the process identity again and uses a kernel audit token to send SIGKILL.
 
 For provider-specific behavior, see [audio routing](../features/audio-routing.md)
 and [clipboard history](../features/clipboard-history.md). To check the

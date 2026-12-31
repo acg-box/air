@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T02:33:12.271Z
+    at: 2026-12-31T02:57:39.081Z
 sources:
   - id: openwiki-source-e05e3253cc972e8bd548b5cf
     resource: repo://.github/workflows/check.yml
@@ -69,7 +69,7 @@ sources:
     resource: repo://script/build_and_run.sh
   - id: openwiki-source-78c8608ae940cae61b86fd47
     resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T02:33:12.271Z" }
+generated: { by: "codex", at: "2026-12-31T02:57:39.081Z" }
 ---
 
 # Build and test the Mac app
@@ -125,9 +125,11 @@ Trash confirmation settings. They do not empty the Trash or change
 the Mac appearance. The launcher tests check prepared rows and reject
 clicks from a previous opening.
 
-The tests use disposable children for normal and forced exits through
-both `kill` and `quit`. They cancel a prompt, turn off one prompt, and
-verify the other still appears. They check the signal sent to the child.
+The tests start a disposable child process and search for its PID with
+`quit`. They verify that switching to `kill` keeps the child alive.
+The tests use Return with a prompt and a click without a prompt. Both
+paths must end the child with SIGKILL. A simulated app row tests normal
+and forced exit prompts and rejects a queued click after the action changes.
 Separate tests reload each switch, retain an existing Trash choice,
 and restore all prompts. Lock and sleep tests use a simulated handler.
 
