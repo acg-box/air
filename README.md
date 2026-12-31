@@ -5,8 +5,6 @@
 
 # Air
 
-[![Mac checks](https://github.com/acg-box/air/actions/workflows/check.yml/badge.svg)](https://github.com/acg-box/air/actions/workflows/check.yml)
-
 Air is a keyboard launcher for macOS 26 and later. Open an app, paste an
 earlier copy, or keep your USB microphone active when headphones connect.
 Each shortcut opens the same search field with the command ready to edit.
