@@ -19,5 +19,6 @@ indent_size=2
 indent_style=space
 tab_width=2
 
-[*.swift]
+[*.{py,swift}]
+indent_size=4
 indent_style=space

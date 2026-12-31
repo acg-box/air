@@ -20,7 +20,7 @@ case "$mode" in
     ;;
   --test) flags+=(-D AIR_TESTS) ;;
   --build|run|--verify|--debug|--logs|--telemetry) ;;
-  *) echo 'Usage: script/build_and_run.sh [--build|--test|--release|--verify|--debug|--logs|--telemetry]' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/build_and_run.sh [--build|--test|--release|--verify|--debug|--logs|--telemetry]' >&2; exit 2 ;;
 esac
 
 export MACOSX_DEPLOYMENT_TARGET=26.0

@@ -23,7 +23,7 @@ case "$#" in
     [[ "$1" == --verify ]] || exit 2
     app=$2
     ;;
-  *) echo "Usage: script/sign_update.sh [--verify Air.app]" >&2; exit 2 ;;
+  *) echo "Usage: scripts/sign_update.sh [--verify Air.app]" >&2; exit 2 ;;
 esac
 
 policy='identifier "box.acg.air" and anchor apple generic and certificate leaf[field.1.2.840.113635.100.6.1.13] exists'

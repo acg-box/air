@@ -6,6 +6,6 @@ version = 1
 script = ""
 
 [[actions]]
-command = "./script/build_and_run.sh"
+command = "./scripts/build_and_run.sh"
 icon    = "run"
 name    = "Run"

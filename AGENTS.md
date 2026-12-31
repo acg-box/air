@@ -5,8 +5,8 @@ Keep a single editable command field and direct shortcuts. See
 
 - Keep routine checks local. Only [release tags](specs/release.md) start
   hosted builds. Run `cargo test --locked --workspace` for core changes and
-  `./script/build_and_run.sh --test` for Mac integration. Check the
-  signed bundle with `./script/build_and_run.sh --release` after changes
+  `./scripts/build_and_run.sh --test` for Mac integration. Check the
+  signed bundle with `./scripts/build_and_run.sh --release` after changes
   to the native surface, resources, or build.
 - Use private pasteboards, disposable child processes, and simulated
   audio routes for tests. Keep personal history and system defaults

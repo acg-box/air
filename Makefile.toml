@@ -6,14 +6,10 @@ skip_core_tasks      = true
 
 [tasks.check]
 clear        = true
-dependencies = ["typecheck", "lint", "fmt", "test"]
-
-[tasks.typecheck]
-args    = ["node_modules/typescript/bin/tsc", "--noEmit", "--project", "tsconfig.json"]
-command = "node"
+dependencies = ["lint", "fmt", "test"]
 
 [tasks.lint]
-dependencies = ["lint-rust", "lint-typescript", "lint-vstyle"]
+dependencies = ["lint-rust", "lint-vstyle"]
 
 [tasks.lint-rust]
 args = [
@@ -30,10 +26,6 @@ args = [
 ]
 command = "cargo"
 
-[tasks.lint-typescript]
-args    = ["node_modules/oxlint/bin/oxlint", "--fix", "scripts"]
-command = "node"
-
 [tasks.lint-vstyle]
 args = [
 	"--locked",
@@ -49,20 +41,16 @@ command = "cargo"
 
 [tasks.test]
 clear        = true
-dependencies = ["test-rust", "test-typescript", "test-mac"]
+dependencies = ["test-rust", "test-mac"]
 
 [tasks.test-rust]
 args    = ["nextest", "run", "--locked", "--workspace", "--all-targets", "--all-features"]
 command = "cargo"
 
-[tasks.test-typescript]
-args    = ["--test"]
-command = "node"
-
 # Dependency checks use current advisory data.
 
 [tasks.check-deps]
-dependencies = ["check-unused", "check-rust-deps", "check-node-deps"]
+dependencies = ["check-unused", "check-rust-deps"]
 
 [tasks.check-unused]
 args    = ["machete"]
@@ -72,14 +60,10 @@ command = "cargo"
 args    = ["deny", "--workspace", "--locked", "--all-features", "check"]
 command = "cargo"
 
-[tasks.check-node-deps]
-args    = ["audit", "--package-lock-only", "--ignore-scripts"]
-command = "npm"
-
 # Format
 
 [tasks.fmt]
-dependencies = ["fmt-rust", "fmt-toml", "fmt-typescript"]
+dependencies = ["fmt-rust", "fmt-toml"]
 
 [tasks.fmt-rust]
 args    = ["run", "nightly", "cargo", "fmt", "--all"]
@@ -89,29 +73,14 @@ command = "rustup"
 args    = ["-c", "git ls-files -z -- '*.toml' | xargs -0 taplo fmt"]
 command = "sh"
 
-[tasks.fmt-typescript]
-args = [
-	"node_modules/oxfmt/bin/oxfmt",
-	"scripts",
-	"package.json",
-	"tsconfig.json",
-	".oxfmtrc.json",
-	".oxlintrc.json",
-]
-command = "node"
-
-[tasks.list-template-markers]
-args    = ["scripts/list-template-markers.ts"]
-command = "node"
-
 [tasks.mac]
-command = "./script/build_and_run.sh"
+command = "./scripts/build_and_run.sh"
 
 [tasks.test-mac]
 args      = ["--test"]
-command   = "./script/build_and_run.sh"
+command   = "./scripts/build_and_run.sh"
 condition = { platforms = ["mac"] }
 
 [tasks.build-mac]
 args    = ["--release"]
-command = "./script/build_and_run.sh"
+command = "./scripts/build_and_run.sh"

@@ -5,12 +5,10 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T16:47:05.062Z
+    at: 2026-12-31T19:16:52.354Z
 sources:
   - id: openwiki-source-4d1d392666be6dfdd7a91a2e
     resource: repo://.github/workflows/release.yml
-  - id: openwiki-source-8037e2358a2c4f9b2c722a11
-    resource: repo://AGENTS.md
   - id: openwiki-source-6ea2c621089d34a78bbd0799
     resource: repo://apps/mac/Tests/ActionTests.swift
   - id: openwiki-source-98c200a3f169f1fce75cfbaf
@@ -63,11 +61,11 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-  - id: openwiki-source-73648466f19505c9eee80e79
-    resource: repo://script/build_and_run.sh
-  - id: openwiki-source-78c8608ae940cae61b86fd47
-    resource: repo://script/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T16:47:05.062Z" }
+  - id: openwiki-source-83fd2ee4e1c2902bc6d3e7e5
+    resource: repo://scripts/build_and_run.sh
+  - id: openwiki-source-71dbdf62deec1cee138826a8
+    resource: repo://scripts/sign_update.sh
+generated: { by: "codex", at: "2026-12-31T19:16:52.354Z" }
 ---
 
 # Build and test the Mac app
@@ -78,9 +76,9 @@ by the repository. Run the commands from the repository root.
 | Goal | Command |
 | --- | --- |
 | Test ranking and arithmetic | `cargo test --locked --workspace` |
-| Test the Mac host with its Rust library | `./script/build_and_run.sh --test` |
-| Open a development build | `./script/build_and_run.sh` |
-| Make an optimized local app | `./script/build_and_run.sh --release` |
+| Test the Mac host with its Rust library | `./scripts/build_and_run.sh --test` |
+| Open a development build | `./scripts/build_and_run.sh` |
+| Make an optimized local app | `./scripts/build_and_run.sh --release` |
 
 ## Build boundary
 
@@ -104,8 +102,8 @@ not indicate Apple notarization.
 For a copy that you use every day, run the tests and make the optimized
 build first. Select a Developer ID Application identity in your keychain
 as described in the [local update instructions](../../README.md#local-updates).
-Run `./script/sign_update.sh` to sign the build. To check the staged app,
-run `./script/sign_update.sh --verify build/release/Air.app`.
+Run `./scripts/sign_update.sh` to sign the build. To check the staged app,
+run `./scripts/sign_update.sh --verify build/release/Air.app`.
 
 The check requires the Air bundle ID, a Developer ID timestamp and the
 hardened runtime. When the installed copy has a developer signature,
@@ -218,10 +216,9 @@ Hide both icons, open Air from Applications, and press ⌘, to restore the
 settings. Use the [clipboard guide](../features/clipboard-history.md)
 and the [audio guide](../features/audio-routing.md) for provider checks.
 
-For repository checks, use the Node and npm versions in `package.json`.
-Run `npm ci` and then `cargo make check`. Review the diff because this
+Run `cargo make check` locally. Review the diff because this
 task can fix and format files. The separate `cargo make check-deps`
-task checks for unused dependencies and evaluates Rust and npm policies.
+task checks for unused dependencies and evaluates the Rust dependency policy.
 
 Run routine checks locally. Branch pushes and pull requests do not
 start a Mac build. The tag workflow runs the dependency audit before it builds a new release.

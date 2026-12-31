@@ -5,7 +5,7 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T03:19:30.555Z
+    at: 2026-12-31T19:16:52.354Z
 sources:
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
@@ -63,7 +63,7 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
+generated: { by: "codex", at: "2026-12-31T19:16:52.354Z" }
 ---
 
 # Start using Air
@@ -194,5 +194,5 @@ current light, dark, or system mode.
 
 Read [the search and dispatch path](architecture/launcher.md) before
 changing command behavior. Use [build and test](operations/build-and-test.md)
-to choose a focused check. The full `cargo make check` task runs the type
-check, lints, formatting, and tests in order. It can change tracked files.
+to choose a focused check. The full `cargo make check` task runs
+lints, formatting, and tests in order. It can change tracked files.

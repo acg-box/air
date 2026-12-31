@@ -28,13 +28,13 @@ jobs:
           persist-credentials: false
 
       - name: Test the release tools offline
-        run: python3 -B -m unittest discover -s script/release
+        run: python3 -B -m unittest discover -s scripts/release
 
       - name: Verify the tag, versions and release state
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B script/release/release.py --source
+        run: python3 -B scripts/release/release.py --source
 
   dependencies:
     needs: source
@@ -48,11 +48,6 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2.0.2
         with:
           cache: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .node-version
-          package-manager-cache: false
 
       - uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2.91.3
         with:
@@ -84,25 +79,25 @@ jobs:
           test "$(uname -m)" = arm64
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace
-          ./script/build_and_run.sh --test
-          ./script/build_and_run.sh --release
-          python3 -B script/release/source.py
+          ./scripts/build_and_run.sh --test
+          ./scripts/build_and_run.sh --release
+          python3 -B scripts/release/source.py
 
       - name: Sign Air with Developer ID
         env:
           ACG_MACOS_DEVELOPER_ID_APPLICATION_P12_BASE64: ${{ secrets.ACG_MACOS_DEVELOPER_ID_APPLICATION_P12_BASE64 }}
           ACG_MACOS_DEVELOPER_ID_APPLICATION_P12_PASSWORD: ${{ secrets.ACG_MACOS_DEVELOPER_ID_APPLICATION_P12_PASSWORD }}
-        run: python3 -B script/release/sign.py
+        run: python3 -B scripts/release/sign.py
 
       - name: Notarize, staple and verify the public ZIP
         env:
           ACG_MACOS_NOTARY_API_KEY_ID: ${{ secrets.ACG_MACOS_NOTARY_API_KEY_ID }}
           ACG_MACOS_NOTARY_API_ISSUER_ID: ${{ secrets.ACG_MACOS_NOTARY_API_ISSUER_ID }}
           ACG_MACOS_NOTARY_API_PRIVATE_KEY_P8: ${{ secrets.ACG_MACOS_NOTARY_API_PRIVATE_KEY_P8 }}
-        run: python3 -B script/release/notarize.py
+        run: python3 -B scripts/release/notarize.py
 
       - name: Check the final archive and write its SHA-256 checksum
-        run: python3 -B script/release/assets.py
+        run: python3 -B scripts/release/assets.py
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -137,4 +132,4 @@ jobs:
           AIR_COMMIT: ${{ needs.source.outputs.commit }}
           AIR_TAG_OID: ${{ needs.source.outputs.tag_oid }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 -B script/release/release.py --publish
+        run: python3 -B scripts/release/release.py --publish
