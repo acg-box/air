@@ -5,10 +5,12 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2027-01-01T08:42:46.327Z
+    at: 2027-01-01T11:34:35.412Z
 sources:
   - id: openwiki-source-4d1d392666be6dfdd7a91a2e
     resource: repo://.github/workflows/release.yml
+  - id: openwiki-source-3ed31107860c2f5eca5a878a
+    resource: repo://apps/mac/Resources/Notices.txt
   - id: openwiki-source-6ea2c621089d34a78bbd0799
     resource: repo://apps/mac/Tests/ActionTests.swift
   - id: openwiki-source-98c200a3f169f1fce75cfbaf
@@ -65,7 +67,7 @@ sources:
     resource: repo://scripts/build_and_run.sh
   - id: openwiki-source-71dbdf62deec1cee138826a8
     resource: repo://scripts/sign_update.sh
-generated: { by: "codex", at: "2027-01-01T06:25:05.625Z" }
+generated: { by: "codex", at: "2027-01-01T11:34:35.412Z" }
 ---
 
 # Build and test the Mac app
@@ -85,7 +87,16 @@ by the repository. Run the commands from the repository root.
 The script builds the locked Rust core as a static library. Swift imports
 the C interface and links the library for the host architecture. The
 bundle includes the compiled Icon Composer assets, menu bar template,
-app license, and third-party notices. Update the notices when dependencies change.
+app license, and third-party notices. When dependencies change, compare
+`apps/mac/Resources/Notices.txt` with the Apple silicon build graph.
+
+```sh
+cargo tree --locked --target aarch64-apple-darwin -e normal,build --prefix none | sort -u
+```
+
+Check repeated package names in the font and data sections. For Native Shell,
+use the commit from the crate archive's `.cargo_vcs_info.json` in the
+Apache license link.
 
 The script runs `xcstringstool` on the interface and permission text
 catalogs. The tests load their own compiled resources. They check that

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:70a5cf0f2a616e19c6fec05ac4a1e04787e0085b5be34406cc421b4e24240a76",
+  "pageVersion": "sha256:1d82217bb70f849d0f7e706881a670a74199ba1d48dd61991d721c3c7b1b276d",
   "claims": [
     {
       "id": "claim_f9bdb41e468243ad8849cc3aa0dcfe81",
@@ -461,10 +461,24 @@
           "version": "repo-lines-v1:sha256:2497b827548614ddae83ad4b83a7ac3cacd7b88415ceef1f0b3a376d89dd4297:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZTViOGRkOWI4NGIyMTUxYzIxNzU3Njg2MTNkZDExM2MxMmRiNWI4NzlkODdlYjUxZDZiMWM5ZDUxNWMyMjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmMDE5NGM1MGM0NWNmMTQ2NzQ1NGRkMjdlN2NlZmIxYjBkMWRlMWU2YmJhYjBjYWIzYmFiNjE0MzMzMzdmNGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg1YjYwMGNmZjRhMTk2ZDhjMDBjODliNDY2ZDIxYjAwYTg0NWNmYzMwMjdmYWE0YjQ1NmRhYmQzMjhhM2FlZDMifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f716280f5017443ab77bf9eec9357cb9",
+      "statement": "The Air notices cover Apple silicon build dependencies and use the commit from the crate archive for the Native Shell license link.",
+      "evidence": [
+        {
+          "resource": "repo://apps/mac/Resources/Notices.txt#L2705-L2715",
+          "version": "repo-lines-v1:sha256:bf997da7a2ff42671ac4c2c0470b17393de9125a23296b09831212d38fdfe42c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyMDY1YjFkODA3YzUzYzhjMzYyM2EwNjJjOWNjMmIyZDg0YWZkYjlhYWUxOTkwZTEyOGY3NGU3NjhkZjk0MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFhYzQxNDI2MzliMmVmMzJlY2UxMmRmNTc1Yjg1MmM1MzlhMzc4YzdmOTdmNTI1NTM1MjNiMGJmZDZjODU5YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3M2Q5NTc4YzMyMWI5OTZjOWIyNWM2MTc5NTI3ZTRhMjM0Y2QxMjk0ZWJhMzliYjQ5YTlkMTA1OGZjODMwMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIzZTZhZTg2ZWU1Y2FkMDViOWM1MjQ0YWEyMmY2NjkxNDRiZDk1NDYwOWM2N2ZkY2FlNzY1NTA2ZWUwYmZiZDYifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Resources/Notices.txt#L4-L9",
+          "version": "repo-lines-v1:sha256:502f0f859c979787dc6bac03fe3d588ebf1f965130e6a185bba4a0c7aa6f6241:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjBiNWM0MjUwZDI3ZjY4OTMzMDRlYmZjN2RiNzdlNGU0ZDgzZTg5ZmZmZDFjNDkwN2M2NGI4ZmM5YmRkNzQwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdiM2I5N2ZiYTFiMDg2ODQzMTI1ZTgwYTY4YWM2ZWM4OGZiNjRlMTBjMjdhMDAxMmRkZGEyOWRmOTA5NjhjYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWFiMDk3ZGEyNGJiMjM0ZjNjOWFjZWYwY2Q1ZjNlMzAzMjc5ZGNhZDBjMzA5NDhkMzFmZTZlMzJkM2E1MzA4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjk1NGQ0OThkODQwYTU3MThhZDEwNmY2MWE3YjhiZTJiNjU1N2RkMTE5Njg4NDY0M2EzNWNiMjRiNzhkM2E4MiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2027-01-01T08:42:46.327Z"
+    "at": "2027-01-01T11:34:35.412Z"
   }
 }
