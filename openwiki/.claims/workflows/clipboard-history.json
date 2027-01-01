@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c6943c0284542dbd85ea5a1d2ef7362b58aaab362f39ee01224bfb91c66814fc",
+  "pageVersion": "sha256:af06ae8d6bfc25ac6e0d5bd101fba20a58d8cfdb95224684925fbbe8189e4898",
   "claims": [
     {
-      "id": "claim_b4c0787793bc4ebfa917290e52a9dcb8",
+      "id": "claim_ed02d96318fa4858af582b05b9cea68d",
       "statement": "History starts enabled for a new profile after setup and skips the existing clipboard on start or resume.",
       "evidence": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "id": "claim_407c94a5d770458e87d3bc6efb225238",
+      "id": "claim_a3f65a370b3341408096015baad29b2d",
       "statement": "Air filters private pasteboard markers and excluded applications before it saves text, images or file references.",
       "evidence": [
         {
@@ -47,12 +47,12 @@
       ]
     },
     {
-      "id": "claim_4c00a957614c4257aa739875a7519e44",
+      "id": "claim_4b002a20d0ab4dad8cc8a0b31e55c2bb",
       "statement": "History uses a local SQLite database with owner-only permissions and a backup exclusion, without separate database encryption.",
       "evidence": [
         {
           "resource": "repo://README.md#L283-L289",
-          "version": "repo-lines-v1:sha256:d5750f7780e6ffb52293e0f4aa9bbc05a6844059d0b015f14682a76428a93e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmYzBkNjRkN2EzN2I3M2VmMjg5YWJiMzczMTYwZjY1ZjE1OGU0Y2YwOTA0NWE0NTE1MDM0ZWI5NmVkNGM4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ0MDQyZmU1YjlhNTVjNTNjNGIyZDM3OGU0MzJhY2RiNjE3OGEzNGIyYjAyMzE2Y2E2NGE3MTFlNDYwNWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQxZTFkZDNkNjFjOGFmOTU1MzBjNGExN2YxNGMzYjRjOTU0MjdjMTBkY2M4NjIwNWE0OGZlNDU2ZWI4OTA2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc2YjU0YzViNWRiNzE3ZDM1YjZmZDljMTlhMmQ3YWVkYjVmY2MwNDNkYjAyMzRkMjFlY2M0Zjg3NGExOTZjYSJ9"
+          "version": "repo-lines-v1:sha256:9350f4e53e70290f3f2eb09a44d2d5c0afc265d32dc36f491af1cd711f1225d1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJmZmI5NGMxYTU1ZjkzZGZmZTgyZjZjMjNkMjM2Mzc4MmU3YjQ1MDE0NGQyYTg3MTEzZDhkYzFjY2E3NDQ2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYyMTdiMDZmMDQyYzdiN2QzZGQxM2VjNmJjOTZkYzRjYjVlYzk2M2UxNjE3ZjA3NzhhMzZkMzliMGI0YmQ4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmFhYjM4N2FkNjM0Y2IyMjgzM2Q3Njk2NGMzZmE3OWJhNjlkMTEwOWRhZjQ4YTE3OGE4YWE0OTcwNDNhYjg4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJlZWE2ZjNhMTg5ZGJkN2ZhZDEwZWMxN2RiNDQwMzU4ZmZmMmQ2MTk3ZWY0OWZlNGEzNTM4NDdkNjg3YWUyMCJ9"
         },
         {
           "resource": "repo://apps/mac/Clipboard/ClipboardStore.swift#L28-L60",
@@ -61,7 +61,7 @@
       ]
     },
     {
-      "id": "claim_aa21a6441ab04bfeaf80fb24bb29b981",
+      "id": "claim_c4cc250ed0604d7c92b2e599b908a766",
       "statement": "The history store folds search terms and lists matching pins before unpinned items in reverse copy order.",
       "evidence": [
         {
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "id": "claim_f42aacdd1ab04f76806957edbaae4054",
+      "id": "claim_aeea7bb9c2ce44ada5d775d7823d4b84",
       "statement": "Large searches use a cancelable read-only SQLite connection and a selected long item can load its full text after the initial preview.",
       "evidence": [
         {
@@ -88,17 +88,17 @@
         },
         {
           "resource": "repo://apps/mac/Interface/Presentation.swift#L59-L81",
-          "version": "repo-lines-v1:sha256:7fe9c855a5496f1df12ce06e36182ac6b1dd30d470014640505f346e997bf9f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYWQxYzgwNDE0NGFlMzA2YzUzODRhNGI1NzI0MWNhMDlkZWE2NmY0OTdlZTA2MTQ4YjcwOWUxOWIyYTg2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwMzVmYzM5ZjA0N2UyNmE3ZjdiMDBhNGJlMTQwMDQwMjY4M2NmMGFlMTZlNmIzOGU5ZjExMzU4Yjg4Mjc4ODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4OTNjZWQyNjM3ZjNjMTg4YTViNjIxY2E0Y2YyODFkMmVmNmEwYWY0OWYzYjQwYjMzOGQwMDQ4MWM0Njg2MDIifQ"
+          "version": "repo-lines-v1:sha256:7fe9c855a5496f1df12ce06e36182ac6b1dd30d470014640505f346e997bf9f5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlYWQxYzgwNDE0NGFlMzA2YzUzODRhNGI1NzI0MWNhMDlkZWE2NmY0OTdlZTA2MTQ4YjcwOWUxOWIyYTg2MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjNjQ3OWNjMjMwNDQwZmQ0MWU4MjI0MjE4Njc5Njk4NTU5ZDI4OTNiZDY3YjQzODBhZmFiODExYjM4YTU1YWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5ODE0ZDE2NTk4N2QzMjAxZmUxODRiNDBhNTRkMDA2MjE2NTZmMzFkNjIxMTQ5ZjJiMDJjMGU1YzE5MGY3MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4OTNjZWQyNjM3ZjNjMTg4YTViNjIxY2E0Y2YyODFkMmVmNmEwYWY0OWYzYjQwYjMzOGQwMDQ4MWM0Njg2MDIifQ"
         }
       ]
     },
     {
-      "id": "claim_912f98ecb4074fffbe51c849b0b3a4b1",
+      "id": "claim_2c340bb551634a588d8298e409303319",
       "statement": "Age, count and byte limits prune unpinned records while pins can prevent a new copy from fitting.",
       "evidence": [
         {
           "resource": "repo://README.md#L283-L289",
-          "version": "repo-lines-v1:sha256:d5750f7780e6ffb52293e0f4aa9bbc05a6844059d0b015f14682a76428a93e6d:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWZmYzBkNjRkN2EzN2I3M2VmMjg5YWJiMzczMTYwZjY1ZjE1OGU0Y2YwOTA0NWE0NTE1MDM0ZWI5NmVkNGM4MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWQ0MDQyZmU1YjlhNTVjNTNjNGIyZDM3OGU0MzJhY2RiNjE3OGEzNGIyYjAyMzE2Y2E2NGE3MTFlNDYwNWI0YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDQxZTFkZDNkNjFjOGFmOTU1MzBjNGExN2YxNGMzYjRjOTU0MjdjMTBkY2M4NjIwNWE0OGZlNDU2ZWI4OTA2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjc2YjU0YzViNWRiNzE3ZDM1YjZmZDljMTlhMmQ3YWVkYjVmY2MwNDNkYjAyMzRkMjFlY2M0Zjg3NGExOTZjYSJ9"
+          "version": "repo-lines-v1:sha256:9350f4e53e70290f3f2eb09a44d2d5c0afc265d32dc36f491af1cd711f1225d1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJmZmI5NGMxYTU1ZjkzZGZmZTgyZjZjMjNkMjM2Mzc4MmU3YjQ1MDE0NGQyYTg3MTEzZDhkYzFjY2E3NDQ2NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYyMTdiMDZmMDQyYzdiN2QzZGQxM2VjNmJjOTZkYzRjYjVlYzk2M2UxNjE3ZjA3NzhhMzZkMzliMGI0YmQ4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmFhYjM4N2FkNjM0Y2IyMjgzM2Q3Njk2NGMzZmE3OWJhNjlkMTEwOWRhZjQ4YTE3OGE4YWE0OTcwNDNhYjg4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJlZWE2ZjNhMTg5ZGJkN2ZhZDEwZWMxN2RiNDQwMzU4ZmZmMmQ2MTk3ZWY0OWZlNGEzNTM4NDdkNjg3YWUyMCJ9"
         },
         {
           "resource": "repo://apps/mac/Clipboard/ClipboardStore.swift#L133-L218",
@@ -107,12 +107,12 @@
       ]
     },
     {
-      "id": "claim_be1813aee9724287a7ae257dd2abd1d7",
+      "id": "claim_bf0a4bfd6fd747e1b81af9346c7e938a",
       "statement": "Undo can restore recent clipboard deletions in reverse order within the current search, with a limit of eight seconds per entry, 20 entries and 32 MiB.",
       "evidence": [
         {
           "resource": "repo://README.md#L276-L280",
-          "version": "repo-lines-v1:sha256:9ee6a9f66ead5d20871f60826414567d72fbba83485901abeeecaefec3c045ae:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmYyMTdiMDZmMDQyYzdiN2QzZGQxM2VjNmJjOTZkYzRjYjVlYzk2M2UxNjE3ZjA3NzhhMzZkMzliMGI0YmQ4YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA0Njg4NzE3ZGZhMDkzMDlhN2M5NDQ3YmJlNjhhNTY0OThkMDExNzhjYmZlY2UyNTdlMTEyNzNiMmMxYTVjYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzI5M2VjZjcxMzNlZjhjN2Y5YTg0ZjhmOGFiODIzZTAyMzA5MGRlZGQzOGRlZGVkMmE0MzU5NTI3NGFmZTE3YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDUyZWViZDU2ZGY3YTAwOTU4MzUzMzNjZTAxYTNhM2I5MGYxODE3NmUzYmMzNjRkNDIyM2I5ZWVlZTQ2Y2Y2MCJ9"
+          "version": "repo-lines-v1:sha256:6a27b778c1d19553a84781ef4d3cc1b812358305f8a102573f87ea1b7aad7bf5:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYxODJkNGY3NWE1YmQ3MzFhY2E4OGNhNDRhZGUwZTEwZDFlN2NhYWYwODdlNmQ1OGU4MjBiYTBiMTdlZDY1YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjMzk4MjE3OTgwYmFlNDhmOTdhMWU2N2JmZjBmYTJjYzk3NDVhOTY4YTI3NDE0YjY0ZGNkZDZiNjI0ZjY3MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDliNmFhMzdkY2EwYzgwM2QxMzc4NjFjZTg2NzYzMDQ2MDc3NjBlZDQ1ZjhlOTI0MWQxMTkxMzAxOGMzMDFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTlmNDcwNDk5OGY4M2QwYjgwNDY5MjdjODQxNGE3OWI5ZmVjZTBmMDE0YTQwNzMwZTk0NmQ1NWZmMzIwZjA3YiJ9"
         },
         {
           "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L400-L435",
@@ -129,7 +129,7 @@
       ]
     },
     {
-      "id": "claim_13c5d138419d4761ad1b2bb7f602b40f",
+      "id": "claim_7e22fed074c14cc499db0624ebc49770",
       "statement": "Air checks the original clipboard change count, foreground app and permission before delivery. Opening the launcher again cancels a pending paste.",
       "evidence": [
         {
@@ -147,7 +147,7 @@
       ]
     },
     {
-      "id": "claim_19a24067ea104e9c8271b6725b89df0f",
+      "id": "claim_4e0560e2c89447c490848d560286d58d",
       "statement": "Option and arrow keys scroll the preview and Command-C copies a selected substring without copying the rest of the item.",
       "evidence": [
         {
@@ -165,7 +165,7 @@
       ]
     },
     {
-      "id": "claim_78d149122528442db89fc96a8d15424c",
+      "id": "claim_d82a71dc37034754a6935e424fc7ee24",
       "statement": "Writes preempt scans. Current reads retry on interruption or revision changes. Air removes a deleted row before the background refresh finishes.",
       "evidence": [
         {
@@ -178,7 +178,7 @@
         },
         {
           "resource": "repo://apps/mac/Host/Execution.swift#L349-L360",
-          "version": "repo-lines-v1:sha256:28b7ac1414411777014d39b1e1454a39957cbe3f39fd0f1fcbc4aff460113c26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZjRlMjFjZWNkYzU5MjRkZjlmYzQxMWFiMWI3NzhhOGUwNTIxZGViZGUyZjE4MGVhMGY4MjhmYmZhNmYwZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNmVlOTkxYmEyN2IzZGU5YmVjY2FmYjM1YjgxYzQ2NTY2NGNlYWJkN2I3NzNiMWY5MWQ0YmZmN2U0MTI1MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNzdlMTAxM2UxNTVhZDIzYmJjYzNjMGVmMzk3YjY0N2UyNGZkOTE4YmFkOWI2ZWM4ZWY2ZWM4YzQ0ODg3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY0MWJjNzgxZGVhYjdlMGU5MzA2ZTkwYzQyMDI4YTk1Mjc2YjYwY2Y3YTIzZWQxMjk1ODY4OTRhMzEyNWM1NzkifQ"
+          "version": "repo-lines-v1:sha256:28b7ac1414411777014d39b1e1454a39957cbe3f39fd0f1fcbc4aff460113c26:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkZjRlMjFjZWNkYzU5MjRkZjlmYzQxMWFiMWI3NzhhOGUwNTIxZGViZGUyZjE4MGVhMGY4MjhmYmZhNmYwZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNmVlOTkxYmEyN2IzZGU5YmVjY2FmYjM1YjgxYzQ2NTY2NGNlYWJkN2I3NzNiMWY5MWQ0YmZmN2U0MTI1MjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNkNzdlMTAxM2UxNTVhZDIzYmJjYzNjMGVmMzk3YjY0N2UyNGZkOTE4YmFkOWI2ZWM4ZWY2ZWM4YzQ0ODg3ODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2Y2UxNDBjNWVhZDdiOWM2NDAyODg2Mjc2MTM1OTExZjFkMGM3NjkxNDQ1OThlNWRhNmNhOGVhY2RkYjI0MzMifQ"
         },
         {
           "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L444-L519",
@@ -191,7 +191,7 @@
       ]
     },
     {
-      "id": "claim_94b83998be0d4599acd39b8b2f476cd0",
+      "id": "claim_0d7b72b878414b629fd97c73d6418b8c",
       "statement": "A clipboard preview prefers complete phrase matches and highlights a matching passage without creating a text selection.",
       "evidence": [
         {
@@ -200,7 +200,7 @@
         },
         {
           "resource": "repo://apps/mac/Interface/Panel.swift#L33-L45",
-          "version": "repo-lines-v1:sha256:4cac210c0910efdef48887b967f04718146f1ee91e7ffaccd7ae19423ba333d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjUyZGM2NjcwZjAzYTk3NzY5YjBjZTg0MTRmOTA3MzQ2Njk0NWM3MWE4YTUyYTIwYTI1MGIwNTYxZjg5YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyOGY3YzcwMWQxMWYyODgxY2MxMjNkM2ZlYThiMDFlOTUwZDcxYTc5NGU4YzFhMDgyZmUyMTI2YzQ0YWQyZWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzYzJkZTE5NDVkZTJmNzgzODM4NjUwYzYxMmY0NDlmMDZkYWY0YzY3NTg2MmY0OGY4ZDBlM2E5MmUzOTFmYTEifQ"
+          "version": "repo-lines-v1:sha256:4cac210c0910efdef48887b967f04718146f1ee91e7ffaccd7ae19423ba333d8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdhZjUyZGM2NjcwZjAzYTk3NzY5YjBjZTg0MTRmOTA3MzQ2Njk0NWM3MWE4YTUyYTIwYTI1MGIwNTYxZjg5YjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjYTU3NzNjNDdkNjFiNGRhNGIyYmIzMTFiYjhhZjljYjhhNTUwYzIyYjM3NjIwZjgwODc1MGEwNDBmZmY5M2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3NzE5MWZiYWYyMTUyYTEwMThiYWI3N2I1OWM1MGE1ZGYzZDhjNGU5N2ZlOGMxM2YwMjkwNGNlOWI0MWU2YjAifQ"
         },
         {
           "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L419-L432",
@@ -209,16 +209,16 @@
       ]
     },
     {
-      "id": "claim_bb15cf10d0ab4bf5a89226891fbff1e4",
+      "id": "claim_83f5eed101214ef9bbbaac6481cd4968",
       "statement": "A preview keeps the selection when its full text loads. Moving to another item replaces the scroll view and selection.",
       "evidence": [
         {
-          "resource": "repo://apps/mac/Interface/Panel.swift#L67-L82",
-          "version": "repo-lines-v1:sha256:239803aaacee4b39ac41449c6cfac52d713141ad64248451f5e8e10bbec4d29f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMzMyMTE2NDUxNDU0NmM2YjRjZTE0YTI4NTcxNmMzZjJkNDAxMzFmMzc3MGExOTYwZWVkYjBhMTUwNGUzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTA2M2NiMDdjNzNjOTkyYjBjMDczYzVlNDA4MmJjODg5NDE5ZDA2OWFhNTRkMzU2MjFiZTRkZDg1NGJhODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNDZkZTU2MWZlN2RhZjY1NzVkNmY2OWNlYTYxNTI3ZTU3NDA2YWYzYjk2OWM3N2YwYzA1ZTU0OTA3OTc4YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
-        },
-        {
           "resource": "repo://apps/mac/Interface/Panel.swift#L127-L150",
           "version": "repo-lines-v1:sha256:622fee310069dd859069ae4c72e815e2cb7417af6fdacae7ff4c135139634f9f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAzMDFlMzc0ZDJiOGZkYWY0NzNmNzhhMWU1YTRmNWVmMmFlOWNmM2JlY2NjYTU2YzdlOGQ5MjdjYWQzNzIyZTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiNWU5NjQzZWM2MDQ4MmNlYTQxYzI1OTFiZDY4ZDRlYjMyOWJjYTY3MjA3ZGIxYzAzMDE0MzU1N2E5YTNhZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlYTZiMDcxZjY5MGRkZjAxMThkOTNkMGM5OGUwNmRkN2YxZmE1YTZjMjIxNzYyNDJhOTMwOWM2OGRkMzJmOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUxYWViZWQ5MDYyMjI2MTlhNDJhNzY2YTE0YjY4YTRlZjQ1MzQzZWMxZTczMDdmZGJmYjM5OWZjZTI3OTE2NzQifQ"
+        },
+        {
+          "resource": "repo://apps/mac/Interface/Panel.swift#L67-L82",
+          "version": "repo-lines-v1:sha256:239803aaacee4b39ac41449c6cfac52d713141ad64248451f5e8e10bbec4d29f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlMzMyMTE2NDUxNDU0NmM2YjRjZTE0YTI4NTcxNmMzZjJkNDAxMzFmMzc3MGExOTYwZWVkYjBhMTUwNGUzYzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YTA2M2NiMDdjNzNjOTkyYjBjMDczYzVlNDA4MmJjODg5NDE5ZDA2OWFhNTRkMzU2MjFiZTRkZDg1NGJhODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjNDZkZTU2MWZlN2RhZjY1NzVkNmY2OWNlYTYxNTI3ZTU3NDA2YWYzYjk2OWM3N2YwYzA1ZTU0OTA3OTc4YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTM2NWE5MGVjMTFlOTA0MzI3NTJjZjkzNzZlYzVlZDM2YjgwYmE1ZThlNjg1NGZjZjk4OTcwZDMwNDQ0NjkifQ"
         },
         {
           "resource": "repo://apps/mac/Tests/NativeTests.swift#L287-L312",
@@ -227,7 +227,7 @@
       ]
     },
     {
-      "id": "claim_742c623d19e5457ca89a8a44fdabd6b0",
+      "id": "claim_340c168bec864d21a404f32d1d531bbe",
       "statement": "Separate capture and age controls default to 30 days for text and 7 days for images and file links. Migration preserves the prior expiry, including its implicit 30-day default.",
       "evidence": [
         {
@@ -235,12 +235,12 @@
           "version": "repo-lines-v1:sha256:fd44844afda73608c286688f0b0307701f7e33797da7ad067b7cd40bc1aa90e9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY2Y2VlNTRmMTQ5OWUxODIwNGY5NWRjYTEwOTJmMmQwYzBiNWRjNTFlYThiOTFkZjZiYjQ1YzExYzk5ZTI2NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyYzYwOGM2OWM4ZjkyNzUxOGUwZjFmYWIwZjIwZmMyMmZkOWJiZmU5MGE3OTBmZDdmNDUwZjgzZjZhZjgxMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ZWNhZjY3Y2VmYzQzYmQwOGFkODVmNGMxMjBiMTUxYjkxOWZkZjg3MjhhNzkxOWZlMmI2YmY3ZjAyYTUzNTIifQ"
         },
         {
-          "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L9-L13",
-          "version": "repo-lines-v1:sha256:402d5710f6cda11e919c483bd614c7bc7c5ea3fb145989023db46e34205e07a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA1ZTAzOWM0ZmQ1NTdlMzA5M2FlNDY4YWYzYjU5NjgxMGJmYmIzMTIzMGFlMjkxMDVkZmY5OGIyNTUzYmIzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDUxNzY5YzA5MTQ1YmRmN2Y2MTI2MjkzZDY0MmVhZjQ3NmVlMTg2YTc5MGM0ZTgwYWRmZjkxYmNiODZhZThmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmExNDQ4NjQyYTM4M2YyYmQ0NWJiNjE2YTA2NDU0ODNmMjMxNzhjZGMxZThlMzViNDhlYjRhMmVhYmJlZDcwZSJ9"
+          "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L78-L100",
+          "version": "repo-lines-v1:sha256:3f1262177d8dd0e824815e8695da9d735780fc5fa26dc90c0a415248052b4b13:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YmVkNmYzYmIyY2UyNThhYjk0MWZhNDdmZjE3MzVjNzI4YzhmMmE5NDdiMDM4MTU3OTY5NjI5NjAyNThiMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiZGM2Y2UzMWQ0M2RmNDdmOTM5NDIyMzY5OTQ2YThiMTUwYjNiYTE4MjU0ZDMzMWIwN2Q1NGZkMTM2NmJlMDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MmRkNTU1YTllZDI5MjM2NDM0ZDM3ZGQyNmU4YjBhZTk4YzZlNGNlOTkxMGNlMGYzNmEyYjEyZmIxYzEwNjUifQ"
         },
         {
-          "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L78-L100",
-          "version": "repo-lines-v1:sha256:3f1262177d8dd0e824815e8695da9d735780fc5fa26dc90c0a415248052b4b13:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA4YmVkNmYzYmIyY2UyNThhYjk0MWZhNDdmZjE3MzVjNzI4YzhmMmE5NDdiMDM4MTU3OTY5NjI5NjAyNThiMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNWZhZmUzNTNjYzcwYTQyY2RiZTFlYmIyNzcwMGJiZmQzYjFhYzAwNWM5M2JhMDlkODY3YzgwODJjZGM0Y2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2MmRkNTU1YTllZDI5MjM2NDM0ZDM3ZGQyNmU4YjBhZTk4YzZlNGNlOTkxMGNlMGYzNmEyYjEyZmIxYzEwNjUifQ"
+          "resource": "repo://apps/mac/Clipboard/ClipboardHistory.swift#L9-L13",
+          "version": "repo-lines-v1:sha256:402d5710f6cda11e919c483bd614c7bc7c5ea3fb145989023db46e34205e07a0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTA1ZTAzOWM0ZmQ1NTdlMzA5M2FlNDY4YWYzYjU5NjgxMGJmYmIzMTIzMGFlMjkxMDVkZmY5OGIyNTUzYmIzYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzhhY2M2YWNjMGUxYTcwMWVjZmM0NDU3NjlkMTY1ZDY2NWIzZGM0Mzg1YTg2MWU2ZmFkMDlkMzIxNmUzMGU3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmExNDQ4NjQyYTM4M2YyYmQ0NWJiNjE2YTA2NDU0ODNmMjMxNzhjZGMxZThlMzViNDhlYjRhMmVhYmJlZDcwZSJ9"
         },
         {
           "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L248-L272",
@@ -249,7 +249,7 @@
       ]
     },
     {
-      "id": "claim_d1934d07c56e4fd49c2515a76a0d4578",
+      "id": "claim_7c2410b9912e4710978c992c399479ce",
       "statement": "Air rejects the full file selection when a URL fails its local path and filename filter. It saves only the URLs.",
       "evidence": [
         {
@@ -262,12 +262,12 @@
         },
         {
           "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L579-L621",
-          "version": "repo-lines-v1:sha256:e7d9bec21a8c9780a1bddc528f498a3e32d85674d92bba44df9d4c6ddf7f54ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNGMzMTI4ZWQ1ZjkxYzg2NTUzODliODYyYjU5YTk3MjZmNDFlZDcyMmE0MDgzYTcyZTgzNTM0NTkxMWVjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjNDA3YTZlYmRjN2Y0MTQ1NmNmNGFkODNmZjg5NTY0Mjc5MTRjMWE2N2JjYzMxYjA0ZmJkZjQ0YjUzNTNjZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxYzJkNDNmZmQxM2M1M2U5NDBlMGI0ZWFhNDAzYzI0YTdkMDRmMmU4MDRhNmRhYWJkOGM3YjU2MjViZjFmMDkifQ"
+          "version": "repo-lines-v1:sha256:e7d9bec21a8c9780a1bddc528f498a3e32d85674d92bba44df9d4c6ddf7f54ad:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczNGMzMTI4ZWQ1ZjkxYzg2NTUzODliODYyYjU5YTk3MjZmNDFlZDcyMmE0MDgzYTcyZTgzNTM0NTkxMWVjZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZjNDA3YTZlYmRjN2Y0MTQ1NmNmNGFkODNmZjg5NTY0Mjc5MTRjMWE2N2JjYzMxYjA0ZmJkZjQ0YjUzNTNjZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE5ZjBhYmM2YWJkZTY1MTAzMWVlNDI5ZGRhYjUyMDNlMTRiYTczNzY5NzI2MzhjNjQ2OWNlNTA1MjBjMGFiZDAifQ"
         }
       ]
     },
     {
-      "id": "claim_9d4ef11ecfef401b9790b9eb6bfff2da",
+      "id": "claim_9a04ee2dd7984173a72b7d6d16d27f5a",
       "statement": "Expiry runs at startup and hourly, even while recording is off. Unpinning starts a new interval and rolls back if the item cannot fit.",
       "evidence": [
         {
@@ -280,12 +280,12 @@
         },
         {
           "resource": "repo://apps/mac/Tests/ClipboardTests.swift#L269-L285",
-          "version": "repo-lines-v1:sha256:bb7900c7c3bd66f75b6eb175dd2a8f0460303ba2dc9f89a74bde5fecbb8d7064:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjMxNWJlNTA4OGVkNGU4MDE4ODNkYzQ2NjRlZDA3NzU0ZmNkMmY2YWRlZGYzZjFkYmMxMWRlZWQ4NTI0ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZWE2NzAxMGYzMDRiZWQ5NGRmZTgzMTBlZjJkOGY1N2Y5ZjcwODdhYTA4NjJhY2Q0OTFkNjBiZDVhNDkwMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2OGNjNGQwODUwYTM5MzU1YjUzODU5NGQ5ODQ1N2IyYWVhNzQ0ZDY3NTE1ZDk4Y2UzMjJjMGNiZTNkYjY4ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI0M2FiMmFkZGE3NWUxYjRjYTlkN2VkZmIwYTVlYjI5MDBkOTgyYWQ2NjQ2NDFkYzg3MjMxZmI3NTM3ZGI4MmYifQ"
+          "version": "repo-lines-v1:sha256:bb7900c7c3bd66f75b6eb175dd2a8f0460303ba2dc9f89a74bde5fecbb8d7064:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjMjMxNWJlNTA4OGVkNGU4MDE4ODNkYzQ2NjRlZDA3NzU0ZmNkMmY2YWRlZGYzZjFkYmMxMWRlZWQ4NTI0ZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlZWE2NzAxMGYzMDRiZWQ5NGRmZTgzMTBlZjJkOGY1N2Y5ZjcwODdhYTA4NjJhY2Q0OTFkNjBiZDVhNDkwMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU2OGNjNGQwODUwYTM5MzU1YjUzODU5NGQ5ODQ1N2IyYWVhNzQ0ZDY3NTE1ZDk4Y2UzMjJjMGNiZTNkYjY4ODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlNmU3OGY2OTExNGZlZGFjMzM1M2E1NmJjZDNmYjUwYjkxYTEwZmU5ZGNhNjA0MTI1MTY2ZWExNmQxMTA5ZTQifQ"
         }
       ]
     },
     {
-      "id": "claim_65becc21be3f4e1b9bfe63b58e96a87b",
+      "id": "claim_0bd5896a3bea423ba63be831ab198226",
       "statement": "Direct paste starts enabled. On macOS 27.3 and later the guide recommends individual apps. It reports selected apps, permission needed or ready to post keyboard events.",
       "evidence": [
         {
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "id": "claim_a1c10c3bdd1846ef9bc3c1c0cca995d3",
+      "id": "claim_fe78f0bb958b43e3bfc7c49d5035d0a0",
       "statement": "Setup and clipboard type switches provide an explicit default accessibility action to change each value.",
       "evidence": [
         {
@@ -325,7 +325,7 @@
       ]
     },
     {
-      "id": "claim_319bc9eca37d4283826195cf837c1c89",
+      "id": "claim_c64f6dbc4144418d91954c6ca6cc282f",
       "statement": "Capture requires at least one enabled type and stops during a pause. Settings identify the active condition and how to resume.",
       "evidence": [
         {
@@ -347,7 +347,7 @@
       ]
     },
     {
-      "id": "claim_99da87199c754bf3ac75bfb105bab5df",
+      "id": "claim_daa1348eded84101938ea6000cc0ef5e",
       "statement": "The empty clipboard history suggests only enabled types. The native suite checks all eight combinations.",
       "evidence": [
         {
@@ -365,7 +365,7 @@
       ]
     },
     {
-      "id": "claim_82d3f6f1ef8f44a5a0b9e4ec993e51e0",
+      "id": "claim_49a0c76d27004ee8979e9812d095bef8",
       "statement": "With selected app access, Air verifies the target bundle and looks for the enabled standard Paste command in a menu owned by that process. The copy is available for manual paste if Air cannot deliver it.",
       "evidence": [
         {
@@ -383,21 +383,21 @@
       ]
     },
     {
-      "id": "claim_bd1cab45dd1b4c14b21e120744f88259",
+      "id": "claim_5208485fb6e147d3bc8735503b20af6d",
       "statement": "Command-Delete respects a selection in the field. A second press after the last matching item disappears preserves the query and the option to undo the deletion.",
       "evidence": [
         {
           "resource": "repo://apps/mac/Host/Execution.swift#L129-L152",
-          "version": "repo-lines-v1:sha256:ed8c7659f88fd2e5d7f3a9980d4f07a86d5c6161a1e580de25f48d0b587a1e70:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YjA0ZjQ1MWJmNDQ3YWYyMDI4ZTBkODkyNGM3MGZjNmIwZTM1NTU0ZjIwYTIxOWI5MWIzNDQ2ODVhNjNiNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk4NThkMDk5MzU3NzNhMjEzZjQwMzc4MTJkZjlkOThkNWE0MGQyYzg4M2ViNWFiODQwYWE4MDQ4NjFiNzAzMTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxODY3ODU5ZTFmNDdiMWQ3ZTVjMzIzOTVhMDZhZjhmNWY5ZGQ3ZGY5ZTVjNDg5MmVhNzcwZGJmMjM1N2MxMjAifQ"
+          "version": "repo-lines-v1:sha256:ed8c7659f88fd2e5d7f3a9980d4f07a86d5c6161a1e580de25f48d0b587a1e70:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2YjA0ZjQ1MWJmNDQ3YWYyMDI4ZTBkODkyNGM3MGZjNmIwZTM1NTU0ZjIwYTIxOWI5MWIzNDQ2ODVhNjNiNzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYzFlYzM4MGVhY2NmOTllYTRmNGRiNTI3YjdiYTMzOTU0YjQ4MWQ0ZTEwYzUzNWEyODY2YmZkNzVlNWZmZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxODY3ODU5ZTFmNDdiMWQ3ZTVjMzIzOTVhMDZhZjhmNWY5ZGQ3ZGY5ZTVjNDg5MmVhNzcwZGJmMjM1N2MxMjAifQ"
         },
         {
           "resource": "repo://apps/mac/Tests/SearchEditingTests.swift#L170-L196",
-          "version": "repo-lines-v1:sha256:58a12d1c0a61b6bbdd1524af345190cd533dce4eae8f4f4c182ed30d87d6b408:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTQyNDM0OTAyOTAxZjQ4Zjk0ODFlM2Q2MmFlOTUxMTY5YWVjOThiZjFhMjM0OTMzMWI4NWZhNzk5MTUwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MGRjY2UzYTFmMzc4MTY3M2M4YzZlNTJkYjY5ZGNiNmM2ODMxNzQwYzIyZjBiY2VkNTE0ODczYzhhZGRkODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2NGU0YTI2MmVhMWQxNmM4MGFjOGU1MTRjMDY2ZWQzMmYzZjAzOTdkMjMyMzM5YTQ1ZjliMmExZDdlM2FhYzUifQ"
+          "version": "repo-lines-v1:sha256:58a12d1c0a61b6bbdd1524af345190cd533dce4eae8f4f4c182ed30d87d6b408:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwZTQyNDM0OTAyOTAxZjQ4Zjk0ODFlM2Q2MmFlOTUxMTY5YWVjOThiZjFhMjM0OTMzMWI4NWZhNzk5MTUwYzQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2MGRjY2UzYTFmMzc4MTY3M2M4YzZlNTJkYjY5ZGNiNmM2ODMxNzQwYzIyZjBiY2VkNTE0ODczYzhhZGRkODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMjFiZTI1NmNhMTdkMTQ2NjFkMDM2ZDJiNjMwMGFmM2U0ZWE5NWU2NTIzYTUxNDBkMDdhYTNkNDMwODAwZTAifQ"
         }
       ]
     },
     {
-      "id": "claim_169cdecaa2ba4fef9d792322e3432c2f",
+      "id": "claim_77e893a7b13c490faf070b5028b1bdc5",
       "statement": "Clipboard settings let users edit the keyword and shortcut. Hover selection is optional. The preview uses up to 768 pixels. Copy restores the original image.",
       "evidence": [
         {
@@ -423,7 +423,7 @@
       ]
     },
     {
-      "id": "claim_254700629a5845689784c31342504958",
+      "id": "claim_7cb1c282525946a7b35086de41f29bdb",
       "statement": "A successful copy or paste closes the launcher quietly. An unconfirmed paste asks the user to check the result before trying again.",
       "evidence": [
         {
@@ -436,12 +436,12 @@
         },
         {
           "resource": "repo://apps/mac/Tests/NativeTests.swift#L130-L138",
-          "version": "repo-lines-v1:sha256:5124b1105bb2102c3bd26453b8050921dfc97e6419ffe610ff04f68586cb53f0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdmODU2YzliYTM0MzU3NDlkMzcwMzY3N2M2ZmUwYzFiNjUwNzVmZDdjYzhjZmVkZjVmNWViYTlkMDUxNTQwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRhZTRkNmUxOGNkZTYxYzFhMDgwZGMwM2ZlNDhlNjAwYzBkYTFhNzQxYTM0NTY4NTBkM2RmNGY5NzVhZTM1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjQ2NDJiNTA2MzdjZjc3MTAzNDgyY2U2ZDU3OTAwMDc2N2NkZjMyNzkzMDFmZjM5NjQ0Yjg1NTkxYmM3MjBhMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM3Mjk1ZDkzYjhhNzI0Njk4ZDYyZjBmM2VlY2VkNjA4OWFiOWNlMTU1ODVkN2FiNjgzMGI3NmRhMTA0NGIyZCJ9"
+          "version": "repo-lines-v1:sha256:5124b1105bb2102c3bd26453b8050921dfc97e6419ffe610ff04f68586cb53f0:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODdmODU2YzliYTM0MzU3NDlkMzcwMzY3N2M2ZmUwYzFiNjUwNzVmZDdjYzhjZmVkZjVmNWViYTlkMDUxNTQwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWRhZTRkNmUxOGNkZTYxYzFhMDgwZGMwM2ZlNDhlNjAwYzBkYTFhNzQxYTM0NTY4NTBkM2RmNGY5NzVhZTM1YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA0YjZjMGQwNWYwYjFhMDU4ZjlhZGQ1ZGYzMzI1MWI3M2ZiOTJkMmVlOGUwYTMyNWNhNjdhMDYxNWRjNjA1ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM3Mjk1ZDkzYjhhNzI0Njk4ZDYyZjBmM2VlY2VkNjA4OWFiOWNlMTU1ODVkN2FiNjgzMGI3NmRhMTA0NGIyZCJ9"
         }
       ]
     },
     {
-      "id": "claim_8fefdf1fca4740d4a9440f13d0db8c14",
+      "id": "claim_c35c04e733d34453b0d62f032fcc59b0",
       "statement": "Air can match translated image and file labels without changing the stored copies.",
       "evidence": [
         {
@@ -455,7 +455,7 @@
       ]
     },
     {
-      "id": "claim_fc6988b3a23d4a2fa3c74ef48bd067c7",
+      "id": "claim_f6757d80ad324f469e2917116d8f7fcd",
       "statement": "Air centers an image below its metadata, preserves its proportions and applies its orientation. The preview never replaces the original clipboard data.",
       "evidence": [
         {
@@ -477,7 +477,7 @@
       ]
     },
     {
-      "id": "claim_48a1ea4dbe1749ce8421a816b3e511b6",
+      "id": "claim_3622e276619148e1a819f5b92f7b3859",
       "statement": "Choosing a clipboard item restores the original before attempting a direct paste. An explicit copy bypasses direct paste and a permission request cannot replay the selection.",
       "evidence": [
         {
@@ -499,7 +499,7 @@
       ]
     },
     {
-      "id": "claim_8da612665e0946d8bfd5f728cd02349a",
+      "id": "claim_e1735159304b4e8daea627011b5a7071",
       "statement": "Setup uses the switches the user selected to explain permissions. Blocked history and paste actions lead to the same Permissions page.",
       "evidence": [
         {
@@ -521,7 +521,7 @@
       ]
     },
     {
-      "id": "claim_7e6d109421e64221b6c2fcfcbc69bd35",
+      "id": "claim_1f3c609a0a0a4618b1a74f558b3338cb",
       "statement": "Air can attempt the first read and continue under Always Allow. For Ask or Always Deny, both setup and Settings describe how to change access.",
       "evidence": [
         {
@@ -534,7 +534,7 @@
         },
         {
           "resource": "repo://apps/mac/Settings/PermissionSettings.swift#L127-L145",
-          "version": "repo-lines-v1:sha256:c39345f2c71e508013d2814b9de5c20b08c72b5ec937483c8db3b384a215b810:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NzEwY2I1MDFjYjViNzA5NjdiMWZlOTIzZjJjYzlkMTJhZWVhMTA3MzY0MWY3MmE1ZGU0ZjNkNWVhODMxOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3Zjc3MTM0MTA1MzYzN2JkNDMxNmQ4NTAxN2EzNzBjN2M5ZDEyNDcyYzYxMjk3MDBiZTZjYWMxYjdiZDgyMjcifQ"
+          "version": "repo-lines-v1:sha256:c39345f2c71e508013d2814b9de5c20b08c72b5ec937483c8db3b384a215b810:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjVjYmE1Y2VhNWRkZmU3NDMxOWY5ZDdmYWRmN2ZmNTM5Y2NjZjNkNmUzNzU4ZmY1NjhmMjRmZTQ1ZGNiOGEwYTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3Zjc3MTM0MTA1MzYzN2JkNDMxNmQ4NTAxN2EzNzBjN2M5ZDEyNDcyYzYxMjk3MDBiZTZjYWMxYjdiZDgyMjcifQ"
         },
         {
           "resource": "repo://apps/mac/Settings/PermissionSettings.swift#L204-L211",
@@ -547,12 +547,12 @@
       ]
     },
     {
-      "id": "claim_354072f0ad0844469bbb7b16a67f4b7a",
+      "id": "claim_68142732dfdc4c988dbb2426166c1530",
       "statement": "The Copy button and Command-C copy the preview selection without closing the panel. Activating a row restores the whole item.",
       "evidence": [
         {
           "resource": "repo://apps/mac/Host/Execution.swift#L197-L203",
-          "version": "repo-lines-v1:sha256:5dced20532253190cbbe5494dd7a2c328a758697bfe98faf726e3b6616d4f3cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3YmNkMzZlZjUzYjQ0NTIzZTY1ZTk4ZDE5NDQ5OTNlMGZmMTc0NmY1NTM2YzFhNTExNzQ2ZjNlMDFlNzU2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg3YTkxZmRkYTMxZWJjNTI3OGVkM2ZjZjMyYzZiOWM0YWQ2NjlhZTQ3NmQ2ZTY4MmE1YmYzY2M2YzZkMjcxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjZiMWZlMTE0YWJlOTFiNTE3YjQ0MzRkMWY4YzY0Yjk2NDM3YjhhYjNjOWZiMjYyMjMyZjhjYmNkOWEyM2Y4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGNkNTIwYmU1YmFmMmZhYzY3ODYwZDFiNTU2MzU2YzJhYTk1Y2Y1NzllNzk5Y2ZmZTJkNWZhODkxYWNlZGM1YyJ9"
+          "version": "repo-lines-v1:sha256:5dced20532253190cbbe5494dd7a2c328a758697bfe98faf726e3b6616d4f3cf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWU3YmNkMzZlZjUzYjQ0NTIzZTY1ZTk4ZDE5NDQ5OTNlMGZmMTc0NmY1NTM2YzFhNTExNzQ2ZjNlMDFlNzU2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTg3YTkxZmRkYTMxZWJjNTI3OGVkM2ZjZjMyYzZiOWM0YWQ2NjlhZTQ3NmQ2ZTY4MmE1YmYzY2M2YzZkMjcxYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjZiMWZlMTE0YWJlOTFiNTE3YjQ0MzRkMWY4YzY0Yjk2NDM3YjhhYjNjOWZiMjYyMjMyZjhjYmNkOWEyM2Y4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2Y5ZjA2Y2ViMjFmNjgyMTlmYjE4Nzg0NThiODlhNGM4ZGNjZjI3ZTU3NDM0NWQ2ZDk2Mzk0ZTRkNzUzODczOSJ9"
         },
         {
           "resource": "repo://apps/mac/Interface/Presentation.swift#L164-L174",
@@ -569,7 +569,7 @@
       ]
     },
     {
-      "id": "claim_d21fbf3951d84b27a8a72714198b2a52",
+      "id": "claim_a16cc92c708a4e1e915215935c14fbe5",
       "statement": "A new clipboard preview can fade in while the new selection is already active. The animation does not retain a text selection from the previous item.",
       "evidence": [
         {
@@ -587,7 +587,7 @@
       ]
     },
     {
-      "id": "claim_f233244fd67540458d5b7ea8de383304",
+      "id": "claim_b8959c7a536d48f1853cacae8419e2eb",
       "statement": "The footer labels Return as Copy if direct paste is off or there is no target. With a target, it shows Paste or Allow Paste and a separate Copy command.",
       "evidence": [
         {
@@ -601,7 +601,7 @@
       ]
     },
     {
-      "id": "claim_cc0dc443867d40938d523e09f92fde15",
+      "id": "claim_876c9d2319ec4d84bf0d5e4fc5766667",
       "statement": "The Clipboard settings page lets users pause recording and resume it without changing the selected types.",
       "evidence": [
         {
@@ -615,7 +615,7 @@
       ]
     },
     {
-      "id": "claim_b00e9dbf9d8f4f4dabd89bd612aee33d",
+      "id": "claim_08a53927771c440bbdbd9303977918da",
       "statement": "A manual scroll can move selection to a visible result. The preview and list reuse the same time label.",
       "evidence": [
         {
@@ -637,7 +637,7 @@
       ]
     },
     {
-      "id": "claim_b199bedc7f4a49a597aae6683c06dcdf",
+      "id": "claim_78dc0d4d27ef41e09c091e0bcfa8d4c0",
       "statement": "The Clipboard History command and the recording switch are independent. The command controls are shared with the Commands page.",
       "evidence": [
         {
@@ -659,12 +659,12 @@
       ]
     },
     {
-      "id": "claim_e30e5df16b76476c973d041ee658f5b0",
+      "id": "claim_e3301b1925d5482793f72701cbf55614",
       "statement": "History clearing and limit reductions use separate prompts. Skipping the clearing prompt retains a menu to choose whether to delete pinned entries.",
       "evidence": [
         {
           "resource": "repo://apps/mac/Settings/ClipboardSettings.swift#L162-L175",
-          "version": "repo-lines-v1:sha256:9f401d13a97a7f376b05cda1fe35803f283f371a2278f44642f3326cd98d6bda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMDU1MjE5MTc1YWMwNmViY2QwZTM2NzhiMzNhYjUxOTNiY2ZhMDFmNzZhNzI3NjFlNTE4ZDNhOGIwYjliZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0ZTMzZjVjOTQ3OTI4ZWM1MDU0NjlmZmNiODBjNTBlZjhlMzA1MjYwNmQzMDFmZTgwZmU1ZDgzYWEwYjExNjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkN2JhMjZlODRlMGRlODczMWZhNWM2MGM2MzlkYzFkYmZkNDUwODVmOWYxMzE1MWE0NmEyMjQ5MzY2NmZiYTQifQ"
+          "version": "repo-lines-v1:sha256:9f401d13a97a7f376b05cda1fe35803f283f371a2278f44642f3326cd98d6bda:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxMDU1MjE5MTc1YWMwNmViY2QwZTM2NzhiMzNhYjUxOTNiY2ZhMDFmNzZhNzI3NjFlNTE4ZDNhOGIwYjliZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwMDEwNWUwYTY4NTIxYzNkMzMyNjE1MzkwZTg1OWUzOWNmMjQxMjc0YTdkNzgxZDE5NmEzYWRhMDdiMTBmZDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQyMmZkMDM4NDY0Y2Q1M2UyMzQ1ZWZiYmJhZTQ5NWI0MTUxNzg1ZWZkNWE4M2RmYWM0M2I3NTlmYWU1ZTRjYmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdkN2JhMjZlODRlMGRlODczMWZhNWM2MGM2MzlkYzFkYmZkNDUwODVmOWYxMzE1MWE0NmEyMjQ5MzY2NmZiYTQifQ"
         },
         {
           "resource": "repo://apps/mac/Settings/ClipboardSettings.swift#L243-L253",
@@ -681,7 +681,7 @@
       ]
     },
     {
-      "id": "claim_663895511c9d4f7e8ff65336b62c63ed",
+      "id": "claim_67328415f9b2422e80c7065c87b94860",
       "statement": "Clipboard settings show retention and excluded apps before the storage limit and history cleanup.",
       "evidence": [
         {
@@ -693,6 +693,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-31T08:09:59.868Z"
+    "at": "2027-01-01T06:25:05.625Z"
   }
 }

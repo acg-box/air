@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7935787e6a11cf2cdbdf09d7a6877d49f65a894bd434cb977ba85ed148abbe69",
+  "pageVersion": "sha256:6e9b1ad71acad11488c3f04a634960706b37d1184d1008e32e66897a7c96b074",
   "claims": [
     {
       "id": "claim_8c54e04d95974770acc741c28dfec74c",
@@ -841,7 +841,7 @@
       "statement": "Kill Process defaults to kill and searches apps and background processes by display name, executable name or PID.",
       "evidence": [
         {
-          "resource": "repo://README.md#L181-L189",
+          "resource": "repo://README.md#L194-L202",
           "version": "repo-lines-v1:sha256:9a4d771ff328e7e0555de018b4ae25aa6950f4855fa14cff8102a4aa88662f78:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM3NTc3ZTk3MDg3YjA3YWM5Y2Y3ZmM0NDBmZDNlZGQwMmJlYjI5NGQyZTc2NTc5NjViOWFlZmNkYTBjODQ5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JkOThmY2VlZGUyMDYxNTBkYzg5Mzk5YmFmMDcyN2U4NmRhZmJmZDFmMDgxYjIwYWJjNTExNTI2NDFiNDkwZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2ViMmVlMDEzMDZkY2ZkY2Y4YzRkZjlkYjQ4OWI2YzZlMWM2YWRmNjE0YjFiMjdlYTBlNDZkOWFiMjI1NmE0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTkxMTNhMjRhYTc4N2Q3OTQzMTI0ZjNjMTIzYTg2YmE3ZTdkYzEwOTY5ZGNhN2I1ZjI4ZjIzNDI3YWQyNTRkNiJ9"
         },
         {
@@ -951,6 +951,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-31T08:09:59.868Z"
+    "at": "2027-01-01T06:25:05.625Z"
   }
 }

@@ -306,6 +306,8 @@ replay a request that could change data.
 
 ## Development
 
+See the [OpenWiki quickstart](openwiki/quickstart.md) for project guidance.
+
 Rust handles search, calculation, and the [Native Shell](https://nsh.dev/)
 result list. AppKit and SwiftUI provide the Liquid Glass panel, settings,
 and system integration. See [architecture](specs/architecture.md) for the

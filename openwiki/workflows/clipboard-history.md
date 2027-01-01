@@ -5,7 +5,7 @@ description: Understand what Air saves, how to find an earlier copy, and when a 
 tags: [clipboard, privacy, sqlite, accessibility]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T08:09:59.868Z
+    at: 2027-01-01T06:25:05.625Z
 sources:
   - id: openwiki-source-5bb4a4428f86fe9ef3422757
     resource: repo://apps/mac/Clipboard/ClipboardContent.swift
@@ -63,7 +63,7 @@ sources:
     resource: repo://packages/air-core/src/surface.rs
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
+generated: { by: "codex", at: "2027-01-01T06:25:05.625Z" }
 ---
 
 # Manage local clipboard history

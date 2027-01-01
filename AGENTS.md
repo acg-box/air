@@ -1,20 +1,26 @@
 # Air
 
-Keep a single editable command field and direct shortcuts. See
-[architecture](specs/architecture.md) for the Rust and Mac boundaries.
+- Keep one editable command field and direct shortcuts. For Rust and Mac
+  ownership, consult [launcher architecture](openwiki/architecture/launcher.md).
+- Follow [build and test](openwiki/operations/build-and-test.md) for local
+  validation. Check bundled notices after runtime dependency changes.
+- Protect personal history and system defaults. Use isolated tests. Stop
+  before a real lock, sleep or Trash operation.
+- Keep the Developer ID identity for installed updates. Follow
+  [signed replacement](README.md#local-updates) to preserve permissions.
 
-- Keep routine checks local. Only [release tags](specs/release.md) start
-  hosted builds. Run `cargo test --locked --workspace` for core changes and
-  `./scripts/build_and_run.sh --test` for Mac integration. Check the
-  signed bundle with `./scripts/build_and_run.sh --release` after changes
-  to the native surface, resources, or build.
-- Use private pasteboards, disposable child processes, and simulated
-  audio routes for tests. Keep personal history and system defaults
-  intact. Stop before a real lock, sleep, or Trash operation.
-- Check the bundled notices when a runtime dependency changes.
-- For local updates in Applications, keep the Developer ID identity.
-  [Verify the signed update](README.md#local-updates) before replacement
-  to preserve macOS permissions.
+## Project knowledge
+
+- Use the [quickstart](openwiki/quickstart.md) to find the page for your task.
+- For device priority or clipboard changes, see [audio routing](openwiki/workflows/audio-routing.md)
+  and [clipboard history](openwiki/workflows/clipboard-history.md).
+- Keep recurring rules here. Record settled decisions and their reasons in the
+  relevant OpenWiki page when they change. Distinguish plans from verified behavior.
+- After the code and tests settle, use `$openwiki` in this session to update
+  affected pages before delivery. Verify the cited source and tests. Skip
+  unchanged content. Report incomplete updates.
+- Sunday maintenance uses Codex to check for omissions. Keep wiki work out
+  of GitHub Actions and PR checks.
 
 <!-- OPENWIKI:START -->
 

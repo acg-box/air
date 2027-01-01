@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2bb7d5b9b6d5639540a605411733a8a83a3a4cc3d16de0632b4622e3cac84aab",
+  "pageVersion": "sha256:1eacca9ee900bad025cf8d53c493c7ee0709269eeef7fa43a1e83b2051da86dd",
   "claims": [
     {
       "id": "claim_f9bdb41e468243ad8849cc3aa0dcfe81",
@@ -75,7 +75,7 @@
           "version": "repo-lines-v1:sha256:5db57728b7f21b5a0274e17de9162d21968c57b54e8ba4c58a281ee64e636f8d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwNzBkOTYzZmQyYmQyYzNmMzExYTU0YTZmMDVkZTFlYmVlNmQwNmYxY2Y2MTY2NzA4Mzc1YzRjZGI1NjdmZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkZWJlYWEzMzhmNDE5ZjllYWFmNmIyYTcwOTIzMGZhYmE1NGQxMWYxODk1ODVlNDU2Mzc0ZTM3Y2VhMzhmMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZiYmExMGFhNDkzODRkYjZlNmUwMmU3NzIyM2Y1M2UwZTAyMzZjYzNiZjc3MmY2MGNmMTcyZDY1YzIwYWRkNjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ2YjRlY2RmZDc2MjFjMTJmMjU0OWZjODU0MzRhMWVhMWE4NTMxZmNhY2M5MjNiYzg4YmVlNmZlNDcyMzBmNDgifQ"
         },
         {
-          "resource": "repo://README.md#L321-L323",
+          "resource": "repo://README.md#L323-L325",
           "version": "repo-lines-v1:sha256:d963dab259d88dba67b1eed863608ff7911c742c36d1bf6d0a311ebee20b7191:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTlhZWMyN2ExNGJkNzYxOTNjNWRkMzdhMGY0NzEzMjY0ZmZiZTg4ZmM3ODVkZWQ3NzY4MzIzYTc4MzI1MjExOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQzZTlmZTRhZjUwOWQ4ZGEyOWVmMWU2MDkyOWEwOWZiMzJlYTZlOThkZjYzOGE4MmIwMTUxMmQzZGFlNWI2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTcyYzc2ZWY1ZmVkNTRhZWMwYzhiMDZmMjdlMGIyZTU5YTRjYmZkYzFmODE1ZGQyYzA4OTk5OTAzNzQwZmY4YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2VhMTQxOWVkMWI4MDA4MzRjZTU2ZDJkNTViNmUzMmU1ZTE4ZTMzYmZjZDUyMDgzMGE1ZGQxYTNlMjRhZjMyMCJ9"
         }
       ]
@@ -211,7 +211,7 @@
       "statement": "The local signing script verifies Developer ID, timestamp, runtime and bundle ID. The staged and installed developer signatures must meet each other’s requirements.",
       "evidence": [
         {
-          "resource": "repo://README.md#L325-L342",
+          "resource": "repo://README.md#L327-L344",
           "version": "repo-lines-v1:sha256:27b71b4bd1af196c78cbb666868d5ae3ce8dd441d02ca1b71652f6506f6c0313:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgyNWNmYTJkMmJmNTcxYWJiZjQyZGNmM2Q1OTRmMjc5NTlhZTBmYjJmMTM4OTk2NDkzNGM5YzdkNmU3OTgyOWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4OTlhMWY3ZWFhZTEzNzk5NjIxN2I5M2RiNjZhYmU5YThhODE2YThkYWEwZjZlYWUyNGVlN2UzOGJmNjg1OWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwYTI2MzhjNThkZDVjYzY4OGViNWNiMzFhMzUzNDQ3Y2IwMjRmOTE3ZDNlMDRhMWZkZjhkN2E5N2I2ODBhOWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYzODIwOTk5ZGI0MzY0Zjc2OGE1MTE5NDc3ZWQ3MTI3YTI4Yzc4YmUzOTMwYmJiMjAzOThiZTkwZjNhZGQ1NDcifQ"
         },
         {
@@ -465,6 +465,6 @@
   ],
   "verification": {
     "by": "openwiki/0.11.0",
-    "at": "2026-12-31T19:16:52.354Z"
+    "at": "2027-01-01T06:25:05.625Z"
   }
 }
