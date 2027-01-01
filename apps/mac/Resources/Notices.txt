@@ -55,7 +55,7 @@ Copyright (c) 2014, Kang Seonghoon.
 phf 0.11.3, phf_codegen 0.11.3, phf_generator 0.11.3, phf_shared 0.11.3
 Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
 
-flate2 1.1.11
+flate2 1.2.0
 Copyright (c) 2014-2026 Alex Crichton
 
 either 1.19.0, itertools 0.11.0
@@ -339,8 +339,8 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 Apache License 2.0
 ==================
 
-nsh-base 0.11.1, nsh-core 0.11.1, nsh-engine 0.11.1, nsh-macros 0.11.1,
-nsh-platform-apple 0.11.1, nsh-platform-macos 0.11.1
+nsh-base 0.12.0, nsh-core 0.12.0, nsh-engine 0.12.0, nsh-macros 0.12.0,
+nsh-platform-apple 0.12.0, nsh-platform-macos 0.12.0
 Copyright 2026 Longbridge <https://longbridge.com>
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -2170,7 +2170,7 @@ https://github.com/nvzqz/fruity/blob/320efcf715c2c5fbd2f3084f671f2be2e03a6f2b/LI
 
 Emoji data
 ----------
-nsh-base 0.11.1
+nsh-base 0.12.0
 
 emoji.tsv is generated from emojibase-data (https://github.com/milesj/emojibase),
 whose names and keywords come from the Unicode Common Locale Data Repository.
@@ -2243,7 +2243,7 @@ authorization of the copyright holder.
 
 KaTeX fonts
 -----------
-nsh-base 0.11.1
+nsh-base 0.12.0
 
 The KaTeX fonts in katex.pack.zst (KaTeX_*.ttf of https://github.com/KaTeX/KaTeX,
 unmodified, packed in one zstd-compressed file):
@@ -2710,9 +2710,9 @@ The repository links below use the commits in the Cargo archives.
 taffy 0.17.0
 https://github.com/DioxusLabs/taffy/blob/c74da34971bf2dceb597dedb937e7dbbf83a96dc/LICENSE
 
-nsh-base 0.11.1, nsh-core 0.11.1, nsh-engine 0.11.1, nsh-macros 0.11.1,
-nsh-platform-apple 0.11.1, nsh-platform-macos 0.11.1
-https://github.com/longbridge/nsh/blob/9b9260cd8ce04e797729e424c6188f79715bce85/LICENSE-APACHE
+nsh-base 0.12.0, nsh-core 0.12.0, nsh-engine 0.12.0, nsh-macros 0.12.0,
+nsh-platform-apple 0.12.0, nsh-platform-macos 0.12.0
+https://github.com/longbridge/nsh/blob/7b4d3a743925613d6b709ed111032741c7f49383/LICENSE-APACHE
 
 rust-i18n-macro 4.2.4, rust-i18n-support 4.2.4
 https://github.com/longbridge/rust-i18n/blob/5f3ea5ba03395f2f2908e3587e01788cfdfd3555/LICENSE
