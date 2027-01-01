@@ -5,8 +5,10 @@ description: Open Air, choose a direct keyboard shortcut, and locate the guide f
 tags: [quickstart, keyboard, macos]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T19:16:52.354Z
+    at: 2027-01-01T06:25:05.625Z
 sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
   - id: openwiki-source-a2e4a66b67c689b4ff595fd1
     resource: repo://apps/mac/Clipboard/ClipboardHistory.swift
   - id: openwiki-source-01129ece1d3746b090d78d18
@@ -63,7 +65,7 @@ sources:
     resource: repo://Makefile.toml
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T19:16:52.354Z" }
+generated: { by: "codex", at: "2027-01-01T06:25:05.625Z" }
 ---
 
 # Start using Air
@@ -81,7 +83,7 @@ Applications, then choose the apps you paste into. On earlier versions,
 click **Allow Direct Paste**.
 
 After setup, copy text in another app. Choose **Always Allow** if macOS
-asks. Open Air and type `clip`. Click a [history item](features/clipboard-history.md)
+asks. Open Air and type `clip`. Click a [history item](workflows/clipboard-history.md)
 or press Return. Air copies the item first. With access to the previous
 app, Air also pastes it there. After a permission prompt, choose the item
 again or paste it yourself with ⌘V. To copy part of an item, select text
@@ -110,11 +112,11 @@ select text as you move. Press ⌘Z to undo a change.
 
 | Task | Type in Air | Guide |
 | --- | --- | --- |
-| Choose the system microphone | `in` | [Set the input priority](features/audio-routing.md) |
-| Choose the system speakers | `out` | [Keep output independent](features/audio-routing.md) |
-| Set camera priorities | `Device Settings` | [Choose a camera](features/audio-routing.md) |
-| Review or forget offline devices | `Device Settings` | [Manage device history](features/audio-routing.md#manage-offline-devices) |
-| Save and find earlier copies | `clip` | [Manage local history](features/clipboard-history.md) |
+| Choose the system microphone | `in` | [Set the input priority](workflows/audio-routing.md) |
+| Choose the system speakers | `out` | [Keep output independent](workflows/audio-routing.md) |
+| Set camera priorities | `Device Settings` | [Choose a camera](workflows/audio-routing.md) |
+| Review or forget offline devices | `Device Settings` | [Manage device history](workflows/audio-routing.md#manage-offline-devices) |
+| Save and find earlier copies | `clip` | [Manage local history](workflows/clipboard-history.md) |
 | Look up a word | `define apple` | [Choose a result](architecture/launcher.md) |
 | Quit an app normally | `quit Safari` | [Check the effect](architecture/launcher.md#check-the-effect) |
 | Force a process to stop | `kill` | [Check the PID](architecture/launcher.md#check-the-effect) |
@@ -196,3 +198,11 @@ Read [the search and dispatch path](architecture/launcher.md) before
 changing command behavior. Use [build and test](operations/build-and-test.md)
 to choose a focused check. The full `cargo make check` task runs
 lints, formatting, and tests in order. It can change tracked files.
+
+## Keep the guide current
+
+When a decision changes, record its rationale on the page that owns it.
+After implementation, check the behavior against the source and tests.
+Use [the repository instructions](../AGENTS.md#project-knowledge) to update
+affected pages through OpenWiki before delivery. Codex checks for missed
+updates on Sundays.

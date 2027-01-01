@@ -5,7 +5,7 @@ description: Trace an editable search across the Mac host, the Rust index, and t
 tags: [launcher, search, native-shell, keyboard]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T08:09:59.868Z
+    at: 2027-01-01T06:25:05.625Z
 sources:
   - id: openwiki-source-dac761adba5ff73245b6d290
     resource: repo://apps/mac/Actions/ProcessManager.swift
@@ -107,7 +107,7 @@ sources:
     resource: repo://README.md
   - id: openwiki-source-0906720ef476c8fe4fd7e795
     resource: repo://specs/architecture.md
-generated: { by: "codex", at: "2026-12-31T03:19:30.555Z" }
+generated: { by: "codex", at: "2027-01-01T06:25:05.625Z" }
 ---
 
 # From a shortcut to a result
@@ -345,6 +345,6 @@ the prompt for `kill` and for ⌥ Return in `quit`. Both prompts start on.
 Press Esc to cancel. A forced exit can discard unsaved work. Air checks
 the process identity again and uses a kernel audit token to send SIGKILL.
 
-For provider-specific behavior, see [audio routing](../features/audio-routing.md)
-and [clipboard history](../features/clipboard-history.md). To check the
+For provider-specific behavior, see [audio routing](../workflows/audio-routing.md)
+and [clipboard history](../workflows/clipboard-history.md). To check the
 host and core together, see [build and test](../operations/build-and-test.md).

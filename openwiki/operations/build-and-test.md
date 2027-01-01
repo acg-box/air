@@ -5,7 +5,7 @@ description: Build a local app, test the Rust and Swift boundary, and identify w
 tags: [macos, testing, build, signing]
 verified:
   - by: openwiki/0.11.0
-    at: 2026-12-31T19:16:52.354Z
+    at: 2027-01-01T06:25:05.625Z
 sources:
   - id: openwiki-source-4d1d392666be6dfdd7a91a2e
     resource: repo://.github/workflows/release.yml
@@ -65,7 +65,7 @@ sources:
     resource: repo://scripts/build_and_run.sh
   - id: openwiki-source-71dbdf62deec1cee138826a8
     resource: repo://scripts/sign_update.sh
-generated: { by: "codex", at: "2026-12-31T19:16:52.354Z" }
+generated: { by: "codex", at: "2027-01-01T06:25:05.625Z" }
 ---
 
 # Build and test the Mac app
@@ -213,8 +213,8 @@ the selection and preview agree. Scroll the selection out of view and
 check that Return acts on the newly highlighted item. Verify that the
 menu contains only **Open Air**, **Settings**, and **Quit Air**.
 Hide both icons, open Air from Applications, and press ⌘, to restore the
-settings. Use the [clipboard guide](../features/clipboard-history.md)
-and the [audio guide](../features/audio-routing.md) for provider checks.
+settings. Use the [clipboard guide](../workflows/clipboard-history.md)
+and the [audio guide](../workflows/audio-routing.md) for provider checks.
 
 Run `cargo make check` locally. Review the diff because this
 task can fix and format files. The separate `cargo make check-deps`
